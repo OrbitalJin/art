@@ -47,6 +47,7 @@ Multi-session conversations with dedicated workflow modes and an autonomous agen
 - YouTube transcripts with language selection and persistent caching
 - Connections are linked once in Settings and enabled per session
 - Prompt stash for saved prompts and reusable templates with placeholders (`Ctrl+P`)
+- Slash commands for quick actions and navigation (`/`)
 - Tool access policy: read-only, confirm, or autonomous
 - Approval gating for destructive actions
 - Concurrent streaming sessions with per-session drafts

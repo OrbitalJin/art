@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   ArrowUp,
   File as FileIcon,
@@ -26,6 +27,10 @@ import { WebMenu } from "./web-menu";
 import { ModelSelect } from "@/components/chat/composer/model-select";
 import { JumpSelect } from "./jump-select";
 import { useSessionIndex } from "@/lib/store/session/index-store";
+import { createSession } from "@/lib/store/session/commands";
+import { createPage } from "@/lib/store/journal/commands";
+import { useJournalIndex } from "@/lib/store/journal/index-store";
+import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { attachmentTypeLabel, isPdfMedia } from "@/lib/utils/images";
 import {
   Attachment,
@@ -48,6 +53,7 @@ import { filesFromDataTransfer, useUpload } from "@/hooks/use-upload";
 import { resolveAttachmentUrl } from "@/lib/upload/pocketbase";
 import type { ChatAttachment } from "@/lib/store/session/types";
 import { ComposerEditor, type ComposerHandle } from "./editor";
+import type { SlashCommandId } from "./slash-commands";
 
 interface Props {
   composerRef: React.RefObject<ComposerHandle | null>;
@@ -149,6 +155,7 @@ const EmptyHint: React.FC = () => {
 
   return (
     <div aria-hidden className={hintClassName}>
+      <HintKey keys="/" label="commands" />
       <HintKey keys="@" label="stash" />
       <HintKey keys="#" label="journal" />
     </div>
@@ -207,6 +214,10 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const { prompt, setPrompt, attachments, sendMessage } = useChatInput();
   const { ingest, remove, retry, ingestClipboardImage } = useUpload();
   const { abortStream, isSending } = useChatStream();
+  const navigate = useNavigate();
+  const setSettingsDialogOpen = useUIStateStore(
+    (state) => state.setSettingsDialogOpen,
+  );
   const enterKeySends = useSettingsStore((state) => state.enterKeySends);
   const hasKey = useHasKey("gateway");
   const hasUploadKey = useHasKey("uploads");
@@ -243,6 +254,28 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const handleSend = () => {
     if (!canSend || isSending) return;
     sendMessage(prompt, attachments);
+  };
+
+  const runSlashCommand = (id: SlashCommandId) => {
+    switch (id) {
+      case "new":
+        navigate(`/session/chat/${createSession("chat")}`);
+        break;
+      case "agent":
+        navigate(`/session/agent/${createSession("agent")}`);
+        break;
+      case "note":
+        navigate(
+          `/journal/${createPage(useJournalIndex.getState().currentWorkspace, "Quick Thought")}`,
+        );
+        break;
+      case "task":
+        navigate("/tasks?create=true");
+        break;
+      case "settings":
+        setSettingsDialogOpen(true);
+        break;
+    }
   };
 
   const handlePaste = (event: ClipboardEvent): boolean => {
@@ -352,6 +385,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
               onSend={handleSend}
               enterKeySends={enterKeySends}
               onPaste={handlePaste}
+              onSlashCommand={runSlashCommand}
             />
             {showHint && <EmptyHint />}
           </div>

@@ -22,6 +22,11 @@ import {
   createJournalSuggestion,
   type JournalPickerState,
 } from "./journal/journal-suggestion";
+import {
+  createSlashCommands,
+  type SlashCommandId,
+  type SlashPickerState,
+} from "./slash-commands";
 
 export interface ComposerHandle {
   focus: () => void;
@@ -42,6 +47,8 @@ interface ComposerEditorProps {
   enterKeySends: boolean;
   /** Intercept paste before Tiptap handles it. Return true when consumed. */
   onPaste?: (event: ClipboardEvent) => boolean;
+  /** Run a built-in "/" command chosen from the inline picker. */
+  onSlashCommand: (id: SlashCommandId) => void;
   className?: string;
 }
 
@@ -63,6 +70,7 @@ export const ComposerEditor = forwardRef<ComposerHandle, ComposerEditorProps>(
       onSend,
       enterKeySends,
       onPaste,
+      onSlashCommand,
       className,
     },
     ref,
@@ -76,11 +84,14 @@ export const ComposerEditor = forwardRef<ComposerHandle, ComposerEditorProps>(
       active: false,
       count: 0,
     });
+    const slashPickerRef = useRef<SlashPickerState>({ active: false, count: 0 });
+    const onSlashCommandRef = useRef(onSlashCommand);
 
     // Latest props for the editor callbacks, which are captured once at creation.
     const handlersRef = useRef({ onChange, onSend, enterKeySends, onPaste });
     useEffect(() => {
       handlersRef.current = { onChange, onSend, enterKeySends, onPaste };
+      onSlashCommandRef.current = onSlashCommand;
     });
 
     const placeholderRef = useRef(placeholder);
@@ -119,6 +130,7 @@ export const ComposerEditor = forwardRef<ComposerHandle, ComposerEditorProps>(
         JournalRefNode,
         createStashSuggestion(stashPickerRef),
         createJournalSuggestion(journalPickerRef),
+        createSlashCommands(slashPickerRef, onSlashCommandRef),
       ],
       [],
     );
@@ -145,6 +157,8 @@ export const ComposerEditor = forwardRef<ComposerHandle, ComposerEditorProps>(
           if (stash.active && stash.count > 0) return false;
           const journal = journalPickerRef.current;
           if (journal.active && journal.count > 0) return false;
+          const slash = slashPickerRef.current;
+          if (slash.active && slash.count > 0) return false;
 
           const { onSend: send, enterKeySends: sendsOnEnter } =
             handlersRef.current;
