@@ -3,6 +3,9 @@ import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatToolName } from "@/components/chat/messages/tools/shared";
+import { resolveTool } from "@/components/chat/messages/tools/registry";
+import { genericRenderer } from "@/components/chat/messages/tools/renderers/generic";
+import type { ToolCallBlock } from "@/lib/store/session/types";
 import { useApprovalStore } from "@/lib/store/use-approval-store";
 import type { ApprovalStatus } from "@/lib/store/use-approval-store";
 import { PromptCard, PromptStatus, type PromptTone } from "./prompt-card";
@@ -115,6 +118,23 @@ export const ToolApprovalCard: React.FC<Props> = ({
   const title = formatToolName(toolName);
   const hasInput = input !== undefined;
 
+  // Reuse the tool's own message-flow renderer so the request preview matches
+  // what the tool will do (e.g. the write_file diff). The synthetic block is
+  // preview-only: the tool has not run yet, so it carries no output, and the
+  // mutating renderers build their view from `input` alone.
+  const previewBlock: ToolCallBlock = {
+    id: toolCallId,
+    toolName,
+    input,
+    state: "executing",
+  };
+  const {
+    entry,
+    input: previewInput,
+    output: previewOutput,
+  } = resolveTool(previewBlock);
+  const Preview = entry === genericRenderer ? undefined : entry.Detail;
+
   const handleResolve = (approved: boolean) => {
     setIsSubmitting(true);
     resolve(toolCallId, approved);
@@ -164,7 +184,16 @@ export const ToolApprovalCard: React.FC<Props> = ({
 
       {isOpen && (
         <div className={bodyClassName}>
-          {hasInput && <RequestBlock input={input} />}
+          {hasInput &&
+            (Preview ? (
+              <Preview
+                block={previewBlock}
+                input={previewInput}
+                output={previewOutput}
+              />
+            ) : (
+              <RequestBlock input={input} />
+            ))}
 
           {isPending && (
             <ApprovalActions
