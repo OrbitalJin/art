@@ -85,7 +85,16 @@ body {
   }
 
   body {
-    @apply overscroll-none touch-none bg-background text-foreground;
+    @apply overscroll-none touch-none text-foreground;
+  }
+
+  /* The window is `transparent: true`, so the app shell draws its own rounded
+     corners. Any opaque background on the document root would paint the window
+     rectangle square and hide the desktop behind the corners. */
+  html,
+  body,
+  #root {
+    background: transparent;
   }
 
   html {
