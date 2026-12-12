@@ -1,7 +1,20 @@
 export type Urgency = "low" | "medium" | "high";
 export type Energy = 1 | 2 | 3 | 4 | 5;
 export type TaskStatus = "backlog" | "inProgress" | "completed";
-export type View = "calendar" | "board";
+export type View = "stream" | "board" | "calendar";
+
+/** A quick view applied on top of the project scope. */
+export type TaskFilter = "none" | "today" | "week" | "blocked" | "nodate";
+
+/** "all" and "inbox" are scopes, not projects. */
+export type ProjectScope = string | "inbox" | "all";
+
+export const FILTER_LABELS: Record<Exclude<TaskFilter, "none">, string> = {
+  today: "Today",
+  week: "This week",
+  blocked: "Blocked",
+  nodate: "No date",
+};
 
 export interface Task {
   id: string;

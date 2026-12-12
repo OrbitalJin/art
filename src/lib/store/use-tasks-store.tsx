@@ -1,18 +1,32 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { toast } from "sonner";
-import type { Project, Task, TaskStatus, View } from "./tasks/types";
+import type {
+  Project,
+  ProjectScope,
+  Task,
+  TaskFilter,
+  TaskStatus,
+  View,
+} from "./tasks/types";
 import { createTasksStorage } from "./tasks/adapter";
 
 export interface TasksState {
   tasks: Task[];
   projects: Project[];
   currentView: View;
-  activeProjectId: string | "inbox";
+  activeProjectId: ProjectScope;
   inboxName: string;
+  filter: TaskFilter;
+  /** Calendar state lives here so the sidebar can drive the month. */
+  calendarMonth: Date;
+  calendarDay: Date;
 
   setView: (view: View) => void;
+  setCalendarMonth: (month: Date) => void;
+  setCalendarDay: (day: Date) => void;
   setInboxName: (name: string) => void;
+  setFilter: (filter: TaskFilter) => void;
 
   createTask: (
     task: Omit<Task, "id" | "createdAt" | "updatedAt" | "position">,
@@ -30,7 +44,7 @@ export interface TasksState {
   createProject: (name: string, color?: string) => string;
   updateProject: (id: string, updates: Partial<Project>) => void;
   deleteProject: (id: string) => void;
-  setActiveProject: (projectId: string | "inbox") => void;
+  setActiveProject: (projectId: ProjectScope) => void;
 }
 
 const createNewTask = (
@@ -95,12 +109,18 @@ export const useTasksStore = create<TasksState>()(
     (set, get) => ({
       tasks: [],
       projects: [],
-      currentView: "board",
-      activeProjectId: "inbox",
+      currentView: "stream",
+      activeProjectId: "all",
       inboxName: "Inbox",
+      filter: "none",
+      calendarMonth: new Date(),
+      calendarDay: new Date(),
 
       setView: (view) => set({ currentView: view }),
+      setCalendarMonth: (month) => set({ calendarMonth: month }),
+      setCalendarDay: (day) => set({ calendarDay: day }),
       setInboxName: (name) => set({ inboxName: name }),
+      setFilter: (filter) => set({ filter }),
 
       createTask: (task) => {
         const state = get();
