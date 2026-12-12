@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { addMonths, format, subMonths } from "date-fns";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
 import { useTaskCounts } from "@/hooks/use-task-counts";
@@ -79,13 +79,6 @@ export const TaskCalendarNav: React.FC = () => {
           }
         >
           <span className="truncate">{format(month, "MMMM yyyy")}</span>
-          <ChevronDown
-            strokeWidth={1.75}
-            className={cn(
-              "size-3 shrink-0 text-muted-foreground/40 transition-transform duration-150",
-              pickerOpen && "rotate-180",
-            )}
-          />
         </PopoverTrigger>
         <PopoverContent
           align="center"
