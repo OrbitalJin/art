@@ -6,11 +6,7 @@ import type { FsRoot } from "@/lib/fs";
 import { createSessionIndexStorage } from "./adapter";
 import { createMeta, defaultGroups } from "./meta";
 import { migrateSessionIndex } from "./migrations";
-import type {
-  AccessMode,
-  SessionGroups,
-  SessionMeta,
-} from "./types";
+import type { AccessMode, SessionMeta } from "./types";
 
 export interface SessionIndexState {
   sessions: SessionMeta[];
@@ -23,12 +19,10 @@ export interface SessionIndexState {
   removeMeta: (id: string) => void;
   replaceAll: (sessions: SessionMeta[], activeId: string | null) => void;
   touch: (id: string, updatedAt: number) => void;
-  setHydrated: (value: boolean) => void;
 
   updateMeta: (id: string, patch: Partial<SessionMeta>) => void;
   getMeta: (id: string) => SessionMeta | undefined;
   setGroup: (id: string, key: string, value: boolean) => void;
-  setGroups: (id: string, groups: SessionGroups) => void;
   disableAllGroups: (id: string) => void;
   addFolder: (id: string, root: FsRoot) => void;
   removeFolder: (id: string, folderId: string) => void;
@@ -92,8 +86,6 @@ export const useSessionIndex = create<SessionIndexState>()(
           })),
         })),
 
-      setHydrated: (value) => set({ hydrated: value }),
-
       updateMeta: (id, patch) =>
         set((state) => ({
           sessions: mapMeta(state.sessions, id, (meta) => ({
@@ -109,14 +101,6 @@ export const useSessionIndex = create<SessionIndexState>()(
           sessions: mapMeta(state.sessions, id, (meta) => ({
             ...meta,
             groups: { ...meta.groups, [key]: value },
-          })),
-        })),
-
-      setGroups: (id, groups) =>
-        set((state) => ({
-          sessions: mapMeta(state.sessions, id, (meta) => ({
-            ...meta,
-            groups: { ...meta.groups, ...groups },
           })),
         })),
 

@@ -1,6 +1,5 @@
 import { type FC, type ReactNode } from "react";
 import type { ToolCallBlock } from "@/lib/store/session/types";
-import { cn } from "@/lib/utils";
 import { blockErrorOf } from "./format";
 import { EmptyNote, ErrorNote } from "./notes";
 
@@ -33,29 +32,5 @@ export const DetailTitle: FC<{ title: string; children?: ReactNode }> = ({
       {title}
     </span>
     {children}
-  </div>
-);
-
-export const DetailSubtitle: FC<{ children: ReactNode }> = ({ children }) => (
-  <p className="truncate text-[10px] text-muted-foreground/50">{children}</p>
-);
-
-export const HeaderLine: FC<{
-  label: string;
-  mono?: boolean;
-  children: ReactNode;
-}> = ({ label, mono, children }) => (
-  <div className="flex min-w-0 items-baseline gap-2">
-    <span className="w-14 shrink-0 text-[10px] text-muted-foreground/50">
-      {label}
-    </span>
-    <span
-      className={cn(
-        "min-w-0 break-words text-[11px] text-foreground/70",
-        mono && "font-mono text-[10px]",
-      )}
-    >
-      {children}
-    </span>
   </div>
 );

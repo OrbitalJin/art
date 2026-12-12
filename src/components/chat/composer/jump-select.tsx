@@ -9,13 +9,6 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { Button } from "@/components/ui/button";
-import {
-  Scroll,
   SearchX,
   User,
   Wrench,
@@ -31,7 +24,6 @@ import type { Message } from "@/lib/store/session/types";
 import { shortcutKeys } from "@/lib/shortcuts";
 import { messageText } from "@/lib/store/session/types";
 import { cn } from "@/lib/utils";
-import { composerControlClasses } from "./toolbar";
 
 const PREVIEW_LENGTH = 60;
 const SNIPPET_LEAD = 20;
@@ -231,7 +223,7 @@ const ResultsFooter = ({ count }: { count: number }) => {
   );
 };
 
-export const JumpSelect = ({ trigger = true }: { trigger?: boolean }) => {
+export const JumpSelect = () => {
   const activeId = useSessionIndex((state) => state.activeId);
   const sessionData = useSession(activeId);
   const { scrollToMessage } = useMessageScroller();
@@ -260,32 +252,8 @@ export const JumpSelect = ({ trigger = true }: { trigger?: boolean }) => {
   const filterMessages = (value: string, query: string) =>
     value.toLowerCase().includes(query.toLowerCase()) ? 1 : 0;
 
-  const triggerClassName = cn(
-    composerControlClasses,
-    open && "bg-accent/60 text-foreground",
-  );
-
   return (
     <>
-      {trigger ? (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon"
-                className={triggerClassName}
-                onClick={() => setOpen(true)}
-              />
-            }
-          >
-            <Scroll className="h-4 w-4" />
-            <span className="sr-only">Jump to message</span>
-          </TooltipTrigger>
-          <TooltipContent>Jump to message (Ctrl+F)</TooltipContent>
-        </Tooltip>
-      ) : null}
-
       <CommandDialog
         key={activeId}
         title="Search messages"

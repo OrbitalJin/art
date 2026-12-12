@@ -25,7 +25,6 @@ export interface TasksState {
   setView: (view: View) => void;
   setCalendarMonth: (month: Date) => void;
   setCalendarDay: (day: Date) => void;
-  setInboxName: (name: string) => void;
   setFilter: (filter: TaskFilter) => void;
 
   createTask: (
@@ -119,7 +118,6 @@ export const useTasksStore = create<TasksState>()(
       setView: (view) => set({ currentView: view }),
       setCalendarMonth: (month) => set({ calendarMonth: month }),
       setCalendarDay: (day) => set({ calendarDay: day }),
-      setInboxName: (name) => set({ inboxName: name }),
       setFilter: (filter) => set({ filter }),
 
       createTask: (task) => {

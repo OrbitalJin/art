@@ -488,7 +488,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
                 </>
               )}
               {hasText && <StashSaveButton />}
-              <JumpSelect trigger={false} />
+              <JumpSelect />
             </div>
 
             <div className="flex min-w-0 shrink items-center gap-1.5">

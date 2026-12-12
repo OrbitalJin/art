@@ -1,6 +1,5 @@
 import type { TranscriptResult } from "./types";
 import {
-  clearCacheFile,
   readCacheFile,
   writeCacheFile,
   type PersistedEntry,
@@ -66,10 +65,4 @@ export const setCachedTranscript = async (
   });
   evict();
   await persist();
-};
-
-export const clearTranscriptCache = async (): Promise<void> => {
-  memory.clear();
-  hydrated = true;
-  await clearCacheFile();
 };

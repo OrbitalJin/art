@@ -123,15 +123,6 @@ export const formatDate = (date: Date, now: Date = new Date()): string => {
   });
 };
 
-export const formatDateTime = (date: Date): string =>
-  date.toLocaleString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
-
 export const formatBytes = (bytes: number): string => {
   if (bytes < 1024) return `${bytes} B`;
   const units = ["KB", "MB", "GB", "TB"];
@@ -148,57 +139,4 @@ export const countLines = (text: string): number => {
   if (text.length === 0) return 0;
   const trimmed = text.endsWith("\n") ? text.slice(0, -1) : text;
   return trimmed.split("\n").length;
-};
-
-const EXTENSION_LANGUAGES: Record<string, string> = {
-  js: "javascript",
-  jsx: "jsx",
-  mjs: "javascript",
-  cjs: "javascript",
-  ts: "typescript",
-  tsx: "tsx",
-  py: "python",
-  rb: "ruby",
-  rs: "rust",
-  go: "go",
-  java: "java",
-  c: "c",
-  h: "c",
-  cpp: "cpp",
-  cc: "cpp",
-  hpp: "cpp",
-  cs: "csharp",
-  php: "php",
-  swift: "swift",
-  kt: "kotlin",
-  zig: "zig",
-  lua: "lua",
-  r: "r",
-  css: "css",
-  scss: "scss",
-  less: "less",
-  html: "html",
-  htm: "html",
-  xml: "xml",
-  svg: "xml",
-  json: "json",
-  yaml: "yaml",
-  yml: "yaml",
-  toml: "toml",
-  ini: "ini",
-  md: "markdown",
-  markdown: "markdown",
-  sh: "bash",
-  bash: "bash",
-  zsh: "bash",
-  fish: "bash",
-  sql: "sql",
-  dockerfile: "docker",
-};
-
-export const languageForPath = (path: string): string => {
-  const name = basename(path).toLowerCase();
-  if (name === "dockerfile") return "docker";
-  const ext = name.includes(".") ? (name.split(".").pop() ?? "") : "";
-  return EXTENSION_LANGUAGES[ext] ?? "text";
 };

@@ -83,6 +83,3 @@ export const useStreamStore = create<StreamState>()((set) => ({
 
 export const useIsStreaming = (sessionId?: string | null): boolean =>
   useStreamStore((state) => !!sessionId && !!state.streams[sessionId]);
-
-export const useStreamingIds = (): string[] =>
-  useStreamStore((state) => Object.keys(state.streams));

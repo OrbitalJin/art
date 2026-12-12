@@ -28,8 +28,3 @@ export const writeCacheFile = async (
   await store.set(CACHE_KEY, entries);
   await store.save();
 };
-
-export const clearCacheFile = async (): Promise<void> => {
-  await store.delete(CACHE_KEY);
-  await store.save();
-};

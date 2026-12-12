@@ -70,6 +70,3 @@ export const gridOriginOf = (range: string | null): GridOrigin => {
 
 export const columnCountOf = (values: unknown[][]): number =>
   values.reduce((widest, row) => Math.max(widest, row.length), 0);
-
-export const formatDimensions = (rows: number, columns: number): string =>
-  `${rows.toLocaleString()} × ${columns.toLocaleString()}`;

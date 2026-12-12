@@ -9,13 +9,6 @@ export type TaskFilter = "none" | "today" | "week" | "blocked" | "nodate";
 /** "all" and "inbox" are scopes, not projects. */
 export type ProjectScope = string | "inbox" | "all";
 
-export const FILTER_LABELS: Record<Exclude<TaskFilter, "none">, string> = {
-  today: "Today",
-  week: "This week",
-  blocked: "Blocked",
-  nodate: "No date",
-};
-
 export interface Task {
   id: string;
   title: string;

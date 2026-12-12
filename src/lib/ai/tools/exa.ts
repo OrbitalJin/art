@@ -9,7 +9,6 @@ export const ExaTools = {
   fetch: "exa_fetch",
 } as const;
 
-export type ExaToolId = (typeof ExaTools)[keyof typeof ExaTools];
 
 const EXA_SEARCH_URL = "https://api.exa.ai/search";
 const EXA_CONTENTS_URL = "https://api.exa.ai/contents";

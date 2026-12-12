@@ -22,7 +22,6 @@ export interface StashEntryInput {
 
 interface StashState {
   entries: StashEntry[];
-  hydrated: boolean;
   addEntry: (input: StashEntryInput) => string;
   updateEntry: (
     id: string,
@@ -30,12 +29,10 @@ interface StashState {
   ) => void;
   removeEntry: (id: string) => void;
   moveEntry: (from: number, to: number) => void;
-  setHydrated: (value: boolean) => void;
 }
 
 const initialState = {
   entries: [] as StashEntry[],
-  hydrated: false,
 };
 
 const resolveKind = (content: string, kind?: StashKind): StashKind =>
@@ -98,18 +95,12 @@ export const useStashStore = create<StashState>()(
           return { entries };
         }),
 
-      setHydrated: (value) => set({ hydrated: value }),
     }),
     {
       name: "stash-storage",
       version: 1,
       storage: createStashStorage<Pick<StashState, "entries">>(),
       partialize: (state) => ({ entries: state.entries }),
-      migrate: (persistedState) =>
-        persistedState as Pick<StashState, "entries">,
-      onRehydrateStorage: () => (state) => {
-        state?.setHydrated(true);
-      },
     },
   ),
 );

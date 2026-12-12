@@ -14,35 +14,23 @@ import type { KeyType } from "@/lib/store/use-settings-store";
 import { TbBrandYoutube } from "react-icons/tb";
 import type { IconType } from "react-icons";
 
-export type Category = "device" | "interaction" | "web";
-
 export type Source = "local" | "files";
 
 export interface ToolGroup {
   key: string;
   label: string;
   description: string;
-  category: Category;
   source: Source;
   icon: LucideIcon | IconType;
   /** Setting key required for this group's tools to work. */
   requiresKey?: KeyType;
 }
 
-export const CATEGORY_LABELS: Record<Category, string> = {
-  device: "Device",
-  interaction: "Interaction",
-  web: "Web",
-};
-
-export const CATEGORY_ORDER: Category[] = ["interaction", "web", "device"];
-
-export const SEARCH_GROUPS: ToolGroup[] = [
+const SEARCH_GROUPS: ToolGroup[] = [
   {
     key: ExaTools.web,
     label: "Web Search",
     description: "Search the web for current information",
-    category: "web",
     source: "local",
     icon: Globe,
     requiresKey: "exa",
@@ -51,7 +39,6 @@ export const SEARCH_GROUPS: ToolGroup[] = [
     key: ExaTools.fetch,
     label: "Fetch URL",
     description: "Read the contents of a URL",
-    category: "web",
     source: "local",
     icon: Link,
     requiresKey: "exa",
@@ -60,7 +47,6 @@ export const SEARCH_GROUPS: ToolGroup[] = [
     key: ExaTools.news,
     label: "News",
     description: "Search recent news articles",
-    category: "web",
     source: "local",
     icon: Newspaper,
     requiresKey: "exa",
@@ -73,7 +59,6 @@ export const TOOL_GROUPS: ToolGroup[] = [
     key: "plan",
     label: "Plan",
     description: "Plan multi-step work",
-    category: "interaction",
     source: "local",
     icon: Route,
   },
@@ -81,7 +66,6 @@ export const TOOL_GROUPS: ToolGroup[] = [
     key: "files",
     label: "Files",
     description: "Read & write local folders",
-    category: "device",
     source: "files",
     icon: FolderClosed,
   },
@@ -89,7 +73,6 @@ export const TOOL_GROUPS: ToolGroup[] = [
     key: "askUser",
     label: "Ask User",
     description: "Ask clarifying questions with choices",
-    category: "interaction",
     source: "local",
     icon: MessageCircleQuestion,
   },
@@ -97,7 +80,6 @@ export const TOOL_GROUPS: ToolGroup[] = [
     key: "youtube",
     label: "YouTube",
     description: "Pull video transcripts",
-    category: "web",
     source: "local",
     icon: TbBrandYoutube,
   },
@@ -105,7 +87,6 @@ export const TOOL_GROUPS: ToolGroup[] = [
     key: READ_SHEET_TOOL_NAME,
     label: "Google Sheets",
     description: "Read data from a shared sheet link",
-    category: "web",
     source: "local",
     icon: Table,
   },

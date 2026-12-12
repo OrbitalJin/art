@@ -6,43 +6,8 @@ export const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 export const MAX_MEDIA_SIZE = 5 * 1024 * 1024;
 export const MAX_ATTACHMENT_SIZE = 20 * 1024 * 1024;
 
-const ALLOWED_IMAGE_TYPES = [
-  "image/jpeg",
-  "image/jpg",
-  "image/png",
-  "image/gif",
-  "image/webp",
-  "image/svg+xml",
-];
-
-export const isValidImageFile = (file: File): boolean => {
-  return ALLOWED_IMAGE_TYPES.includes(file.type);
-};
-
-export const isValidImageSize = (file: File): boolean => {
-  return file.size <= MAX_IMAGE_SIZE;
-};
-
-export function getMimeTypeFromPath(path: string): string {
-  const ext = path.split(".").pop()?.toLowerCase();
-  const mimeTypes: Record<string, string> = {
-    jpeg: "image/jpeg",
-    jpg: "image/jpeg",
-    png: "image/png",
-    gif: "image/gif",
-    webp: "image/webp",
-    svg: "image/svg+xml",
-    pdf: "application/pdf",
-  };
-  return mimeTypes[ext || ""] || "image/png";
-}
-
-/**
- * Extension → MIME map for the attachment types chat accepts: images and PDFs.
- * Unlike `getMimeTypeFromPath`, this returns `null` for unknown extensions
- * rather than silently defaulting to an image type.
- */
-const ATTACHMENT_MIME_BY_EXT: Record<string, string> = {
+/** Single extension → MIME table for everything the app reads or attaches. */
+const MIME_BY_EXT: Record<string, string> = {
   jpeg: "image/jpeg",
   jpg: "image/jpeg",
   png: "image/png",
@@ -54,10 +19,15 @@ const ATTACHMENT_MIME_BY_EXT: Record<string, string> = {
   pdf: "application/pdf",
 };
 
-export const getMimeTypeFromExtension = (name: string): string | null => {
-  const ext = name.split(".").pop()?.toLowerCase() ?? "";
-  return ATTACHMENT_MIME_BY_EXT[ext] ?? null;
-};
+const extOf = (name: string): string =>
+  name.split(".").pop()?.toLowerCase() ?? "";
+
+export function getMimeTypeFromPath(path: string): string {
+  return MIME_BY_EXT[extOf(path)] || "image/png";
+}
+
+export const getMimeTypeFromExtension = (name: string): string | null =>
+  MIME_BY_EXT[extOf(name)] ?? null;
 
 /**
  * Resolve the MIME type for an attachment, preferring the browser-provided
@@ -78,7 +48,7 @@ export const isSupportedAttachment = (file: File): boolean => {
 export const ATTACHMENT_DIALOG_FILTERS = [
   {
     name: `Images & PDFs (max ${Math.round(MAX_ATTACHMENT_SIZE / (1024 * 1024))} MB)`,
-    extensions: [...Object.keys(ATTACHMENT_MIME_BY_EXT)],
+    extensions: [...Object.keys(MIME_BY_EXT)],
   },
 ];
 
@@ -92,19 +62,20 @@ export const isImageMedia = (mediaType: string): boolean =>
 export const isPdfMedia = (mediaType: string): boolean =>
   mediaType === "application/pdf";
 
-const READABLE_MEDIA_TYPES: Record<string, string> = {
-  jpeg: "image/jpeg",
-  jpg: "image/jpeg",
-  png: "image/png",
-  gif: "image/gif",
-  webp: "image/webp",
-  svg: "image/svg+xml",
-  pdf: "application/pdf",
-};
+/** Extensions the file tools read back into the model as media. */
+const READABLE_EXTS = new Set([
+  "jpeg",
+  "jpg",
+  "png",
+  "gif",
+  "webp",
+  "svg",
+  "pdf",
+]);
 
 export const getReadableMediaType = (path: string): string | null => {
-  const ext = path.split(".").pop()?.toLowerCase() ?? "";
-  return READABLE_MEDIA_TYPES[ext] ?? null;
+  const ext = extOf(path);
+  return READABLE_EXTS.has(ext) ? (MIME_BY_EXT[ext] ?? null) : null;
 };
 
 export async function rgbaToPng(
@@ -174,68 +145,5 @@ export const base64DataUrlToBytes = (dataUrl: string): Uint8Array => {
   return bytes;
 };
 
-export const fileToAttachment = async (
-  file: File,
-): Promise<MessageAttachment> => {
-  const buffer = await file.arrayBuffer();
-  const base64 = arrayBufferToBase64(buffer);
-  return {
-    base64,
-    mediaType: file.type || "image/png",
-    name: file.name,
-    size: file.size,
-  };
-};
-
 export const previewUrl = (attachment: MessageAttachment): string =>
   `data:${attachment.mediaType};base64,${attachment.base64}`;
-
-export const fileToBase64 = (file: File): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = (error) => reject(error);
-    reader.readAsDataURL(file);
-  });
-};
-
-export const processImageFile = async (file: File): Promise<string | null> => {
-  if (!isValidImageFile(file)) {
-    throw new Error(
-      "Invalid image type. Please upload a JPEG, PNG, GIF, WebP, or SVG image.",
-    );
-  }
-
-  if (!isValidImageSize(file)) {
-    const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
-    throw new Error(
-      `Image size (${sizeInMB}MB) exceeds maximum allowed size of 5MB.`,
-    );
-  }
-
-  try {
-    const base64 = await fileToBase64(file);
-    return base64;
-  } catch {
-    throw new Error("Failed to process image. Please try again.");
-  }
-};
-
-export const extractImageFromClipboard = async (
-  clipboardData: DataTransfer | null,
-): Promise<string | null> => {
-  if (!clipboardData) return null;
-
-  const items = Array.from(clipboardData.items);
-
-  for (const item of items) {
-    if (item.type.startsWith("image/")) {
-      const file = item.getAsFile();
-      if (file) {
-        return await processImageFile(file);
-      }
-    }
-  }
-
-  return null;
-};
