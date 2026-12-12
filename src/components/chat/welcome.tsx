@@ -1,15 +1,10 @@
 import React, { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
-import { useChatInput } from "@/contexts/chat-context";
-import type { ComposerHandle } from "./composer/editor";
-
-interface Props {
-  composerRef: React.RefObject<ComposerHandle | null>;
-}
+import { ShortcutHint } from "@/components/ui/kbd";
+import { shortcutTokens } from "@/lib/shortcuts";
 
 const greetingFor = (now: Date): string => {
   const hour = now.getHours();
@@ -64,42 +59,6 @@ const SectionLabel: React.FC<{ children: React.ReactNode }> = ({
   </div>
 );
 
-interface StarterProps {
-  label: string;
-  prompt: string;
-  onSelect: (prompt: string) => void;
-}
-
-const Starter: React.FC<StarterProps> = ({ label, prompt, onSelect }) => {
-  const rowClassName = cn(
-    "group flex w-full cursor-pointer items-center gap-3 py-3 text-left outline-none",
-    "border-b border-border/30 last:border-b-0",
-  );
-
-  const labelClassName = cn(
-    "flex-1 text-sm text-foreground/70 transition-colors duration-200",
-    "group-hover:text-foreground group-focus-visible:text-foreground",
-  );
-
-  const arrowClassName = cn(
-    "size-3.5 shrink-0 -translate-x-1 text-muted-foreground/60 opacity-0",
-    "transition-all duration-200 ease-out",
-    "group-hover:translate-x-0 group-hover:opacity-100",
-    "group-focus-visible:translate-x-0 group-focus-visible:opacity-100",
-  );
-
-  return (
-    <button
-      type="button"
-      onClick={() => onSelect(prompt)}
-      className={rowClassName}
-    >
-      <span className={labelClassName}>{label}</span>
-      <ArrowRight strokeWidth={1.75} className={arrowClassName} />
-    </button>
-  );
-};
-
 const RecentRow: React.FC<{
   title: string;
   updatedAt: number;
@@ -129,31 +88,19 @@ const RecentRow: React.FC<{
   );
 };
 
-// One list for one surface: a starter is a prompt, not a mode.
-const Starters: React.FC<{ onSelect: (prompt: string) => void }> = ({
-  onSelect,
-}) => (
-  <>
-    <Starter
-      label="Plan out my week…"
-      prompt="Plan out my week: "
-      onSelect={onSelect}
-    />
-    <Starter
-      label="Summarize my notes about…"
-      prompt="Summarize my notes about "
-      onSelect={onSelect}
-    />
-    <Starter
-      label="Draft an email about…"
-      prompt="Draft an email about "
-      onSelect={onSelect}
-    />
-  </>
+const ShortcutRow: React.FC<{
+  label: string;
+  tokens: readonly string[];
+}> = ({ label, tokens }) => (
+  <div className="flex w-full items-center gap-4 py-2 text-left">
+    <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground/70">
+      {label}
+    </span>
+    <ShortcutHint tokens={tokens} className="shrink-0 opacity-70" />
+  </div>
 );
 
-const WelcomeMessage: React.FC<Props> = ({ composerRef }) => {
-  const { setPrompt } = useChatInput();
+const WelcomeMessage: React.FC = () => {
   const navigate = useNavigate();
 
   const userProfile = useSettingsStore((state) => state.userProfile);
@@ -166,20 +113,13 @@ const WelcomeMessage: React.FC<Props> = ({ composerRef }) => {
     return sessions
       .filter(
         (session) =>
-          !session.archived &&
-          session.id !== activeId &&
-          !session.readOnly,
+          !session.archived && session.id !== activeId && !session.readOnly,
       )
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .slice(0, 3);
   }, [sessions, activeId]);
 
   const firstName = userProfile.name?.trim().split(" ")[0] || "there";
-
-  const handleStarter = (prompt: string) => {
-    setPrompt(prompt);
-    composerRef.current?.focus();
-  };
 
   const containerClassName = cn(
     "mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-6 select-none",
@@ -194,21 +134,16 @@ const WelcomeMessage: React.FC<Props> = ({ composerRef }) => {
     <div className={containerClassName}>
       <Reveal delay={0} className="relative isolate">
         <div aria-hidden className={glowClassName} />
-        <h1 className="font-serif text-[36px] leading-[1.12] tracking-[-0.01em] text-foreground">
+        <h1 className="font-serif text-4xl leading-[1.12] tracking-[-0.01em] text-foreground">
           {greeting}, {firstName}.
         </h1>
-        <p className="mt-2 text-[15px] text-muted-foreground/60">
+        <p className="mt-2 text-sm text-muted-foreground/60">
           What should we get done?
         </p>
       </Reveal>
 
-      <Reveal delay={80} className="mt-10 flex flex-col">
-        <SectionLabel>Start</SectionLabel>
-        <Starters onSelect={handleStarter} />
-      </Reveal>
-
       {recents.length > 0 && (
-        <Reveal delay={160} className="mt-10 flex flex-col">
+        <Reveal delay={220} className="mt-10 flex flex-col">
           <SectionLabel>Recent</SectionLabel>
           {recents.map((session) => (
             <RecentRow
@@ -221,6 +156,26 @@ const WelcomeMessage: React.FC<Props> = ({ composerRef }) => {
         </Reveal>
       )}
 
+      <Reveal delay={140} className="mt-10 flex flex-col">
+        <SectionLabel>Shortcuts</SectionLabel>
+        <ShortcutRow
+          label="Command palette"
+          tokens={shortcutTokens("commandPalette")}
+        />
+        <ShortcutRow
+          label="Focus composer"
+          tokens={shortcutTokens("focusComposer")}
+        />
+        <ShortcutRow
+          label="Toggle sidebar"
+          tokens={shortcutTokens("sidebar")}
+        />
+        <ShortcutRow
+          label="New session"
+          tokens={shortcutTokens("newSession")}
+        />
+        <ShortcutRow label="Toggle rail" tokens={shortcutTokens("rail")} />
+      </Reveal>
     </div>
   );
 };

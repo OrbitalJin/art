@@ -82,7 +82,7 @@ export const Chat = () => {
           scrollPreviousItemPeek={64}
         >
           <ThreadHeader />
-          <MessageList messages={messages} composerRef={composerRef} />
+          <MessageList messages={messages} />
           <Composer composerRef={composerRef} />
         </MessageScrollerProvider>
       </div>

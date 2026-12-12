@@ -17,11 +17,9 @@ import { useSession } from "@/lib/store/session/data-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { useChatInput } from "@/contexts/chat-context";
 import { useChatStream } from "@/hooks/use-chat-stream";
-import type { ComposerHandle } from "../composer/editor";
 
 interface Props {
   messages: readonly Message[];
-  composerRef: React.RefObject<ComposerHandle | null>;
 }
 
 /** A message or a scope change, in timeline order. */
@@ -87,7 +85,7 @@ const SessionScrollSync: React.FC = () => {
   return null;
 };
 
-export const MessageList: React.FC<Props> = ({ messages, composerRef }) => {
+export const MessageList: React.FC<Props> = ({ messages }) => {
   const { prompt } = useChatInput();
   const { isSending } = useChatStream();
   const activeId = useSessionIndex((state) => state.activeId);
@@ -101,7 +99,7 @@ export const MessageList: React.FC<Props> = ({ messages, composerRef }) => {
   if (messages.length === 0 && prompt.length === 0) {
     return (
       <div className="relative flex flex-1 flex-col overflow-hidden px-4 select-none">
-        <WelcomeMessage composerRef={composerRef} />
+        <WelcomeMessage />
       </div>
     );
   }
