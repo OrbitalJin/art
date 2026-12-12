@@ -57,6 +57,28 @@ const SegmentedItem: React.FC<{
   );
 };
 
+const THEME_OPTIONS = [
+  { value: "midnight bloom", label: "Midnight Bloom" },
+  { value: "pastel dreams", label: "Pastel Dreams" },
+  { value: "amethyst haze", label: "Amethyst Haze" },
+  { value: "violet bloom", label: "Violet Bloom" },
+  { value: "cosmic night", label: "Cosmic Night" },
+  { value: "sunny sprout", label: "Sunny Sprout" },
+  { value: "quantum rose", label: "Quantum Rose" },
+  { value: "flutter shy", label: "Flutter Shy" },
+  { value: "claude plus", label: "Claude Plus" },
+  { value: "dark matter", label: "Dark Matter" },
+  { value: "mocha mousse", label: "Mocha Mousse" },
+  { value: "terminal", label: "Terminal" },
+  { value: "notebook", label: "Notebook" },
+  { value: "vercel", label: "Vercel" },
+  { value: "claude", label: "Claude" },
+  { value: "pony", label: "Pony" },
+  { value: "aero", label: "Aero" },
+  { value: "zen", label: "Zen" },
+  { value: "t3 chat", label: "T3" },
+];
+
 export const AppearanceSettingTab = () => {
   const { mode, setMode, color, setColor } = useTheme();
   const fontSize = useSettingsStore((state) => state.fontSize);
@@ -99,6 +121,7 @@ export const AppearanceSettingTab = () => {
           >
             <Select
               value={color}
+              items={THEME_OPTIONS}
               onValueChange={(value) => {
                 if (value) setColor(value)
               }}
@@ -110,25 +133,11 @@ export const AppearanceSettingTab = () => {
                 <SelectValue placeholder="Select a theme" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="midnight bloom">Midnight Bloom</SelectItem>
-                <SelectItem value="pastel dreams">Pastel Dreams</SelectItem>
-                <SelectItem value="amethyst haze">Amethyst Haze</SelectItem>
-                <SelectItem value="violet bloom">Violet Bloom</SelectItem>
-                <SelectItem value="cosmic night">Cosmic Night</SelectItem>
-                <SelectItem value="sunny sprout">Sunny Sprout</SelectItem>
-                <SelectItem value="quantum rose">Quantum Rose</SelectItem>
-                <SelectItem value="flutter shy">Flutter Shy</SelectItem>
-                <SelectItem value="claude plus">Claude Plus</SelectItem>
-                <SelectItem value="dark matter">Dark Matter</SelectItem>
-                <SelectItem value="mocha mousse">Mocha Mousse</SelectItem>
-                <SelectItem value="terminal">Terminal</SelectItem>
-                <SelectItem value="notebook">Notebook</SelectItem>
-                <SelectItem value="vercel">Vercel</SelectItem>
-                <SelectItem value="claude">Claude</SelectItem>
-                <SelectItem value="pony">Pony</SelectItem>
-                <SelectItem value="aero">Aero</SelectItem>
-                <SelectItem value="zen">Zen</SelectItem>
-                <SelectItem value="t3 chat">T3</SelectItem>
+                {THEME_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </SettingRow>
