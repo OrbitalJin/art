@@ -1,8 +1,8 @@
 import React from "react";
 import { format, isSameDay, isSameMonth, isToday as isTodayDate } from "date-fns";
-import { PanelRightClose, PanelRightOpen, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { SidebarRail } from "@/components/ui/sidebar";
 import { useCalendar } from "@/hooks/use-calendar";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
@@ -81,7 +81,8 @@ const MonthCell: React.FC<{
 
 /**
  * Month on the left, the selected day beside it. The month's own controls live
- * in the sidebar, so the grid owns the full height of the page.
+ * in the sidebar, so the grid owns the full height of the page. The day panel's
+ * border is its handle: pressing it slides the panel in or out.
  */
 export const CalendarView: React.FC<Props> = ({
   tasks,
@@ -112,7 +113,12 @@ export const CalendarView: React.FC<Props> = ({
       : undefined;
 
   return (
-    <div className="relative flex min-h-0 flex-1 gap-2">
+    <div
+      className={cn(
+        "relative flex min-h-0 flex-1 transition-[gap] duration-200 ease-linear",
+        railOpen ? "gap-2" : "gap-0",
+      )}
+    >
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border/50">
         <div className="grid shrink-0 grid-cols-7 border-b border-border/40">
           {WEEKDAYS.map((label) => (
@@ -139,8 +145,34 @@ export const CalendarView: React.FC<Props> = ({
         </div>
       </div>
 
-      {railOpen ? (
-        <aside className="hidden min-h-0 w-[300px] shrink-0 flex-col rounded-2xl border border-border/50 p-3 lg:flex">
+      {/* The day panel keeps a column of its own, so the month never moves
+          under it, and its border is the handle: pressing that border is the
+          only way in or out, open or closed. */}
+      <div
+        className={cn(
+          "relative hidden shrink-0 transition-[width] duration-200 ease-linear lg:block",
+          railOpen ? "w-[300px]" : "w-0",
+        )}
+      >
+        <SidebarRail
+          side="right"
+          state={railOpen ? "expanded" : "collapsed"}
+          aria-label={railOpen ? "Hide day panel" : "Show day panel"}
+          aria-expanded={railOpen}
+          title={railOpen ? "Hide day panel" : "Show day panel"}
+          onClick={() => setRailOpen(!railOpen)}
+        />
+
+        <aside
+          inert={!railOpen}
+          className={cn(
+            "absolute inset-y-0 left-0 flex w-[300px] flex-col rounded-2xl border border-border/50 p-3",
+            "transition-[transform,opacity] duration-200 ease-out",
+            railOpen
+              ? "translate-x-0 opacity-100"
+              : "pointer-events-none translate-x-[calc(100%+0.5rem)] opacity-0",
+          )}
+        >
           <div className="flex h-7 shrink-0 items-baseline gap-2 pb-1">
             <span className="text-[12px] font-medium text-foreground/85">
               {format(selected, "EEEE")}
@@ -151,17 +183,6 @@ export const CalendarView: React.FC<Props> = ({
             <span className="font-mono text-[9px] text-muted-foreground/45">
               {selectedTasks.length}
             </span>
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              aria-label="Hide day panel"
-              title="Hide day panel"
-              onClick={() => setRailOpen(false)}
-              className="ml-1 size-6 shrink-0 self-center text-muted-foreground/45 hover:text-foreground"
-            >
-              <PanelRightClose className="size-3.5" strokeWidth={1.75} />
-            </Button>
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto scroll-fade-y pb-1">
@@ -192,24 +213,7 @@ export const CalendarView: React.FC<Props> = ({
             Add to {format(selected, "EEEE")}
           </button>
         </aside>
-      ) : (
-        <Button
-          type="button"
-          size="icon"
-          variant="outline"
-          aria-label="Show day panel"
-          title="Show day panel"
-          onClick={() => setRailOpen(true)}
-          className={cn(
-            "absolute right-3 top-1/2 z-30 hidden -translate-y-1/2 lg:flex",
-            "border-border/70 shadow-sm backdrop-blur-xl",
-            "bg-[color-mix(in_oklab,var(--card)_74%,var(--background))]",
-            "hover:bg-[color-mix(in_oklab,var(--card)_88%,var(--background))]",
-          )}
-        >
-          <PanelRightOpen className="size-4" strokeWidth={1.75} />
-        </Button>
-      )}
+      </div>
     </div>
   );
 };
