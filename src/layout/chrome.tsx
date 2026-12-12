@@ -20,7 +20,7 @@ import {
 } from "@/components/layout/navigation";
 import { WindowControls } from "@/components/layout/window-controls";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
-import { PanelRow } from "./panel-row";
+import { PanelRow } from "@/components/ui/panel-row";
 import { sectionShortcut } from "@/lib/shortcuts";
 
 const iconButtonClassName = cn(
@@ -289,7 +289,7 @@ export const Chrome = () => {
 
   return (
     <>
-      <div className="pointer-events-none absolute inset-x-0 top-0.5 z-50 flex justify-end p-3">
+      <div className="pointer-events-none absolute inset-x-0 z-50 flex justify-end p-2">
         <Cluster items={items} isSelected={isSelected} />
       </div>
       <SettingsDialog />
