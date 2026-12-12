@@ -45,14 +45,13 @@ const useElapsed = (live: boolean): number | null => {
 
 const nodeClassName = (
   consequence: ToolConsequence,
-  state: "executing" | "result" | "error",
+  state: "executing" | "result",
   pending: boolean,
   danger: boolean,
 ): string => {
   if (pending) {
     return "border-amber-500 bg-background ring-4 ring-amber-500/10";
   }
-  if (state === "error") return "border-red-500 bg-red-500";
   if (state === "executing") {
     return "border-emerald-500 bg-emerald-500 ring-4 ring-emerald-500/10 animate-pulse motion-reduce:animate-none";
   }
@@ -79,9 +78,11 @@ const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
     "ml-auto shrink-0 font-mono text-[10px]",
     pending
       ? "text-amber-600 dark:text-amber-400"
-      : line.outcome?.startsWith("+")
-        ? "text-emerald-600 dark:text-emerald-400"
-        : "text-muted-foreground/50",
+      : block.state === "error"
+        ? "text-red-600/90 dark:text-red-400/90"
+        : line.outcome?.startsWith("+")
+          ? "text-emerald-600 dark:text-emerald-400"
+          : "text-muted-foreground/50",
   );
 
   const rowClassName = cn(
@@ -100,14 +101,16 @@ const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
         onClick={() => setOpen((value) => !value)}
         className={rowClassName}
       >
-        <span
-          aria-hidden
-          data-slot="ledger-node"
-          className={cn(
-            "absolute -left-[17px] top-1/2 size-2 -translate-y-1/2 rounded-full border",
-            nodeClassName(consequence, block.state, pending, Boolean(entry.danger)),
-          )}
-        />
+        {block.state !== "error" && (
+          <span
+            aria-hidden
+            data-slot="ledger-node"
+            className={cn(
+              "absolute -left-[18px] top-1/2 size-2 -translate-y-1/2 rounded-full border",
+              nodeClassName(consequence, block.state, pending, Boolean(entry.danger)),
+            )}
+          />
+        )}
         <span className="w-[52px] shrink-0 pl-1 text-[12px] font-medium text-foreground/70">
           <span className={cn(pending && "text-amber-600 dark:text-amber-400")}>
             {line.verb}
@@ -206,15 +209,18 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
       ? `Worked for ${formatElapsed(elapsed)}`
       : `${steps} ${steps === 1 ? "step" : "steps"}`;
 
-  const meta: string[] = [];
-  if (live) meta.push(`step ${step} of ${steps}`);
+  const meta: { text: string; tone?: "error" }[] = [];
+  if (live) meta.push({ text: `step ${step} of ${steps}` });
   else if (elapsed !== null)
-    meta.push(`${steps} ${steps === 1 ? "step" : "steps"}`);
-  if (changed > 0) meta.push(`${changed} ${changed === 1 ? "file" : "files"} changed`);
-  if (errors > 0) meta.push(`${errors} failed`);
+    meta.push({ text: `${steps} ${steps === 1 ? "step" : "steps"}` });
+  if (changed > 0)
+    meta.push({
+      text: `${changed} ${changed === 1 ? "file" : "files"} changed`,
+    });
+  if (errors > 0) meta.push({ text: `${errors} failed`, tone: "error" });
 
   const ledClassName = cn(
-    "size-1.5 shrink-0 rounded-full",
+    "size-2 shrink-0 rounded-full",
     pending > 0
       ? "bg-amber-500 ring-[3px] ring-amber-500/15"
       : errors > 0
@@ -245,10 +251,17 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
           {title}
         </span>
         {meta.map((entry) => (
-          <span key={entry} className="flex items-center gap-2">
+          <span key={entry.text} className="flex items-center gap-2">
             <span aria-hidden className="h-2.5 w-px bg-border/60" />
-            <span className="font-mono text-[10.5px] text-muted-foreground/50">
-              {entry}
+            <span
+              className={cn(
+                "font-mono text-[10.5px]",
+                entry.tone === "error"
+                  ? "text-red-600/90 dark:text-red-400/90"
+                  : "text-muted-foreground/50",
+              )}
+            >
+              {entry.text}
             </span>
           </span>
         ))}
@@ -260,7 +273,7 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
           <span
             aria-hidden
             data-slot="ledger-spine"
-            className="absolute bottom-2 left-[5px] top-2 w-px bg-border/50"
+            className="absolute bottom-2 left-[3.5px] top-2 w-px bg-border/50"
           />
           {rows.map((resolved) => (
             <LedgerRow key={resolved.block.id} resolved={resolved} />
