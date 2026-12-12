@@ -7,7 +7,7 @@ import {
   writeSessionData,
 } from "./adapter";
 import { useSessionIndex } from "./index-store";
-import type { Message, SessionData } from "./types";
+import type { Message, ScopeEvent, SessionData } from "./types";
 
 interface LegacyAttachment {
   base64?: unknown;
@@ -32,13 +32,14 @@ const pruneLegacyMedia = (
     return { ...message, attachments: undefined };
   });
 
-  return { data: pruned ? { messages } : data, pruned };
+  return { data: pruned ? { ...data, messages } : data, pruned };
 };
 
 export interface SessionDataState {
   cache: Record<string, SessionData | undefined>;
   ensure: (id: string) => Promise<void>;
   addMessage: (id: string, message: Message) => void;
+  addEvent: (id: string, event: ScopeEvent) => void;
   updateMessage: (
     id: string,
     messageId: string,
@@ -67,7 +68,14 @@ export const sessionDataStore = createStore<SessionDataState>()((set, get) => ({
 
   addMessage: (id, message) => {
     const data = get().cache[id] ?? { messages: [] };
-    const next = { messages: [...data.messages, message] };
+    const next = { ...data, messages: [...data.messages, message] };
+    set((state) => ({ cache: { ...state.cache, [id]: next } }));
+    void writeSessionData(id, next);
+  },
+
+  addEvent: (id, event) => {
+    const data = get().cache[id] ?? { messages: [] };
+    const next = { ...data, events: [...(data.events ?? []), event] };
     set((state) => ({ cache: { ...state.cache, [id]: next } }));
     void writeSessionData(id, next);
   },
@@ -76,6 +84,7 @@ export const sessionDataStore = createStore<SessionDataState>()((set, get) => ({
     const data = get().cache[id];
     if (!data) return;
     const next = {
+      ...data,
       messages: data.messages.map((message) =>
         message.id === messageId ? { ...message, ...patch } : message,
       ),
@@ -89,14 +98,21 @@ export const sessionDataStore = createStore<SessionDataState>()((set, get) => ({
     if (!data) return false;
     const index = data.messages.findIndex((m) => m.id === messageId);
     if (index < 0) return false;
-    const next = { messages: data.messages.slice(0, index) };
+    const messages = data.messages.slice(0, index);
+    const cutoff = messages[messages.length - 1]?.createdAt ?? 0;
+    const next = {
+      ...data,
+      messages,
+      events: data.events?.filter((event) => event.at <= cutoff),
+    };
     set((state) => ({ cache: { ...state.cache, [id]: next } }));
     void writeSessionData(id, next);
     return true;
   },
 
   setMessages: (id, messages) => {
-    const next = { messages };
+    const data = get().cache[id] ?? { messages: [] };
+    const next = { ...data, messages };
     set((state) => ({ cache: { ...state.cache, [id]: next } }));
     void writeSessionData(id, next);
   },

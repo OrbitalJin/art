@@ -69,6 +69,8 @@ const Detail: FC<RendererProps<ListTreeInput, ListTreeOutput>> = ({
 export const renderer = defineRenderer<ListTreeInput, ListTreeOutput>({
   icon: FolderTree,
   title: "Listed tree",
+  consequence: "read",
+  verb: "List",
   executingTitle: "Listing tree",
   inputSchema: fileToolSchemas.list_tree.input,
   outputSchema: fileToolSchemas.list_tree.output,

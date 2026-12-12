@@ -177,7 +177,7 @@ const SendButton: React.FC<SendButtonProps> = ({
   onClick,
 }) => {
   const buttonClassName = cn(
-    "size-8 transition-opacity duration-200",
+    "size-7 rounded-full shadow-sm transition-opacity duration-200",
     disabled && "opacity-40",
   );
 
@@ -268,6 +268,12 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const toolCount = session ? enabledToolCount(session) : 0;
   const lastTool = toolCalls[toolCalls.length - 1];
   const showLive = Boolean(session) && (isSending || waiting);
+  const finishedTools = toolCalls.filter(
+    (call) => call.state === "result" || call.state === "error",
+  ).length;
+  const stepLabel = toolCalls.length
+    ? `step ${Math.min(finishedTools + 1, toolCalls.length)} of ${toolCalls.length}`
+    : null;
 
   const sendBlockReason = !hasKey
     ? "Add your API key to send"
@@ -418,6 +424,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
               </span>
               {!waiting && lastTool && (
                 <span className="truncate font-mono text-[10px] text-muted-foreground/60">
+                  {stepLabel ? `${stepLabel} · ` : ""}
                   {formatToolName(lastTool.toolName)}
                 </span>
               )}
@@ -458,9 +465,9 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
           </div>
 
           <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-1">
-            <div className="flex min-w-0 items-center gap-1">
+            <div className="flex min-w-0 items-center gap-0.5">
               <Attach />
-              <span aria-hidden className="mx-0.5 h-3 w-px shrink-0 bg-border/50" />
+              <span aria-hidden className="mx-1 h-3 w-px shrink-0 bg-border/60" />
               <ReadoutButton
                 label="Session model"
                 onClick={() => openRail("model")}
@@ -469,7 +476,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
                   {model?.displayName ?? "Model"}
                 </span>
               </ReadoutButton>
-              <span aria-hidden className="h-3 w-px shrink-0 bg-border/50" />
+              <span aria-hidden className="mx-1 h-3 w-px shrink-0 bg-border/60" />
               <ReadoutButton
                 label="Tools in scope"
                 onClick={() => openRail("tools")}
@@ -478,7 +485,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
                 <span className="tabular-nums">{toolCount} tools</span>
               </ReadoutButton>
               {hasText && <StashSaveButton />}
-              <JumpSelect />
+              <JumpSelect trigger={false} />
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">

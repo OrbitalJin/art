@@ -79,6 +79,8 @@ const Detail: FC<RendererProps<FetchUrlInput, FetchUrlOutput>> = ({
 export const renderer = defineRenderer<FetchUrlInput, FetchUrlOutput>({
   icon: Globe,
   title: "Fetched page",
+  consequence: "read",
+  verb: "Fetch",
   executingTitle: "Fetching page",
   inputSchema: fetchUrlInput,
   outputSchema: fetchUrlOutputSchema,

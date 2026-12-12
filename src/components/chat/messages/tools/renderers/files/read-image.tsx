@@ -103,6 +103,8 @@ const Detail: FC<RendererProps<ReadMediaInput, MediaOutput>> = ({
 export const renderer = defineRenderer<ReadMediaInput, MediaOutput>({
   icon: ImageIcon,
   title: "Read image",
+  consequence: "read",
+  verb: "View",
   executingTitle: "Reading image",
   surface: "card",
   inputSchema: fileToolSchemas.read_image.input,

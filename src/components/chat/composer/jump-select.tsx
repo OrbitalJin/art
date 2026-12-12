@@ -230,7 +230,7 @@ const ResultsFooter = ({ count }: { count: number }) => {
   );
 };
 
-export const JumpSelect = () => {
+export const JumpSelect = ({ trigger = true }: { trigger?: boolean }) => {
   const activeId = useSessionIndex((state) => state.activeId);
   const sessionData = useSession(activeId);
   const { scrollToMessage } = useMessageScroller();
@@ -266,22 +266,24 @@ export const JumpSelect = () => {
 
   return (
     <>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon"
-              className={triggerClassName}
-              onClick={() => setOpen(true)}
-            />
-          }
-        >
-          <Scroll className="h-4 w-4" />
-          <span className="sr-only">Jump to message</span>
-        </TooltipTrigger>
-        <TooltipContent>Jump to message (Ctrl+F)</TooltipContent>
-      </Tooltip>
+      {trigger ? (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                className={triggerClassName}
+                onClick={() => setOpen(true)}
+              />
+            }
+          >
+            <Scroll className="h-4 w-4" />
+            <span className="sr-only">Jump to message</span>
+          </TooltipTrigger>
+          <TooltipContent>Jump to message (Ctrl+F)</TooltipContent>
+        </Tooltip>
+      ) : null}
 
       <CommandDialog
         key={activeId}

@@ -174,6 +174,8 @@ const Detail: FC<RendererProps<AskUserInput, AskUserOutput>> = ({
 export const renderer = defineRenderer<AskUserInput, AskUserOutput>({
   icon: MessageCircleQuestion,
   title: "Asked a question",
+  consequence: "ask",
+  verb: "Ask",
   executingTitle: "Asking a question",
   inputSchema: askUserSchema.input,
   outputSchema: askUserSchema.output,

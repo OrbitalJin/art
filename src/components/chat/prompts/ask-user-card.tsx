@@ -1,0 +1,398 @@
+import { useState } from "react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  Circle,
+  CircleCheck,
+  CornerDownLeft,
+  X,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+import {
+  useQuestionStore,
+  type AskUserAnswer,
+  type AskUserQuestion,
+  type QuestionStatus,
+} from "@/lib/store/use-question-store";
+
+interface Props {
+  toolCallId: string;
+  questions: AskUserQuestion[];
+  status: QuestionStatus;
+  requestedAt?: number;
+  variant?: "inline" | "rail";
+}
+
+const headerOf = (question: AskUserQuestion): string => {
+  const parts = [question.header];
+  if (question.multiple) parts.push("Select all that apply");
+  return parts.filter(Boolean).join(" · ");
+};
+
+const OptionRow: React.FC<{
+  label: string;
+  description?: string;
+  selected: boolean;
+  disabled: boolean;
+  onSelect: () => void;
+}> = ({ label, description, selected, disabled, onSelect }) => (
+  <button
+    type="button"
+    role="option"
+    aria-selected={selected}
+    disabled={disabled}
+    onClick={onSelect}
+    className={cn(
+      "flex min-h-10 w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left",
+      "outline-none transition-colors",
+      "hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring/50",
+      "disabled:pointer-events-none",
+      selected && "bg-accent/25",
+    )}
+  >
+    {selected ? (
+      <CircleCheck className="size-3.5 shrink-0 text-primary" />
+    ) : (
+      <Circle className="size-3.5 shrink-0 text-muted-foreground/40" />
+    )}
+    <span className="flex min-w-0 flex-col gap-0.5">
+      <span
+        className={cn(
+          "text-[12px] text-foreground/80",
+          selected && "font-medium text-foreground",
+        )}
+      >
+        {label}
+      </span>
+      {description ? (
+        <span className="text-[10.5px] leading-snug text-muted-foreground/55">
+          {description}
+        </span>
+      ) : null}
+    </span>
+  </button>
+);
+
+const QuestionBody: React.FC<{
+  question: AskUserQuestion;
+  selected: string[];
+  custom: string;
+  disabled: boolean;
+  showActions: boolean;
+  canSubmit: boolean;
+  onSubmit: () => void;
+  onSkip: () => void;
+  onNext: () => void;
+  onToggle: (label: string) => void;
+  onCustomChange: (value: string) => void;
+}> = ({
+  question,
+  selected,
+  custom,
+  disabled,
+  showActions,
+  canSubmit,
+  onSubmit,
+  onSkip,
+  onNext,
+  onToggle,
+  onCustomChange,
+}) => {
+  const [typing, setTyping] = useState(Boolean(custom));
+  const multiple = Boolean(question.multiple);
+  const options = question.options ?? [];
+  const hasCustom = custom.trim().length > 0;
+
+  return (
+    <div className="flex flex-col gap-1.5 pb-2.5">
+      <div className="px-2.5">
+        <p className="text-[12.5px] font-medium leading-snug text-foreground/90">
+          {question.question}
+        </p>
+        {headerOf(question) ? (
+          <p className="mt-0.5 text-[10.5px] text-muted-foreground/50">
+            {headerOf(question)}
+          </p>
+        ) : null}
+      </div>
+
+      {options.length > 0 ? (
+        <div
+          role="listbox"
+          aria-multiselectable={multiple}
+          aria-label={question.question}
+          className="flex flex-col px-1"
+        >
+          {options.map((option) => (
+            <OptionRow
+              key={option.label}
+              label={option.label}
+              description={option.description}
+              selected={selected.includes(option.label)}
+              disabled={disabled}
+              onSelect={() => onToggle(option.label)}
+            />
+          ))}
+        </div>
+      ) : null}
+
+      {typing ? (
+        <div className="flex items-center gap-1.5 px-2.5">
+          <Input
+            autoFocus
+            value={custom}
+            disabled={disabled}
+            onChange={(event) => onCustomChange(event.target.value)}
+            placeholder={
+              options.length > 0 ? "Type your own answer…" : "Your answer…"
+            }
+            aria-label={`Custom answer: ${question.question}`}
+            className="h-8 rounded-md border-border/50 bg-transparent px-2.5 text-[12px]"
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey && canSubmit) {
+                event.preventDefault();
+                if (showActions) onSubmit();
+                else onNext();
+              }
+            }}
+          />
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label="Clear custom answer"
+            onClick={() => onCustomChange("")}
+            className="size-7 shrink-0 text-muted-foreground/50 hover:text-foreground"
+          >
+            <X />
+          </Button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => setTyping(true)}
+          className={cn(
+            "mx-1 flex min-h-9 items-center gap-2.5 rounded-md px-2 text-left",
+            "text-[12px] text-muted-foreground/60 outline-none transition-colors",
+            "hover:bg-accent/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+            "disabled:pointer-events-none",
+          )}
+        >
+          <CornerDownLeft className="size-3.5 shrink-0 text-muted-foreground/40" />
+          {hasCustom ? custom : "Type your own…"}
+        </button>
+      )}
+
+      {showActions ? (
+        <div className="flex items-center gap-1.5 px-2.5 pt-1">
+          {disabled ? null : (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={onSkip}
+              className="h-6 rounded-md px-2 text-[11.5px] text-muted-foreground hover:text-foreground"
+            >
+              Skip
+            </Button>
+          )}
+          <div className="ml-auto flex shrink-0 items-center gap-1.5">
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={!canSubmit}
+              onClick={onSubmit}
+              className="h-6 rounded-md px-2.5 text-[11.5px]"
+            >
+              Submit
+            </Button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+export const AskUserCard: React.FC<Props> = ({
+  toolCallId,
+  questions,
+  status,
+  requestedAt,
+  variant = "inline",
+}) => {
+  const answer = useQuestionStore((state) => state.answer);
+  const skip = useQuestionStore((state) => state.skip);
+
+  const [prevToolCallId, setPrevToolCallId] = useState(toolCallId);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selected, setSelected] = useState<Record<number, string[]>>({});
+  const [custom, setCustom] = useState<Record<number, string>>({});
+  const [expanded, setExpanded] = useState(status === "pending");
+
+  if (prevToolCallId !== toolCallId) {
+    setPrevToolCallId(toolCallId);
+    setCurrentIndex(0);
+    setSelected({});
+    setCustom({});
+    setExpanded(status === "pending");
+  }
+
+  const isPending = status === "pending";
+  const total = questions.length;
+  const activeIndex = Math.min(currentIndex, Math.max(total - 1, 0));
+  const activeQuestion = questions[activeIndex];
+  const isLast = activeIndex === total - 1;
+
+  const toggle = (index: number, label: string, multiple: boolean) => {
+    if (!isPending) return;
+    setSelected((prev) => {
+      const current = prev[index] ?? [];
+      if (multiple) {
+        return {
+          ...prev,
+          [index]: current.includes(label)
+            ? current.filter((entry) => entry !== label)
+            : [...current, label],
+        };
+      }
+      return { ...prev, [index]: [label] };
+    });
+  };
+
+  const handleSubmit = () => {
+    const answers: AskUserAnswer[] = questions.map((question, index) => ({
+      question: question.question,
+      selected: selected[index] ?? [],
+      custom: custom[index]?.trim() || undefined,
+    }));
+    answer(toolCallId, answers);
+  };
+
+  const canAdvance =
+    (selected[activeIndex]?.length ?? 0) > 0 ||
+    Boolean(custom[activeIndex]?.trim());
+
+  if (!activeQuestion) return null;
+
+  const time = requestedAt
+    ? new Date(requestedAt).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : null;
+
+  const headerClassName = cn(
+    "flex w-full items-center gap-2 px-2.5 text-left",
+    expanded ? "pt-2" : "h-8",
+  );
+
+  const kicker = isPending ? "Needs your answer" : "Asked you";
+
+  return (
+    <div
+      role="group"
+      aria-label="Question from the assistant"
+      className={cn(
+        "overflow-hidden rounded-md border border-border/60 bg-muted/15",
+        isPending && "border-primary/25",
+        variant === "inline" && "my-1.5",
+      )}
+    >
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => setExpanded((value) => !value)}
+          aria-expanded={expanded}
+          className={headerClassName}
+        >
+          <span
+            aria-hidden
+            className={cn(
+              "size-1.5 shrink-0 rounded-full",
+              isPending
+                ? "animate-pulse bg-primary ring-[3px] ring-primary/15 motion-reduce:animate-none"
+                : "bg-muted-foreground/40",
+            )}
+          />
+          <span
+            className={cn(
+              "text-[12px] font-semibold",
+              isPending ? "text-primary" : "text-foreground/70",
+            )}
+          >
+            {kicker}
+          </span>
+          {total > 1 ? (
+            <span className="font-mono text-[10px] text-muted-foreground/50">
+              {activeIndex + 1} / {total}
+            </span>
+          ) : null}
+          {time ? (
+            <span className="ml-auto shrink-0 font-mono text-[9.5px] text-muted-foreground/50">
+              {time}
+            </span>
+          ) : null}
+          <ChevronDown
+            strokeWidth={2}
+            className={cn(
+              "size-3.5 shrink-0 text-muted-foreground/40 transition-transform",
+              !expanded && "-rotate-90",
+            )}
+          />
+        </button>
+      </div>
+
+      {expanded ? (
+        <>
+          {currentIndex > 0 ? (
+            <button
+              type="button"
+              onClick={() => setCurrentIndex(Math.max(activeIndex - 1, 0))}
+              className="ml-2 flex items-center gap-1 text-[10.5px] text-muted-foreground/50 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              <ChevronLeft className="size-3" />
+              Previous
+            </button>
+          ) : null}
+
+          <QuestionBody
+            key={activeIndex}
+            question={activeQuestion}
+            selected={selected[activeIndex] ?? []}
+            custom={custom[activeIndex] ?? ""}
+            disabled={!isPending}
+            showActions={isPending && isLast}
+            canSubmit={canAdvance}
+            onSubmit={handleSubmit}
+            onSkip={() => skip(toolCallId)}
+            onNext={() =>
+              setCurrentIndex(Math.min(activeIndex + 1, total - 1))
+            }
+            onToggle={(label) =>
+              toggle(activeIndex, label, Boolean(activeQuestion.multiple))
+            }
+            onCustomChange={(value) =>
+              setCustom((prev) => ({ ...prev, [activeIndex]: value }))
+            }
+          />
+
+          {isPending && !isLast ? (
+            <div className="flex justify-end px-2.5 pb-2.5">
+              <Button
+                size="sm"
+                disabled={!canAdvance}
+                onClick={() =>
+                  setCurrentIndex(Math.min(activeIndex + 1, total - 1))
+                }
+                className="h-6 rounded-md px-2.5 text-[11.5px]"
+              >
+                Next
+              </Button>
+            </div>
+          ) : null}
+        </>
+      ) : null}
+    </div>
+  );
+};

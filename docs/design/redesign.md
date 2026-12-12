@@ -3,7 +3,9 @@
 One surface for asking and acting. A context rail that shows state instead of
 hiding it in menus. A work ledger that makes tool activity auditable.
 
-Brainstorm + plan. No app code changed yet.
+Plan + implementation notes. The merge, the context rail, the work ledger,
+inline approvals, and scope markers are in the app; the journal page rail and
+the remaining settings cleanup are not yet.
 
 ---
 

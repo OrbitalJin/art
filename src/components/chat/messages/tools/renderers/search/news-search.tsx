@@ -29,6 +29,8 @@ const Detail: FC<RendererProps<NewsSearchInput, NewsSearchOutput>> = ({
 export const renderer = defineRenderer<NewsSearchInput, NewsSearchOutput>({
   icon: Newspaper,
   title: "Searched news",
+  consequence: "result",
+  verb: "News",
   executingTitle: "Searching news",
   surface: "card",
   inputSchema: newsSearchInput,

@@ -64,6 +64,8 @@ const Detail: FC<RendererProps<SearchFilesInput, SearchFilesOutput>> = ({
 export const renderer = defineRenderer<SearchFilesInput, SearchFilesOutput>({
   icon: FileSearch,
   title: "Searched files",
+  consequence: "read",
+  verb: "Find",
   executingTitle: "Searching files",
   inputSchema: fileToolSchemas.search_files.input,
   outputSchema: fileToolSchemas.search_files.output,

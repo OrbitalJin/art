@@ -1,105 +1,10 @@
-import { useState } from "react";
-import { Check, ChevronLeft, ChevronRight, Circle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Check, Circle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePlanStore } from "@/lib/store/use-plan-store";
-import { ToolApprovalCard } from "@/components/chat/composer/agent/tool-approval-card";
-import { AskUserCard } from "@/components/chat/composer/agent/ask-user-card";
+import { ApprovalCard } from "@/components/chat/prompts/approval-card";
+import { AskUserCard } from "@/components/chat/prompts/ask-user-card";
 import { RailSection } from "./section";
-import { usePendingPrompts, type Pending } from "./use-pending-prompts";
-
-const PagerButton: React.FC<{
-  label: string;
-  disabled: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}> = ({ label, disabled, onClick, children }) => (
-  <Button
-    size="icon"
-    variant="ghost"
-    aria-label={label}
-    disabled={disabled}
-    onClick={onClick}
-    className="size-5 rounded-full text-muted-foreground hover:text-foreground"
-  >
-    {children}
-  </Button>
-);
-
-const Pager: React.FC<{
-  noun: string;
-  index: number;
-  total: number;
-  onPrev: () => void;
-  onNext: () => void;
-}> = ({ noun, index, total, onPrev, onNext }) => (
-  <div className="flex items-center gap-0.5 rounded-full bg-muted/40 p-0.5">
-    <PagerButton
-      label={`Previous ${noun}`}
-      disabled={index === 0}
-      onClick={onPrev}
-    >
-      <ChevronLeft size={12} aria-hidden />
-    </PagerButton>
-    <span
-      aria-live="polite"
-      className="min-w-8 text-center text-[11px] font-medium tabular-nums text-muted-foreground/70"
-    >
-      {index + 1} / {total}
-    </span>
-    <PagerButton
-      label={`Next ${noun}`}
-      disabled={index === total - 1}
-      onClick={onNext}
-    >
-      <ChevronRight size={12} aria-hidden />
-    </PagerButton>
-  </div>
-);
-
-const PendingQueue: React.FC<{ items: Pending[] }> = ({ items }) => {
-  const [index, setIndex] = useState(0);
-  const active = Math.min(index, items.length - 1);
-  const item = items[active];
-
-  const trailing =
-    items.length > 1 ? (
-      <Pager
-        noun={item.kind}
-        index={active}
-        total={items.length}
-        onPrev={() => setIndex(active - 1)}
-        onNext={() => setIndex(active + 1)}
-      />
-    ) : undefined;
-
-  if (!item) return null;
-
-  if (item.kind === "approval") {
-    return (
-      <ToolApprovalCard
-        key={item.id}
-        variant="embedded"
-        toolCallId={item.id}
-        toolName={item.approval.toolName}
-        input={item.approval.input}
-        status={item.approval.status}
-        trailing={trailing}
-      />
-    );
-  }
-
-  return (
-    <AskUserCard
-      key={item.id}
-      variant="embedded"
-      toolCallId={item.id}
-      questions={item.question.questions}
-      status={item.question.status}
-      trailing={trailing}
-    />
-  );
-};
+import { usePendingPrompts } from "./use-pending-prompts";
 
 export const NeedsYouSection: React.FC<{ sessionId: string }> = ({
   sessionId,
@@ -112,9 +17,33 @@ export const NeedsYouSection: React.FC<{ sessionId: string }> = ({
     <RailSection
       label="Needs you"
       count={items.length}
-      className="bg-amber-500/[0.04]"
+      led="ochre"
+      className="bg-amber-500/[0.035]"
     >
-      <PendingQueue key={sessionId} items={items} />
+      <div className="flex flex-col gap-1">
+        {items.map((item) =>
+          item.kind === "approval" ? (
+            <ApprovalCard
+              key={item.id}
+              variant="rail"
+              toolCallId={item.id}
+              toolName={item.approval.toolName}
+              input={item.approval.input}
+              status={item.approval.status}
+              requestedAt={item.approval.requestedAt}
+            />
+          ) : (
+            <AskUserCard
+              key={item.id}
+              variant="rail"
+              toolCallId={item.id}
+              questions={item.question.questions}
+              status={item.question.status}
+              requestedAt={item.question.requestedAt}
+            />
+          ),
+        )}
+      </div>
     </RailSection>
   );
 };
@@ -127,10 +56,7 @@ const stepGlyph = (status: "pending" | "in_progress" | "completed") => {
     return <Circle strokeWidth={2} className="size-2.5 text-primary" />;
   }
   return (
-    <Circle
-      strokeWidth={1.5}
-      className="size-2.5 text-muted-foreground/30"
-    />
+    <Circle strokeWidth={1.5} className="size-2.5 text-muted-foreground/30" />
   );
 };
 

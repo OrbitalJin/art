@@ -99,7 +99,7 @@ export const ContextRail = () => {
 
   if (!railOpen) {
     const stripClassName = cn(
-      "mx-2 mb-2 mt-16 flex w-11 shrink-0 flex-col items-center gap-0.5 rounded-md border border-border/60",
+      "mx-2 mb-2 mt-12 flex w-11 shrink-0 flex-col items-center gap-0.5 rounded-md border border-border/60",
       "bg-card/60 py-1.5 backdrop-blur-xl",
     );
 
@@ -142,15 +142,15 @@ export const ContextRail = () => {
   }
 
   const railClassName = cn(
-    "absolute bottom-2 right-2 top-14 z-40 flex w-[300px] flex-col overflow-hidden rounded-md",
+    "absolute bottom-2 right-2 top-12 z-40 flex w-[288px] flex-col overflow-hidden rounded-md",
     "border border-border/60 bg-card/95 shadow-xl backdrop-blur-xl",
-    "md:static md:inset-auto md:z-auto md:mx-2 md:mb-2 md:mt-16 md:bg-card/60 md:shadow-none",
+    "md:static md:inset-auto md:z-auto md:mx-2 md:mb-2 md:mt-12 md:bg-card/60 md:shadow-none",
   );
 
   return (
     <aside className={railClassName}>
-      <header className="flex h-10 shrink-0 items-center gap-2 border-b border-border/40 px-4">
-        <span className="text-[11px] font-medium tracking-wide text-muted-foreground/60">
+      <header className="flex h-9 shrink-0 items-center gap-2 border-b border-border/40 px-3.5">
+        <span className="text-[10.5px] font-semibold tracking-[0.02em] text-muted-foreground/60">
           Session
         </span>
         <div className="ml-auto flex items-center gap-1">
@@ -174,7 +174,7 @@ export const ContextRail = () => {
         <NeedsYouSection sessionId={session.id} />
         <PlanSection sessionId={session.id} />
 
-        <div className="border-t border-border/40 px-2 py-2 first:border-t-0">
+        <div className="border-t border-border/40 px-1.5 py-1.5 first:border-t-0">
           <ModelSection session={session} />
           <PersonaSection session={session} />
           <ToolsSection session={session} />

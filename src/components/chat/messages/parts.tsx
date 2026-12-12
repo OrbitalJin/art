@@ -1,27 +1,17 @@
-import { memo, useState } from "react";
+import { memo } from "react";
 import type React from "react";
-import { Layers } from "lucide-react";
-import type { MessagePart, ToolCallPart } from "@/lib/store/session/types";
+import type { MessagePart } from "@/lib/store/session/types";
 import { Renderer } from "./renderer";
-import { ToolCallRow } from "./tool-call";
 import { ThinkingSection } from "./thinking-section";
 import { DONE_TOOL_NAME } from "@/lib/ai/tools/done";
 import { resolveTool, type ResolvedTool } from "./tools/registry";
 import { ToolCard } from "./tools/card";
 import { getSummaryText } from "./tools/shared";
-import { useApprovalStore } from "@/lib/store/use-approval-store";
+import { consequenceOf } from "./tools/ledger-line";
+import { Ledger } from "./ledger/ledger";
+import { AskUserCard } from "@/components/chat/prompts/ask-user-card";
 import { useQuestionStore } from "@/lib/store/use-question-store";
-import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { splitMarkdownBlocks } from "@/lib/ai/stream/split-blocks";
-import {
-  Trace,
-  TraceCollapsible,
-  TraceCollapsibleContent,
-  TraceCollapsibleTrigger,
-  TraceIcon,
-  TraceLine,
-  TraceTitle,
-} from "@/components/ui/trace";
 
 // Renders streaming markdown one top-level block at a time so completed blocks
 // are parsed once (and skipped by Renderer's memo) while only the trailing
@@ -50,67 +40,26 @@ const DoneSummary: React.FC<{ input: unknown }> = ({ input }) => {
   );
 };
 
-const runStatus = (run: ResolvedTool[]): "running" | "error" | undefined => {
-  if (run.some((tool) => tool.block.state === "executing")) return "running";
-  if (run.some((tool) => tool.block.state === "error")) return "error";
-  return undefined;
-};
-
-const runLabel = (run: ResolvedTool[]): string => {
-  const running = run.filter(
-    (tool) => tool.block.state === "executing",
-  ).length;
-  if (running > 0) return `Running ${running} of ${run.length} tools…`;
-  return `Used ${run.length} tools`;
-};
-
-// A run of more than one call collapses under a summary row, so consecutive
-// calls read as one unit instead of a stack of look-alike rows.
-const ToolGroup: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <Trace>
-      <TraceCollapsible open={open} onOpenChange={setOpen}>
-        <TraceCollapsibleTrigger>
-          <TraceLine status={runStatus(run)}>
-            <TraceIcon>
-              <Layers />
-            </TraceIcon>
-            <TraceTitle className="text-[13px]">{runLabel(run)}</TraceTitle>
-          </TraceLine>
-        </TraceCollapsibleTrigger>
-
-        <TraceCollapsibleContent>
-          <Trace className="gap-1">
-            {run.map((tool) => (
-              <ToolCallRow key={tool.block.id} resolved={tool} />
-            ))}
-          </Trace>
-        </TraceCollapsibleContent>
-      </TraceCollapsible>
-    </Trace>
-  );
-};
-
 interface Props {
   parts: MessagePart[];
   streaming?: boolean;
 }
 
+/**
+ * The transcript flow: prose, thinking, structured cards, and runs of tool
+ * calls. Consecutive calls become one work ledger; questions keep their own
+ * card in the flow, and result tools keep theirs.
+ */
 export const MessageParts: React.FC<Props> = ({ parts, streaming }) => {
-  const approvals = useApprovalStore((state) => state.pending);
   const questions = useQuestionStore((state) => state.pending);
-  const groupToolCalls = useSettingsStore((state) => state.groupToolCalls);
 
   if (parts.length === 0) {
     if (!streaming) return null;
     return (
-      <Trace className="mb-2 gap-0">
-        <TraceLine status="running">
-          <TraceTitle className="text-[13px]">Thinking</TraceTitle>
-        </TraceLine>
-      </Trace>
+      <div className="mb-2 flex items-center gap-2 text-[12px] font-medium text-muted-foreground/60">
+        <span className="size-1.5 animate-pulse rounded-full bg-emerald-500 motion-reduce:animate-none" />
+        Thinking
+      </div>
     );
   }
 
@@ -118,27 +67,12 @@ export const MessageParts: React.FC<Props> = ({ parts, streaming }) => {
   const nodes: React.ReactNode[] = [];
   let run: ResolvedTool[] = [];
 
-  // One block per run of consecutive tool calls: flat rows, or (when the
-  // "Group tool calls" setting is on) a summary row that expands into the
-  // group. Text and the done-tool markdown break the run.
+  // One ledger per run of consecutive tool calls. Text, thinking, cards, and
+  // questions break the run.
   const flush = () => {
     if (run.length === 0) return;
-    if (!groupToolCalls || run.length === 1) {
-      run.forEach((tool) => {
-        nodes.push(<ToolCallRow key={tool.block.id} resolved={tool} />);
-      });
-    } else {
-      nodes.push(<ToolGroup key={`tools-${run[0].block.id}`} run={run} />);
-    }
+    nodes.push(<Ledger key={`ledger-${run[0].block.id}`} run={run} />);
     run = [];
-  };
-
-  // A call waiting on approval or a question renders nothing yet; skip it
-  // without breaking the run so the surrounding calls stay grouped.
-  const isHidden = (part: ToolCallPart) => {
-    const hasOutcome = part.state === "result" || part.state === "error";
-    if (hasOutcome) return false;
-    return Boolean(approvals[part.id] || questions[part.id]);
   };
 
   parts.forEach((part, index) => {
@@ -176,14 +110,32 @@ export const MessageParts: React.FC<Props> = ({ parts, streaming }) => {
       return;
     }
 
-    if (isHidden(part)) return;
+    const resolved = resolveTool(part);
+    const { entry } = resolved;
+    const consequence = consequenceOf(entry);
+
+    // Questions live in the flow while they are waiting. Once answered their
+    // content is in the tool result, so the card goes away.
+    if (consequence === "ask") {
+      flush();
+      const question = questions[part.id];
+      if (question && question.status === "pending") {
+        nodes.push(
+          <AskUserCard
+            key={`ask-${part.id}`}
+            toolCallId={part.id}
+            questions={question.questions}
+            status={question.status}
+            requestedAt={question.requestedAt}
+          />,
+        );
+      }
+      return;
+    }
 
     // Generative UI: a tool declares its surface. `card` becomes a framed
     // first-class card in the prose flow; `bare` renders its own self-framed
-    // body. Everything else groups into the collapsed trace.
-    const resolved = resolveTool(part);
-    const { entry } = resolved;
-
+    // body.
     if (entry.surface === "card") {
       flush();
       nodes.push(<ToolCard key={part.id} resolved={resolved} />);

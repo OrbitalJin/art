@@ -65,6 +65,8 @@ const Detail: FC<RendererProps<EditFileInput, EditFileOutput>> = ({
 export const renderer = defineRenderer<EditFileInput, EditFileOutput>({
   icon: FilePen,
   title: "Edited file",
+  consequence: "write",
+  verb: "Edit",
   executingTitle: "Editing file",
   inputSchema: fileToolSchemas.edit_file.input,
   outputSchema: fileToolSchemas.edit_file.output,

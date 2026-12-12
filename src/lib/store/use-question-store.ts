@@ -46,8 +46,6 @@ interface QuestionState {
 
 const resolvers = new Map<string, (answers: AskUserAnswer[] | null) => void>();
 const detachAbort = new Map<string, () => void>();
-let requestSeq = 0;
-
 export const useQuestionStore = create<QuestionState>()((set, get) => ({
   pending: {},
 
@@ -61,7 +59,7 @@ export const useQuestionStore = create<QuestionState>()((set, get) => ({
           status: "pending",
           questions,
           sessionId,
-          requestedAt: ++requestSeq,
+          requestedAt: Date.now(),
         },
       },
     }));

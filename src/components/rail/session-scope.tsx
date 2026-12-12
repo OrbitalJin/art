@@ -14,6 +14,7 @@ import { MODELS } from "@/lib/ai/models";
 import { PERSONAS } from "@/lib/ai/prompts/personas";
 import { TOOL_GROUPS } from "@/lib/ai/tool-groups";
 import { useSessionIndex } from "@/lib/store/session/index-store";
+import { recordScopeEvent } from "@/lib/store/session/commands";
 import { useHasKey, useKeysLoading } from "@/lib/store/use-settings-store";
 import {
   ACCESS_MODE_TONES,
@@ -131,7 +132,7 @@ export const PersonaSection: React.FC<{ session: SessionMeta }> = ({
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span
                   className={cn(
-                    "text-[11.5px] font-medium",
+                    "text-[13px] font-medium",
                     selected ? "text-foreground" : "text-foreground/70",
                   )}
                 >
@@ -184,15 +185,20 @@ export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
           return (
             <div
               key={group.key}
-              className="flex h-8 items-center gap-2.5 rounded-md px-2"
+              className="flex min-h-9 items-center gap-2.5 rounded-md px-2 py-1"
             >
               <Icon
                 size={14}
                 aria-hidden
                 className="shrink-0 text-muted-foreground/60"
               />
-              <span className="min-w-0 flex-1 truncate text-[12px] text-foreground/75">
-                {group.label}
+              <span className="flex min-w-0 flex-1 flex-col gap-px">
+                <span className="truncate text-[12px] text-foreground/80">
+                  {group.label}
+                </span>
+                <span className="truncate text-[10px] leading-snug text-muted-foreground/50">
+                  {group.description}
+                </span>
               </span>
               <Switch
                 size="sm"
@@ -322,6 +328,15 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
   const tone = ACCESS_MODE_TONES[mode];
   const active = ACCESS.find((entry) => entry.mode === mode);
 
+  const onSelect = (next: AccessMode) => {
+    if (next === mode) return;
+    setAccessMode(session.id, next);
+    recordScopeEvent(session.id, {
+      kind: "access",
+      title: `Access set to ${accessModeLabel(next)}`,
+    });
+  };
+
   return (
     <RailDisclosure
       id="access"
@@ -347,7 +362,7 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
               type="button"
               role="radio"
               aria-checked={selected}
-              onClick={() => setAccessMode(session.id, entry.mode)}
+              onClick={() => onSelect(entry.mode)}
               className={cn(
                 "h-6 rounded-md text-[11px] outline-none transition-colors",
                 "focus-visible:ring-2 focus-visible:ring-ring/50",

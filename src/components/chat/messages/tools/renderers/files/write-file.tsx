@@ -54,6 +54,8 @@ const Detail: FC<RendererProps<WriteFileInput, WriteFileOutput>> = ({
 export const renderer = defineRenderer<WriteFileInput, WriteFileOutput>({
   icon: FilePlus,
   title: "Wrote file",
+  consequence: "write",
+  verb: "Write",
   executingTitle: "Writing file",
   inputSchema: fileToolSchemas.write_file.input,
   outputSchema: fileToolSchemas.write_file.output,

@@ -69,6 +69,8 @@ const Detail: FC<RendererProps<GrepFilesInput, GrepFilesOutput>> = ({
 export const renderer = defineRenderer<GrepFilesInput, GrepFilesOutput>({
   icon: Search,
   title: "Searched contents",
+  consequence: "read",
+  verb: "Search",
   executingTitle: "Searching contents",
   inputSchema: fileToolSchemas.grep_files.input,
   outputSchema: fileToolSchemas.grep_files.output,

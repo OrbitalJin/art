@@ -162,6 +162,8 @@ export const renderer = defineRenderer<
 >({
   icon: FileVideo,
   title: "Read transcript",
+  consequence: "read",
+  verb: "Watch",
   executingTitle: "Reading transcript",
   inputSchema: youtubeTranscriptInput,
   outputSchema: youtubeTranscriptOutput,

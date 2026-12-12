@@ -35,6 +35,8 @@ const Detail: FC<RendererProps<WebSearchInput, WebSearchOutput>> = ({
 export const renderer = defineRenderer<WebSearchInput, WebSearchOutput>({
   icon: Search,
   title: "Searched the web",
+  consequence: "read",
+  verb: "Search",
   executingTitle: "Searching the web",
   inputSchema: webSearchInput,
   outputSchema: webSearchOutputSchema,

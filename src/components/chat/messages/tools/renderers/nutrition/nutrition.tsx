@@ -67,6 +67,8 @@ const Detail: FC<RendererProps<NutritionInput, NutritionOutput>> = ({
 export const renderer = defineRenderer<NutritionInput, NutritionOutput>({
   icon: Flame,
   title: "Nutrition",
+  consequence: "result",
+  verb: "Show",
   executingTitle: "Estimating nutrition",
   surface: "bare",
   inputSchema: nutritionInputSchema,

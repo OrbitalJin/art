@@ -27,8 +27,6 @@ interface ApprovalState {
 
 const resolvers = new Map<string, (approved: boolean) => void>();
 const detachAbort = new Map<string, () => void>();
-let requestSeq = 0;
-
 export const useApprovalStore = create<ApprovalState>()((set, get) => ({
   pending: {},
 
@@ -43,7 +41,7 @@ export const useApprovalStore = create<ApprovalState>()((set, get) => ({
           toolName,
           input,
           sessionId,
-          requestedAt: ++requestSeq,
+          requestedAt: Date.now(),
         },
       },
     }));

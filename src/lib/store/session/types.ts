@@ -40,6 +40,14 @@ export const accessModeLabel = (mode: AccessMode): string =>
       ? "Autonomous"
       : "Ask to write";
 
+/** The access rule in one clause, for scope markers and approval footers. */
+export const accessModeRule = (mode: AccessMode): string =>
+  mode === "readonly"
+    ? "reads only"
+    : mode === "autonomous"
+      ? "writes run freely"
+      : "writes ask first";
+
 export type SessionGroups = Record<string, boolean>;
 
 export type MessageStatus =
@@ -166,6 +174,22 @@ export interface SessionMeta {
   legacyMedia?: boolean;
 }
 
+export type ScopeEventKind = "folder" | "tool" | "access";
+
+/**
+ * A scope change recorded in the transcript. Chat and agent are one surface, so
+ * the thread has to show when access widened: a quiet marker between turns,
+ * not a toast.
+ */
+export interface ScopeEvent {
+  id: string;
+  at: number;
+  kind: ScopeEventKind;
+  title: string;
+  detail?: string;
+}
+
 export interface SessionData {
   messages: Message[];
+  events?: ScopeEvent[];
 }

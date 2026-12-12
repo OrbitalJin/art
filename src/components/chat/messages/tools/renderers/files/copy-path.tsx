@@ -10,6 +10,8 @@ type CopyOutput = z.infer<typeof fileToolSchemas.copy_path.output>;
 export const renderer = defineRenderer<CopyInput, CopyOutput>({
   icon: Copy,
   title: "Copied path",
+  consequence: "write",
+  verb: "Copy",
   executingTitle: "Copying path",
   inputSchema: fileToolSchemas.copy_path.input,
   outputSchema: fileToolSchemas.copy_path.output,

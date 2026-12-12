@@ -68,6 +68,8 @@ const Detail: FC<RendererProps<ReadSheetInput, ReadSheetOutput>> = ({
 export const renderer = defineRenderer<ReadSheetInput, ReadSheetOutput>({
   icon: Table,
   title: "Read sheet",
+  consequence: "result",
+  verb: "Read",
   executingTitle: "Reading sheet",
   surface: "card",
   inputSchema: readSheetInput,

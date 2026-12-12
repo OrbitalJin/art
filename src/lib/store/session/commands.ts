@@ -4,7 +4,7 @@ import { useStreamStore } from "@/lib/store/use-stream-store";
 import { sessionDataStore } from "./data-store";
 import { useSessionIndex } from "./index-store";
 import { createMeta } from "./meta";
-import type { Message, SessionMeta } from "./types";
+import type { Message, ScopeEvent, SessionMeta } from "./types";
 
 export const appendMessage = async (
   sessionId: string,
@@ -23,6 +23,24 @@ export const revertMessage = async (
   const ok = sessionDataStore.getState().revert(sessionId, messageId);
   if (ok) useSessionIndex.getState().touch(sessionId, Date.now());
   return ok;
+};
+
+/**
+ * Record a mid-conversation scope change in the transcript. A brand-new
+ * session's initial scope is not a change, so nothing is written until the
+ * thread has at least one message.
+ */
+export const recordScopeEvent = (
+  sessionId: string,
+  event: Omit<ScopeEvent, "id" | "at">,
+): void => {
+  const data = sessionDataStore.getState().cache[sessionId];
+  if (!data || data.messages.length === 0) return;
+  sessionDataStore.getState().addEvent(sessionId, {
+    ...event,
+    id: crypto.randomUUID(),
+    at: Date.now(),
+  });
 };
 
 export const createSession = (title?: string): string => {

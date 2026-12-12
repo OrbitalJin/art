@@ -373,10 +373,6 @@ export const ChatSettingsTab: React.FC = () => {
   );
   const enterKeySends = useSettingsStore((state) => state.enterKeySends);
   const setEnterKeySends = useSettingsStore((state) => state.setEnterKeySends);
-  const groupToolCalls = useSettingsStore((state) => state.groupToolCalls);
-  const setGroupToolCalls = useSettingsStore(
-    (state) => state.setGroupToolCalls,
-  );
 
   const handleClearHistory = () => {
     purgeSessions();
@@ -538,19 +534,6 @@ export const ChatSettingsTab: React.FC = () => {
         title="Tools & access"
         description="What the assistant may do in a new session."
       >
-        <SettingsCard>
-          <SettingRow
-            title="Group tool calls"
-            description="Collapse consecutive tool calls into one expandable summary row."
-          >
-            <Switch
-              checked={groupToolCalls}
-              onCheckedChange={setGroupToolCalls}
-              aria-label="Group tool calls"
-            />
-          </SettingRow>
-        </SettingsCard>
-
         <div className={CARD_CLASSES}>
           <div className="flex flex-col gap-0.5 px-4 py-3.5">
             <p className="text-[13px] font-medium text-foreground">

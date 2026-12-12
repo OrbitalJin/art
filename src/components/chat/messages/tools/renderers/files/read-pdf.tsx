@@ -62,6 +62,8 @@ const Detail: FC<RendererProps<ReadMediaInput, MediaOutput>> = ({
 export const renderer = defineRenderer<ReadMediaInput, MediaOutput>({
   icon: FileType2,
   title: "Read PDF",
+  consequence: "read",
+  verb: "Read",
   executingTitle: "Reading PDF",
   inputSchema: fileToolSchemas.read_pdf.input,
   outputSchema: fileToolSchemas.read_pdf.output,

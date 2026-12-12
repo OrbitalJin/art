@@ -96,6 +96,8 @@ const Detail: FC<RendererProps<FetchMacrosInput, FetchMacrosOutput>> = ({
 export const renderer = defineRenderer<FetchMacrosInput, FetchMacrosOutput>({
   icon: Search,
   title: "Look up macros",
+  consequence: "read",
+  verb: "Look up",
   executingTitle: "Looking up macros",
   inputSchema: fetchMacrosInputSchema,
   outputSchema: fetchMacrosOutputSchema,

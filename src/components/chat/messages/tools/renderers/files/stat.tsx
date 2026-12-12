@@ -63,6 +63,8 @@ const Detail: FC<RendererProps<StatInput, StatOutput>> = ({
 export const renderer = defineRenderer<StatInput, StatOutput>({
   icon: Info,
   title: "Inspected path",
+  consequence: "read",
+  verb: "Check",
   executingTitle: "Inspecting path",
   inputSchema: fileToolSchemas.stat.input,
   outputSchema: fileToolSchemas.stat.output,

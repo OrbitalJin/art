@@ -59,6 +59,8 @@ const ReadDetail: FC<RendererProps<ReadInput, JournalReadOutput>> = ({
 export const readRenderer = defineRenderer<ReadInput, JournalReadOutput>({
   icon: NotebookPen,
   title: "Read journal entry",
+  consequence: "read",
+  verb: "Read",
   executingTitle: "Reading journal entry",
   inputSchema: journalReadInputSchema,
   outputSchema: journalReadOutputSchema,

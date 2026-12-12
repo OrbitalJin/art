@@ -61,7 +61,6 @@ interface SettingsState {
   defaultPersona: PersonaId;
   defaultAccessMode: AccessMode;
   enterKeySends: boolean;
-  groupToolCalls: boolean;
   reducedMotion: boolean;
   userProfile: UserProfile;
   agentProfile: AgentProfile;
@@ -75,7 +74,6 @@ interface SettingsState {
   setDefaultPersona: (persona: PersonaId) => void;
   setDefaultAccessMode: (mode: AccessMode) => void;
   setEnterKeySends: (value: boolean) => void;
-  setGroupToolCalls: (value: boolean) => void;
   setReducedMotion: (value: boolean) => void;
   setUserProfile: (profile: Partial<UserProfile>) => void;
   setAgentProfile: (profile: Partial<AgentProfile>) => void;
@@ -118,7 +116,6 @@ const initialState = {
   defaultPersona: DEFAULT_PERSONA,
   defaultAccessMode: "readonly" as AccessMode,
   enterKeySends: true,
-  groupToolCalls: false,
   reducedMotion: false,
   userProfile: DEFAULT_USER_PROFILE,
   agentProfile: DEFAULT_AGENT_PROFILE,
@@ -139,7 +136,6 @@ const partialize = (state: SettingsState): PersistedSettings => ({
   defaultPersona: state.defaultPersona,
   defaultAccessMode: state.defaultAccessMode,
   enterKeySends: state.enterKeySends,
-  groupToolCalls: state.groupToolCalls,
   reducedMotion: state.reducedMotion,
   userProfile: state.userProfile,
   agentProfile: state.agentProfile,
@@ -162,7 +158,6 @@ export const useSettingsStore = create<SettingsState>()(
       setDefaultAccessMode: (mode: AccessMode) =>
         set({ defaultAccessMode: mode }),
       setEnterKeySends: (value: boolean) => set({ enterKeySends: value }),
-      setGroupToolCalls: (value: boolean) => set({ groupToolCalls: value }),
       setReducedMotion: (value: boolean) => set({ reducedMotion: value }),
       setUserProfile: (profile: Partial<UserProfile>) =>
         set((state) => ({
@@ -265,10 +260,9 @@ export const useSettingsStore = create<SettingsState>()(
           if (state) delete state.youtubeApiKey;
         }
         if (version < 12) {
+          // Grouping is now the ledger's only behavior; drop the old toggle.
           const state = persistedState as { groupToolCalls?: boolean };
-          if (state && state.groupToolCalls === undefined) {
-            state.groupToolCalls = false;
-          }
+          if (state) delete state.groupToolCalls;
         }
         if (version < 13) {
           const state = persistedState as { fdcApiKey?: string };

@@ -10,6 +10,8 @@ type MakeDirOutput = z.infer<typeof fileToolSchemas.make_dir.output>;
 export const renderer = defineRenderer<MakeDirInput, MakeDirOutput>({
   icon: FolderPlus,
   title: "Created directory",
+  consequence: "write",
+  verb: "Create",
   executingTitle: "Creating directory",
   inputSchema: fileToolSchemas.make_dir.input,
   outputSchema: fileToolSchemas.make_dir.output,

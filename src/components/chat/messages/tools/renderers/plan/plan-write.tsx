@@ -96,6 +96,8 @@ const Summary: FC<RendererProps<PlanInput, PlanOutput>> = ({
 export const renderer = defineRenderer<PlanInput, PlanOutput>({
   icon: Route,
   title: "Updated plan",
+  consequence: "ask",
+  verb: "Plan",
   executingTitle: "Updating plan",
   inputSchema: planSchema.input,
   outputSchema: planSchema.output,

@@ -6,6 +6,20 @@ import type { ToolCallBlock } from "@/lib/store/session/types";
 /** How a tool's result is presented in the message flow. */
 export type ToolSurface = "trace" | "card" | "bare";
 
+/**
+ * What the tool did to the world. This is the ledger's only vocabulary: a read
+ * leaves a hollow node, a write fills it, an ask never becomes a row, and a
+ * result keeps its own card.
+ */
+export type ToolConsequence = "read" | "write" | "ask" | "result";
+
+/** One line in the work ledger. */
+export interface LedgerLine {
+  verb: string;
+  object?: string;
+  outcome?: string;
+}
+
 export interface RendererProps<I = unknown, O = unknown> {
   block: ToolCallBlock;
   /** The block's input parsed against the tool's input schema, or `null`. */
@@ -30,6 +44,14 @@ export interface ToolRendererEntry {
   executingTitle?: string;
   /** Presentation surface. Defaults to `"trace"`. */
   surface?: ToolSurface;
+  /** Ledger consequence. Defaults to `"read"`. */
+  consequence?: ToolConsequence;
+  /** Short verb for the ledger row ("Read", "Rename"). Defaults to `title`'s first word. */
+  verb?: string;
+  /** Destructive writes render with the madder node. */
+  danger?: boolean;
+  /** One plain sentence describing what the call intends, for approval. */
+  intent?: (input: unknown) => string | null;
   inputSchema?: z.ZodTypeAny;
   outputSchema?: z.ZodTypeAny;
   Summary?: FC<RendererProps<unknown, unknown>>;
@@ -41,6 +63,10 @@ interface RendererConfig<I, O> {
   title: string;
   executingTitle?: string;
   surface?: ToolSurface;
+  consequence?: ToolConsequence;
+  verb?: string;
+  danger?: boolean;
+  intent?: (input: I) => string | null;
   inputSchema: z.ZodType<I>;
   outputSchema: z.ZodType<O>;
   Summary?: FC<RendererProps<I, O>>;
@@ -48,9 +74,9 @@ interface RendererConfig<I, O> {
 }
 
 /**
- * Declare a tool renderer, keeping `Summary`/`Detail` props typed to the tool's
- * schemas while widening to `ToolRendererEntry` for storage. The cast is the
- * single, unavoidable widening point for a heterogeneous component registry.
+ * Declare a tool renderer, keeping `Summary`/`Detail`/`intent` props typed to the
+ * tool's schemas while widening to `ToolRendererEntry` for storage. The cast is
+ * the single, unavoidable widening point for a heterogeneous component registry.
  */
 export const defineRenderer = <I, O>(
   config: RendererConfig<I, O>,

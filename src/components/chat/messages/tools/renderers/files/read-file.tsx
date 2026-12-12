@@ -65,6 +65,8 @@ const Detail: FC<RendererProps<ReadFileInput, ReadFileOutput>> = ({
 export const renderer = defineRenderer<ReadFileInput, ReadFileOutput>({
   icon: FileText,
   title: "Read file",
+  consequence: "read",
+  verb: "Read",
   executingTitle: "Reading file",
   inputSchema: fileToolSchemas.read_file.input,
   outputSchema: fileToolSchemas.read_file.output,

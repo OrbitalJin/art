@@ -10,6 +10,8 @@ type MoveOutput = z.infer<typeof fileToolSchemas.move_path.output>;
 export const renderer = defineRenderer<MoveInput, MoveOutput>({
   icon: MoveRight,
   title: "Moved path",
+  consequence: "write",
+  verb: "Move",
   executingTitle: "Moving path",
   inputSchema: fileToolSchemas.move_path.input,
   outputSchema: fileToolSchemas.move_path.output,
