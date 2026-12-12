@@ -40,8 +40,7 @@ export const ContextRail = () => {
   );
 
   const hasPlan = Boolean(plan && plan.steps.length > 0);
-  const accessTone =
-    ACCESS_MODE_TONES[session?.accessMode ?? "confirm"].text;
+  const accessTone = ACCESS_MODE_TONES[session?.accessMode ?? "confirm"].text;
 
   const targets = useMemo<RailTarget[]>(() => {
     const items: RailTarget[] = [];
@@ -76,13 +75,48 @@ export const ContextRail = () => {
   if (!session) return null;
 
   const disclosures = [
-    { id: "model", label: "Model", icon: Cpu, node: <ModelSection session={session} /> },
-    { id: "persona", label: "Persona", icon: Book, node: <PersonaSection session={session} /> },
-    { id: "tools", label: "Tools", icon: Wrench, node: <ToolsSection session={session} /> },
-    { id: "folders", label: "Folders", icon: FolderClosed, node: <FoldersSection session={session} /> },
-    { id: "access", label: "Access", icon: Lock, node: <AccessSection session={session} /> },
-    { id: "sources", label: "Sources", icon: Layers, node: <SourcesSection session={session} /> },
-    { id: "budget", label: "Budget", icon: Activity, node: <BudgetSection session={session} /> },
+    {
+      id: "model",
+      label: "Model",
+      icon: Cpu,
+      node: <ModelSection session={session} />,
+    },
+    {
+      id: "persona",
+      label: "Persona",
+      icon: Book,
+      node: <PersonaSection session={session} />,
+    },
+    {
+      id: "tools",
+      label: "Tools",
+      icon: Wrench,
+      node: <ToolsSection session={session} />,
+    },
+    {
+      id: "folders",
+      label: "Folders",
+      icon: FolderClosed,
+      node: <FoldersSection session={session} />,
+    },
+    {
+      id: "access",
+      label: "Access",
+      icon: Lock,
+      node: <AccessSection session={session} />,
+    },
+    {
+      id: "sources",
+      label: "Sources",
+      icon: Layers,
+      node: <SourcesSection session={session} />,
+    },
+    {
+      id: "budget",
+      label: "Budget",
+      icon: Activity,
+      node: <BudgetSection session={session} />,
+    },
   ];
 
   const peeks: Record<string, ReactNode> = {
@@ -93,7 +127,7 @@ export const ContextRail = () => {
 
   return (
     <RailShell
-      label="Session"
+      label="Context"
       targets={targets}
       peek={(id) =>
         id && peeks[id] ? (
