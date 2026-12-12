@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowUp,
+  Cpu,
   File as FileIcon,
   FileText,
   RefreshCw,
@@ -284,7 +285,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
         ? "Remove or retry the failed upload"
         : null;
 
-  const placeholder = acts ? "Ask, or give the agent a task…" : "Ask anything…";
+  const placeholder = acts ? "Ask, or give the agent a task…" : "Ask anything.";
 
   const editorLabel = "Message";
 
@@ -368,7 +369,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const dockClassName = cn(
     // A closed desk, not a continuation of the transcript: bordered card, lifted
     // off the sheet, with the live bar and the field inside the same shell.
-    "relative flex flex-col overflow-hidden rounded-[10px]",
+    "relative flex flex-col overflow-hidden rounded-md",
     "border border-border/70 bg-[color-mix(in_oklab,var(--card)_74%,var(--background))]",
     "shadow-sm shadow-black/10 transition-colors duration-200",
     "focus-within:border-border",
@@ -469,18 +470,6 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
           <div className="flex items-center justify-between gap-2 px-3 pb-2 pt-1">
             <div className="flex min-w-0 items-center gap-0.5">
               <Attach />
-              <span
-                aria-hidden
-                className="mx-1 h-3 w-px shrink-0 bg-border/60"
-              />
-              <ReadoutButton
-                label="Session model"
-                onClick={() => openRail("model")}
-              >
-                <span className="truncate">
-                  {model?.displayName ?? "Model"}
-                </span>
-              </ReadoutButton>
               {toolCount > 0 && (
                 <>
                   <span
@@ -502,7 +491,16 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
               <JumpSelect trigger={false} />
             </div>
 
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex min-w-0 shrink items-center gap-1.5">
+              <ReadoutButton
+                label="Session model"
+                onClick={() => openRail("model")}
+              >
+                <Cpu className="size-3 shrink-0 text-muted-foreground/50" />
+                <span className="max-w-[30vw] truncate sm:max-w-[14rem]">
+                  {model?.displayName ?? "Model"}
+                </span>
+              </ReadoutButton>
               <SendButton
                 stopping={isSending}
                 disabled={!isSending && !canSend}
