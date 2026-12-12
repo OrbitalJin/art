@@ -22,6 +22,7 @@ import { WindowControls } from "@/components/layout/window-controls";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { PanelRow } from "@/components/ui/panel-row";
 import { sectionShortcut } from "@/lib/shortcuts";
+import { usePointerNearCorner } from "@/hooks/use-pointer-near-corner";
 
 const iconButtonClassName = cn(
   "flex items-center justify-center rounded-full",
@@ -155,9 +156,10 @@ const ModeRow = ({ item, selected, onSelect }: ModeRowProps) => {
 interface ClusterProps {
   items: NavigationItem[];
   isSelected: (item: NavigationItem) => boolean;
+  revealed: boolean;
 }
 
-const Cluster = ({ items, isSelected }: ClusterProps) => {
+const Cluster = ({ items, isSelected, revealed }: ClusterProps) => {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const pillRef = useRef<HTMLDivElement>(null);
@@ -193,15 +195,26 @@ const Cluster = ({ items, isSelected }: ClusterProps) => {
 
   // No opacity on this wrapper: WebKit composites an opacity group, and a
   // backdrop-filter inside one samples nothing (the blur silently disappears).
-  const wrapperClassName = cn("pointer-events-auto");
+  // The fade lives on the pill itself, which owns the filter.
+  const wrapperClassName = cn(
+    revealed ? "pointer-events-auto" : "pointer-events-none",
+    "[&:has([aria-expanded=true])]:pointer-events-auto",
+    "focus-within:pointer-events-auto",
+  );
 
   const pillClassName = cn(
     "flex items-center gap-1.5 rounded-3xl p-1.5",
     "border border-border",
     // Tailwind v4 emits only the unprefixed backdrop-filter; WebKitGTK (Tauri on
     // Linux) needs the -webkit- prefix for the glass effect to render.
-    "backdrop-blur-xl [-webkit-backdrop-filter:blur(24px)] shadow-lg shadow-black/10 transition-colors duration-200",
+    "backdrop-blur-xl [-webkit-backdrop-filter:blur(24px)] shadow-lg shadow-black/10",
+    "transition-[background-color,opacity] duration-200 ease-out",
     open ? "bg-card/70" : "bg-card/30 hover:bg-card/50",
+    // Out of the way until the pointer comes near the corner, and kept on
+    // screen while a menu it opened is up.
+    revealed
+      ? "opacity-100"
+      : "pointer-events-none opacity-0 [&:has([aria-expanded=true])]:pointer-events-auto [&:has([aria-expanded=true])]:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100",
   );
 
   const triggerClassName = cn(
@@ -284,13 +297,22 @@ const Cluster = ({ items, isSelected }: ClusterProps) => {
   );
 };
 
+/** How close to the top-right corner the pointer has to come to show the chrome. */
+const REVEAL_SIZE = { width: 420, height: 96 };
+
 export const Chrome = () => {
   const { items, isSelected } = useNavigation();
+  // The pill floats over the page, so it stays invisible until you reach for
+  // the corner — and the window controls come back with it.
+  const revealed = usePointerNearCorner({
+    corner: "top-right",
+    ...REVEAL_SIZE,
+  });
 
   return (
     <>
       <div className="pointer-events-none absolute inset-x-0 z-50 flex justify-end p-2">
-        <Cluster items={items} isSelected={isSelected} />
+        <Cluster items={items} isSelected={isSelected} revealed={revealed} />
       </div>
       <SettingsDialog />
       <UpdaterDialog />
