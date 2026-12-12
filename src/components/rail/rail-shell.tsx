@@ -13,6 +13,11 @@ export interface RailTarget {
   icon: LucideIcon;
   badge?: number;
   /**
+   * State pigment for the strip icon, so a setting that changes what the
+   * surface may do is legible while the rail is closed (access mode).
+   */
+  tone?: string;
+  /**
    * Section opened by this target. Status sections (Needs you, Plan) live
    * above the disclosures, so they open the rail at the top instead.
    */
@@ -121,7 +126,12 @@ export const RailShell: React.FC<Props> = ({
                     railSection: sectionOf(target),
                   })
             }
-            className={cn(iconClassName, active && "bg-accent/40 text-foreground")}
+            className={cn(
+              iconClassName,
+              active && "bg-accent/40",
+              !target.tone && active && "text-foreground",
+              target.tone,
+            )}
           >
             <Icon className="size-3.5" strokeWidth={1.75} />
             {target.badge ? (

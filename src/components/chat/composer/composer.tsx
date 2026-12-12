@@ -32,10 +32,6 @@ import { createPage } from "@/lib/store/journal/commands";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { modelById } from "@/lib/ai/models";
-import {
-  ACCESS_MODE_TONES,
-  accessModeLabel,
-} from "@/lib/store/session/types";
 import { formatToolName } from "@/components/chat/messages/tools/shared";
 import { enabledToolCount } from "@/components/rail/tool-scope";
 import { attachmentTypeLabel, isPdfMedia } from "@/lib/utils/images";
@@ -270,8 +266,6 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const showHint = prompt.length === 0;
 
   const model = session ? modelById(session.modelId) : null;
-  const accessMode = session?.accessMode ?? "confirm";
-  const accessTone = ACCESS_MODE_TONES[accessMode];
   const toolCount = session ? enabledToolCount(session) : 0;
   const lastTool = toolCalls[toolCalls.length - 1];
   const showLive = Boolean(session) && (isSending || waiting);
@@ -486,38 +480,28 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
                   {model?.displayName ?? "Model"}
                 </span>
               </ReadoutButton>
-              <span aria-hidden className="mx-1 h-3 w-px shrink-0 bg-border/60" />
-              <ReadoutButton
-                label="Tools in scope"
-                onClick={() => openRail("tools")}
-              >
-                <Wrench className="size-3 shrink-0 text-muted-foreground/50" />
-                <span className="tabular-nums">
-                  {toolCount} {toolCount === 1 ? "tool" : "tools"}
-                </span>
-              </ReadoutButton>
+              {toolCount > 0 && (
+                <>
+                  <span
+                    aria-hidden
+                    className="mx-1 h-3 w-px shrink-0 bg-border/60"
+                  />
+                  <ReadoutButton
+                    label="Tools in scope"
+                    onClick={() => openRail("tools")}
+                  >
+                    <Wrench className="size-3 shrink-0 text-muted-foreground/50" />
+                    <span className="tabular-nums">
+                      {toolCount} {toolCount === 1 ? "tool" : "tools"}
+                    </span>
+                  </ReadoutButton>
+                </>
+              )}
               {hasText && <StashSaveButton />}
               <JumpSelect trigger={false} />
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => openRail("access")}
-                aria-label={`Access: ${accessModeLabel(accessMode)}`}
-                className={cn(
-                  "inline-flex h-6 items-center gap-1.5 rounded-md px-1.5",
-                  "text-[11px] font-medium outline-none transition-colors",
-                  "hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring/50",
-                  accessTone.text,
-                )}
-              >
-                <span
-                  aria-hidden
-                  className={cn("size-1.5 rounded-full", accessTone.dot)}
-                />
-                {accessModeLabel(accessMode)}
-              </button>
               <SendButton
                 stopping={isSending}
                 disabled={!isSending && !canSend}

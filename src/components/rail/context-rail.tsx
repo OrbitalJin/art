@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { usePlanStore } from "@/lib/store/use-plan-store";
+import { ACCESS_MODE_TONES } from "@/lib/store/session/types";
 import { RailShell, type RailTarget } from "./rail-shell";
 import { RailPeekSection } from "./peek-context";
 import { NeedsYouSection, PlanSection } from "./session-status";
@@ -39,6 +40,8 @@ export const ContextRail = () => {
   );
 
   const hasPlan = Boolean(plan && plan.steps.length > 0);
+  const accessTone =
+    ACCESS_MODE_TONES[session?.accessMode ?? "confirm"].text;
 
   const targets = useMemo<RailTarget[]>(() => {
     const items: RailTarget[] = [];
@@ -63,12 +66,12 @@ export const ContextRail = () => {
       { id: "model", label: "Model", icon: Cpu },
       { id: "tools", label: "Tools", icon: Wrench },
       { id: "folders", label: "Folders", icon: FolderClosed },
-      { id: "access", label: "Access", icon: Lock },
+      { id: "access", label: "Access", icon: Lock, tone: accessTone },
       { id: "sources", label: "Sources", icon: Layers },
       { id: "budget", label: "Budget", icon: Activity },
     );
     return items;
-  }, [pending, hasPlan]);
+  }, [pending, hasPlan, accessTone]);
 
   if (!session) return null;
 

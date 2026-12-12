@@ -184,11 +184,13 @@ Only what is true renders.
 3. **Writing surface.** Auto-grows 52→200px. Placeholder reflects scope:
    `Ask anything…` with no tools, `Ask, or give the agent a task…` once something
    is in scope.
-4. **Readout row.** Left: attach, model. Right: `n tools`, access readout, send.
-   - Readout is read-only. Three plain segments separated by engraved 1px rules,
-     no pills. Clicking opens the rail at that section.
-   - Access shows a tinted LED: verdigris read-only, ochre confirm, madder
-     autonomous.
+4. **Readout row.** Left: attach, model, and `n tools` — the tool segment only
+   exists when something is in scope, so a plain chat says nothing about tools
+   rather than "0 tools". Right: send.
+   - Readout is read-only. Plain segments separated by engraved 1px rules, no
+     pills. Clicking opens the rail at that section.
+   - Access is not in the dock. The rail's lock icon carries the mode: verdigris
+     read-only, ochre confirm, madder autonomous.
    - Send and stop share a footprint. Disabled send is an outline, never a
      mystery: the reason lives in a tooltip on a wrapper.
 
@@ -263,7 +265,9 @@ centered on the same axis, with the thread dimmed behind it. `Esc` or the
 dimmed thread closes it; the strip stays visible so another section is one
 click away. The peek expands to the full 288px stack three ways: its header
 expand control, the same strip icon again, or `⌘.`. The rail never reserves a
-column, so the thread keeps its width until you open something.
+column, so the thread keeps its width until you open something. Strip icons
+carry state where it matters: the lock is tinted by the access mode, so a closed
+rail still says whether writes run, ask, or never happen.
 
 ### Session sections
 
