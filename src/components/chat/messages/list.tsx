@@ -41,17 +41,32 @@ const buildTimeline = (
   const items: TimelineItem[] = [];
   let cursor = 0;
 
+  // Back-to-back access changes are one decision, not several: keep only the
+  // latest so flipping through modes doesn't litter the thread.
+  const pushEvent = (event: ScopeEvent) => {
+    const prev = items[items.length - 1];
+    if (
+      event.kind === "access" &&
+      prev?.kind === "event" &&
+      prev.event.kind === "access"
+    ) {
+      items[items.length - 1] = { kind: "event", event };
+      return;
+    }
+    items.push({ kind: "event", event });
+  };
+
   for (const message of messages) {
     const at = message.createdAt ?? Number.POSITIVE_INFINITY;
     while (cursor < ordered.length && ordered[cursor].at <= at) {
-      items.push({ kind: "event", event: ordered[cursor] });
+      pushEvent(ordered[cursor]);
       cursor += 1;
     }
     items.push({ kind: "message", message });
   }
 
   for (; cursor < ordered.length; cursor += 1) {
-    items.push({ kind: "event", event: ordered[cursor] });
+    pushEvent(ordered[cursor]);
   }
 
   return items;
