@@ -123,7 +123,7 @@ const ComposerAttachments: React.FC<{
   onRemove: (id: string) => void;
   onRetry: (id: string) => void;
 }> = ({ attachments, onRemove, onRetry }) => (
-  <AttachmentGroup className="gap-1 px-3 pt-3">
+  <AttachmentGroup className="gap-1 px-4 pt-3">
     {attachments.map((attachment) => (
       <ComposerAttachmentItem
         key={attachment.id}
@@ -152,20 +152,16 @@ const HintKey: React.FC<{ keys: string; label: string }> = ({
   );
 };
 
-const EmptyHint: React.FC = () => {
-  const hintClassName = cn(
-    "pointer-events-none absolute right-4 top-1 hidden items-center gap-3",
-    "text-[10px] text-muted-foreground/50 sm:flex",
-  );
-
-  return (
-    <div aria-hidden className={hintClassName}>
-      <HintKey keys="/" label="commands" />
-      <HintKey keys="@" label="stash" />
-      <HintKey keys="#" label="journal" />
-    </div>
-  );
-};
+const EmptyHint: React.FC = () => (
+  <div
+    aria-hidden
+    className="flex items-center gap-4 px-4 pt-1.5 text-[10px] text-muted-foreground/50"
+  >
+    <HintKey keys="/" label="commands" />
+    <HintKey keys="@" label="stash" />
+    <HintKey keys="#" label="journal" />
+  </div>
+);
 
 interface SendButtonProps {
   stopping: boolean;
@@ -226,7 +222,7 @@ const ReadoutButton: React.FC<{
     onClick={onClick}
     className={cn(
       "inline-flex h-6 min-w-0 items-center gap-1 rounded-md px-1.5",
-      "font-sans text-[11.5px] text-muted-foreground/80 outline-none",
+      "font-sans text-[12px] text-muted-foreground/80 outline-none",
       "transition-colors hover:bg-accent/40 hover:text-foreground",
       "focus-visible:ring-2 focus-visible:ring-ring/50",
     )}
@@ -397,7 +393,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
           {showLive && (
             <div
               className={cn(
-                "flex h-8 items-center gap-2 border-b border-border/40 px-3",
+                "flex h-8 items-center gap-2 border-b border-border/40 px-4",
                 waiting ? "bg-amber-500/[0.05]" : "bg-emerald-500/[0.04]",
               )}
             >
@@ -428,7 +424,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
               <button
                 type="button"
                 onClick={() => openRail(waiting ? null : "plan")}
-                className="ml-auto shrink-0 text-[10.5px] font-medium text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="ml-auto shrink-0 text-[11px] font-medium text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 {waiting ? "Review" : "Plan"}
               </button>
@@ -443,7 +439,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
             />
           )}
 
-          <div className="relative px-2.5 pt-2.5">
+          <div className="relative">
             <ComposerEditor
               key={session?.id ?? "composer"}
               ref={composerRef}
@@ -461,7 +457,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
             {showHint && <EmptyHint />}
           </div>
 
-          <div className="flex items-center justify-between gap-2 px-2 pb-1.5 pt-1">
+          <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-1">
             <div className="flex min-w-0 items-center gap-1">
               <Attach />
               <span aria-hidden className="mx-0.5 h-3 w-px shrink-0 bg-border/50" />
@@ -492,7 +488,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
                 aria-label={`Access: ${accessModeLabel(accessMode)}`}
                 className={cn(
                   "inline-flex h-6 items-center gap-1.5 rounded-md px-1.5",
-                  "text-[11px] font-medium outline-none transition-colors",
+                  "text-[12px] font-medium outline-none transition-colors",
                   "hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring/50",
                   accessTone.text,
                 )}
