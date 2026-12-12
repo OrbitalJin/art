@@ -7,7 +7,13 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { SidebarHead, SidebarSearch } from "@/components/ui/sidebar";
+import {
+  SidebarHead,
+  SidebarSearch,
+  SidebarSwitcher,
+} from "@/components/ui/sidebar";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { PanelRow } from "@/components/ui/panel-row";
 import { cn } from "@/lib/utils";
 import { WORKSPACES, type Workspace } from "@/lib/store/journal/types";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
@@ -60,6 +66,14 @@ export const SidebarHeader: React.FC<Props> = ({
     return [...new Set(allTags)].sort();
   }, [workspacePages]);
 
+  const workspaceCounts = useMemo(() => {
+    const counts = {} as Record<Workspace, number>;
+    for (const page of pages) {
+      counts[page.workspace] = (counts[page.workspace] ?? 0) + 1;
+    }
+    return counts;
+  }, [pages]);
+
   const getTagCount = (tag: string) => tagCounts[tag] || 0;
 
   const toggleTag = (tag: string) => {
@@ -77,11 +91,59 @@ export const SidebarHeader: React.FC<Props> = ({
     setSelectedTags((prev) => prev.filter((t) => t !== tag));
   };
 
+  const CurrentWorkspaceIcon = WORKSPACE_META[currentTab].icon;
+
   return (
     <div className="flex flex-col">
-      <SidebarHead label="Pages" onClose={onClose} />
+      <SidebarHead
+        label="Pages"
+        title={
+          <SidebarSwitcher
+            icon={
+              <CurrentWorkspaceIcon strokeWidth={1.75} className="size-3" />
+            }
+            label={WORKSPACE_META[currentTab].label}
+            description="Workspace"
+          >
+            {WORKSPACES.map((workspace) => {
+              const { label, icon: Icon } = WORKSPACE_META[workspace];
+              const active = workspace === currentTab;
 
-      <div className="flex flex-col px-2 pb-2 pt-1.5">
+              return (
+                <DropdownMenuItem
+                  key={workspace}
+                  onClick={() => setCurrentTab(workspace)}
+                  render={
+                    <PanelRow
+                      icon={
+                        <Icon
+                          strokeWidth={1.75}
+                          className={cn(
+                            "size-4 shrink-0",
+                            active && "text-primary",
+                          )}
+                        />
+                      }
+                      label={label}
+                      active={active}
+                      aria-current={active ? "true" : undefined}
+                      trailing={
+                        <span className="font-mono text-[10px] text-muted-foreground/60">
+                          {workspaceCounts[workspace] ?? 0}
+                        </span>
+                      }
+                      className="data-[highlighted]:bg-accent/60 data-[highlighted]:text-foreground"
+                    />
+                  }
+                />
+              );
+            })}
+          </SidebarSwitcher>
+        }
+        onClose={onClose}
+      />
+
+      <div className="px-2 pb-2 pt-1.5">
         <SidebarSearch
           value={query}
           onChange={setQuery}
@@ -97,31 +159,6 @@ export const SidebarHeader: React.FC<Props> = ({
             getTagCount={getTagCount}
           />
         </SidebarSearch>
-
-        <div className="mt-1 grid grid-cols-3 gap-0.5 rounded-[7px] bg-foreground/[0.035] p-0.5">
-          {WORKSPACES.map((workspace) => {
-            const { label, icon: Icon } = WORKSPACE_META[workspace];
-            const active = workspace === currentTab;
-            return (
-              <button
-                key={workspace}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setCurrentTab(workspace)}
-                className={cn(
-                  "flex h-6 items-center justify-center gap-1.5 rounded-[5px] outline-none",
-                  "text-[10px] font-medium text-muted-foreground/60 transition-colors",
-                  "hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
-                  active &&
-                    "bg-card text-foreground shadow-sm ring-1 ring-inset ring-foreground/5",
-                )}
-              >
-                <Icon strokeWidth={1.75} className="size-3" />
-                {label}
-              </button>
-            );
-          })}
-        </div>
       </div>
 
       {selectedTags.length > 0 && (
