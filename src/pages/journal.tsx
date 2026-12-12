@@ -1,7 +1,7 @@
 import "@/styles/rich-editor.css";
 
 import { EditorContent } from "@tiptap/react";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Eye, Pen, ZoomIn, ZoomOut } from "lucide-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 
@@ -190,6 +190,8 @@ const JournalContent = () => {
   const journalState = useUIStateStore((state) => state.journalState);
   const setJournalState = useUIStateStore((state) => state.setJournalState);
 
+  const [sidebarQuery, setSidebarQuery] = useState("");
+
   const isOpen = journalState.sidebarOpen;
   const setIsOpen = (open: boolean) => {
     setJournalState({ sidebarOpen: open });
@@ -199,8 +201,18 @@ const JournalContent = () => {
 
   return (
     <div className="relative flex flex-1 flex-row gap-2 lg:px-0">
-      <StaticSidebar isOpen={isOpen} setIsOpen={setIsOpen} />
-      <FloatingSidebar isOpen={isOpen} setIsOpen={setIsOpen} />
+      <StaticSidebar
+        isOpen={isOpen}
+        setIsOpen={setIsOpen}
+        query={sidebarQuery}
+        setQuery={setSidebarQuery}
+      />
+      <FloatingSidebar
+        isOpen={isOpen}
+        setIsOpen={setIsOpen}
+        query={sidebarQuery}
+        setQuery={setSidebarQuery}
+      />
 
       <JournalEditorProvider pageId={pageId}>
         <EditorPane />

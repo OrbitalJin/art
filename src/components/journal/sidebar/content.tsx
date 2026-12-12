@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { SidebarHeader } from "@/components/journal/sidebar/header";
 import { PageList } from "@/components/journal/sidebar/page/list";
 import { SidebarFooter } from "@/components/journal/sidebar/footer";
@@ -6,11 +5,11 @@ import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 
 interface Props {
   onClose?: () => void;
+  query: string;
+  setQuery: (query: string) => void;
 }
 
-export const SidebarContent: React.FC<Props> = ({ onClose }) => {
-  const [query, setQuery] = useState<string>("");
-
+export const SidebarContent: React.FC<Props> = ({ onClose, query, setQuery }) => {
   const selectedTags = useUIStateStore(
     (state) => state.journalState.selectedTags,
   );

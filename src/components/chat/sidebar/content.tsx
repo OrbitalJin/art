@@ -1,7 +1,6 @@
 import { useAttentionOwners } from "@/hooks/use-session-attention";
 import { SidebarHeader } from "@/components/chat/sidebar/header";
 import { SessionList } from "@/components/chat/sidebar/session/list";
-import { useState } from "react";
 
 /** One quiet line at the foot of the list: what wants you, across sessions. */
 const AttentionFooter: React.FC = () => {
@@ -20,14 +19,16 @@ const AttentionFooter: React.FC = () => {
 interface Props {
   onClose?: () => void;
   onSessionSwitch?: () => void;
+  query: string;
+  setQuery: (query: string) => void;
 }
 
 export const SidebarContent: React.FC<Props> = ({
   onSessionSwitch,
   onClose,
+  query,
+  setQuery,
 }) => {
-  const [query, setQuery] = useState<string>("");
-
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-xl">
       <SidebarHeader onClose={onClose} query={query} setQuery={setQuery} />

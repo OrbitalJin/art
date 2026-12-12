@@ -6,7 +6,7 @@ import { FloatingSidebar } from "@/components/chat/sidebar/floating";
 import { ContextRail } from "@/components/rail/context-rail";
 import { ThreadHeader } from "@/components/chat/thread-header";
 import { MessageScrollerProvider } from "@/components/ui/message-scroller";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
@@ -24,6 +24,7 @@ export const Chat = () => {
   const composerRef = useRef<ComposerHandle | null>(null);
   const didSyncRef = useRef<string | null>(null);
   const hydrated = useSessionIndex((s) => s.hydrated);
+  const [sidebarQuery, setSidebarQuery] = useState("");
 
   // The route owns which session is open. Without an id, resolve the active or
   // most recent session and put its id in the URL so links are shareable.
@@ -70,8 +71,18 @@ export const Chat = () => {
 
   return (
     <div className="relative flex-1 flex flex-row min-w-0 select-none">
-      <StaticSidebar isOpen={isOpen} setIsOpen={setIsOpen} />
-      <FloatingSidebar isOpen={isOpen} setIsOpen={setIsOpen} />
+      <StaticSidebar
+        isOpen={isOpen}
+        setIsOpen={setIsOpen}
+        query={sidebarQuery}
+        setQuery={setSidebarQuery}
+      />
+      <FloatingSidebar
+        isOpen={isOpen}
+        setIsOpen={setIsOpen}
+        query={sidebarQuery}
+        setQuery={setSidebarQuery}
+      />
       <div
         data-chat-thread
         className="relative flex-1 flex flex-col selection:bg-primary/50 min-w-0 overflow-x-hidden pt-0 px-2"
