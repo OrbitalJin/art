@@ -242,11 +242,6 @@ const Cluster = ({ items, isSelected }: ClusterProps) => {
                 className="size-3.5 text-primary"
               />
             )}
-            {current && (
-              <span className="text-xs font-medium text-foreground/90">
-                {current.label}
-              </span>
-            )}
             <ChevronDown strokeWidth={2.25} className={chevronClassName} />
           </DropdownMenuTrigger>
           <DropdownMenuContent

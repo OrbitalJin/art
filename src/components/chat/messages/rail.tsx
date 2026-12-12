@@ -12,11 +12,16 @@ interface Props {
   messages: readonly Message[];
 }
 
-/** Target bar thickness and spacing in px; both scale down for long threads. */
-const BAR_MAX = 3;
-const BAR_MIN = 1;
-const GAP_MAX = 10;
-/** Height of each nav chevron in px; reserved on top of the bar stack. */
+/**
+ * Tick geometry in px, matched to T3 Code's index: a short hairline, one per
+ * message, with a pitch only a little taller than the tick itself. Both the
+ * pitch and the tick stay small so the stack reads as texture, not controls.
+ */
+const DASH_W = 11;
+const DASH_H = 2;
+/** Pitch between ticks at full size; scales down for long threads. */
+const PITCH = 10;
+/** Height of each nav chevron in px; reserved on top of the tick stack. */
 const CHEVRON_SIZE = 28;
 const CHEVRON_BAND = CHEVRON_SIZE * 2;
 /** Share of the scroll area the stack is allowed to occupy. */
@@ -33,7 +38,6 @@ const previewOf = (message: Message): string => {
 interface RailBarProps {
   position: number;
   total: number;
-  thickness: number;
   rowHeight: number;
   isCurrent: boolean;
   isVisible: boolean;
@@ -45,7 +49,6 @@ interface RailBarProps {
 const RailBar: React.FC<RailBarProps> = ({
   position,
   total,
-  thickness,
   rowHeight,
   isCurrent,
   isVisible,
@@ -54,24 +57,22 @@ const RailBar: React.FC<RailBarProps> = ({
   onLeave,
 }) => {
   const buttonClassName = cn(
-    "group/bar pointer-events-auto flex w-8 cursor-pointer items-center justify-end",
-    "rounded-full outline-none opacity-60 hover:opacity-100",
+    "group/bar pointer-events-auto relative flex w-8 cursor-pointer items-center",
+    "outline-none",
   );
 
-  // Every bar shares one resting width so the stack reads evenly; state is
-  // carried by opacity (and the ring on the reading position) instead.
-  const stateClassName = isCurrent
-    ? "w-4 bg-foreground opacity-80 ring-4 ring-foreground/10"
-    : isVisible
-      ? "w-4 bg-foreground opacity-70"
-      : "w-4 bg-foreground opacity-30";
-
-  const barClassName = cn(
-    "rounded-full transition-[width,opacity,box-shadow] duration-300 ease-out",
-    "motion-reduce:transition-none",
-    stateClassName,
-    "group-hover/bar:w-7 group-hover/bar:opacity-100",
-    "group-focus-visible/bar:w-7 group-focus-visible/bar:opacity-100",
+  // State is carried by the tick's weight only: dim by default, a little
+  // brighter once in view, brightest at the reading line. No pill, no ring —
+  // anything heavier turns the index into a control strip.
+  const dashClassName = cn(
+    "absolute left-1 top-1/2 -translate-y-1/2 rounded-full",
+    "transition-colors duration-200 ease-out motion-reduce:transition-none",
+    "group-hover/bar:bg-foreground/40 group-focus-visible/bar:bg-foreground/40",
+    isCurrent
+      ? "bg-foreground/40"
+      : isVisible
+        ? "bg-foreground/20"
+        : "bg-foreground/10",
   );
 
   return (
@@ -86,7 +87,11 @@ const RailBar: React.FC<RailBarProps> = ({
       className={buttonClassName}
       style={{ height: `${rowHeight}px` }}
     >
-      <span className={barClassName} style={{ height: `${thickness}px` }} />
+      <span
+        aria-hidden
+        className={dashClassName}
+        style={{ width: `${DASH_W}px`, height: `${DASH_H}px` }}
+      />
     </button>
   );
 };
@@ -106,7 +111,7 @@ const RailChevron: React.FC<RailChevronProps> = ({
   const Icon = direction === "up" ? ChevronUp : ChevronDown;
 
   const className = cn(
-    "pointer-events-none flex w-8 shrink-0 cursor-pointer items-center justify-end",
+    "pointer-events-none flex w-8 shrink-0 cursor-pointer items-center justify-start pl-0.5",
     "rounded-full text-muted-foreground outline-none select-none",
     "scale-95 opacity-0 transition-[opacity,scale,color] duration-200 ease-out",
     "motion-reduce:transition-none",
@@ -146,10 +151,10 @@ const RailTooltip: React.FC<RailTooltipProps> = ({
   const roleLabel = message.role === "user" ? "You" : "Assistant";
 
   const tooltipClassName = cn(
-    "pointer-events-none absolute right-full mr-3 w-56 max-w-[40vw] -translate-y-1/2",
+    "pointer-events-none absolute left-full ml-3 w-56 max-w-[40vw] -translate-y-1/2",
     "rounded-lg border border-border bg-popover/95 px-3 py-2",
     "shadow-lg shadow-black/10 backdrop-blur-md",
-    "animate-in fade-in slide-in-from-right-1 duration-150",
+    "animate-in fade-in slide-in-from-left-1 duration-150",
   );
 
   const headerClassName = cn(
@@ -179,12 +184,12 @@ const RailTooltip: React.FC<RailTooltipProps> = ({
 };
 
 /**
- * A quiet vertical stack of bars, one per message, pinned to the right edge of
- * the chat pane with a small gap. Bars brighten as their message enters the
- * viewport; clicking one scrolls to it. A chevron above and below the stack
- * steps to the previous/next message and is revealed while the rail is
- * hovered or focused. Thickness and spacing scale down for long threads so the
- * stack always stays inside its slot.
+ * A quiet vertical stack of hairline ticks, one per message, hugging the left
+ * edge of the chat pane. Ticks brighten as their message enters the viewport
+ * and brightest at the reading line; clicking one scrolls to its message. A
+ * chevron above and below the stack steps to the previous/next message and is
+ * revealed while the rail is hovered or focused. Pitch scales down for long
+ * threads so the stack always stays inside its slot.
  */
 export const MessageRail: React.FC<Props> = ({ messages }) => {
   const { scrollToMessage } = useMessageScroller();
@@ -207,9 +212,7 @@ export const MessageRail: React.FC<Props> = ({ messages }) => {
     const measure = () => {
       const usable =
         scroller.clientHeight * RAIL_FRACTION - CHEVRON_BAND;
-      setScale(
-        Math.min(1, Math.max(0, usable) / (count * (BAR_MAX + GAP_MAX))),
-      );
+      setScale(Math.min(1, Math.max(0, usable) / (count * PITCH)));
     };
 
     measure();
@@ -222,9 +225,9 @@ export const MessageRail: React.FC<Props> = ({ messages }) => {
 
   if (count < 2) return null;
 
-  const gap = GAP_MAX * scale;
-  const bar = Math.max(BAR_MIN, BAR_MAX * scale);
-  const row = bar + gap;
+  // One pitch per message; it shrinks for long threads so the stack stays in
+  // its slot, but never to the point of stacking ticks on each other.
+  const row = Math.max(DASH_H + 3, PITCH * scale);
   const hoveredMessage = hovered === null ? null : messages[hovered];
   const tooltipTop =
     hovered === null ? 0 : CHEVRON_SIZE + hovered * row + row / 2;
@@ -239,8 +242,8 @@ export const MessageRail: React.FC<Props> = ({ messages }) => {
   };
 
   const railClassName = cn(
-    "group/rail pointer-events-none absolute right-[4.5rem] z-10 hidden -translate-y-1/2",
-    "flex-col items-end @[54rem]:flex",
+    "group/rail pointer-events-none absolute left-2 z-10 hidden -translate-y-1/2",
+    "flex-col items-start @[54rem]:flex",
   );
 
   return (
@@ -261,7 +264,6 @@ export const MessageRail: React.FC<Props> = ({ messages }) => {
           key={message.id}
           position={index + 1}
           total={count}
-          thickness={bar}
           rowHeight={row}
           isCurrent={message.id === activeId}
           isVisible={visible.has(message.id)}
