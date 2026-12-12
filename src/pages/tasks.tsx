@@ -15,7 +15,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { ShortcutHint } from "@/components/ui/kbd";
+import { shortcutTokens } from "@/lib/shortcuts";
 import type { View } from "@/lib/store/tasks/types";
 
 export const Tasks = () => {
@@ -51,11 +52,7 @@ export const Tasks = () => {
               </Tabs>
           </TooltipTrigger>
           <TooltipContent side="bottom">
-            <KbdGroup>
-              <Kbd>Alt</Kbd>
-              <span>+</span>
-              <Kbd>T</Kbd>
-            </KbdGroup>
+            <ShortcutHint tokens={shortcutTokens("toggleView")} />
           </TooltipContent>
         </Tooltip>
         <div className="flex-1" />

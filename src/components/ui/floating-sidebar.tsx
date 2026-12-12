@@ -7,8 +7,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { ShortcutHint } from "@/components/ui/kbd";
 import { useSidebarToggle } from "@/hooks/use-sidebar-toggle";
+import { SHORTCUTS, shortcutTokens } from "@/lib/shortcuts";
 
 interface FloatingSidebarProps {
   isOpen: boolean;
@@ -74,14 +75,10 @@ const SidebarToggle: React.FC<{
           }
         >
           <PanelLeftOpen className="h-5 w-5" />
-          <span className="sr-only">Open Sidebar (Alt+S)</span>
+          <span className="sr-only">Open Sidebar ({SHORTCUTS.sidebar.tokens.join("+")})</span>
         </TooltipTrigger>
         <TooltipContent side="right">
-          <KbdGroup>
-            <Kbd>Alt</Kbd>
-            <span>+</span>
-            <Kbd>S</Kbd>
-          </KbdGroup>
+          <ShortcutHint tokens={shortcutTokens("sidebar")} />
         </TooltipContent>
       </Tooltip>
     </div>

@@ -22,8 +22,13 @@ import { createSession } from "@/lib/store/session/commands";
 import type { NavigationItem } from "@/components/layout/navigation";
 import { createPage } from "@/lib/store/journal/commands";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
-import { Kbd } from "./ui/kbd";
+import { ShortcutHint } from "./ui/kbd";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
+import {
+  sectionShortcut,
+  shortcutKeys,
+  shortcutTokens,
+} from "@/lib/shortcuts";
 interface Props {
   items: NavigationItem[];
 }
@@ -62,10 +67,10 @@ export const Command: React.FC<Props> = ({ items }) => {
     setOpen(false);
   };
 
-  useHotkey("Mod+K", () => setOpen((open) => !open));
+  useHotkey(shortcutKeys("commandPalette"), () => setOpen((open) => !open));
 
   useHotkey(
-    "Alt+1",
+    sectionShortcut(1).keys,
     () => {
       const item = items[0];
       if (item) handleNavigate(item.href);
@@ -74,7 +79,7 @@ export const Command: React.FC<Props> = ({ items }) => {
   );
 
   useHotkey(
-    "Alt+2",
+    sectionShortcut(2).keys,
     () => {
       const item = items[1];
       if (item) handleNavigate(item.href);
@@ -83,7 +88,7 @@ export const Command: React.FC<Props> = ({ items }) => {
   );
 
   useHotkey(
-    "Alt+3",
+    sectionShortcut(3).keys,
     () => {
       const item = items[2];
       if (item) handleNavigate(item.href);
@@ -92,7 +97,7 @@ export const Command: React.FC<Props> = ({ items }) => {
   );
 
   useHotkey(
-    "Alt+4",
+    sectionShortcut(4).keys,
     () => {
       const item = items[3];
       if (item) handleNavigate(item.href);
@@ -100,10 +105,10 @@ export const Command: React.FC<Props> = ({ items }) => {
     { ignoreInputs: false },
   );
 
-  useHotkey("Mod+Alt+C", handleQuickSession);
-  useHotkey("Mod+Alt+N", handleQuickThought);
-  useHotkey("Mod+Alt+T", handleQuickTask);
-  useHotkey("Mod+,", handleOpenSettings);
+  useHotkey(shortcutKeys("newSession"), handleQuickSession);
+  useHotkey(shortcutKeys("quickThought"), handleQuickThought);
+  useHotkey(shortcutKeys("newTask"), handleQuickTask);
+  useHotkey(shortcutKeys("settings"), handleOpenSettings);
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen} title="Command Palette">
@@ -116,24 +121,24 @@ export const Command: React.FC<Props> = ({ items }) => {
           <CommandItem value="quick session" onSelect={handleQuickSession}>
             <MessageCirclePlus className="mr-2 h-4 w-4" />
             New Session
-            <CommandShortcut className="flex flex-row items-center gap-1 scale-80">
-              <Kbd>Ctrl</Kbd>+<Kbd>Alt</Kbd>+<Kbd>C</Kbd>
+            <CommandShortcut>
+              <ShortcutHint tokens={shortcutTokens("newSession")} className="scale-80" />
             </CommandShortcut>
           </CommandItem>
 
           <CommandItem value="quick thought" onSelect={handleQuickThought}>
             <BookPlus className="mr-2 h-4 w-4" />
             Quick Thought
-            <CommandShortcut className="flex flex-row items-center gap-1 scale-80">
-              <Kbd>Ctrl</Kbd>+<Kbd>Alt</Kbd>+<Kbd>N</Kbd>
+            <CommandShortcut>
+              <ShortcutHint tokens={shortcutTokens("quickThought")} className="scale-80" />
             </CommandShortcut>
           </CommandItem>
 
           <CommandItem value="quick task" onSelect={handleQuickTask}>
             <CheckSquare className="mr-2 h-3 w-3" />
             New Task
-            <CommandShortcut className="flex flex-row items-center gap-1 scale-80">
-              <Kbd>Ctrl</Kbd>+<Kbd>Alt</Kbd>+<Kbd>T</Kbd>
+            <CommandShortcut>
+              <ShortcutHint tokens={shortcutTokens("newTask")} className="scale-80" />
             </CommandShortcut>
           </CommandItem>
 
@@ -142,7 +147,7 @@ export const Command: React.FC<Props> = ({ items }) => {
         <CommandSeparator />
 
         <CommandGroup heading="Navigate">
-          {items.map((item: NavigationItem) => {
+          {items.map((item: NavigationItem, index: number) => {
             const Icon = item.activeIcon;
             return (
               <CommandItem
@@ -153,8 +158,11 @@ export const Command: React.FC<Props> = ({ items }) => {
                 <Icon className="mr-2 h-4 w-4" />
                 {item.label}
 
-                <CommandShortcut className="flex flex-row items-center gap-1 scale-80">
-                  <Kbd>Alt</Kbd> +<Kbd>{item.shortcut}</Kbd>
+                <CommandShortcut>
+                  <ShortcutHint
+                    tokens={sectionShortcut(index + 1).tokens}
+                    className="scale-80"
+                  />
                 </CommandShortcut>
               </CommandItem>
             );
@@ -163,8 +171,8 @@ export const Command: React.FC<Props> = ({ items }) => {
           <CommandItem value="settings" onSelect={handleOpenSettings}>
             <Settings2 className="mr-2 h-4 w-4" />
             Settings
-            <CommandShortcut className="flex flex-row items-center gap-1 scale-80">
-              <Kbd>Ctrl</Kbd> +<Kbd>,</Kbd>
+            <CommandShortcut>
+              <ShortcutHint tokens={shortcutTokens("settings")} className="scale-80" />
             </CommandShortcut>
           </CommandItem>
         </CommandGroup>

@@ -23,4 +23,23 @@ function KbdGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-export { Kbd, KbdGroup }
+function ShortcutHint({
+  tokens,
+  className,
+}: {
+  tokens: readonly string[]
+  className?: string
+}) {
+  return (
+    <span className={cn("inline-flex items-center gap-1", className)}>
+      {tokens.map((token, index) => (
+        <span key={index} className="inline-flex items-center gap-1">
+          {index > 0 && <span>+</span>}
+          <Kbd>{token}</Kbd>
+        </span>
+      ))}
+    </span>
+  )
+}
+
+export { Kbd, KbdGroup, ShortcutHint }

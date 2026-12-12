@@ -13,6 +13,7 @@ import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { useChatMessages } from "@/contexts/chat-context";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { createSession } from "@/lib/store/session/commands";
+import { shortcutKeys } from "@/lib/shortcuts";
 
 export const Chat = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
@@ -65,7 +66,7 @@ export const Chat = () => {
     setChatState({ sidebarOpen: open });
   };
 
-  useHotkey("Mod+/", () => composerRef.current?.focus());
+  useHotkey(shortcutKeys("focusComposer"), () => composerRef.current?.focus());
 
   return (
     <div className="relative flex-1 flex flex-row min-w-0 select-none">

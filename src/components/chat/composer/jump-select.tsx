@@ -28,6 +28,7 @@ import { useActiveMessageId } from "@/hooks/use-active-message";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { useSession } from "@/lib/store/session/data-store";
 import type { Message } from "@/lib/store/session/types";
+import { shortcutKeys } from "@/lib/shortcuts";
 import { messageText } from "@/lib/store/session/types";
 import { cn } from "@/lib/utils";
 import { composerControlClasses } from "./toolbar";
@@ -241,7 +242,7 @@ export const JumpSelect = ({ trigger = true }: { trigger?: boolean }) => {
   const messages = sessionData?.messages ?? [];
   const hasMessages = messages.length > 0;
 
-  useHotkey("Mod+F", (e) => {
+  useHotkey(shortcutKeys("jumpToMessage"), (e) => {
     e.preventDefault();
     setOpen((o) => !o);
   });

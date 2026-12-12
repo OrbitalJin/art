@@ -16,6 +16,7 @@ import { useEditorActions } from "@/hooks/use-editor-actions";
 import { cn } from "@/lib/utils";
 import { useEditorStateSelector } from "@/hooks/use-editor-state-selector";
 import { useJournalEditor } from "@/contexts/note-editor-context";
+import { shortcutKeys } from "@/lib/shortcuts";
 
 interface MenuItem {
   icon: React.ComponentType<{ className?: string }>;
@@ -89,7 +90,9 @@ export const Command: React.FC<Props> = ({ editor }) => {
     return getMenuGroups(editor, selector.state, actions);
   }, [editor, selector, actions]);
 
-  useHotkey("Mod+O", () => setOpen((open) => !open), { enabled: isEditable });
+  useHotkey(shortcutKeys("journalMenu"), () => setOpen((open) => !open), {
+    enabled: isEditable,
+  });
 
   const handleNavigateToSubmenu = (items: MenuItem[], title: string) => {
     setSubmenuItems(items);

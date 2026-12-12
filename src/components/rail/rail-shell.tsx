@@ -6,6 +6,7 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
+import { shortcutKeys, shortcutTokens } from "@/lib/shortcuts";
 
 export interface RailTarget {
   id: string;
@@ -38,7 +39,7 @@ const sectionOf = (target: RailTarget) => target.section ?? target.id;
 
 /**
  * The context shelf. A 44px strip of section icons hangs below the window
- * chrome; clicking one peeks that section over the thread, and `Ctrl+.` pins the
+ * chrome; clicking one peeks that section over the thread, and `Mod+.` pins the
  * whole stack beside it. Nothing reserves a column, so the thread keeps its
  * width until you actually open something.
  */
@@ -55,9 +56,10 @@ export const RailShell: React.FC<Props> = ({
 
   const close = () => setChatState({ railOpen: false });
   const pin = () => setChatState({ railOpen: true, railPinned: true });
+  const railHint = shortcutTokens("rail").join("+");
 
-  // Ctrl+. opens the full stack, pins a peek, or closes.
-  useHotkey("Mod+.", () => {
+  // Mod+. opens the full stack, pins a peek, or closes.
+  useHotkey(shortcutKeys("rail"), () => {
     if (!railOpen) {
       pin();
       return;
@@ -98,7 +100,7 @@ export const RailShell: React.FC<Props> = ({
     <aside className={stripClassName}>
       <button
         type="button"
-        aria-label={`Pin the ${label.toLowerCase()} rail open (Ctrl+.)`}
+        aria-label={`Pin the ${label.toLowerCase()} rail open (${railHint})`}
         aria-pressed={railOpen && railPinned}
         onClick={pin}
         className={cn(iconClassName, railPinned && "text-foreground")}
@@ -181,7 +183,7 @@ export const RailShell: React.FC<Props> = ({
                 size="icon"
                 variant="ghost"
                 aria-label="Open the full rail"
-                title="Open the full rail (Ctrl+.)"
+                title={`Open the full rail (${railHint})`}
                 onClick={pin}
                 className="size-6 text-muted-foreground/60 hover:text-foreground"
               >
@@ -211,7 +213,7 @@ export const RailShell: React.FC<Props> = ({
               onClick={pin}
               className="ml-auto font-mono text-[9.5px] outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
             >
-              Ctrl+. pin open
+              {railHint} pin open
             </button>
           </footer>
         </aside>
@@ -230,7 +232,7 @@ export const RailShell: React.FC<Props> = ({
             </span>
             <div className="ml-auto flex items-center gap-1">
               <kbd className="rounded border border-border/50 px-1 font-mono text-[10px] leading-4 text-muted-foreground/50">
-                Ctrl+.
+                {railHint}
               </kbd>
               <Button
                 type="button"

@@ -1,5 +1,6 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
+import { shortcutKeys } from "@/lib/shortcuts";
 
 export const useSidebarToggle = (onToggle: () => void) => {
-  useHotkey("Alt+S", () => onToggle(), { ignoreInputs: false });
+  useHotkey(shortcutKeys("sidebar"), () => onToggle(), { ignoreInputs: false });
 };

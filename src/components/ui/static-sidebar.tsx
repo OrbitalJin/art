@@ -7,7 +7,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { ShortcutHint } from "@/components/ui/kbd";
+import { SHORTCUTS, shortcutTokens } from "@/lib/shortcuts";
 
 interface StaticSidebarProps {
   isOpen: boolean;
@@ -34,14 +35,10 @@ export const StaticSidebar: React.FC<StaticSidebarProps> = ({
           }
         >
           <PanelLeftOpen className="h-5 w-5" />
-          <span className="sr-only">Toggle Sidebar (Alt+S)</span>
+          <span className="sr-only">Toggle Sidebar ({SHORTCUTS.sidebar.tokens.join("+")})</span>
         </TooltipTrigger>
         <TooltipContent side="right">
-          <KbdGroup>
-            <Kbd>Alt</Kbd>
-            <span>+</span>
-            <Kbd>S</Kbd>
-          </KbdGroup>
+          <ShortcutHint tokens={shortcutTokens("sidebar")} />
         </TooltipContent>
       </Tooltip>
     );

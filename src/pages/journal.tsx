@@ -20,7 +20,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { KbdGroup, ShortcutHint } from "@/components/ui/kbd";
+import { shortcutKeys, shortcutTokens } from "@/lib/shortcuts";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { Button } from "@/components/ui/button";
@@ -147,9 +148,7 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({
             <div className="flex items-center gap-2">
               <span>{modeLabel}</span>
               <KbdGroup>
-                <Kbd>Alt</Kbd>
-                <span>+</span>
-                <Kbd>T</Kbd>
+                <ShortcutHint tokens={shortcutTokens("toggleEdit")} />
               </KbdGroup>
             </div>
           </TooltipContent>
@@ -241,18 +240,20 @@ const EditorPane = () => {
     setZoomLevel(100);
   }, [setZoomLevel]);
 
-  useHotkey("Alt+T", () => toggleEditable(), { ignoreInputs: false });
+  useHotkey(shortcutKeys("toggleEdit"), () => toggleEditable(), {
+    ignoreInputs: false,
+  });
 
-  useHotkey("Mod+H", () => {
+  useHotkey(shortcutKeys("highlight"), () => {
     if (editor && !editor.state.selection.empty) {
       editor.chain().focus().toggleHighlight().run();
     }
   });
 
-  useHotkey("Mod+=", zoomIn);
-  useHotkey({ key: "+", mod: true, shift: true }, zoomIn);
-  useHotkey("Mod+-", zoomOut);
-  useHotkey("Mod+0", zoomReset);
+  useHotkey(shortcutKeys("zoomIn"), zoomIn);
+  useHotkey(shortcutKeys("zoomInAlt"), zoomIn);
+  useHotkey(shortcutKeys("zoomOut"), zoomOut);
+  useHotkey(shortcutKeys("zoomReset"), zoomReset);
 
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {

@@ -22,6 +22,7 @@ import {
 import { WindowControls } from "@/components/layout/window-controls";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { PanelRow } from "./panel-row";
+import { sectionShortcut } from "@/lib/shortcuts";
 
 const iconButtonClassName = cn(
   "flex items-center justify-center rounded-full",
@@ -143,7 +144,11 @@ const ModeRow = ({ item, selected, onSelect }: ModeRowProps) => {
       active={selected}
       label={item.label}
       icon={<Icon strokeWidth={1.75} className={iconClassName} />}
-      trailing={<kbd className={hintClassName}>Alt {item.shortcut}</kbd>}
+      trailing={
+        <kbd className={hintClassName}>
+          {sectionShortcut(Number(item.shortcut)).tokens.join(" ")}
+        </kbd>
+      }
     />
   );
 };

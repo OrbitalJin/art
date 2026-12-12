@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { SHORTCUTS } from "@/lib/shortcuts";
 
 const searchClassName = cn(
   "flex h-[30px] items-center gap-2 rounded-[6px] px-2",
@@ -29,7 +30,7 @@ export const SidebarHead: React.FC<HeadProps> = ({ label, onClose }) => (
     </span>
     <div className="ml-auto flex items-center gap-1">
       <kbd className="rounded border border-border/50 px-1 font-mono text-[10px] leading-4 text-muted-foreground/50">
-        Alt+S
+        {SHORTCUTS.sidebar.tokens.join("+")}
       </kbd>
       {onClose ? (
         <Button
@@ -37,7 +38,7 @@ export const SidebarHead: React.FC<HeadProps> = ({ label, onClose }) => (
           size="icon"
           variant="ghost"
           aria-label="Collapse sidebar"
-          title="Collapse sidebar (Alt+S)"
+          title={`Collapse sidebar (${SHORTCUTS.sidebar.tokens.join("+")})`}
           onClick={onClose}
           className="size-6 text-muted-foreground/60 hover:text-foreground"
         >

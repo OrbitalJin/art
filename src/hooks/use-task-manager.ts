@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
 import type { Task } from "@/lib/store/tasks/types";
+import { shortcutKeys } from "@/lib/shortcuts";
 
 export const useTaskManager = () => {
   const tasks = useTasksStore((state) => state.tasks);
@@ -21,7 +22,7 @@ export const useTaskManager = () => {
 
   // Keyboard Shortcuts
   useHotkey(
-    "Alt+T",
+    shortcutKeys("toggleView"),
     () => setView(currentView === "board" ? "calendar" : "board"),
     { ignoreInputs: false },
   );
