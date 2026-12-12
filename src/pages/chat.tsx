@@ -81,7 +81,7 @@ export const Chat = () => {
           defaultScrollPosition="last-anchor"
           scrollPreviousItemPeek={64}
         >
-          <ThreadHeader />
+          {messages.length > 0 && <ThreadHeader />}
           <MessageList messages={messages} />
           <Composer composerRef={composerRef} />
         </MessageScrollerProvider>
