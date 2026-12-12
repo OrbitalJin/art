@@ -7,7 +7,6 @@ export type Actions = {
   handlers: {
     handleImageClick: () => void;
   };
-  isBusy: boolean;
 };
 
 export interface EditorState {

@@ -38,7 +38,6 @@ export const IntervalContextProvider: React.FC<Props> = ({ children }) => {
   const sessionCount = useIntervalStore((state) => state.sessionCount);
 
   const [state, dispatch] = useReducer(reducer, initialState);
-  const prevVariantRef = useRef<SessionVariant>(state.variant);
   const didMountRef = useRef(false);
 
   const getTimeForVariant = useCallback(
@@ -76,12 +75,10 @@ export const IntervalContextProvider: React.FC<Props> = ({ children }) => {
   useEffect(() => {
     if (!didMountRef.current) {
       didMountRef.current = true;
-      prevVariantRef.current = state.variant;
       return;
     }
 
     restart(generateExpiry(state.variant), false);
-    prevVariantRef.current = state.variant;
   }, [state.variant, restart, generateExpiry]);
 
   const skip = useCallback(() => {

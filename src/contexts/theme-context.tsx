@@ -25,11 +25,10 @@ export type ThemeColor =
 
 type ThemeProviderProps = {
   children: React.ReactNode;
-  defaultMode?: ThemeMode;
-  defaultColor?: ThemeColor;
-  storageKeyMode?: string;
-  storageKeyColor?: string;
 };
+
+const MODE_STORAGE_KEY = "vite-ui-theme-mode";
+const COLOR_STORAGE_KEY = "vite-ui-theme-color";
 
 type ThemeProviderState = {
   mode: ThemeMode;
@@ -47,22 +46,15 @@ const initialState: ThemeProviderState = {
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 
-export const ThemeProvider: React.FC<ThemeProviderProps> = ({
-  children,
-  defaultMode = "system",
-  defaultColor = "zen",
-  storageKeyMode = "vite-ui-theme-mode",
-  storageKeyColor = "vite-ui-theme-color",
-  ...props
-}) => {
+export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   // State for Light/Dark Mode
   const [mode, setMode] = useState<ThemeMode>(
-    () => (localStorage.getItem(storageKeyMode) as ThemeMode) || defaultMode,
+    () => (localStorage.getItem(MODE_STORAGE_KEY) as ThemeMode) || "system",
   );
 
   // State for Color Theme
   const [color, setColor] = useState<ThemeColor>(
-    () => (localStorage.getItem(storageKeyColor) as ThemeColor) || defaultColor,
+    () => (localStorage.getItem(COLOR_STORAGE_KEY) as ThemeColor) || "zen",
   );
 
   // Effect 1: Handle Light/Dark Class
@@ -91,28 +83,23 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   const value = {
     mode,
     setMode: (mode: ThemeMode) => {
-      localStorage.setItem(storageKeyMode, mode);
+      localStorage.setItem(MODE_STORAGE_KEY, mode);
       setMode(mode);
     },
     color,
     setColor: (color: ThemeColor) => {
-      localStorage.setItem(storageKeyColor, color);
+      localStorage.setItem(COLOR_STORAGE_KEY, color);
       setColor(color);
     },
   };
 
   return (
-    <ThemeProviderContext.Provider {...props} value={value}>
+    <ThemeProviderContext.Provider value={value}>
       {children}
     </ThemeProviderContext.Provider>
   );
 };
 
 export const useTheme = () => {
-  const context = useContext(ThemeProviderContext);
-
-  if (context === undefined)
-    throw new Error("useTheme must be used within a ThemeProvider");
-
-  return context;
+  return useContext(ThemeProviderContext);
 };

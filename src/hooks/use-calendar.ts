@@ -30,15 +30,8 @@ export const useCalendar = (tasks: Task[], currentMonth: Date) => {
     return map;
   }, [tasks]);
 
-  const tasksWithoutDue = React.useMemo(
-    () => tasks.filter((t) => !t.due),
-    [tasks],
-  );
-
   return {
-    currentMonth,
     days,
-    tasksWithoutDue,
     getTasksForDay: (day: Date) => tasksByDate.get(day.toDateString()) || [],
   };
 };

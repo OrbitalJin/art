@@ -29,7 +29,6 @@ export const useEditorActions = (editor: Editor | null) => {
         setOpen: setIsLinkDialogOpen,
       },
     },
-    isBusy: false,
     handlers: {
       handleImageClick,
     },

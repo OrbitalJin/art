@@ -2,19 +2,8 @@ import { useState, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
-import {
-  type Task,
-  type TaskFilter,
-  type View,
-} from "@/lib/store/tasks/types";
-import {
-  isDueToday,
-  isOverdue,
-  matchesFilter,
-  matchesQuery,
-  matchesScope,
-} from "@/lib/tasks/filters";
-import { hasUnmetDependencies } from "@/lib/tasks/dependency-utils";
+import { type Task, type View } from "@/lib/store/tasks/types";
+import { matchesFilter, matchesQuery, matchesScope } from "@/lib/tasks/filters";
 import { shortcutKeys } from "@/lib/shortcuts";
 
 const NEXT_VIEW: Record<View, View> = {
@@ -61,15 +50,6 @@ export const useTaskManager = () => {
     [tasks, activeProjectId, filter, query],
   );
 
-  const counts = useMemo(() => {
-    const open = visibleTasks.filter((task) => task.status !== "completed");
-    return {
-      open: open.length,
-      blocked: open.filter((task) => hasUnmetDependencies(task, tasks)).length,
-      due: open.filter((task) => isDueToday(task) || isOverdue(task)).length,
-    };
-  }, [visibleTasks, tasks]);
-
   const handleCreateDialogOpenChange = (open: boolean) => {
     setCreateOpen(open);
     if (open) return;
@@ -104,10 +84,6 @@ export const useTaskManager = () => {
     createTask({ title: trimmed, status: "backlog", projectId });
   };
 
-  const setActiveFilter = (next: TaskFilter) => {
-    useTasksStore.getState().setFilter(next);
-  };
-
   return {
     tasks: visibleTasks,
     allTasks: tasks,
@@ -115,13 +91,11 @@ export const useTaskManager = () => {
     inboxName,
     activeProjectId,
     filter,
-    counts,
     query,
     setQuery,
     currentView,
     setView,
     quickCreate,
-    setActiveFilter,
     editingTask,
     isEditDialogOpen,
     setIsEditDialogOpen,
