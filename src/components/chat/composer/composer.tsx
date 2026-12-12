@@ -284,9 +284,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
         ? "Remove or retry the failed upload"
         : null;
 
-  const placeholder = acts
-    ? "Ask, or give the agent a task…"
-    : "Ask anything…";
+  const placeholder = acts ? "Ask, or give the agent a task…" : "Ask anything…";
 
   const editorLabel = "Message";
 
@@ -379,7 +377,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
 
   return (
     <footer className={cn("pb-2", className)}>
-      <div className="mx-auto flex w-full max-w-3xl flex-col px-1">
+      <div className="mx-auto flex w-full max-w-3xl flex-col">
         {(!hasKey || !hasUploadKey) && !keysLoading && (
           <KeyNotice className="mb-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-xs">
             {keyNotice} to start chatting and attach files.
@@ -471,7 +469,10 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
           <div className="flex items-center justify-between gap-2 px-3 pb-2 pt-1">
             <div className="flex min-w-0 items-center gap-0.5">
               <Attach />
-              <span aria-hidden className="mx-1 h-3 w-px shrink-0 bg-border/60" />
+              <span
+                aria-hidden
+                className="mx-1 h-3 w-px shrink-0 bg-border/60"
+              />
               <ReadoutButton
                 label="Session model"
                 onClick={() => openRail("model")}
