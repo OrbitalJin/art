@@ -1,7 +1,7 @@
 import { persist } from "zustand/middleware";
 import { createSettingsStorage } from "@/lib/store/settings/adapter";
 import { create } from "zustand";
-import type { ModelId } from "../ai/models";
+import { MODELS, type ModelId } from "../ai/models";
 import type { AccessMode } from "./session/types";
 import { DEFAULT_PERSONA, type PersonaId } from "../ai/prompts/personas";
 
@@ -182,32 +182,11 @@ export const useSettingsStore = create<SettingsState>()(
         if (version < 2) {
           const state = persistedState as { defaultModel: ModelId };
           if (state) {
-            state.defaultModel =
-              state.defaultModel in ["model-1", "model-2", "model-3"]
-                ? (state.defaultModel as ModelId)
-                : "model-1";
-          }
-        }
-        if (version < 3) {
-          const state = persistedState as {
-            toolOptions?: {
-              google_search?: boolean;
-              url_context?: boolean;
-              web_search?: boolean;
-              fetch_url?: boolean;
-            };
-          };
-          if (state) {
-            if (state.toolOptions) {
-              const { google_search, url_context, ...rest } = state.toolOptions;
-              void google_search;
-              void url_context;
-              state.toolOptions = {
-                ...rest,
-                web_search: rest.web_search ?? true,
-                fetch_url: rest.fetch_url ?? true,
-              };
-            }
+            state.defaultModel = MODELS.some(
+              (model) => model.id === state.defaultModel,
+            )
+              ? state.defaultModel
+              : "model-1";
           }
         }
         if (version < 4) {
@@ -224,16 +203,6 @@ export const useSettingsStore = create<SettingsState>()(
               state.defaultPersona = DEFAULT_PERSONA;
             if (state.defaultAccessMode === undefined)
               state.defaultAccessMode = "confirm";
-          }
-        }
-        if (version < 6) {
-          const state = persistedState as {
-            composioApiKey?: string;
-            composioUserId?: string;
-          };
-          if (state) {
-            if (state.composioApiKey === undefined) state.composioApiKey = "";
-            if (state.composioUserId === undefined) state.composioUserId = "";
           }
         }
         if (version < 8) {
@@ -263,12 +232,6 @@ export const useSettingsStore = create<SettingsState>()(
           // Grouping is now the ledger's only behavior; drop the old toggle.
           const state = persistedState as { groupToolCalls?: boolean };
           if (state) delete state.groupToolCalls;
-        }
-        if (version < 13) {
-          const state = persistedState as { fdcApiKey?: string };
-          if (state && state.fdcApiKey === undefined) {
-            state.fdcApiKey = "";
-          }
         }
         if (version < 14) {
           const state = persistedState as {
