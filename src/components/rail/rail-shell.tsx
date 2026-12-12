@@ -45,8 +45,9 @@ export const RailShell: React.FC<Props> = ({ label, targets, children }) => {
 
   if (!railOpen) {
     const stripClassName = cn(
-      "mx-2 mb-2 mt-12 flex w-11 shrink-0 flex-col items-center gap-[3px] rounded-[10px] border border-border/60",
-      "bg-card/60 py-1.5 backdrop-blur-xl",
+      "absolute right-3 top-12 z-40 flex w-11 flex-col items-center gap-[3px]",
+      "rounded-xl border border-border/60 bg-card/95 py-1.5 shadow-lg shadow-black/25 backdrop-blur-xl",
+      "animate-in fade-in slide-in-from-top-1 duration-150",
     );
 
     const iconClassName =
@@ -87,10 +88,12 @@ export const RailShell: React.FC<Props> = ({ label, targets, children }) => {
     );
   }
 
+  // Floating shelf, not a column: it hangs below the chrome, sizes to its
+  // content, and scrolls only when the stack outgrows the window.
   const railClassName = cn(
-    "absolute bottom-2 right-2 top-12 z-40 flex w-[288px] flex-col overflow-hidden rounded-[10px]",
-    "border border-border/60 bg-card/95 shadow-xl backdrop-blur-xl",
-    "md:static md:inset-auto md:z-auto md:mx-2 md:mb-2 md:mt-12 md:bg-card/70 md:shadow-none",
+    "absolute right-3 top-12 z-40 flex max-h-[calc(100%-8rem)] w-[288px] flex-col overflow-hidden rounded-xl",
+    "border border-border/60 bg-card/95 shadow-2xl shadow-black/30 backdrop-blur-xl",
+    "animate-in fade-in slide-in-from-top-2 duration-150",
   );
 
   return (
@@ -116,7 +119,7 @@ export const RailShell: React.FC<Props> = ({ label, targets, children }) => {
         </div>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-2">
+      <div className="min-h-0 overflow-y-auto overflow-x-hidden pb-2">
         {children}
       </div>
     </aside>

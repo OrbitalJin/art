@@ -325,7 +325,7 @@ const RowTime: React.FC<{
 }> = ({ label, swapWithMenu, hidden }) => {
   const timeClassName = cn(
     "pointer-events-none col-start-1 row-start-1",
-    "text-[11px] tabular-nums text-muted-foreground/70",
+    "text-[10px] tabular-nums text-muted-foreground/55",
     "transition-opacity duration-150",
     swapWithMenu && "group-hover:opacity-0 group-focus-within:opacity-0",
     hidden && "opacity-0",
@@ -400,7 +400,7 @@ export const SessionListItem: React.FC<Props> = ({
 
   const rowClassName = cn(
     "group relative flex w-full max-w-full min-w-0 items-center gap-2 overflow-hidden",
-    "rounded-lg px-2.5 py-1.5 text-[13px] select-none outline-none",
+    "rounded-[5px] px-2 py-[7px] text-[12px] select-none outline-none",
     "transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50",
     canOpen ? "cursor-pointer" : "cursor-default",
     active

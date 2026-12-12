@@ -76,8 +76,7 @@ export const PlanSection: React.FC<{ sessionId: string }> = ({
     cn(
       "flex items-start gap-2 rounded-r px-1.5 py-[5px] text-[11.5px] leading-[1.35]",
       status === "completed" && "text-muted-foreground/60",
-      status === "in_progress" &&
-        "bg-accent/30 text-foreground shadow-[inset_2px_0_0_var(--primary)]",
+      status === "in_progress" && "bg-accent/35 text-foreground",
       status === "pending" && "text-foreground/70",
     );
 

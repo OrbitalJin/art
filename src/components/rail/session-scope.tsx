@@ -1,6 +1,7 @@
 import {
   Book,
-  Check,
+  Circle,
+  CircleDot,
   Cpu,
   FolderClosed,
   Lock,
@@ -35,11 +36,75 @@ const NO_CALLS: ToolCallBlock[] = [];
 const baseName = (path: string): string =>
   path.split(/[\\/]/).filter(Boolean).pop() ?? path;
 
-const rowClassName = cn(
-  "flex w-full items-center gap-[7px] rounded-[5px] px-2 py-[7px] text-left",
-  "outline-none transition-colors hover:bg-accent/30",
-  "focus-visible:ring-2 focus-visible:ring-ring/50",
-  "disabled:pointer-events-none disabled:opacity-50",
+interface ChoiceRowProps {
+  title: string;
+  meta?: string;
+  description?: string;
+  selected: boolean;
+  disabled?: boolean;
+  onSelect: () => void;
+}
+
+/**
+ * A radio choice: the dot carries the state, the row tint stays neutral, and
+ * nothing depends on a left border to say "selected".
+ */
+const ChoiceRow: React.FC<ChoiceRowProps> = ({
+  title,
+  meta,
+  description,
+  selected,
+  disabled,
+  onSelect,
+}) => (
+  <button
+    type="button"
+    role="radio"
+    aria-checked={selected}
+    disabled={disabled}
+    onClick={onSelect}
+    className={cn(
+      "flex w-full items-start gap-2 rounded-[6px] px-2 py-[7px] text-left",
+      "outline-none transition-colors",
+      "hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring/50",
+      "disabled:pointer-events-none disabled:opacity-50",
+      selected && "bg-primary/[0.06]",
+    )}
+  >
+    {selected ? (
+      <CircleDot
+        strokeWidth={2}
+        className="mt-px size-3.5 shrink-0 text-primary"
+      />
+    ) : (
+      <Circle
+        strokeWidth={1.5}
+        className="mt-px size-3.5 shrink-0 text-muted-foreground/35"
+      />
+    )}
+    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="flex items-baseline gap-1.5">
+        <span
+          className={cn(
+            "text-[12px] font-medium",
+            selected ? "text-foreground" : "text-foreground/75",
+          )}
+        >
+          {title}
+        </span>
+        {meta ? (
+          <span className="font-mono text-[9px] text-muted-foreground/45">
+            {meta}
+          </span>
+        ) : null}
+      </span>
+      {description ? (
+        <span className="line-clamp-2 text-[10.5px] leading-snug text-muted-foreground/60">
+          {description}
+        </span>
+      ) : null}
+    </span>
+  </button>
 );
 
 export const ModelSection: React.FC<{ session: SessionMeta }> = ({
@@ -56,45 +121,22 @@ export const ModelSection: React.FC<{ session: SessionMeta }> = ({
       label="Model"
       summary={`${model?.displayName ?? "Model"} · 1M`}
     >
-      <div className="flex flex-col gap-0.5">
-        {MODELS.map((entry) => {
-          const selected = entry.id === model?.id;
-          return (
-            <button
-              key={entry.id}
-              type="button"
-              disabled={isSending}
-              onClick={() => setModel(session.id, entry.id)}
-              className={cn(
-                rowClassName,
-                selected &&
-                  "bg-accent/30 shadow-[inset_2px_0_0_var(--primary)]",
-              )}
-            >
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="flex items-baseline gap-1.5">
-                  <span
-                    className={cn(
-                      "text-[11.5px] font-medium",
-                      selected ? "text-foreground" : "text-foreground/70",
-                    )}
-                  >
-                    {entry.displayName}
-                  </span>
-                  <span className="font-mono text-[9px] text-muted-foreground/50">
-                    1M
-                  </span>
-                </span>
-                <span className="text-[10px] leading-snug text-muted-foreground/60">
-                  {entry.description}
-                </span>
-              </span>
-              {selected && (
-                <Check strokeWidth={2} className="size-3 text-primary" />
-              )}
-            </button>
-          );
-        })}
+      <div
+        role="radiogroup"
+        aria-label="Model"
+        className="flex flex-col gap-0.5"
+      >
+        {MODELS.map((entry) => (
+          <ChoiceRow
+            key={entry.id}
+            title={entry.displayName}
+            meta="1M"
+            description={entry.description}
+            selected={entry.id === model?.id}
+            disabled={isSending}
+            onSelect={() => setModel(session.id, entry.id)}
+          />
+        ))}
       </div>
     </RailDisclosure>
   );
@@ -114,40 +156,21 @@ export const PersonaSection: React.FC<{ session: SessionMeta }> = ({
       label="Persona"
       summary={persona?.label ?? "Default"}
     >
-      <div className="flex flex-col gap-0.5">
-        {Object.values(PERSONAS).map((entry) => {
-          const selected = entry.id === session.persona;
-          return (
-            <button
-              key={entry.id}
-              type="button"
-              disabled={isSending}
-              onClick={() => setPersona(session.id, entry.id)}
-              className={cn(
-                rowClassName,
-                selected &&
-                  "bg-accent/30 shadow-[inset_2px_0_0_var(--primary)]",
-              )}
-            >
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span
-                  className={cn(
-                    "text-[11.5px] font-medium",
-                    selected ? "text-foreground" : "text-foreground/70",
-                  )}
-                >
-                  {entry.label}
-                </span>
-                <span className="text-[10px] leading-snug text-muted-foreground/60">
-                  {entry.description}
-                </span>
-              </span>
-              {selected && (
-                <Check strokeWidth={2} className="size-3 text-primary" />
-              )}
-            </button>
-          );
-        })}
+      <div
+        role="radiogroup"
+        aria-label="Persona"
+        className="flex flex-col gap-0.5"
+      >
+        {Object.values(PERSONAS).map((entry) => (
+          <ChoiceRow
+            key={entry.id}
+            title={entry.label}
+            description={entry.description}
+            selected={entry.id === session.persona}
+            disabled={isSending}
+            onSelect={() => setPersona(session.id, entry.id)}
+          />
+        ))}
       </div>
     </RailDisclosure>
   );
@@ -326,7 +349,6 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
   const setAccessMode = useSessionIndex((state) => state.setAccessMode);
   const mode = session.accessMode ?? "confirm";
   const tone = ACCESS_MODE_TONES[mode];
-  const active = ACCESS.find((entry) => entry.mode === mode);
 
   const onSelect = (next: AccessMode) => {
     if (next === mode) return;
@@ -352,10 +374,11 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
       <div
         role="radiogroup"
         aria-label="Access mode"
-        className="grid grid-cols-3 gap-0.5 rounded-lg bg-muted/40 p-0.5"
+        className="flex flex-col gap-0.5"
       >
         {ACCESS.map((entry) => {
           const selected = entry.mode === mode;
+          const entryTone = ACCESS_MODE_TONES[entry.mode];
           return (
             <button
               key={entry.mode}
@@ -364,21 +387,40 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
               aria-checked={selected}
               onClick={() => onSelect(entry.mode)}
               className={cn(
-                "h-[23px] rounded-[5px] text-[10px] outline-none transition-colors",
-                "focus-visible:ring-2 focus-visible:ring-ring/50",
-                selected
-                  ? cn("bg-background shadow-sm", ACCESS_MODE_TONES[entry.mode].text)
-                  : "text-muted-foreground/60 hover:text-foreground",
+                "flex w-full items-start gap-2 rounded-[6px] px-2 py-[7px] text-left",
+                "outline-none transition-colors",
+                "hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring/50",
+                selected && "bg-accent/35",
               )}
             >
-              {accessModeLabel(entry.mode)}
+              {selected ? (
+                <CircleDot
+                  strokeWidth={2}
+                  className={cn("mt-px size-3.5 shrink-0", entryTone.text)}
+                />
+              ) : (
+                <Circle
+                  strokeWidth={1.5}
+                  className="mt-px size-3.5 shrink-0 text-muted-foreground/35"
+                />
+              )}
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span
+                  className={cn(
+                    "text-[11.5px] font-medium",
+                    selected ? entryTone.text : "text-foreground/75",
+                  )}
+                >
+                  {accessModeLabel(entry.mode)}
+                </span>
+                <span className="line-clamp-2 text-[10.5px] leading-snug text-muted-foreground/60">
+                  {entry.description}
+                </span>
+              </span>
             </button>
           );
         })}
       </div>
-      <p className="mt-1.5 px-0.5 text-[10.5px] leading-snug text-muted-foreground/60">
-        {active?.description}
-      </p>
     </RailDisclosure>
   );
 };

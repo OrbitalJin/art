@@ -22,8 +22,8 @@ export const SessionSection: React.FC<Props> = ({
 }) => {
   const headerClassName = cn(
     "group flex w-full cursor-pointer select-none items-center justify-between",
-    "rounded-lg px-2.5 py-1.5 text-left outline-none",
-    "text-[10px] font-medium uppercase tracking-wider text-muted-foreground/60",
+    "rounded-[5px] px-2 py-1 text-left outline-none",
+    "text-[10px] font-medium text-muted-foreground/55",
     "transition-colors duration-150 hover:text-foreground",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
   );

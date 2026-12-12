@@ -239,7 +239,7 @@ export const MessageRail: React.FC<Props> = ({ messages }) => {
   };
 
   const railClassName = cn(
-    "group/rail pointer-events-none absolute right-3 z-10 hidden -translate-y-1/2",
+    "group/rail pointer-events-none absolute right-[4.5rem] z-10 hidden -translate-y-1/2",
     "flex-col items-end @[54rem]:flex",
   );
 
