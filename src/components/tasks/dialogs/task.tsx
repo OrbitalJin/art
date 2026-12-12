@@ -34,15 +34,17 @@ export const CreateTaskDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <Button
-          size="icon"
-          variant="outline"
-          className="size-9"
-          aria-label="New task"
-        >
-          <Plus className="size-4" />
-        </Button>
+      <DialogTrigger
+        render={
+          <Button
+            size="icon"
+            variant="outline"
+            className="size-9"
+            aria-label="New task"
+          />
+        }
+      >
+        <Plus className="size-4" />
       </DialogTrigger>
       <DialogContent className={dialogContentClassName}>
         <TaskFormHeader mode="create" />

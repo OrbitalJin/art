@@ -128,7 +128,7 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({
         <PillDivider />
 
         <Tooltip>
-          <TooltipTrigger asChild>
+          <TooltipTrigger render={<span className="inline-flex" />}>
             <PillButton
               label={modeLabel}
               onClick={onToggleEditable}

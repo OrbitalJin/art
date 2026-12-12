@@ -11,6 +11,12 @@ import { Check, ChevronUp, Cpu } from "lucide-react";
 import { useState } from "react";
 import { selectableRowClasses } from "./agent/configure-menu/helpers";
 
+const NO_COLLISION = {
+  side: "none",
+  align: "none",
+  fallbackAxisSide: "none",
+} as const;
+
 type Model = (typeof MODELS)[number];
 
 interface ModelRowProps {
@@ -95,7 +101,7 @@ export const ModelSelect = () => {
 
   const contentClassName = cn(
     "w-80 max-w-[calc(100vw-2rem)] rounded-2xl p-0",
-    "max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto",
+    "max-h-[var(--available-height)] overflow-y-auto",
     "border-border/40 bg-popover/80 backdrop-blur-2xl",
     "shadow-xl shadow-black/15 ring-1 ring-inset ring-foreground/5",
   );
@@ -121,7 +127,7 @@ export const ModelSelect = () => {
         side="top"
         align="start"
         sideOffset={8}
-        avoidCollisions={false}
+        collisionAvoidance={NO_COLLISION}
         className={contentClassName}
       >
         <div className={headerClassName}>

@@ -25,18 +25,20 @@ export const StaticSidebar: React.FC<StaticSidebarProps> = ({
   if (!isOpen) {
     return (
       <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            size="icon"
-            variant="outline"
-            onClick={() => onOpenChange(true)}
-            className={cn(
-              "hidden lg:flex bg-background/80 backdrop-blur m-2 opacity-70",
-            )}
-          >
-            <PanelLeftOpen className="h-5 w-5" />
-            <span className="sr-only">Toggle Sidebar (Alt+S)</span>
-          </Button>
+        <TooltipTrigger
+          render={
+            <Button
+              size="icon"
+              variant="outline"
+              onClick={() => onOpenChange(true)}
+              className={cn(
+                "hidden lg:flex bg-background/80 backdrop-blur m-2 opacity-70",
+              )}
+            />
+          }
+        >
+          <PanelLeftOpen className="h-5 w-5" />
+          <span className="sr-only">Toggle Sidebar (Alt+S)</span>
         </TooltipTrigger>
         <TooltipContent side="right">
           <KbdGroup>

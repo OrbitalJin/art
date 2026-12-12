@@ -116,7 +116,7 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
 
   return (
     <div className="min-w-0 flex-1 overflow-hidden">
-      <ScrollArea className="h-full px-2 scroll-fade-y [&>[data-radix-scroll-area-viewport]>div]:block!">
+      <ScrollArea className="h-full px-2 scroll-fade-y [&>[data-slot=scroll-area-viewport]>div]:block!">
         <div className="flex min-w-0 flex-col gap-3 pb-4">
           {pinned.length > 0 && (
             <SessionSection

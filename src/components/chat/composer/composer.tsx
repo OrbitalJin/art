@@ -202,8 +202,8 @@ const SendButton: React.FC<SendButtonProps> = ({
   // A disabled button swallows pointer events, so the tooltip hangs off a wrapper.
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <span className="inline-flex">{button}</span>
+      <TooltipTrigger render={<span className="inline-flex" />}>
+        {button}
       </TooltipTrigger>
       <TooltipContent side="top">{reason}</TooltipContent>
     </Tooltip>

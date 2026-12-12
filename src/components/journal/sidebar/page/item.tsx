@@ -112,22 +112,24 @@ const MenuTrigger: React.FC = () => {
   const triggerClassName = cn(
     "size-6 rounded-md text-muted-foreground/70 opacity-0 transition-opacity duration-150",
     "group-hover:opacity-100 group-focus-within:opacity-100",
-    "focus-visible:opacity-100 data-[state=open]:opacity-100",
+    "focus-visible:opacity-100 data-popup-open:opacity-100",
     "hover:bg-accent/60 hover:text-foreground",
   );
 
   return (
-    <DropdownMenuTrigger asChild>
-      <Button
-        type="button"
-        size="icon"
-        variant="ghost"
-        className={triggerClassName}
-        onClick={stopPropagation}
-      >
-        <MoreHorizontal strokeWidth={1.75} className="size-4" />
-        <span className="sr-only">Page options</span>
-      </Button>
+    <DropdownMenuTrigger
+      render={
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          className={triggerClassName}
+          onClick={stopPropagation}
+        />
+      }
+    >
+      <MoreHorizontal strokeWidth={1.75} className="size-4" />
+      <span className="sr-only">Page options</span>
     </DropdownMenuTrigger>
   );
 };
@@ -156,8 +158,7 @@ const PageMenu: React.FC<{
     onOpenChange?.(next);
   };
 
-  const handleDeleteSelect = (event: Event) => {
-    event.preventDefault();
+  const handleDeleteSelect = () => {
     handleOpenChange(false);
     requestAnimationFrame(() => setConfirmOpen(true));
   };
@@ -194,11 +195,11 @@ const PageMenu: React.FC<{
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   className={itemClassName}
-                  onSelect={() => togglePinned(id)}
+                  onClick={() => togglePinned(id)}
                 >
                   {pinned ? "Unpin" : "Pin"}
                 </DropdownMenuItem>
-                <DropdownMenuItem className={itemClassName} onSelect={onRename}>
+                <DropdownMenuItem className={itemClassName} onClick={onRename}>
                   Rename
                 </DropdownMenuItem>
               </DropdownMenuGroup>
@@ -208,7 +209,7 @@ const PageMenu: React.FC<{
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   className={itemClassName}
-                  onSelect={onGenerate}
+                  onClick={onGenerate}
                 >
                   Generate Title
                 </DropdownMenuItem>
@@ -224,7 +225,7 @@ const PageMenu: React.FC<{
                             <DropdownMenuItem
                               key={workspace}
                               className={itemClassName}
-                              onSelect={() => changeWorkspace(id, workspace)}
+                              onClick={() => changeWorkspace(id, workspace)}
                             >
                               {workspace.charAt(0).toUpperCase() +
                                 workspace.slice(1)}
@@ -243,13 +244,13 @@ const PageMenu: React.FC<{
           <DropdownMenuGroup>
             <DropdownMenuItem
               className={itemClassName}
-              onSelect={() => exportPage(id)}
+              onClick={() => exportPage(id)}
             >
               Export
             </DropdownMenuItem>
             <DropdownMenuItem
               className={itemClassName}
-              onSelect={() => toggleArchived(id)}
+              onClick={() => toggleArchived(id)}
             >
               {page?.archived ? "Unarchive" : "Archive"}
             </DropdownMenuItem>
@@ -259,7 +260,7 @@ const PageMenu: React.FC<{
 
           <DropdownMenuItem
             className={deleteClassName}
-            onSelect={handleDeleteSelect}
+            onClick={handleDeleteSelect}
           >
             Delete
           </DropdownMenuItem>

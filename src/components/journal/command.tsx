@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import type { Editor } from "@tiptap/react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import {
+  Command as CommandRoot,
   CommandDialog,
   CommandInput,
   CommandList,
@@ -143,6 +144,7 @@ export const Command: React.FC<Props> = ({ editor }) => {
   return (
     <>
       <CommandDialog open={open} onOpenChange={setOpen} title="Command Palette">
+        <CommandRoot>
         <CommandInput
           placeholder="Type a command or search..."
           value={searchQuery}
@@ -152,6 +154,7 @@ export const Command: React.FC<Props> = ({ editor }) => {
           <CommandEmpty>No results found.</CommandEmpty>
           {currentView === "main" ? renderMainView() : renderSubmenuView()}
         </CommandList>
+        </CommandRoot>
       </CommandDialog>
     </>
   );

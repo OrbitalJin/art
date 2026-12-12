@@ -230,13 +230,17 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = (props) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      {isCreate && trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
+      {isCreate && trigger && (
+        <DialogTrigger render={trigger as React.ReactElement} />
+      )}
       {isCreate && !trigger && (
-        <DialogTrigger asChild>
-          <Button size="icon" variant="outline">
-            <FolderPlus className="w-4 h-4" />
-          </Button>
-        </DialogTrigger>
+        <DialogTrigger
+          render={
+            <Button size="icon" variant="outline">
+              <FolderPlus className="w-4 h-4" />
+            </Button>
+          }
+        />
       )}
       {dialogContent}
     </Dialog>

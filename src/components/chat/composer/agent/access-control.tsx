@@ -140,13 +140,18 @@ export const AccessControl: React.FC<{ disabled: boolean }> = ({
   );
 
   return (
-    <HoverCard openDelay={2000} closeDelay={100}>
-      <HoverCardTrigger asChild>
-        <div
-          role="radiogroup"
-          aria-label="Access control"
-          className={groupClassName}
-        >
+    <HoverCard>
+      <HoverCardTrigger
+        delay={2000}
+        closeDelay={100}
+        render={
+          <div
+            role="radiogroup"
+            aria-label="Access control"
+            className={groupClassName}
+          />
+        }
+      >
           <AccessOption
             label="Read only"
             selected={mode === "readonly"}
@@ -173,7 +178,6 @@ export const AccessControl: React.FC<{ disabled: boolean }> = ({
           >
             <LockOpen size={12} strokeWidth={1.75} aria-hidden />
           </AccessOption>
-        </div>
       </HoverCardTrigger>
 
       <HoverCardContent

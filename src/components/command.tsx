@@ -9,6 +9,7 @@ import {
   Settings2,
 } from "lucide-react";
 import {
+  Command as CommandRoot,
   CommandDialog,
   CommandInput,
   CommandList,
@@ -113,6 +114,7 @@ export const Command: React.FC<Props> = ({ items }) => {
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen} title="Command Palette">
+      <CommandRoot>
       <CommandInput placeholder="Search..." />
       <CommandList>
         <CommandEmpty>No results found.</CommandEmpty>
@@ -182,6 +184,7 @@ export const Command: React.FC<Props> = ({ items }) => {
           </CommandItem>
         </CommandGroup>
       </CommandList>
+      </CommandRoot>
     </CommandDialog>
   );
 };

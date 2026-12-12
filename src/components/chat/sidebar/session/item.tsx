@@ -93,15 +93,17 @@ const BranchLink: React.FC<{
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          aria-label={label}
-          onClick={handleClick}
-          className={buttonClassName}
-        >
-          <GitBranch strokeWidth={1.75} className="size-3" />
-        </button>
+      <TooltipTrigger
+        render={
+          <button
+            type="button"
+            aria-label={label}
+            onClick={handleClick}
+            className={buttonClassName}
+          />
+        }
+      >
+        <GitBranch strokeWidth={1.75} className="size-3" />
       </TooltipTrigger>
       <TooltipContent side="right">{label}</TooltipContent>
     </Tooltip>
@@ -168,21 +170,23 @@ const MenuTrigger: React.FC = () => {
   const triggerClassName = cn(
     "size-6 rounded-md text-muted-foreground/70 opacity-0 transition-opacity duration-150",
     "group-hover:opacity-100 group-focus-within:opacity-100",
-    "focus-visible:opacity-100 data-[state=open]:opacity-100",
+    "focus-visible:opacity-100 data-popup-open:opacity-100",
     "hover:bg-accent/60 hover:text-foreground",
   );
 
   return (
-    <DropdownMenuTrigger asChild>
-      <Button
-        type="button"
-        size="icon"
-        variant="ghost"
-        className={triggerClassName}
-      >
-        <MoreHorizontal strokeWidth={1.75} className="size-4" />
-        <span className="sr-only">Session options</span>
-      </Button>
+    <DropdownMenuTrigger
+      render={
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          className={triggerClassName}
+        />
+      }
+    >
+      <MoreHorizontal strokeWidth={1.75} className="size-4" />
+      <span className="sr-only">Session options</span>
     </DropdownMenuTrigger>
   );
 };
@@ -218,8 +222,7 @@ const SessionMenu: React.FC<{
     }
   };
 
-  const handleDeleteSelect = (event: Event) => {
-    event.preventDefault();
+  const handleDeleteSelect = () => {
     handleOpenChange(false);
     requestAnimationFrame(() => setConfirmOpen(true));
   };
@@ -256,11 +259,11 @@ const SessionMenu: React.FC<{
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   className={itemClassName}
-                  onSelect={() => togglePinned(item.id)}
+                  onClick={() => togglePinned(item.id)}
                 >
                   {item.pinned ? "Unpin" : "Pin"}
                 </DropdownMenuItem>
-                <DropdownMenuItem className={itemClassName} onSelect={onRename}>
+                <DropdownMenuItem className={itemClassName} onClick={onRename}>
                   Rename
                 </DropdownMenuItem>
               </DropdownMenuGroup>
@@ -270,7 +273,7 @@ const SessionMenu: React.FC<{
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   className={itemClassName}
-                  onSelect={handleRegenerateTitle}
+                  onClick={handleRegenerateTitle}
                 >
                   Regenerate title
                 </DropdownMenuItem>
@@ -281,12 +284,12 @@ const SessionMenu: React.FC<{
           )}
 
           <DropdownMenuGroup>
-            <DropdownMenuItem className={itemClassName} onSelect={handleBranch}>
+            <DropdownMenuItem className={itemClassName} onClick={handleBranch}>
               Branch
             </DropdownMenuItem>
             <DropdownMenuItem
               className={itemClassName}
-              onSelect={() => toggleArchived(item.id)}
+              onClick={() => toggleArchived(item.id)}
             >
               {item.archived ? "Unarchive" : "Archive"}
             </DropdownMenuItem>
@@ -296,7 +299,7 @@ const SessionMenu: React.FC<{
 
           <DropdownMenuItem
             className={deleteClassName}
-            onSelect={handleDeleteSelect}
+            onClick={handleDeleteSelect}
           >
             Delete
           </DropdownMenuItem>

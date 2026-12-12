@@ -224,7 +224,7 @@ const TimerSettings: React.FC<TimerSettingsProps> = ({
     return (
       <Dialog open={open} onOpenChange={setOpen}>
         {fullscreenButton}
-        <DialogTrigger asChild>{settingsTrigger}</DialogTrigger>
+        <DialogTrigger render={settingsTrigger} />
         <DialogContent className="gap-0 p-0 sm:max-w-sm sm:rounded-2xl">
           <div className="flex items-center justify-between border-b px-5 py-4">
             <DialogTitle className="text-base font-semibold">

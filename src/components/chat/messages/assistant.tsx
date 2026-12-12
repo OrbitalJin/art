@@ -25,18 +25,20 @@ const FooterAction: React.FC<{
   children: React.ReactNode;
 }> = ({ label, disabled, onClick, children }) => (
   <Tooltip>
-    <TooltipTrigger asChild>
-      <Button
-        type="button"
-        size="icon"
-        variant="ghost"
-        aria-label={label}
-        disabled={disabled}
-        onClick={onClick}
-        className="size-7 text-muted-foreground/70 hover:bg-muted/60 hover:text-foreground"
-      >
-        {children}
-      </Button>
+    <TooltipTrigger
+      render={
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          aria-label={label}
+          disabled={disabled}
+          onClick={onClick}
+          className="size-7 text-muted-foreground/70 hover:bg-muted/60 hover:text-foreground"
+        />
+      }
+    >
+      {children}
     </TooltipTrigger>
     <TooltipContent side="bottom">{label}</TooltipContent>
   </Tooltip>

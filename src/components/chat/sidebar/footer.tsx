@@ -113,9 +113,10 @@ export const SidebarFooter = () => {
   );
 
   const progressClasses = cn(
-    "h-1 bg-muted/70",
-    level === "warn" && "[&>div]:bg-amber-500",
-    level === "critical" && "[&>div]:bg-destructive",
+    "[&_[data-slot=progress-track]]:bg-muted/70",
+    level === "warn" && "[&_[data-slot=progress-indicator]]:bg-amber-500",
+    level === "critical" &&
+      "[&_[data-slot=progress-indicator]]:bg-destructive",
   );
 
   const hintClasses = cn(
@@ -126,12 +127,17 @@ export const SidebarFooter = () => {
 
   return (
     <footer className="border-t border-border/50 px-4 py-3">
-      <HoverCard openDelay={200} closeDelay={100}>
-        <HoverCardTrigger asChild>
-          <div
-            tabIndex={0}
-            className="flex cursor-default flex-col gap-2 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-          >
+      <HoverCard>
+        <HoverCardTrigger
+          delay={200}
+          closeDelay={100}
+          render={
+            <div
+              tabIndex={0}
+              className="flex cursor-default flex-col gap-2 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            />
+          }
+        >
             <div className="flex items-baseline justify-between">
               <span className="text-xs text-muted-foreground">Context</span>
               <span className={percentClasses}>{Math.round(pct)}%</span>
@@ -149,7 +155,6 @@ export const SidebarFooter = () => {
                 new one.
               </p>
             )}
-          </div>
         </HoverCardTrigger>
 
         <HoverCardContent

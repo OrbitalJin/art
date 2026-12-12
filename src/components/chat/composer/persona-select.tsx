@@ -34,22 +34,26 @@ export const PersonaSelect = () => {
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild disabled={disabled}>
-        <div className="relative inline-block">
+      <DropdownMenuTrigger
+        disabled={disabled}
+        render={<div className="relative inline-block" />}
+      >
           <Tooltip>
-            <TooltipTrigger asChild disabled={disabled}>
-              <Button
-                variant="ghost"
-                size="icon"
-                className={composerControlClasses}
-              >
-                <VenetianMask className="h-4 w-4" />
-                <span className="sr-only">{currentPersona?.label}</span>
-              </Button>
+            <TooltipTrigger
+              disabled={disabled}
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={composerControlClasses}
+                />
+              }
+            >
+              <VenetianMask className="h-4 w-4" />
+              <span className="sr-only">{currentPersona?.label}</span>
             </TooltipTrigger>
             <TooltipContent>Persona</TooltipContent>
           </Tooltip>
-        </div>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent

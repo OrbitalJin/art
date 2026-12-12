@@ -19,6 +19,12 @@ import { MainPage } from "./main-page";
 import { Button } from "@/components/ui/button";
 import { composerControlClasses } from "../../toolbar";
 
+const NO_COLLISION = {
+  side: "none",
+  align: "none",
+  fallbackAxisSide: "none",
+} as const;
+
 type MenuPage =
   | { name: "main" }
   | { name: "category"; category: Category }
@@ -59,7 +65,7 @@ export const ConfigureMenu: React.FC<{
 
   const contentClasses = cn(
     "w-80 max-w-[calc(100vw-2rem)] rounded-xl p-0 shadow-lg",
-    "max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto",
+    "max-h-[var(--available-height)] overflow-y-auto",
     "border-border/60",
   );
 
@@ -112,17 +118,20 @@ export const ConfigureMenu: React.FC<{
 
   return (
     <DropdownMenu open={open} onOpenChange={handleOpenChange}>
-      <DropdownMenuTrigger asChild disabled={disabled}>
-        <Button size="icon" variant="ghost" className={composerControlClasses}>
-          <Settings2 className="h-4 w-4" aria-hidden />
-        </Button>
+      <DropdownMenuTrigger
+        disabled={disabled}
+        render={
+          <Button size="icon" variant="ghost" className={composerControlClasses} />
+        }
+      >
+        <Settings2 className="h-4 w-4" aria-hidden />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent
         ref={contentRef}
         side="top"
         align="end"
-        avoidCollisions={false}
+        collisionAvoidance={NO_COLLISION}
         className={contentClasses}
       >
         {renderPage()}

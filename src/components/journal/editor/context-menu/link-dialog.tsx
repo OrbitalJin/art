@@ -36,9 +36,7 @@ export const LinkDialog = ({ onAddLink, isOpen, onOpenChange }: Props) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <div />
-      </DialogTrigger>
+      <DialogTrigger render={<div />} />
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">

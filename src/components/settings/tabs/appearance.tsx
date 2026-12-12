@@ -7,7 +7,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { useTheme, type ThemeColor } from "@/contexts/theme-context";
+import { useTheme } from "@/contexts/theme-context";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { cn } from "@/lib/utils";
 import {
@@ -99,7 +99,9 @@ export const AppearanceSettingTab = () => {
           >
             <Select
               value={color}
-              onValueChange={(value: ThemeColor) => setColor(value)}
+              onValueChange={(value) => {
+                if (value) setColor(value)
+              }}
             >
               <SelectTrigger
                 className={SELECT_TRIGGER_CLASSES}
@@ -107,7 +109,7 @@ export const AppearanceSettingTab = () => {
               >
                 <SelectValue placeholder="Select a theme" />
               </SelectTrigger>
-              <SelectContent position="item-aligned">
+              <SelectContent>
                 <SelectItem value="midnight bloom">Midnight Bloom</SelectItem>
                 <SelectItem value="pastel dreams">Pastel Dreams</SelectItem>
                 <SelectItem value="amethyst haze">Amethyst Haze</SelectItem>

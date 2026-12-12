@@ -34,8 +34,8 @@ export const TaskUrgencySelector: React.FC<TaskUrgencySelectorProps> = ({
   value,
   onChange,
 }) => {
-  const handleValueChange = (next: string) => {
-    if (isUrgency(next)) onChange(next);
+  const handleValueChange = (next: string | null) => {
+    if (next && isUrgency(next)) onChange(next);
   };
 
   return (

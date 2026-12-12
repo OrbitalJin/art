@@ -174,7 +174,7 @@ const VolumeSlider: React.FC = () => {
       max={1}
       step={0.05}
       value={[volume]}
-      onValueChange={([v]) => setVolume(v)}
+      onValueChange={(v) => setVolume(Array.isArray(v) ? v[0] : v)}
       disabled={!hasTrack}
     />
   );
@@ -266,7 +266,7 @@ const PlayerProgress: React.FC = () => {
         {formatTime(playedSeconds)}
       </span>
 
-      <Progress value={progress} className="h-1 flex-1 rounded-full" />
+      <Progress value={progress} className="flex-1" />
 
       <span className={timeClassName}>{formatTime(duration)}</span>
     </div>

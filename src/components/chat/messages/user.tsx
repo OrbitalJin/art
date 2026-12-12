@@ -99,7 +99,7 @@ const ImageLightbox: React.FC<{
 
   return (
     <Dialog>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogTrigger render={children as React.ReactElement} />
       <DialogContent className="max-w-4xl overflow-hidden p-0 sm:rounded-2xl">
         <DialogHeader className="border-b px-6 py-4 pr-12 text-left">
           <DialogTitle className="truncate text-left">{name}</DialogTitle>
@@ -506,18 +506,20 @@ const FooterAction: React.FC<{
   children: React.ReactNode;
 }> = ({ label, disabled, onClick, children }) => (
   <Tooltip>
-    <TooltipTrigger asChild>
-      <Button
-        type="button"
-        size="icon"
-        variant="ghost"
-        aria-label={label}
-        disabled={disabled}
-        onClick={onClick}
-        className="size-7 text-muted-foreground/70 hover:bg-muted/60 hover:text-foreground"
-      >
-        {children}
-      </Button>
+    <TooltipTrigger
+      render={
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          aria-label={label}
+          disabled={disabled}
+          onClick={onClick}
+          className="size-7 text-muted-foreground/70 hover:bg-muted/60 hover:text-foreground"
+        />
+      }
+    >
+      {children}
     </TooltipTrigger>
     <TooltipContent side="bottom">{label}</TooltipContent>
   </Tooltip>
@@ -529,19 +531,23 @@ const RevertAction: React.FC<{
 }> = ({ disabled, onConfirm }) => (
   <AlertDialog>
     <Tooltip>
-      <TooltipTrigger asChild>
-        <AlertDialogTrigger asChild>
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            aria-label="Revert to here"
-            disabled={disabled}
-            className="size-7 text-muted-foreground/70 hover:bg-destructive/10 hover:text-destructive"
-          >
-            <Undo2 className="size-3.5" />
-          </Button>
-        </AlertDialogTrigger>
+      <TooltipTrigger
+        render={
+          <AlertDialogTrigger
+            render={
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                aria-label="Revert to here"
+                disabled={disabled}
+                className="size-7 text-muted-foreground/70 hover:bg-destructive/10 hover:text-destructive"
+              />
+            }
+          />
+        }
+      >
+        <Undo2 className="size-3.5" />
       </TooltipTrigger>
       <TooltipContent side="bottom">
         Revert: remove this and everything after it

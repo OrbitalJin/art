@@ -22,7 +22,12 @@ export const TaskProjectSelector: React.FC<TaskProjectSelectorProps> = ({
   inboxName,
 }) => (
   <TaskField label="Project">
-    <Select value={value} onValueChange={onChange}>
+    <Select
+      value={value}
+      onValueChange={(next) => {
+        if (next) onChange(next)
+      }}
+    >
       <SelectTrigger className="w-full">
         <SelectValue placeholder="Select project" />
       </SelectTrigger>

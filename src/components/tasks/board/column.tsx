@@ -51,10 +51,12 @@ const SORT_LABELS = {
 };
 
 const OrderingLockedHint = () => (
-  <HoverCard openDelay={200} closeDelay={150}>
-    <HoverCardTrigger asChild>
-      <Lock size={12} className="shrink-0 text-muted-foreground" />
-    </HoverCardTrigger>
+  <HoverCard>
+    <HoverCardTrigger
+      delay={200}
+      closeDelay={150}
+      render={<Lock size={12} className="shrink-0 text-muted-foreground" />}
+    />
     <HoverCardContent
       align="start"
       side="bottom"
@@ -123,25 +125,28 @@ export const BoardColumn: React.FC<Props> = ({
     </div>
   ) : (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild disabled={sortedItems.length === 0}>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-7 gap-1.5 rounded-full px-2.5 text-xs font-normal text-muted-foreground"
-        >
-          <ArrowUpDown className="size-3.5" />
-          Sort
-        </Button>
+      <DropdownMenuTrigger
+        disabled={sortedItems.length === 0}
+        render={
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 gap-1.5 rounded-full px-2.5 text-xs font-normal text-muted-foreground"
+          />
+        }
+      >
+        <ArrowUpDown className="size-3.5" />
+        Sort
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="rounded-xl">
-        <DropdownMenuLabel>
-          Sort by{" "}
-          <span className="text-xs font-normal text-muted-foreground">
-            (asc/desc)
-          </span>
-        </DropdownMenuLabel>
         <DropdownMenuGroup>
+          <DropdownMenuLabel>
+            Sort by{" "}
+            <span className="text-xs font-normal text-muted-foreground">
+              (asc/desc)
+            </span>
+          </DropdownMenuLabel>
           <DropdownMenuItem
             onClick={() => handleSort("title")}
             className="cursor-pointer"

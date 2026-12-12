@@ -19,17 +19,19 @@ export const StashSaveButton = () => {
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          disabled={disabled}
-          onClick={() => openCreate({ initialContent: prompt })}
-          className={composerControlClasses}
-        >
-          <LayersPlus />
-          <span className="sr-only">Save to stash</span>
-        </Button>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            disabled={disabled}
+            onClick={() => openCreate({ initialContent: prompt })}
+            className={composerControlClasses}
+          />
+        }
+      >
+        <LayersPlus />
+        <span className="sr-only">Save to stash</span>
       </TooltipTrigger>
       <TooltipContent>Save to stash</TooltipContent>
     </Tooltip>

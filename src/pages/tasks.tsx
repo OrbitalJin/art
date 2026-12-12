@@ -35,8 +35,7 @@ export const Tasks = () => {
         />
         <ProjectActions />
         <Tooltip>
-          <TooltipTrigger asChild>
-            <div>
+          <TooltipTrigger render={<div />}>
               <Tabs
                 value={currentView}
                 onValueChange={(v) => setView(v as View)}
@@ -50,7 +49,6 @@ export const Tasks = () => {
                   </TabsTrigger>
                 </TabsList>
               </Tabs>
-            </div>
           </TooltipTrigger>
           <TooltipContent side="bottom">
             <KbdGroup>

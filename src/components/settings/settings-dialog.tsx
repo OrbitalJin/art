@@ -139,14 +139,16 @@ export const SettingsDialog = () => {
               open={showResetDialog}
               onOpenChange={setShowResetDialog}
             >
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="opacity-35 hover:opacity-100 hover:text-destructive"
-                >
-                  <RotateCcw />
-                </Button>
+              <AlertDialogTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="opacity-35 hover:opacity-100 hover:text-destructive"
+                  />
+                }
+              >
+                <RotateCcw />
               </AlertDialogTrigger>
               <AlertDialogContent size="sm">
                 <AlertDialogHeader>

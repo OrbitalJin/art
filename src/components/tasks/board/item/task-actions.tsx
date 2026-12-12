@@ -51,15 +51,17 @@ export const TaskActions = ({
     </Button>
 
     <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-7 rounded-full text-muted-foreground/50 hover:bg-destructive/10 hover:text-destructive"
-          onClick={(event) => event.stopPropagation()}
-        >
-          <Trash2 className="size-3.5" />
-        </Button>
+      <AlertDialogTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-7 rounded-full text-muted-foreground/50 hover:bg-destructive/10 hover:text-destructive"
+            onClick={(event) => event.stopPropagation()}
+          />
+        }
+      >
+        <Trash2 className="size-3.5" />
       </AlertDialogTrigger>
       <AlertDialogContent
         size="sm"
@@ -87,19 +89,22 @@ export const TaskActions = ({
     </AlertDialog>
 
     {isBlocked ? (
-      <HoverCard openDelay={200}>
-        <HoverCardTrigger asChild>
-          <div className="inline-flex">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-7 cursor-not-allowed rounded-full text-muted-foreground/40 opacity-50"
-              disabled
-            >
-              <Circle className="size-3.5" />
-            </Button>
-          </div>
+      <HoverCard>
+        <HoverCardTrigger
+          delay={200}
+          render={
+            <div className="inline-flex">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-7 cursor-not-allowed rounded-full text-muted-foreground/40 opacity-50"
+                disabled
+              />
+            </div>
+          }
+        >
+          <Circle className="size-3.5" />
         </HoverCardTrigger>
         <HoverCardContent
           className="w-auto rounded-lg border-none p-2 shadow-lg ring-1 ring-border"

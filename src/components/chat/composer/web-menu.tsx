@@ -66,7 +66,7 @@ export const WebMenu: React.FC = () => {
 
   const contentClasses = cn(
     "w-72 max-w-[calc(100vw-2rem)] rounded-xl p-0 shadow-xl",
-    "max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto",
+    "max-h-[var(--available-height)] overflow-y-auto",
     "border-muted-foreground/20",
   );
 
@@ -77,11 +77,17 @@ export const WebMenu: React.FC = () => {
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild disabled={disabled}>
-        <div className="relative inline-block">
+      <DropdownMenuTrigger
+        disabled={disabled}
+        render={<div className="relative inline-block" />}
+      >
           <Tooltip>
-            <TooltipTrigger asChild disabled={disabled}>
-              <Button variant="ghost" size="icon" className={triggerClasses}>
+            <TooltipTrigger
+              disabled={disabled}
+              render={
+                <Button variant="ghost" size="icon" className={triggerClasses} />
+              }
+            >
                 <Globe className="h-4 w-4" />
                 {enabledCount > 0 && (
                   <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[9px] font-medium text-primary-foreground tabular-nums">
@@ -91,11 +97,9 @@ export const WebMenu: React.FC = () => {
                 <span className="sr-only">
                   Web tools{enabledCount > 0 ? ` (${enabledCount} on)` : ""}
                 </span>
-              </Button>
             </TooltipTrigger>
             <TooltipContent>Web tools</TooltipContent>
           </Tooltip>
-        </div>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent

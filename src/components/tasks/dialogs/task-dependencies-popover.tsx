@@ -165,12 +165,15 @@ export function TaskDependenciesPopover({
   return (
     <TaskField label="Dependencies">
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full justify-between font-normal"
-          >
+        <PopoverTrigger
+          render={
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full justify-between font-normal"
+            />
+          }
+        >
             <span
               className={cn(
                 "truncate text-left",
@@ -180,7 +183,6 @@ export function TaskDependenciesPopover({
               {triggerText}
             </span>
             <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
-          </Button>
         </PopoverTrigger>
 
         <PopoverContent className="w-80 p-0" align="start">

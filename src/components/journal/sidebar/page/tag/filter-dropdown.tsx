@@ -178,7 +178,7 @@ export const TagFilterDropdown = ({
     "cursor-pointer select-none items-center justify-center",
     "rounded-lg outline-none transition-colors duration-150",
     "hover:bg-accent/60 hover:text-foreground active:bg-accent",
-    "data-[state=open]:bg-accent data-[state=open]:text-foreground",
+    "data-popup-open:bg-accent data-popup-open:text-foreground",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
     hasSelection ? "text-primary" : "text-muted-foreground",
   );
@@ -192,15 +192,17 @@ export const TagFilterDropdown = ({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label="Filter by tags"
-          className={triggerClassName}
-        >
-          <AtSign strokeWidth={1.75} size={16} />
-        </div>
+      <DropdownMenuTrigger
+        render={
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="Filter by tags"
+            className={triggerClassName}
+          />
+        }
+      >
+        <AtSign strokeWidth={1.75} size={16} />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className={contentClassName} align="end">

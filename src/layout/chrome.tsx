@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -35,22 +36,24 @@ const MusicMenu = ({ className }: { className?: string }) => {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          aria-label="Music player"
-          className={cn(iconButtonClassName, className)}
-        >
-          <Music
-            strokeWidth={1.75}
-            className="size-3.5 animate-pulse text-primary"
+      <DropdownMenuTrigger
+        render={
+          <button
+            type="button"
+            aria-label="Music player"
+            className={cn(iconButtonClassName, className)}
           />
-        </button>
+        }
+      >
+        <Music
+          strokeWidth={1.75}
+          className="size-3.5 animate-pulse text-primary"
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         side="bottom"
         align="end"
-        className="w-auto border-none bg-card/10 p-0 shadow-none backdrop-blur-xl"
+        className="w-auto border-none bg-card/10 p-0 shadow-none backdrop-blur-xl [-webkit-backdrop-filter:blur(24px)]"
       >
         <Player variant="floating" />
       </DropdownMenuContent>
@@ -184,20 +187,21 @@ const Cluster = ({ items, isSelected }: ClusterProps) => {
     setOpen(next);
   };
 
-  const wrapperClassName = cn(
-    "pointer-events-auto transition-opacity duration-200",
-    "opacity-80 hover:opacity-100",
-  );
+  // No opacity on this wrapper: WebKit composites an opacity group, and a
+  // backdrop-filter inside one samples nothing (the blur silently disappears).
+  const wrapperClassName = cn("pointer-events-auto");
 
   const pillClassName = cn(
-    "flex items-center gap-1.5 rounded-full p-1.5",
+    "flex items-center gap-1.5 rounded-3xl p-1.5",
     "border border-border",
-    "backdrop-blur-xl shadow-lg shadow-black/10 transition-colors duration-200",
-    open ? "bg-card/70" : "bg-card/40",
+    // Tailwind v4 emits only the unprefixed backdrop-filter; WebKitGTK (Tauri on
+    // Linux) needs the -webkit- prefix for the glass effect to render.
+    "backdrop-blur-xl [-webkit-backdrop-filter:blur(24px)] shadow-lg shadow-black/10 transition-colors duration-200",
+    open ? "bg-card/70" : "bg-card/30 hover:bg-card/50",
   );
 
   const triggerClassName = cn(
-    "flex h-6 items-center gap-1.5 rounded-full pl-2 pr-1.5 outline-none",
+    "flex h-6 items-center gap-1.5 rounded-3xl pl-2 pr-1.5 outline-none",
     "text-muted-foreground transition-colors",
     "hover:bg-accent/60 hover:text-foreground",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
@@ -210,7 +214,7 @@ const Cluster = ({ items, isSelected }: ClusterProps) => {
 
   const panelClassName = cn(
     "w-56 origin-top-right rounded-2xl border border-border/40 bg-card/70 p-1.5",
-    "backdrop-blur-2xl shadow-xl shadow-black/15 ring-1 ring-inset ring-foreground/5",
+    "backdrop-blur-2xl [-webkit-backdrop-filter:blur(40px)] shadow-xl shadow-black/15 ring-1 ring-inset ring-foreground/5",
   );
 
   const headerClassName = cn(
@@ -222,26 +226,28 @@ const Cluster = ({ items, isSelected }: ClusterProps) => {
     <div className={wrapperClassName}>
       <div ref={pillRef} data-tauri-drag-region className={pillClassName}>
         <DropdownMenu open={open} onOpenChange={handleOpenChange}>
-          <DropdownMenuTrigger asChild>
-            <button
-              ref={triggerRef}
-              type="button"
-              aria-label={open ? "Hide navigation" : "Show navigation"}
-              className={triggerClassName}
-            >
-              {CurrentIcon && (
-                <CurrentIcon
-                  strokeWidth={1.75}
-                  className="size-3.5 text-primary"
-                />
-              )}
-              {current && (
-                <span className="text-xs font-medium text-foreground/90">
-                  {current.label}
-                </span>
-              )}
-              <ChevronDown strokeWidth={2.25} className={chevronClassName} />
-            </button>
+          <DropdownMenuTrigger
+            render={
+              <button
+                ref={triggerRef}
+                type="button"
+                aria-label={open ? "Hide navigation" : "Show navigation"}
+                className={triggerClassName}
+              />
+            }
+          >
+            {CurrentIcon && (
+              <CurrentIcon
+                strokeWidth={1.75}
+                className="size-3.5 text-primary"
+              />
+            )}
+            {current && (
+              <span className="text-xs font-medium text-foreground/90">
+                {current.label}
+              </span>
+            )}
+            <ChevronDown strokeWidth={2.25} className={chevronClassName} />
           </DropdownMenuTrigger>
           <DropdownMenuContent
             side="bottom"
@@ -250,19 +256,21 @@ const Cluster = ({ items, isSelected }: ClusterProps) => {
             alignOffset={anchorOffset.align}
             className={panelClassName}
           >
-            <DropdownMenuLabel className={headerClassName}>
-              Navigate
-            </DropdownMenuLabel>
-            <div className="flex flex-col gap-0.5">
-              {items.map((item) => (
-                <ModeRow
-                  key={item.base}
-                  item={item}
-                  selected={isSelected(item)}
-                  onSelect={() => handleSelect(item.href)}
-                />
-              ))}
-            </div>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className={headerClassName}>
+                Navigate
+              </DropdownMenuLabel>
+              <div className="flex flex-col gap-0.5">
+                {items.map((item) => (
+                  <ModeRow
+                    key={item.base}
+                    item={item}
+                    selected={isSelected(item)}
+                    onSelect={() => handleSelect(item.href)}
+                  />
+                ))}
+              </div>
+            </DropdownMenuGroup>
 
             <DropdownMenuSeparator className="mx-1 my-1.5 h-px bg-border/50" />
 

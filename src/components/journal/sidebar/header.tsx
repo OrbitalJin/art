@@ -152,7 +152,7 @@ export const SidebarHeader: React.FC<Props> = ({
       <div className="flex border-b border-border/50 bg-card/50 p-2">
         <Tabs
           className="flex-1"
-          defaultValue={currentTab}
+          value={currentTab}
           onValueChange={(v) => {
             setCurrentTab(v as Workspace);
           }}

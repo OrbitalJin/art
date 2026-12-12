@@ -54,10 +54,12 @@ export const DependencyIndicator = ({
   if (variant === "icon") {
     return (
       <Tooltip>
-        <TooltipTrigger asChild>
-          <div className={cn("flex items-center", getDependencyColor())}>
-            <Link className="h-3 w-3" />
-          </div>
+        <TooltipTrigger
+          render={
+            <div className={cn("flex items-center", getDependencyColor())} />
+          }
+        >
+          <Link className="h-3 w-3" />
         </TooltipTrigger>
         <TooltipContent side="top">{tooltipContent}</TooltipContent>
       </Tooltip>
@@ -66,20 +68,22 @@ export const DependencyIndicator = ({
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <div
-          className={cn(
-            "flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium",
-            allCompleted
-              ? "border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400"
-              : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-400",
-          )}
-        >
+      <TooltipTrigger
+        render={
+          <div
+            className={cn(
+              "flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium",
+              allCompleted
+                ? "border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400"
+                : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-400",
+            )}
+          />
+        }
+      >
           <Link className="h-3 w-3" />
           <span>
             {completedCount}/{totalCount}
           </span>
-        </div>
       </TooltipTrigger>
       <TooltipContent side="top">{tooltipContent}</TooltipContent>
     </Tooltip>

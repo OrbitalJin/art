@@ -199,7 +199,7 @@ export const ChangelogTab: React.FC<{ enabled: boolean }> = ({ enabled }) => {
   const { versionGroups, loading, error } = useChangelog(enabled);
 
   return (
-    <ScrollArea className="scroll-fade-y min-h-0 flex-1 [&>[data-radix-scroll-area-viewport]>div]:block!">
+    <ScrollArea className="scroll-fade-y min-h-0 flex-1 [&>[data-slot=scroll-area-viewport]>div]:block!">
       <div className="min-w-0 px-5 py-5">
         {loading ? (
           <StateMessage>Loading changelog…</StateMessage>

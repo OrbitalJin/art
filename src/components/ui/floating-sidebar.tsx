@@ -60,19 +60,21 @@ const SidebarToggle: React.FC<{
   return (
     <div className="lg:hidden absolute top-2 left-2 z-50">
       <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => onOpenChange(true)}
-            className={cn(
-              "bg-background/80 backdrop-blur shadow-sm transition-all duration-300 opacity-70",
-              open && "opacity-0 pointer-events-none scale-90",
-            )}
-          >
-            <PanelLeftOpen className="h-5 w-5" />
-            <span className="sr-only">Open Sidebar (Alt+S)</span>
-          </Button>
+        <TooltipTrigger
+          render={
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => onOpenChange(true)}
+              className={cn(
+                "bg-background/80 backdrop-blur shadow-sm transition-all duration-300 opacity-70",
+                open && "opacity-0 pointer-events-none scale-90",
+              )}
+            />
+          }
+        >
+          <PanelLeftOpen className="h-5 w-5" />
+          <span className="sr-only">Open Sidebar (Alt+S)</span>
         </TooltipTrigger>
         <TooltipContent side="right">
           <KbdGroup>

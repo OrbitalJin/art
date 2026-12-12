@@ -47,15 +47,17 @@ const ClearQueueButton: React.FC = () => {
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger asChild>
-        <Button
-          size="icon"
-          variant="outline"
-          className={buttonClassName}
-          aria-label="Clear playlist"
-        >
-          <ListX className="size-4" />
-        </Button>
+      <AlertDialogTrigger
+        render={
+          <Button
+            size="icon"
+            variant="outline"
+            className={buttonClassName}
+            aria-label="Clear playlist"
+          />
+        }
+      >
+        <ListX className="size-4" />
       </AlertDialogTrigger>
 
       <AlertDialogContent size="sm">

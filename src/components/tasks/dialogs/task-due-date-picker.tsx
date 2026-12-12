@@ -27,18 +27,20 @@ export const TaskDueDatePicker: React.FC<TaskDueDatePickerProps> = ({
     <TaskField label="Due Date">
       <div className="flex w-full gap-1.5">
         <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
-              className={cn(
-                "min-w-0 flex-1 justify-start gap-2 font-normal h-9",
-                !value && "text-muted-foreground",
-              )}
-            >
+          <PopoverTrigger
+            render={
+              <Button
+                type="button"
+                variant="outline"
+                className={cn(
+                  "min-w-0 flex-1 justify-start gap-2 font-normal h-9",
+                  !value && "text-muted-foreground",
+                )}
+              />
+            }
+          >
               <CalendarIcon className="size-4 shrink-0 text-muted-foreground" />
               <span className="truncate">{label}</span>
-            </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-2" align="start">
             <Calendar

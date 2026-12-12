@@ -100,7 +100,7 @@ const UpdateCard: React.FC<{
 
       {showProgress && (
         <div className="flex flex-col gap-1.5">
-          <Progress value={progress} className="h-1" />
+          <Progress value={progress} className="[&_[data-slot=progress-track]]:h-1" />
           <div className="flex items-center justify-between text-[11px] text-muted-foreground/70">
             <span className="tabular-nums">{progressDetail}</span>
             <span className="tabular-nums">{progress}%</span>

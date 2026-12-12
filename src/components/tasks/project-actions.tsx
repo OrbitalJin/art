@@ -81,11 +81,14 @@ export const ProjectActions = () => {
   return (
     <div className="flex items-center gap-2">
       <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="outline"
-            className="relative flex items-center gap-2 px-3 h-9 min-w-[140px] justify-between transition-all"
-          >
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="outline"
+              className="relative flex items-center gap-2 px-3 h-9 min-w-[140px] justify-between transition-all"
+            />
+          }
+        >
             <div className="flex items-center gap-2 overflow-hidden">
               {activeProjectId === "inbox" ? (
                 <Inbox className="w-4 h-4 text-muted-foreground shrink-0" />
@@ -99,7 +102,6 @@ export const ProjectActions = () => {
               </span>
             </div>
             <ChevronDown className="w-3.5 h-3.5 opacity-50 shrink-0" />
-          </Button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent

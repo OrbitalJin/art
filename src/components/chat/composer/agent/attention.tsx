@@ -150,13 +150,13 @@ export const AgentAttention: React.FC = () => {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button type="button" className={bannerClasses}>
-          <BannerContent
-            label={`${rows.length} sessions need your attention`}
-            action="Review"
-          />
-        </button>
+      <PopoverTrigger
+        render={<button type="button" className={bannerClasses} />}
+      >
+        <BannerContent
+          label={`${rows.length} sessions need your attention`}
+          action="Review"
+        />
       </PopoverTrigger>
 
       <PopoverContent

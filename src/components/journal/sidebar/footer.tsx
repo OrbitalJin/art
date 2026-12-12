@@ -20,21 +20,23 @@ const ActionButton: React.FC<{
   active?: boolean;
 }> = ({ label, onClick, disabled, icon: Icon, active }) => (
   <Tooltip>
-    <TooltipTrigger asChild>
-      <Button
-        type="button"
-        size="icon"
-        variant="ghost"
-        aria-label={label}
-        disabled={disabled}
-        onClick={onClick}
-        className={cn(
-          "size-6 shrink-0 text-muted-foreground hover:text-foreground",
-          active && "text-emerald-500 hover:text-emerald-500",
-        )}
-      >
-        <Icon className="size-3.5" />
-      </Button>
+    <TooltipTrigger
+      render={
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          aria-label={label}
+          disabled={disabled}
+          onClick={onClick}
+          className={cn(
+            "size-6 shrink-0 text-muted-foreground hover:text-foreground",
+            active && "text-emerald-500 hover:text-emerald-500",
+          )}
+        />
+      }
+    >
+      <Icon className="size-3.5" />
     </TooltipTrigger>
     <TooltipContent side="top">{label}</TooltipContent>
   </Tooltip>

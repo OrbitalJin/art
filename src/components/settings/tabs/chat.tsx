@@ -19,8 +19,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { MODELS, type ModelId } from "@/lib/ai/models";
-import { PERSONAS, type PersonaId } from "@/lib/ai/prompts/personas";
+import { MODELS } from "@/lib/ai/models";
+import { PERSONAS } from "@/lib/ai/prompts/personas";
 import { purgeSessions } from "@/lib/store/session/commands";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { ACCESS_MODE_TONES, type AccessMode } from "@/lib/store/session/types";
@@ -489,7 +489,9 @@ export const ChatSettingsTab: React.FC = () => {
           >
             <Select
               value={defaultModel}
-              onValueChange={(value: ModelId) => setDefaultModel(value)}
+              onValueChange={(value) => {
+                if (value) setDefaultModel(value)
+              }}
             >
               <SelectTrigger
                 className={SELECT_TRIGGER_CLASSES}
@@ -497,7 +499,7 @@ export const ChatSettingsTab: React.FC = () => {
               >
                 <SelectValue placeholder="Select a model" />
               </SelectTrigger>
-              <SelectContent position="item-aligned">
+              <SelectContent>
                 {modelItems}
               </SelectContent>
             </Select>
@@ -509,7 +511,9 @@ export const ChatSettingsTab: React.FC = () => {
           >
             <Select
               value={defaultPersona}
-              onValueChange={(value: PersonaId) => setDefaultPersona(value)}
+              onValueChange={(value) => {
+                if (value) setDefaultPersona(value)
+              }}
             >
               <SelectTrigger
                 className={SELECT_TRIGGER_CLASSES}
@@ -517,7 +521,7 @@ export const ChatSettingsTab: React.FC = () => {
               >
                 <SelectValue placeholder="Select a persona" />
               </SelectTrigger>
-              <SelectContent position="item-aligned">
+              <SelectContent>
                 {personaItems}
               </SelectContent>
             </Select>
@@ -547,7 +551,9 @@ export const ChatSettingsTab: React.FC = () => {
           >
             <Select
               value={defaultAgentModel}
-              onValueChange={(value: ModelId) => setDefaultAgentModel(value)}
+              onValueChange={(value) => {
+                if (value) setDefaultAgentModel(value)
+              }}
             >
               <SelectTrigger
                 className={SELECT_TRIGGER_CLASSES}
@@ -555,7 +561,7 @@ export const ChatSettingsTab: React.FC = () => {
               >
                 <SelectValue placeholder="Select a model" />
               </SelectTrigger>
-              <SelectContent position="item-aligned">
+              <SelectContent>
                 {modelItems}
               </SelectContent>
             </Select>
@@ -619,15 +625,17 @@ export const ChatSettingsTab: React.FC = () => {
             description="Permanently delete all conversations."
           >
             <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className="h-8 text-xs text-destructive shadow-none hover:bg-destructive/10 hover:text-destructive"
-                >
+              <AlertDialogTrigger
+                render={
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-8 text-xs text-destructive shadow-none hover:bg-destructive/10 hover:text-destructive"
+                  />
+                }
+              >
                   Delete all
-                </Button>
               </AlertDialogTrigger>
               <AlertDialogContent size="sm">
                 <AlertDialogHeader>

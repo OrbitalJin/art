@@ -25,14 +25,17 @@ export const DependenciesHoverCard = ({ dependencies, tasks }: Props) => {
   const isReady = completedCount === dependencyTasks.length;
 
   return (
-    <HoverCard openDelay={100}>
-      <HoverCardTrigger asChild>
-        <div className="flex cursor-default items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted/70">
+    <HoverCard>
+      <HoverCardTrigger
+        delay={100}
+        render={
+          <div className="flex cursor-default items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted/70" />
+        }
+      >
           <Link className="size-3" />
           <span>
             {completedCount}/{dependencyTasks.length}
           </span>
-        </div>
       </HoverCardTrigger>
       <HoverCardContent
         className="w-80 overflow-hidden rounded-xl border-none p-0 shadow-xl ring-1 ring-border"

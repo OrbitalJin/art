@@ -146,12 +146,18 @@ export const TemplateDialog = ({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogContent
-          className={stashDialogContentClassName}
-          onPointerDownOutside={(event) => event.preventDefault()}
-          onEscapeKeyDown={(event) => event.preventDefault()}
-        >
+      <Dialog
+        open={open}
+        disablePointerDismissal
+        onOpenChange={(value, details) => {
+          if (!value && details.reason === "escape-key") {
+            details.cancel();
+            return;
+          }
+          handleOpenChange(value);
+        }}
+      >
+        <DialogContent className={stashDialogContentClassName}>
           {open && entry && (
             <TemplateFields
               key={entry.id}
