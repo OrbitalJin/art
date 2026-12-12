@@ -200,19 +200,6 @@
       width: 8px;
       height: 8px;
     }
-
-    /* Edge handles */
-    &[data-resize-handle="bottom"] {
-      height: 6px;
-      left: 8px;
-      right: 8px;
-    }
-
-    &[data-resize-handle="right"] {
-      width: 6px;
-      top: 8px;
-      bottom: 8px;
-    }
   }
 
   [data-resize-state="true"] [data-resize-wrapper] {
