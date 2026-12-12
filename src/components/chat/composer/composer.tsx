@@ -6,6 +6,7 @@ import {
   FileText,
   RefreshCw,
   Square,
+  Wrench,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,10 +23,7 @@ import {
 } from "@/lib/store/use-settings-store";
 import { useChatInput } from "@/contexts/chat-context";
 import { useChatStream } from "@/hooks/use-chat-stream";
-import { PersonaSelect } from "./persona-select";
-import { ConfigureMenu } from "./agent/configure-menu";
-import { useAgentTools } from "./agent/use-agent-tools";
-import { ModelSelect } from "@/components/chat/composer/model-select";
+import { useSessionAttention } from "@/hooks/use-session-attention";
 import { JumpSelect } from "./jump-select";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { sessionActs } from "@/lib/store/session/scope";
@@ -33,6 +31,13 @@ import { createSession } from "@/lib/store/session/commands";
 import { createPage } from "@/lib/store/journal/commands";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
+import { modelById } from "@/lib/ai/models";
+import {
+  ACCESS_MODE_TONES,
+  accessModeLabel,
+} from "@/lib/store/session/types";
+import { formatToolName } from "@/components/chat/messages/tools/shared";
+import { enabledToolCount } from "@/components/rail/tool-scope";
 import { attachmentTypeLabel, isPdfMedia } from "@/lib/utils/images";
 import {
   Attachment,
@@ -47,8 +52,6 @@ import {
 import { Attach } from "./attach";
 import { StashSaveButton } from "./stash/stash-save-button";
 import { StashDialogs } from "./stash/stash-dialogs";
-import { AgentBar } from "./agent/bar";
-import { AgentAttention } from "./agent/attention";
 import { KeyNotice } from "./key-notice";
 import { useKeyNotice } from "./use-key-notice";
 import { filesFromDataTransfer, useUpload } from "@/hooks/use-upload";
@@ -151,7 +154,7 @@ const HintKey: React.FC<{ keys: string; label: string }> = ({
 
 const EmptyHint: React.FC = () => {
   const hintClassName = cn(
-    "pointer-events-none absolute right-4 top-4 hidden items-center gap-3",
+    "pointer-events-none absolute right-4 top-1 hidden items-center gap-3",
     "text-[10px] text-muted-foreground/50 sm:flex",
   );
 
@@ -212,6 +215,26 @@ const SendButton: React.FC<SendButtonProps> = ({
   );
 };
 
+const ReadoutButton: React.FC<{
+  onClick: () => void;
+  children: React.ReactNode;
+  label: string;
+}> = ({ onClick, children, label }) => (
+  <button
+    type="button"
+    aria-label={label}
+    onClick={onClick}
+    className={cn(
+      "inline-flex h-6 min-w-0 items-center gap-1 rounded-md px-1.5",
+      "font-sans text-[11.5px] text-muted-foreground/80 outline-none",
+      "transition-colors hover:bg-accent/40 hover:text-foreground",
+      "focus-visible:ring-2 focus-visible:ring-ring/50",
+    )}
+  >
+    {children}
+  </button>
+);
+
 export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const { prompt, setPrompt, attachments, sendMessage } = useChatInput();
   const { ingest, remove, retry, ingestClipboardImage } = useUpload();
@@ -220,6 +243,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const setSettingsDialogOpen = useUIStateStore(
     (state) => state.setSettingsDialogOpen,
   );
+  const setChatState = useUIStateStore((state) => state.setChatState);
   const enterKeySends = useSettingsStore((state) => state.enterKeySends);
   const hasKey = useHasKey("gateway");
   const hasUploadKey = useHasKey("uploads");
@@ -228,11 +252,11 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const session = useSessionIndex((state) =>
     state.sessions.find((s) => s.id === state.activeId),
   );
+  const waiting = useSessionAttention(session?.id);
 
   const [dragging, setDragging] = useState(false);
-  const tools = useAgentTools(session, toolCalls);
 
-  const isAgent = session ? sessionActs(session) : false;
+  const acts = session ? sessionActs(session) : false;
   const hasAttachments = attachments.length > 0;
   const hasText = Boolean(prompt.trim());
   const uploading = attachments.some((a) => a.status === "uploading");
@@ -242,6 +266,13 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const canAcceptFiles = hasUploadKey && !isSending;
   const showHint = prompt.length === 0;
 
+  const model = session ? modelById(session.modelId) : null;
+  const accessMode = session?.accessMode ?? "confirm";
+  const accessTone = ACCESS_MODE_TONES[accessMode];
+  const toolCount = session ? enabledToolCount(session) : 0;
+  const lastTool = toolCalls[toolCalls.length - 1];
+  const showLive = Boolean(session) && (isSending || waiting);
+
   const sendBlockReason = !hasKey
     ? "Add your API key to send"
     : uploading
@@ -250,9 +281,15 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
         ? "Remove or retry the failed upload"
         : null;
 
-  const placeholder = isAgent ? "Give your agent a task…" : "Ask anything…";
+  const placeholder = acts
+    ? "Ask, or give the agent a task…"
+    : "Ask anything…";
 
-  const editorLabel = isAgent ? "Agent task" : "Message";
+  const editorLabel = "Message";
+
+  const openRail = (section: string | null) => {
+    setChatState({ railOpen: true, railSection: section });
+  };
 
   const handleSend = () => {
     if (!canSend || isSending) return;
@@ -327,21 +364,16 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
 
   const handleSendClick = isSending ? () => abortStream() : handleSend;
 
-  const containerClasses = cn(
-    "relative flex flex-col overflow-hidden rounded-xl border border-border/60",
-    "bg-card/70 backdrop-blur-xl backdrop-saturate-150",
-    "shadow-lg shadow-black/5 transition-colors duration-200",
-    "hover:border-border",
-    "focus-within:border-ring/40 focus-within:ring-4 focus-within:ring-ring/10",
-    dragging && "border-ring/60 bg-accent/30 ring-4 ring-ring/15",
-    !hasKey && "opacity-60",
+  const dockClassName = cn(
+    "relative flex flex-col border-t border-border/50 bg-background/70 backdrop-blur-xl",
+    "transition-colors duration-200",
+    "focus-within:border-border",
+    dragging && "border-primary/40 bg-accent/10",
   );
 
   return (
-    <footer className={cn("pb-2", className)}>
+    <footer className={cn("pb-0", className)}>
       <div className="mx-auto flex max-w-3xl flex-col">
-        <AgentAttention />
-
         {(!hasKey || !hasUploadKey) && !keysLoading && (
           <KeyNotice className="mb-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-xs">
             {keyNotice} to start chatting and attach files.
@@ -356,13 +388,52 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
         )}
 
         <div
-          className={containerClasses}
+          className={dockClassName}
           onDragEnter={handleDragOver}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
         >
-          {isAgent && <AgentBar />}
+          {showLive && (
+            <div
+              className={cn(
+                "flex h-8 items-center gap-2 border-b border-border/40 px-3",
+                waiting ? "bg-amber-500/[0.05]" : "bg-emerald-500/[0.04]",
+              )}
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "size-1.5 shrink-0 rounded-full",
+                  waiting
+                    ? "bg-amber-500"
+                    : "animate-pulse bg-emerald-500 motion-reduce:animate-none",
+                )}
+              />
+              <span
+                className={cn(
+                  "shrink-0 text-[11px] font-medium",
+                  waiting
+                    ? "text-amber-600 dark:text-amber-400"
+                    : "text-emerald-600 dark:text-emerald-400",
+                )}
+              >
+                {waiting ? "Waiting for approval" : "Working"}
+              </span>
+              {!waiting && lastTool && (
+                <span className="truncate font-mono text-[10px] text-muted-foreground/60">
+                  {formatToolName(lastTool.toolName)}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => openRail(waiting ? null : "plan")}
+                className="ml-auto shrink-0 text-[10.5px] font-medium text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+              >
+                {waiting ? "Review" : "Plan"}
+              </button>
+            </div>
+          )}
 
           {hasAttachments && (
             <ComposerAttachments
@@ -372,7 +443,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
             />
           )}
 
-          <div className="relative">
+          <div className="relative px-2.5 pt-2.5">
             <ComposerEditor
               key={session?.id ?? "composer"}
               ref={composerRef}
@@ -390,26 +461,48 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
             {showHint && <EmptyHint />}
           </div>
 
-          <div className="flex items-center justify-between px-2 pb-2">
-            <div className="flex flex-row items-center gap-1.5">
+          <div className="flex items-center justify-between gap-2 px-2 pb-1.5 pt-1">
+            <div className="flex min-w-0 items-center gap-1">
               <Attach />
-              {!isAgent && <PersonaSelect />}
-              {!isAgent && session && (
-                <ConfigureMenu
-                  disabled={isSending}
-                  session={session}
-                  onAddFolder={tools.onAddFolder}
-                  onRemoveFolder={tools.onRemoveFolder}
-                  onToggle={tools.onToggle}
-                  onRevokeAll={tools.onRevokeAll}
-                />
-              )}
+              <span aria-hidden className="mx-0.5 h-3 w-px shrink-0 bg-border/50" />
+              <ReadoutButton
+                label="Session model"
+                onClick={() => openRail("model")}
+              >
+                <span className="truncate">
+                  {model?.displayName ?? "Model"}
+                </span>
+              </ReadoutButton>
+              <span aria-hidden className="h-3 w-px shrink-0 bg-border/50" />
+              <ReadoutButton
+                label="Tools in scope"
+                onClick={() => openRail("tools")}
+              >
+                <Wrench className="size-3 shrink-0 text-muted-foreground/50" />
+                <span className="tabular-nums">{toolCount} tools</span>
+              </ReadoutButton>
               {hasText && <StashSaveButton />}
               <JumpSelect />
             </div>
 
-            <div className="flex flex-row items-center gap-1.5">
-              <ModelSelect />
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => openRail("access")}
+                aria-label={`Access: ${accessModeLabel(accessMode)}`}
+                className={cn(
+                  "inline-flex h-6 items-center gap-1.5 rounded-md px-1.5",
+                  "text-[11px] font-medium outline-none transition-colors",
+                  "hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring/50",
+                  accessTone.text,
+                )}
+              >
+                <span
+                  aria-hidden
+                  className={cn("size-1.5 rounded-full", accessTone.dot)}
+                />
+                {accessModeLabel(accessMode)}
+              </button>
               <SendButton
                 stopping={isSending}
                 disabled={!isSending && !canSend}

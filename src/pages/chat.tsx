@@ -3,6 +3,7 @@ import { StaticSidebar } from "@/components/chat/sidebar/static";
 import { Composer } from "@/components/chat/composer/composer";
 import type { ComposerHandle } from "@/components/chat/composer/editor";
 import { FloatingSidebar } from "@/components/chat/sidebar/floating";
+import { ContextRail } from "@/components/rail/context-rail";
 import { MessageScrollerProvider } from "@/components/ui/message-scroller";
 import { useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -82,6 +83,7 @@ export const Chat = () => {
           <Composer composerRef={composerRef} />
         </MessageScrollerProvider>
       </div>
+      <ContextRail />
     </div>
   );
 };

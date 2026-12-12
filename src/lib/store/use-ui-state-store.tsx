@@ -4,6 +4,8 @@ import { create } from "zustand";
 
 interface ChatState {
   sidebarOpen: boolean;
+  railOpen: boolean;
+  railSection: string | null;
   pinnedOpen: boolean;
   sessionsOpen: boolean;
   archivedOpen: boolean;
@@ -47,6 +49,8 @@ export const useUIStateStore = create<SettingsState>()(
     (set) => ({
       chatState: {
         sidebarOpen: false,
+        railOpen: false,
+        railSection: null,
         pinnedOpen: true,
         sessionsOpen: true,
         archivedOpen: false,
@@ -80,7 +84,7 @@ export const useUIStateStore = create<SettingsState>()(
     }),
     {
       name: "ui-state-storage",
-      version: 4,
+      version: 5,
       storage: createSettingsStorage<PersistedUIState>(),
       partialize: (state): PersistedUIState => ({
         chatState: state.chatState,
@@ -106,6 +110,21 @@ export const useUIStateStore = create<SettingsState>()(
             yesterdayOpen: true,
             last7DaysOpen: true,
             olderOpen: true,
+          };
+        }
+        if (version < 5) {
+          const chat = (state.chatState ?? {}) as Partial<ChatState>;
+          state.chatState = {
+            sidebarOpen: chat.sidebarOpen ?? false,
+            pinnedOpen: chat.pinnedOpen ?? true,
+            sessionsOpen: chat.sessionsOpen ?? true,
+            archivedOpen: chat.archivedOpen ?? false,
+            todayOpen: chat.todayOpen ?? true,
+            yesterdayOpen: chat.yesterdayOpen ?? true,
+            last7DaysOpen: chat.last7DaysOpen ?? true,
+            olderOpen: chat.olderOpen ?? true,
+            railOpen: chat.railOpen ?? false,
+            railSection: chat.railSection ?? null,
           };
         }
         return state as SettingsState;
