@@ -379,14 +379,24 @@ export const ChatSettingsTab: React.FC = () => {
     toast.success("Chat history cleared");
   };
 
-  const modelItems = MODELS.map((model) => (
-    <SelectItem key={model.id} value={model.id}>
-      {model.displayName}
+  const modelOptions = MODELS.map((model) => ({
+    value: model.id,
+    label: model.displayName,
+  }));
+
+  const personaOptions = Object.values(PERSONAS).map((persona) => ({
+    value: persona.id,
+    label: persona.label,
+  }));
+
+  const modelItems = modelOptions.map((model) => (
+    <SelectItem key={model.value} value={model.value}>
+      {model.label}
     </SelectItem>
   ));
 
-  const personaItems = Object.values(PERSONAS).map((persona) => (
-    <SelectItem key={persona.id} value={persona.id}>
+  const personaItems = personaOptions.map((persona) => (
+    <SelectItem key={persona.value} value={persona.value}>
       {persona.label}
     </SelectItem>
   ));
@@ -479,6 +489,7 @@ export const ChatSettingsTab: React.FC = () => {
           >
             <Select
               value={defaultModel}
+              items={modelOptions}
               onValueChange={(value) => {
                 if (value) setDefaultModel(value)
               }}
@@ -501,6 +512,7 @@ export const ChatSettingsTab: React.FC = () => {
           >
             <Select
               value={defaultPersona}
+              items={personaOptions}
               onValueChange={(value) => {
                 if (value) setDefaultPersona(value)
               }}
