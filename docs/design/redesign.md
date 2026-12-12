@@ -256,12 +256,13 @@ and chevron. Content expands inline — no popovers, no hover cards, no nested
 menus. Status sections (Needs you, Plan) auto-open; settings sections remember
 their state; one settings section is open at a time.
 
-**Peek, then pin.** The resting rail is a 44px strip under the window chrome
-(below the navigation pill, never on it). Clicking a strip icon opens that one
-section as a **peek**: a 308px card beside the strip, with the thread dimmed
-behind it. `Esc` or the dimmed thread closes it, the strip stays visible so
-another section is one click away, and `⌘.` pins the full stack instead. The
-peek is where approvals and the plan grow from — the rail never reserves a
+**Peek, then pin.** The resting rail is a 44px strip, vertically centered on
+the right edge, clear of the navigation pill and the composer. Clicking a strip
+icon opens that one section as a **peek**: a 308px card beside the strip,
+centered on the same axis, with the thread dimmed behind it. `Esc` or the
+dimmed thread closes it; the strip stays visible so another section is one
+click away. The peek expands to the full 288px stack three ways: its header
+expand control, the same strip icon again, or `⌘.`. The rail never reserves a
 column, so the thread keeps its width until you open something.
 
 ### Session sections

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useEffect } from "react";
-import { PanelRightOpen, X } from "lucide-react";
+import { Maximize2, PanelRightOpen, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { Button } from "@/components/ui/button";
@@ -80,8 +80,9 @@ export const RailShell: React.FC<Props> = ({
   const peekContent = peek && peekTarget ? peek(sectionOf(peekTarget)) : null;
 
   const stripClassName = cn(
-    // Below the navigation pill in the window chrome, so the two do not collide.
-    "absolute right-3 top-[3.75rem] z-40 flex w-11 flex-col items-center gap-[3px]",
+    // Vertically centered on the right edge, clear of the navigation pill and
+    // the composer.
+    "absolute right-3 top-1/2 z-40 flex w-11 -translate-y-1/2 flex-col items-center gap-[3px]",
     "rounded-xl border border-border/60 bg-[color-mix(in_oklab,var(--card)_74%,var(--background))] py-1.5 shadow-lg shadow-black/25 backdrop-blur-xl",
   );
 
@@ -111,11 +112,14 @@ export const RailShell: React.FC<Props> = ({
             aria-label={target.label}
             aria-pressed={active}
             onClick={() =>
-              setChatState({
-                railOpen: true,
-                railPinned: false,
-                railSection: sectionOf(target),
-              })
+              // First click peeks the section; clicking it again expands.
+              railOpen && !railPinned && sectionOf(target) === railSection
+                ? pin()
+                : setChatState({
+                    railOpen: true,
+                    railPinned: false,
+                    railSection: sectionOf(target),
+                  })
             }
             className={cn(iconClassName, active && "bg-accent/40 text-foreground")}
           >
@@ -132,15 +136,15 @@ export const RailShell: React.FC<Props> = ({
   );
 
   const panelClassName = cn(
-    // Hangs beside the strip, not over it, so another section is one click away.
-    "absolute right-[4.5rem] top-[3.75rem] z-40 flex max-h-[calc(100%-9rem)] flex-col overflow-hidden rounded-xl",
+    // Beside the strip, centered on the same axis, sized to its content.
+    "absolute right-[4.5rem] top-1/2 z-40 flex max-h-[calc(100%-8rem)] -translate-y-1/2 flex-col overflow-hidden rounded-xl",
     "border border-border/60 bg-[color-mix(in_oklab,var(--card)_74%,var(--background))] shadow-2xl shadow-black/30 backdrop-blur-xl",
-    "animate-in fade-in slide-in-from-top-2 duration-150",
+    "animate-in fade-in duration-150",
   );
 
   // A peek is one section over the thread. With no section (or no sections
   // provided) it falls back to the pinned stack.
-  if (railOpen && peekContent) {
+  if (railOpen && !railPinned && peekContent) {
     const PeekIcon = peekTarget?.icon;
 
     return (
@@ -161,16 +165,29 @@ export const RailShell: React.FC<Props> = ({
             <span className="text-[11.5px] font-medium text-foreground/80">
               {peekTarget?.label ?? label}
             </span>
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              aria-label="Close peek"
-              onClick={close}
-              className="ml-auto size-6 text-muted-foreground/60 hover:text-foreground"
-            >
-              <X className="size-3.5" strokeWidth={1.75} />
-            </Button>
+            <div className="ml-auto flex items-center gap-0.5">
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                aria-label="Open the full rail"
+                title="Open the full rail (⌘.)"
+                onClick={pin}
+                className="size-6 text-muted-foreground/60 hover:text-foreground"
+              >
+                <Maximize2 className="size-3.5" strokeWidth={1.75} />
+              </Button>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                aria-label="Close peek"
+                onClick={close}
+                className="size-6 text-muted-foreground/60 hover:text-foreground"
+              >
+                <X className="size-3.5" strokeWidth={1.75} />
+              </Button>
+            </div>
           </header>
 
           <div className="min-h-0 overflow-y-auto overflow-x-hidden px-1.5 py-2">
