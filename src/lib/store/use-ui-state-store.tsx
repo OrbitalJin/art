@@ -30,14 +30,22 @@ interface JournalState {
   selectedTags: string[];
 }
 
+interface TasksUIState {
+  sidebarOpen: boolean;
+  /** The calendar's day panel on the right; closed gives the grid the width. */
+  calendarRailOpen: boolean;
+}
+
 interface SettingsState {
   chatState: ChatState;
   journalState: JournalState;
+  tasksState: TasksUIState;
   settingsDialogOpen: boolean;
   updateDialogOpen: boolean;
   updateAvailable: boolean;
   setChatState: (partial: Partial<ChatState>) => void;
   setJournalState: (partial: Partial<JournalState>) => void;
+  setTasksState: (partial: Partial<TasksUIState>) => void;
   setSettingsDialogOpen: (open: boolean) => void;
   setUpdateDialogOpen: (open: boolean) => void;
   setUpdateAvailable: (available: boolean) => void;
@@ -45,7 +53,11 @@ interface SettingsState {
 
 type PersistedUIState = Pick<
   SettingsState,
-  "chatState" | "journalState" | "settingsDialogOpen" | "updateDialogOpen"
+  | "chatState"
+  | "journalState"
+  | "tasksState"
+  | "settingsDialogOpen"
+  | "updateDialogOpen"
 >;
 
 export const useUIStateStore = create<SettingsState>()(
@@ -75,6 +87,10 @@ export const useUIStateStore = create<SettingsState>()(
         zoomLevel: 100,
         selectedTags: [],
       },
+      tasksState: {
+        sidebarOpen: true,
+        calendarRailOpen: true,
+      },
       settingsDialogOpen: false,
       updateDialogOpen: false,
       updateAvailable: false,
@@ -82,6 +98,8 @@ export const useUIStateStore = create<SettingsState>()(
         set((state) => ({ chatState: { ...state.chatState, ...partial } })),
       setJournalState: (partial: Partial<JournalState>) =>
         set((state) => ({ journalState: { ...state.journalState, ...partial } })),
+      setTasksState: (partial: Partial<TasksUIState>) =>
+        set((state) => ({ tasksState: { ...state.tasksState, ...partial } })),
       setSettingsDialogOpen: (open: boolean) =>
         set({ settingsDialogOpen: open }),
       setUpdateDialogOpen: (open: boolean) => set({ updateDialogOpen: open }),
@@ -90,11 +108,12 @@ export const useUIStateStore = create<SettingsState>()(
     }),
     {
       name: "ui-state-storage",
-      version: 7,
+      version: 9,
       storage: createSettingsStorage<PersistedUIState>(),
       partialize: (state): PersistedUIState => ({
         chatState: state.chatState,
         journalState: state.journalState,
+        tasksState: state.tasksState,
         settingsDialogOpen: state.settingsDialogOpen,
         updateDialogOpen: state.updateDialogOpen,
       }),
@@ -147,6 +166,13 @@ export const useUIStateStore = create<SettingsState>()(
             archivedOpen: journal.archivedOpen ?? false,
             zoomLevel: journal.zoomLevel ?? 100,
             selectedTags: journal.selectedTags ?? [],
+          };
+        }
+        if (version < 9) {
+          const tasks = (state.tasksState ?? {}) as Partial<TasksUIState>;
+          state.tasksState = {
+            sidebarOpen: tasks.sidebarOpen ?? true,
+            calendarRailOpen: true,
           };
         }
         if (version < 7) {
