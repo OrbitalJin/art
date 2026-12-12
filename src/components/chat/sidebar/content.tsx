@@ -18,7 +18,7 @@ const AttentionFooter: React.FC = () => {
 };
 
 interface Props {
-  onClose: () => void;
+  onClose?: () => void;
   onSessionSwitch?: () => void;
 }
 

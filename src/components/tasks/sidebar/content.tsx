@@ -34,7 +34,7 @@ import { TaskViewMenu } from "./mode-switch";
 import { TaskRow } from "./rows";
 
 interface Props {
-  onClose: () => void;
+  onClose?: () => void;
   query: string;
   setQuery: (query: string) => void;
   onCreateTask: () => void;

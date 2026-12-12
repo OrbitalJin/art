@@ -21,7 +21,7 @@ import { createPage } from "@/lib/store/journal/commands";
 import { TagFilterDropdown } from "./page/tag/filter-dropdown";
 
 interface Props {
-  onClose: () => void;
+  onClose?: () => void;
   setQuery: (query: string) => void;
   query: string;
   selectedTags: string[];
