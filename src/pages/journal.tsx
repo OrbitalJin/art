@@ -8,6 +8,7 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import { cn } from "@/lib/utils";
 import { StaticSidebar } from "@/components/journal/sidebar/static";
 import { FloatingSidebar } from "@/components/journal/sidebar/floating";
+import { PageRail } from "@/components/rail/page-rail";
 import { EditorContextMenu } from "@/components/journal/editor/context-menu/context-menu";
 import { Command } from "@/components/journal/command";
 import {
@@ -163,6 +164,9 @@ const JournalContent = () => {
   const navigate = useNavigate();
   const hydrated = useJournalIndex((s) => s.hydrated);
   const activeId = useJournalIndex((s) => s.activeId);
+  const page = useJournalIndex((s) =>
+    s.pages.find((entry) => entry.id === pageId),
+  );
 
   // The route owns "which page is open". Once hydrated, resolve a missing id
   // to the active/first page, and bounce ids that no longer exist.
@@ -193,7 +197,7 @@ const JournalContent = () => {
     setJournalState({ sidebarOpen: open });
   };
 
-  if (!hydrated || !pageId) return null;
+  if (!hydrated || !pageId || !page) return null;
 
   return (
     <div className="relative flex flex-1 flex-row gap-2 lg:px-0">
@@ -202,6 +206,7 @@ const JournalContent = () => {
 
       <JournalEditorProvider pageId={pageId}>
         <EditorPane />
+        <PageRail key={page.id} page={page} />
       </JournalEditorProvider>
     </div>
   );
@@ -281,7 +286,9 @@ const EditorPane = () => {
       />
 
       <div
-        className={cn("relative flex h-full w-full flex-col overflow-hidden")}
+        className={cn(
+          "relative flex h-full min-w-0 flex-1 flex-col overflow-hidden",
+        )}
       >
         <EditorContextMenu
           editor={editor}

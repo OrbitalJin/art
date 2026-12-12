@@ -24,6 +24,8 @@ interface JournalState {
   olderOpen: boolean;
   archivedOpen: boolean;
   zoomLevel: number;
+  /** Tags filtering the journal sidebar; the page rail edits the same list. */
+  selectedTags: string[];
 }
 
 interface SettingsState {
@@ -68,6 +70,7 @@ export const useUIStateStore = create<SettingsState>()(
         olderOpen: true,
         archivedOpen: false,
         zoomLevel: 100,
+        selectedTags: [],
       },
       settingsDialogOpen: false,
       updateDialogOpen: false,
@@ -84,7 +87,7 @@ export const useUIStateStore = create<SettingsState>()(
     }),
     {
       name: "ui-state-storage",
-      version: 5,
+      version: 6,
       storage: createSettingsStorage<PersistedUIState>(),
       partialize: (state): PersistedUIState => ({
         chatState: state.chatState,
@@ -106,6 +109,7 @@ export const useUIStateStore = create<SettingsState>()(
             pinnedOpen: (journal.pinnedOpen as boolean) ?? true,
             archivedOpen: (journal.archivedOpen as boolean) ?? false,
             zoomLevel: (journal.zoomLevel as number) ?? 100,
+            selectedTags: (journal.selectedTags as string[]) ?? [],
             todayOpen: true,
             yesterdayOpen: true,
             last7DaysOpen: true,
@@ -125,6 +129,20 @@ export const useUIStateStore = create<SettingsState>()(
             olderOpen: chat.olderOpen ?? true,
             railOpen: chat.railOpen ?? false,
             railSection: chat.railSection ?? null,
+          };
+        }
+        if (version < 6) {
+          const journal = (state.journalState ?? {}) as Partial<JournalState>;
+          state.journalState = {
+            sidebarOpen: journal.sidebarOpen ?? false,
+            pinnedOpen: journal.pinnedOpen ?? true,
+            todayOpen: journal.todayOpen ?? true,
+            yesterdayOpen: journal.yesterdayOpen ?? true,
+            last7DaysOpen: journal.last7DaysOpen ?? true,
+            olderOpen: journal.olderOpen ?? true,
+            archivedOpen: journal.archivedOpen ?? false,
+            zoomLevel: journal.zoomLevel ?? 100,
+            selectedTags: journal.selectedTags ?? [],
           };
         }
         return state as SettingsState;
