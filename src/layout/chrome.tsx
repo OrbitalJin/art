@@ -6,7 +6,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -222,11 +221,6 @@ const Cluster = ({ items, isSelected }: ClusterProps) => {
     "backdrop-blur-2xl [-webkit-backdrop-filter:blur(40px)] shadow-xl shadow-black/15 ring-1 ring-inset ring-foreground/5",
   );
 
-  const headerClassName = cn(
-    "px-2.5 pb-1 pt-1.5 text-[10px] font-medium uppercase tracking-wider",
-    "text-muted-foreground/60",
-  );
-
   return (
     <div className={wrapperClassName}>
       <div ref={pillRef} data-tauri-drag-region className={pillClassName}>
@@ -257,9 +251,6 @@ const Cluster = ({ items, isSelected }: ClusterProps) => {
             className={panelClassName}
           >
             <DropdownMenuGroup>
-              <DropdownMenuLabel className={headerClassName}>
-                Navigate
-              </DropdownMenuLabel>
               <div className="flex flex-col gap-0.5">
                 {items.map((item) => (
                   <ModeRow
