@@ -5,7 +5,7 @@ import { useSessionIndex } from "@/lib/store/session/index-store";
 import { sessionDataStore } from "@/lib/store/session/data-store";
 import { messageText } from "@/lib/store/session/types";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
-import { type ModelType } from "@/lib/ai/models";
+import { modelTypeById } from "@/lib/ai/models";
 import { nativeFetch } from "@/lib/native-fetch";
 
 export async function generateSessionTitle(
@@ -37,7 +37,12 @@ export async function generateSessionTitle(
     const gateway = createGateway({ apiKey, fetch: nativeFetch });
 
     const { output: genOutput } = await generateText({
-      model: gateway("deepseek/deepseek-v4-flash" as ModelType),
+      model: gateway(
+        modelTypeById(
+          store.getMeta(sessionId)?.modelId ??
+            useSettingsStore.getState().defaultModel,
+        ),
+      ),
       output: Output.object({
         schema: z.object({
           title: z
