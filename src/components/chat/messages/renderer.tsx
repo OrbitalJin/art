@@ -46,7 +46,7 @@ const streamingRemarkPlugins: PluggableList = [
 const rehypePlugins: PluggableList = [rehypeKatex];
 
 const rootClasses =
-  "max-w-none wrap-break-word text-[15px] leading-[1.7] text-foreground/90";
+  "max-w-none wrap-break-word text-sm leading-relaxed text-foreground/90";
 
 const h1Classes =
   "mb-3 mt-6 text-xl font-semibold tracking-tight text-foreground first:mt-0";
@@ -55,7 +55,7 @@ const h2Classes =
 const h3Classes =
   "mb-2 mt-4 text-base font-semibold tracking-tight text-foreground first:mt-0";
 const h4Classes =
-  "mb-1.5 mt-4 text-[15px] font-semibold text-foreground first:mt-0";
+  "mb-1.5 mt-4 text-sm font-semibold text-foreground first:mt-0";
 const h5Classes = "mb-1 mt-3 text-sm font-semibold text-foreground first:mt-0";
 const h6Classes =
   "mb-1 mt-3 text-sm font-medium text-muted-foreground first:mt-0";
@@ -248,7 +248,7 @@ const RendererComponent: React.FC<Props> = ({
           table({ children }) {
             return (
               <div className="my-4 w-full overflow-x-auto rounded-lg border border-border/50 first:mt-0 last:mb-0">
-                <table className="w-full border-collapse text-[13.5px] leading-6">
+                <table className="w-full border-collapse text-xs leading-relaxed">
                   {children}
                 </table>
               </div>

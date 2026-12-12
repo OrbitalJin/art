@@ -10,7 +10,7 @@
 }
 
 .rich-editor {
-  @apply font-sans text-[15px] leading-[1.7] text-foreground/90 outline-none min-h-full selection:bg-primary/30;
+  @apply font-sans text-sm leading-relaxed text-foreground/90 outline-none min-h-full selection:bg-primary/30;
   word-wrap: break-word;
   white-space: pre-wrap;
   scroll-padding-bottom: 40vh;
@@ -54,7 +54,7 @@
   }
 
   h4 {
-    @apply text-[15px] mt-4 mb-1.5;
+    @apply text-sm mt-4 mb-1.5;
   }
 
   h5 {
@@ -82,7 +82,7 @@
   }
 
   :not(pre)>code {
-    @apply text-[13.5px] bg-muted px-1.5 py-0.5 rounded text-primary;
+    @apply text-xs bg-muted px-1.5 py-0.5 rounded text-primary;
     @apply before:opacity-30 after:opacity-30;
     font-family: monospace;
   }
@@ -155,7 +155,7 @@
   }
 
   pre {
-    @apply bg-card/50 border border-border rounded-md p-4 my-4 font-mono text-[13.5px] overflow-x-auto;
+    @apply bg-card/50 border border-border rounded-md p-4 my-4 font-mono text-xs overflow-x-auto;
 
     code {
       @apply bg-transparent p-0 text-foreground;
@@ -224,7 +224,7 @@
   }
 
   table {
-    @apply w-full border-collapse my-4 text-[13.5px] leading-6;
+    @apply w-full border-collapse my-4 text-xs leading-relaxed;
 
     .tableWrapper & {
       @apply my-0;

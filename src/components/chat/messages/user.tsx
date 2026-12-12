@@ -334,7 +334,7 @@ const EditBox: React.FC<{
 
   const textareaClasses = cn(
     "max-h-[250px] min-h-[80px] resize-none border-0 bg-transparent! shadow-none lg:max-h-[400px]",
-    "px-4 pt-3.5 pb-1 text-[15px] leading-relaxed text-foreground/90",
+    "px-4 pt-3.5 pb-1 text-sm leading-relaxed text-foreground/90",
     "placeholder:text-muted-foreground/50 focus-visible:ring-0",
   );
 
@@ -476,7 +476,7 @@ export const UserMessage: React.FC<Message> = (message) => {
             <div
               className={cn(
                 "max-w-[85%] min-w-0 rounded-2xl rounded-tr-md px-4 py-2.5",
-                "bg-card/50 text-[15px] leading-relaxed text-foreground/90",
+                "bg-card/50 text-sm leading-relaxed text-foreground/90",
                 "border border-border/40",
               )}
             >

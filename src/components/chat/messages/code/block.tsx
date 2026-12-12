@@ -85,7 +85,7 @@ export const CodeBlock: FC<Props> = ({ className, children }) => {
         id={contentId}
         wrap={wrap}
         className={cn(
-          "text-[13px]",
+          "text-xs",
           collapsed && "max-h-60 overflow-y-hidden scroll-fade-y",
         )}
       >

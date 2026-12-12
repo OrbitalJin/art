@@ -43,7 +43,7 @@ export const ThinkingSection: React.FC<ThinkingSectionProps> = ({
       <TraceCollapsible open={open} onOpenChange={setOpen}>
         <TraceCollapsibleTrigger className="w-full">
           <TraceLine status={isStreaming ? "running" : undefined}>
-            <TraceTitle className="text-[13px]">
+            <TraceTitle>
               {isStreaming ? thinkingWord : "Reasoning"}
             </TraceTitle>
           </TraceLine>
@@ -51,7 +51,7 @@ export const ThinkingSection: React.FC<ThinkingSectionProps> = ({
 
         <TraceCollapsibleContent>
           <div className="max-h-64 overflow-auto pr-1">
-            <p className="text-[13px] leading-relaxed whitespace-pre-wrap text-muted-foreground/80">
+            <p className="leading-relaxed whitespace-pre-wrap text-muted-foreground/80">
               {reasoning}
             </p>
           </div>
