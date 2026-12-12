@@ -222,7 +222,7 @@ const ReadoutButton: React.FC<{
     onClick={onClick}
     className={cn(
       "inline-flex h-6 min-w-0 items-center gap-1 rounded-md px-1.5",
-      "font-sans text-[12px] text-muted-foreground/80 outline-none",
+      "font-sans text-[11.5px] text-muted-foreground/80 outline-none",
       "transition-colors hover:bg-accent/40 hover:text-foreground",
       "focus-visible:ring-2 focus-visible:ring-ring/50",
     )}
@@ -497,7 +497,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
                 aria-label={`Access: ${accessModeLabel(accessMode)}`}
                 className={cn(
                   "inline-flex h-6 items-center gap-1.5 rounded-md px-1.5",
-                  "text-[12px] font-medium outline-none transition-colors",
+                  "text-[11px] font-medium outline-none transition-colors",
                   "hover:bg-accent/40 focus-visible:ring-2 focus-visible:ring-ring/50",
                   accessTone.text,
                 )}

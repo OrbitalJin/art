@@ -19,7 +19,7 @@ export const RailSection: React.FC<Props> = ({
   className,
 }) => {
   const sectionClassName = cn(
-    "border-t border-border/40 px-3.5 py-2.5 first:border-t-0",
+    "border-t border-border/40 px-2.5 py-2.5 first:border-t-0",
     className,
   );
 
@@ -33,9 +33,11 @@ export const RailSection: React.FC<Props> = ({
     <section className={sectionClassName}>
       <header className="mb-1.5 flex items-center gap-2">
         {led ? <span aria-hidden className={ledClassName} /> : null}
-        <h4 className="text-[12px] font-medium text-foreground/70">{label}</h4>
+        <h4 className="text-[11.5px] font-medium text-foreground/70">
+          {label}
+        </h4>
         {count !== undefined && (
-          <span className="ml-auto font-mono text-[11px] text-muted-foreground/60">
+          <span className="ml-auto font-mono text-[10.5px] text-muted-foreground/60">
             {count}
           </span>
         )}

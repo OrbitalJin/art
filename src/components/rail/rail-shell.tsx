@@ -45,12 +45,12 @@ export const RailShell: React.FC<Props> = ({ label, targets, children }) => {
 
   if (!railOpen) {
     const stripClassName = cn(
-      "mx-2 mb-2 mt-12 flex w-11 shrink-0 flex-col items-center gap-0.5 rounded-md border border-border/60",
+      "mx-2 mb-2 mt-12 flex w-11 shrink-0 flex-col items-center gap-[3px] rounded-[10px] border border-border/60",
       "bg-card/60 py-1.5 backdrop-blur-xl",
     );
 
     const iconClassName =
-      "relative flex size-7 items-center justify-center rounded-md text-muted-foreground/60 outline-none transition-colors hover:bg-accent/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
+      "relative flex size-[30px] items-center justify-center rounded-[6px] text-muted-foreground/60 outline-none transition-colors hover:bg-accent/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
 
     return (
       <aside className={stripClassName}>
@@ -62,7 +62,7 @@ export const RailShell: React.FC<Props> = ({ label, targets, children }) => {
         >
           <PanelRightOpen className="size-3.5" strokeWidth={1.75} />
         </button>
-        <span aria-hidden className="my-1 h-px w-4 bg-border/50" />
+        <span aria-hidden className="my-[3px] h-px w-4 bg-border/50" />
         {targets.map((target) => {
           const Icon = target.icon;
           return (
@@ -88,14 +88,14 @@ export const RailShell: React.FC<Props> = ({ label, targets, children }) => {
   }
 
   const railClassName = cn(
-    "absolute bottom-2 right-2 top-12 z-40 flex w-[288px] flex-col overflow-hidden rounded-md",
+    "absolute bottom-2 right-2 top-12 z-40 flex w-[288px] flex-col overflow-hidden rounded-[10px]",
     "border border-border/60 bg-card/95 shadow-xl backdrop-blur-xl",
-    "md:static md:inset-auto md:z-auto md:mx-2 md:mb-2 md:mt-12 md:bg-card/60 md:shadow-none",
+    "md:static md:inset-auto md:z-auto md:mx-2 md:mb-2 md:mt-12 md:bg-card/70 md:shadow-none",
   );
 
   return (
     <aside className={railClassName}>
-      <header className="flex h-9 shrink-0 items-center gap-2 border-b border-border/40 px-3.5">
+      <header className="flex h-[38px] shrink-0 items-center gap-2 border-b border-border/40 px-3">
         <span className="text-[10.5px] font-semibold tracking-[0.02em] text-muted-foreground/60">
           {label}
         </span>

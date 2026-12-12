@@ -36,7 +36,7 @@ const baseName = (path: string): string =>
   path.split(/[\\/]/).filter(Boolean).pop() ?? path;
 
 const rowClassName = cn(
-  "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left",
+  "flex w-full items-center gap-[7px] rounded-[5px] px-2 py-[7px] text-left",
   "outline-none transition-colors hover:bg-accent/30",
   "focus-visible:ring-2 focus-visible:ring-ring/50",
   "disabled:pointer-events-none disabled:opacity-50",
@@ -75,17 +75,17 @@ export const ModelSection: React.FC<{ session: SessionMeta }> = ({
                 <span className="flex items-baseline gap-1.5">
                   <span
                     className={cn(
-                      "text-[13px] font-medium",
+                      "text-[11.5px] font-medium",
                       selected ? "text-foreground" : "text-foreground/70",
                     )}
                   >
                     {entry.displayName}
                   </span>
-                  <span className="font-mono text-[10px] text-muted-foreground/50">
+                  <span className="font-mono text-[9px] text-muted-foreground/50">
                     1M
                   </span>
                 </span>
-                <span className="text-[11px] leading-snug text-muted-foreground/60">
+                <span className="text-[10px] leading-snug text-muted-foreground/60">
                   {entry.description}
                 </span>
               </span>
@@ -132,13 +132,13 @@ export const PersonaSection: React.FC<{ session: SessionMeta }> = ({
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span
                   className={cn(
-                    "text-[13px] font-medium",
+                    "text-[11.5px] font-medium",
                     selected ? "text-foreground" : "text-foreground/70",
                   )}
                 >
                   {entry.label}
                 </span>
-                <span className="text-[11px] leading-snug text-muted-foreground/60">
+                <span className="text-[10px] leading-snug text-muted-foreground/60">
                   {entry.description}
                 </span>
               </span>
@@ -185,18 +185,18 @@ export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
           return (
             <div
               key={group.key}
-              className="flex min-h-9 items-center gap-2.5 rounded-md px-2 py-1"
+              className="flex min-h-9 items-center gap-2 rounded-[5px] px-2 py-1.5"
             >
               <Icon
-                size={14}
+                size={12}
                 aria-hidden
                 className="shrink-0 text-muted-foreground/60"
               />
               <span className="flex min-w-0 flex-1 flex-col gap-px">
-                <span className="truncate text-[12px] text-foreground/80">
+                <span className="truncate text-[11.5px] text-foreground/80">
                   {group.label}
                 </span>
-                <span className="truncate text-[10px] leading-snug text-muted-foreground/50">
+                <span className="truncate text-[9.5px] leading-snug text-muted-foreground/50">
                   {group.description}
                 </span>
               </span>
@@ -215,13 +215,13 @@ export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
       </div>
 
       {!hasFolders && (
-        <p className="px-2 pt-1 text-[10px] text-muted-foreground/50">
+        <p className="px-2 pt-1 text-[10px] text-muted-foreground/45">
           Add a folder to use file tools.
         </p>
       )}
 
       {!hasExa && !keysLoading && (
-        <KeyNotice className="mt-1 rounded-md border border-amber-500/20 bg-amber-500/5 px-2 py-1.5 text-[11px] leading-snug">
+        <KeyNotice className="mt-1 rounded-md border border-amber-500/20 bg-amber-500/5 px-2 py-1.5 text-[10px] leading-snug">
           {keyNotice} to use web tools.
         </KeyNotice>
       )}
@@ -231,7 +231,7 @@ export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
           <button
             type="button"
             onClick={tools.onRevokeAll}
-            className="px-1 text-[11px] text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="px-1 text-[10.5px] text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             Turn all off
           </button>
@@ -262,7 +262,7 @@ export const FoldersSection: React.FC<{ session: SessionMeta }> = ({
       summary={summary}
     >
       {folders.length === 0 ? (
-        <p className="px-2 pb-1 text-[11px] leading-snug text-muted-foreground/60">
+        <p className="px-2 pb-1 text-[10.5px] leading-snug text-muted-foreground/60">
           Nothing shared yet. The assistant can only read folders you add.
         </p>
       ) : (
@@ -270,11 +270,11 @@ export const FoldersSection: React.FC<{ session: SessionMeta }> = ({
           {folders.map((folder) => (
             <div
               key={folder.id}
-              className="flex h-8 items-center gap-2 px-2 text-[12px] text-foreground/75"
+              className="flex h-[30px] items-center gap-2 px-1.5 text-[11.5px] text-foreground/75"
             >
               <FolderClosed className="size-3 shrink-0 text-muted-foreground/60" />
               <span className="truncate">{folder.name}</span>
-              <span className="ml-auto max-w-[52%] truncate font-mono text-[10px] text-muted-foreground/50">
+              <span className="ml-auto max-w-[52%] truncate font-mono text-[9.5px] text-muted-foreground/50">
                 {folder.path}
               </span>
               <button
@@ -293,7 +293,7 @@ export const FoldersSection: React.FC<{ session: SessionMeta }> = ({
       <button
         type="button"
         onClick={tools.onAddFolder}
-        className="mt-1 flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] text-foreground/70 outline-none transition-colors hover:bg-accent/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="mt-1 flex items-center gap-1.5 rounded-[5px] px-1.5 py-1 text-[10.5px] text-foreground/70 outline-none transition-colors hover:bg-accent/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         <Plus className="size-3" />
         Add folder
@@ -364,7 +364,7 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
               aria-checked={selected}
               onClick={() => onSelect(entry.mode)}
               className={cn(
-                "h-6 rounded-md text-[11px] outline-none transition-colors",
+                "h-[23px] rounded-[5px] text-[10px] outline-none transition-colors",
                 "focus-visible:ring-2 focus-visible:ring-ring/50",
                 selected
                   ? cn("bg-background shadow-sm", ACCESS_MODE_TONES[entry.mode].text)
@@ -376,7 +376,7 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
           );
         })}
       </div>
-      <p className="mt-1.5 px-0.5 text-[11px] leading-snug text-muted-foreground/60">
+      <p className="mt-1.5 px-0.5 text-[10.5px] leading-snug text-muted-foreground/60">
         {active?.description}
       </p>
     </RailDisclosure>

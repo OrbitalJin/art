@@ -60,7 +60,7 @@ const useHeadings = (pageId: string): Heading[] => {
 };
 
 const EmptyNote: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <p className="px-2 pb-1 text-[11px] leading-snug text-muted-foreground/60">
+  <p className="px-2 pb-1 text-[10.5px] leading-snug text-muted-foreground/60">
     {children}
   </p>
 );
@@ -79,7 +79,7 @@ const Row: React.FC<{
     style={{ paddingLeft: 8 + indent * 10 }}
     className={cn(
       "flex min-h-7 w-full items-center gap-2 rounded-md py-1 pr-2 text-left",
-      "text-[12px] text-foreground/70 outline-none transition-colors",
+      "text-[11.5px] text-foreground/70 outline-none transition-colors",
       "hover:bg-accent/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
       "disabled:pointer-events-none",
       active && "bg-accent/25 text-foreground",
@@ -422,7 +422,7 @@ export const PageRail: React.FC<{ page: PageMeta }> = ({ page }) => {
 
   return (
     <RailShell label="Page" targets={targets}>
-      <div className="px-1.5 py-1.5">
+      <div className="px-2.5 py-1">
         <ContentsSection pageId={page.id} />
         <UsedInSection pageId={page.id} />
         <RelatedSection page={page} />

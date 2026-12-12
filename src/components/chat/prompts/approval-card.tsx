@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown, FolderClosed, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -33,6 +33,23 @@ const timeOf = (at?: number): string | null => {
     hour: "2-digit",
     minute: "2-digit",
   });
+};
+
+/** "waiting 12s", refreshed once a second while the request is pending. */
+const useWaitingLabel = (requestedAt: number | undefined, live: boolean) => {
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!live) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [live]);
+
+  if (!requestedAt) return null;
+  const seconds = Math.max(0, Math.round(((now ?? requestedAt) - requestedAt) / 1000));
+  if (seconds < 60) return `waiting ${seconds}s`;
+  const minutes = Math.floor(seconds / 60);
+  return `waiting ${minutes}m`;
 };
 
 const pathOf = (input: unknown): string | null => {
@@ -125,6 +142,7 @@ export const ApprovalCard: React.FC<Props> = ({
   const toolLabel = resolved.entry.verb || formatToolName(toolName);
   const folder = pathOf(input);
   const time = timeOf(requestedAt);
+  const waiting = useWaitingLabel(requestedAt, isPending);
 
   const handleResolve = (approved: boolean) => {
     if (!isPending || submitting) return;
@@ -147,7 +165,7 @@ export const ApprovalCard: React.FC<Props> = ({
 
   if (variant === "rail") {
     return (
-      <div className="rounded-lg border border-amber-500/30 bg-amber-500/[0.045] px-2 py-1.5">
+      <div className="rounded-md border border-amber-500/30 bg-amber-500/[0.035] px-2 py-[7px]">
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
@@ -159,15 +177,14 @@ export const ApprovalCard: React.FC<Props> = ({
             className="size-1.5 shrink-0 animate-pulse rounded-full bg-amber-500 ring-[3px] ring-amber-500/15 motion-reduce:animate-none"
           />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[12px] font-medium text-foreground/85">
+            <span className="block truncate text-[11.5px] font-medium text-foreground/85">
               {intent ?? toolLabel}
             </span>
-            <span className="mt-0.5 block truncate font-mono text-[10px] text-muted-foreground/50">
-              {toolLabel}
-              {time ? ` · ${time}` : ""}
+            <span className="mt-0.5 block truncate font-mono text-[9.5px] text-muted-foreground/50">
+              {waiting ?? time ?? toolLabel}
             </span>
           </span>
-          <span className="shrink-0 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+          <span className="shrink-0 text-[10.5px] font-medium text-amber-600 dark:text-amber-400">
             {expanded ? "Close" : "Review"}
           </span>
         </button>

@@ -13,10 +13,9 @@ interface Props {
 }
 
 /**
- * One rail section as a disclosure row: label, live summary, chevron. Only one
- * settings section is open at a time, so the rail never becomes a wall of
- * controls. Sizes are in rem so the app's text-size setting scales the rail
- * with everything else.
+ * One rail section as a disclosure row: label, live summary, chevron. The
+ * scale matches the design render (11.5px label, 9.5px mono summary, 34px row)
+ * rather than the app's rem scale, so the rail reads as an instrument panel.
  */
 export const RailDisclosure: React.FC<Props> = ({
   id,
@@ -29,7 +28,7 @@ export const RailDisclosure: React.FC<Props> = ({
   const setChatState = useUIStateStore((state) => state.setChatState);
 
   const rowClassName = cn(
-    "group/row flex h-[34px] w-full items-center gap-2 rounded-md px-2",
+    "group/row flex h-[34px] w-full items-center gap-2 rounded-[5px] px-1.5",
     "text-left text-foreground/70 outline-none transition-colors",
     "hover:bg-accent/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
     open && "text-foreground",
@@ -50,17 +49,17 @@ export const RailDisclosure: React.FC<Props> = ({
       >
         <Icon
           strokeWidth={1.75}
-          className="size-3.5 shrink-0 text-muted-foreground/60"
+          className="size-3 shrink-0 text-muted-foreground/60"
         />
-        <span className="text-[13px] font-medium">{label}</span>
+        <span className="text-[11.5px] font-medium">{label}</span>
         {summary ? (
-          <span className="ml-auto flex min-w-0 items-center justify-end gap-1.5 truncate font-mono text-[11px] text-muted-foreground/60">
+          <span className="ml-auto flex min-w-0 items-center justify-end gap-1.5 truncate font-mono text-[9.5px] text-muted-foreground/60">
             {summary}
           </span>
         ) : null}
         <ChevronRight strokeWidth={2} className={chevronClassName} />
       </button>
-      {open ? <div className="px-2 pb-2.5 pt-0.5">{children}</div> : null}
+      {open ? <div className="px-1.5 pb-2.5 pt-0.5">{children}</div> : null}
     </div>
   );
 };

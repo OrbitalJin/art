@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Activity, Book, FileText, Link2 } from "lucide-react";
+import { Activity, Book, FileText, Layers, Link2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/lib/store/session/data-store";
@@ -103,12 +103,12 @@ export const SourcesSection: React.FC<{ session: SessionMeta }> = ({
   return (
     <RailDisclosure
       id="sources"
-      icon={Link2}
+      icon={Layers}
       label="Sources"
       summary={sources.length > 0 ? String(sources.length) : "none"}
     >
       {sources.length === 0 ? (
-        <p className="px-2 text-[11px] leading-snug text-muted-foreground/60">
+        <p className="px-2 text-[10.5px] leading-snug text-muted-foreground/60">
           Files, links, and notes the assistant touches will appear here.
         </p>
       ) : (
@@ -118,11 +118,11 @@ export const SourcesSection: React.FC<{ session: SessionMeta }> = ({
             return (
               <div
                 key={source.key}
-                className="flex h-8 items-center gap-2 px-2 text-[12px] text-foreground/75"
+                className="flex h-[30px] items-center gap-2 px-1.5 text-[11.5px] text-foreground/75"
               >
                 <Icon className="size-3 shrink-0 text-muted-foreground/60" />
                 <span className="truncate">{source.label}</span>
-                <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground/50">
+                <span className="ml-auto shrink-0 font-mono text-[9.5px] text-muted-foreground/50">
                   {source.meta}
                 </span>
               </div>
@@ -142,7 +142,7 @@ export const BudgetSection: React.FC<{ session: SessionMeta }> = ({
   const warn = usage.pct >= 70;
 
   const progressClassName = cn(
-    "[&_[data-slot=progress-track]]:h-0.5 [&_[data-slot=progress-track]]:bg-muted/70",
+    "[&_[data-slot=progress-track]]:h-[3px] [&_[data-slot=progress-track]]:bg-muted/70",
     warn && "[&_[data-slot=progress-indicator]]:bg-amber-500",
   );
 
@@ -163,17 +163,17 @@ export const BudgetSection: React.FC<{ session: SessionMeta }> = ({
           >
             {pct}%
           </span>
-          <span className="font-mono text-[10px] text-muted-foreground/50">
+          <span className="font-mono text-[9.5px] text-muted-foreground/50">
             {formatTokens(usage.context)} of {formatTokens(usage.limit)}
           </span>
         </div>
         <Progress value={usage.pct} className={cn("mt-1.5", progressClassName)} />
-        <div className="mt-1.5 flex justify-between font-mono text-[10px] text-muted-foreground/50">
+        <div className="mt-1.5 flex justify-between font-mono text-[9.5px] text-muted-foreground/50">
           <span>in {formatTokens(usage.input)}</span>
           <span>out {formatTokens(usage.output)}</span>
         </div>
         {warn && (
-          <p className="mt-1.5 text-[11px] leading-snug text-amber-500/80">
+          <p className="mt-1.5 text-[10.5px] leading-snug text-amber-500/80">
             Long sessions get slower and less accurate. Consider starting a new
             one.
           </p>
