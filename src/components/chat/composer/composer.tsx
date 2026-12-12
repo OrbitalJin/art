@@ -482,7 +482,9 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
                 onClick={() => openRail("tools")}
               >
                 <Wrench className="size-3 shrink-0 text-muted-foreground/50" />
-                <span className="tabular-nums">{toolCount} tools</span>
+                <span className="tabular-nums">
+                  {toolCount} {toolCount === 1 ? "tool" : "tools"}
+                </span>
               </ReadoutButton>
               {hasText && <StashSaveButton />}
               <JumpSelect trigger={false} />

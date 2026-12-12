@@ -4,7 +4,6 @@ import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
-import { sessionActs } from "@/lib/store/session/scope";
 import { useChatInput } from "@/contexts/chat-context";
 import type { ComposerHandle } from "./composer/editor";
 
@@ -58,31 +57,12 @@ const Reveal: React.FC<{
 
 const SectionLabel: React.FC<{ children: React.ReactNode }> = ({
   children,
-}) => {
-  const labelClassName = cn(
-    "mb-1 text-[10px] font-medium uppercase tracking-wider",
-    "text-muted-foreground/60",
-  );
-
-  return <p className={labelClassName}>{children}</p>;
-};
-
-const Shortcut: React.FC<{ label: string; keys: string }> = ({
-  label,
-  keys,
-}) => {
-  const keysClassName = cn(
-    "rounded-md border border-border/50 bg-background/40 px-1.5 py-0.5",
-    "text-[10px] font-medium tabular-nums text-muted-foreground/60",
-  );
-
-  return (
-    <span className="flex items-center gap-2">
-      <kbd className={keysClassName}>{keys}</kbd>
-      <span className="text-[10px] text-muted-foreground/50">{label}</span>
-    </span>
-  );
-};
+}) => (
+  <div className="mb-1 flex items-center gap-2.5 text-[10.5px] font-medium text-muted-foreground/60">
+    <span>{children}</span>
+    <span aria-hidden className="h-px flex-1 bg-border/50" />
+  </div>
+);
 
 interface StarterProps {
   label: string;
@@ -149,10 +129,16 @@ const RecentRow: React.FC<{
   );
 };
 
-const ChatStarters: React.FC<{ onSelect: (prompt: string) => void }> = ({
+// One list for one surface: a starter is a prompt, not a mode.
+const Starters: React.FC<{ onSelect: (prompt: string) => void }> = ({
   onSelect,
 }) => (
   <>
+    <Starter
+      label="Plan out my week…"
+      prompt="Plan out my week: "
+      onSelect={onSelect}
+    />
     <Starter
       label="Summarize my notes about…"
       prompt="Summarize my notes about "
@@ -163,33 +149,6 @@ const ChatStarters: React.FC<{ onSelect: (prompt: string) => void }> = ({
       prompt="Draft an email about "
       onSelect={onSelect}
     />
-    <Starter
-      label="Explain this like I'm new to it…"
-      prompt="Explain this like I'm new to it: "
-      onSelect={onSelect}
-    />
-  </>
-);
-
-const AgentStarters: React.FC<{ onSelect: (prompt: string) => void }> = ({
-  onSelect,
-}) => (
-  <>
-    <Starter
-      label="Plan out my week…"
-      prompt="Plan out my week: "
-      onSelect={onSelect}
-    />
-    <Starter
-      label="Add a task to…"
-      prompt="Add a task to "
-      onSelect={onSelect}
-    />
-    <Starter
-      label="Check my email inbox"
-      prompt="Check my email inbox"
-      onSelect={onSelect}
-    />
   </>
 );
 
@@ -197,13 +156,7 @@ const WelcomeMessage: React.FC<Props> = ({ composerRef }) => {
   const { setPrompt } = useChatInput();
   const navigate = useNavigate();
 
-  const activeSession = useSessionIndex((state) =>
-    state.sessions.find((session) => session.id === state.activeId),
-  );
-  const isAgent = activeSession ? sessionActs(activeSession) : false;
-
   const userProfile = useSettingsStore((state) => state.userProfile);
-  const enterKeySends = useSettingsStore((state) => state.enterKeySends);
   const sessions = useSessionIndex((state) => state.sessions);
   const activeId = useSessionIndex((state) => state.activeId);
 
@@ -222,9 +175,6 @@ const WelcomeMessage: React.FC<Props> = ({ composerRef }) => {
   }, [sessions, activeId]);
 
   const firstName = userProfile.name?.trim().split(" ")[0] || "there";
-  const subtitle = isAgent
-    ? "What should we get done?"
-    : "What would you like to explore?";
 
   const handleStarter = (prompt: string) => {
     setPrompt(prompt);
@@ -247,16 +197,14 @@ const WelcomeMessage: React.FC<Props> = ({ composerRef }) => {
         <h1 className="font-serif text-[36px] leading-[1.12] tracking-[-0.01em] text-foreground">
           {greeting}, {firstName}.
         </h1>
-        <p className="mt-2 text-[15px] text-muted-foreground/60">{subtitle}</p>
+        <p className="mt-2 text-[15px] text-muted-foreground/60">
+          What should we get done?
+        </p>
       </Reveal>
 
       <Reveal delay={80} className="mt-10 flex flex-col">
         <SectionLabel>Start</SectionLabel>
-        {isAgent ? (
-          <AgentStarters onSelect={handleStarter} />
-        ) : (
-          <ChatStarters onSelect={handleStarter} />
-        )}
+        <Starters onSelect={handleStarter} />
       </Reveal>
 
       {recents.length > 0 && (
@@ -273,20 +221,6 @@ const WelcomeMessage: React.FC<Props> = ({ composerRef }) => {
         </Reveal>
       )}
 
-      <Reveal
-        delay={240}
-        className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2"
-      >
-        <Shortcut keys="@" label="stash" />
-        <Shortcut keys="#" label="journal" />
-        <Shortcut keys="Ctrl + Tab" label="mode" />
-        <Shortcut keys="Ctrl + /" label="focus" />
-        <Shortcut keys="Ctrl + K" label="commands" />
-        <Shortcut
-          keys={enterKeySends ? "Enter" : "Shift + Enter"}
-          label="send"
-        />
-      </Reveal>
     </div>
   );
 };
