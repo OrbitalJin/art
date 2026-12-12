@@ -215,7 +215,7 @@ export const TaskBoard = ({ tasks, onEdit }: TaskBoardProps) => {
     >
       <div className="relative flex h-full flex-col overflow-hidden">
         {isLargeScreen ? (
-          <div className="grid h-full grid-cols-3 gap-2 overflow-hidden">
+          <div className="grid h-full grid-cols-3 gap-0 overflow-hidden">
             {COLUMNS.map((colId) => (
               <BoardColumn
                 key={colId}
@@ -234,7 +234,7 @@ export const TaskBoard = ({ tasks, onEdit }: TaskBoardProps) => {
             onValueChange={(v) => setActiveTab(v as ColumnId)}
             className="flex h-full flex-col"
           >
-            <TabsList className="grid w-auto grid-cols-3 bg-card/50 border border-border/50 rounded-md">
+            <TabsList className="grid w-auto grid-cols-3 border border-border/50 bg-muted rounded-md">
               {COLUMNS.map((colId) => (
                 <TabsTrigger key={colId} value={colId} className="text-xs">
                   {COLUMN_LABELS[colId]}
