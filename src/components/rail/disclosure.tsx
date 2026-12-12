@@ -49,7 +49,7 @@ export const RailDisclosure: React.FC<Props> = ({
       >
         <Icon
           strokeWidth={1.75}
-          className="size-3 shrink-0 text-muted-foreground/60"
+          className="size-3 shrink-0 text-muted-foreground/75"
         />
         <span className="text-[11.5px] font-medium">{label}</span>
         {summary ? (
@@ -57,7 +57,7 @@ export const RailDisclosure: React.FC<Props> = ({
             {summary}
           </span>
         ) : null}
-        <ChevronRight strokeWidth={2} className={chevronClassName} />
+        <ChevronRight strokeWidth={1.75} className={chevronClassName} />
       </button>
       {open ? <div className="px-1.5 pb-2.5 pt-0.5">{children}</div> : null}
     </div>

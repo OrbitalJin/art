@@ -75,7 +75,7 @@ export const ContextRail = () => {
       <NeedsYouSection sessionId={session.id} />
       <PlanSection sessionId={session.id} />
 
-      <div className="border-t border-border/40 px-2.5 py-2 first:border-t-0">
+      <div className="border-t border-border/70 px-2.5 py-2 first:border-t-0">
         <ModelSection session={session} />
         <PersonaSection session={session} />
         <ToolsSection session={session} />

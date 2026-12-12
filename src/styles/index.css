@@ -276,3 +276,12 @@ body {
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 }
+
+/* Geist is Art's UI voice. Themes own color, not type; several theme files name
+   families that are not bundled ("Geist", "Inter"), which silently fell back to
+   the system sans and made the app diverge from the design renders. */
+:root,
+:root[data-theme],
+.dark:root[data-theme] {
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+}

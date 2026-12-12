@@ -57,7 +57,7 @@ export const StaticSidebar: React.FC<StaticSidebarProps> = ({
         "hidden lg:flex flex-col m-2",
         "rounded-md border bg-card/50 backdrop-blur-xl border-border/50",
         "transition-all duration-300 ease-in-out",
-        isOpen ? "min-w-[220px] w-[220px]" : "w-0 border-0",
+        isOpen ? "min-w-[240px] w-[240px]" : "w-0 border-0",
         className,
       )}
     >

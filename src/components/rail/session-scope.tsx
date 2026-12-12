@@ -390,7 +390,7 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
                 "flex w-full items-start gap-2 rounded-[6px] px-2 py-[7px] text-left",
                 "outline-none transition-colors",
                 "hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring/50",
-                selected && "bg-accent/35",
+                selected && "bg-primary/[0.06]",
               )}
             >
               {selected ? (

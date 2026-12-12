@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PanelRightClose, PanelRightOpen } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { Button } from "@/components/ui/button";
@@ -45,8 +45,8 @@ export const RailShell: React.FC<Props> = ({ label, targets, children }) => {
 
   if (!railOpen) {
     const stripClassName = cn(
-      "absolute right-3 top-12 z-40 flex w-11 flex-col items-center gap-[3px]",
-      "rounded-xl border border-border/60 bg-card/95 py-1.5 shadow-lg shadow-black/25 backdrop-blur-xl",
+      "absolute left-3 top-12 z-40 flex w-11 flex-col items-center gap-[3px]",
+      "rounded-xl border border-border/60 bg-[color-mix(in_oklab,var(--card)_74%,var(--background))] py-1.5 shadow-lg shadow-black/25 backdrop-blur-xl",
       "animate-in fade-in slide-in-from-top-1 duration-150",
     );
 
@@ -61,7 +61,7 @@ export const RailShell: React.FC<Props> = ({ label, targets, children }) => {
           onClick={() => setChatState({ railOpen: true })}
           className={iconClassName}
         >
-          <PanelRightOpen className="size-3.5" strokeWidth={1.75} />
+          <PanelLeftOpen className="size-3.5" strokeWidth={1.75} />
         </button>
         <span aria-hidden className="my-[3px] h-px w-4 bg-border/50" />
         {targets.map((target) => {
@@ -91,14 +91,14 @@ export const RailShell: React.FC<Props> = ({ label, targets, children }) => {
   // Floating shelf, not a column: it hangs below the chrome, sizes to its
   // content, and scrolls only when the stack outgrows the window.
   const railClassName = cn(
-    "absolute right-3 top-12 z-40 flex max-h-[calc(100%-8rem)] w-[288px] flex-col overflow-hidden rounded-xl",
-    "border border-border/60 bg-card/95 shadow-2xl shadow-black/30 backdrop-blur-xl",
+    "absolute left-3 top-12 z-40 flex max-h-[calc(100%-8rem)] w-[288px] flex-col overflow-hidden rounded-xl",
+    "border border-border/60 bg-[color-mix(in_oklab,var(--card)_74%,var(--background))] shadow-2xl shadow-black/30 backdrop-blur-xl",
     "animate-in fade-in slide-in-from-top-2 duration-150",
   );
 
   return (
     <aside className={railClassName}>
-      <header className="flex h-[38px] shrink-0 items-center gap-2 border-b border-border/40 px-3">
+      <header className="flex h-[38px] shrink-0 items-center gap-2 border-b border-border/70 px-3">
         <span className="text-[10.5px] font-semibold tracking-[0.02em] text-muted-foreground/60">
           {label}
         </span>
@@ -114,7 +114,7 @@ export const RailShell: React.FC<Props> = ({ label, targets, children }) => {
             onClick={() => setChatState({ railOpen: false })}
             className="size-6 text-muted-foreground/60 hover:text-foreground"
           >
-            <PanelRightClose className="size-3.5" strokeWidth={1.75} />
+            <PanelLeftClose className="size-3.5" strokeWidth={1.75} />
           </Button>
         </div>
       </header>
