@@ -85,7 +85,7 @@ export const StatusCard: React.FC<Props> = ({
                 {title}
               </p>
             ) : null}
-            {badge ? <Badge variant="secondary">{badge}</Badge> : null}
+            {badge ? <Badge>{badge}</Badge> : null}
           </div>
         ) : null}
 

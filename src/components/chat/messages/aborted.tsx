@@ -85,7 +85,7 @@ export const AbortedMessage: React.FC<Message> = (message) => {
   if (!hasContent) {
     return (
       <div className="w-full animate-in fade-in duration-100 select-auto">
-        <Marker role="status" variant="separator">
+        <Marker role="status">
           <MarkerContent className={pillClasses}>
             <StoppedDot />
             Stopped by you
@@ -115,7 +115,7 @@ export const AbortedMessage: React.FC<Message> = (message) => {
 
   return (
     <div className="w-full min-w-0 animate-in fade-in duration-100 select-auto">
-      <Marker variant="separator">
+      <Marker>
         <MarkerContent>
           <button
             type="button"

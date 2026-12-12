@@ -18,7 +18,7 @@ export const BranchOriginMarker: React.FC = () => {
   return (
     <MessageScrollerItem messageId={BRANCH_ORIGIN_MARKER_ID}>
       <div className="py-4 mx-auto max-w-3xl">
-        <Marker variant="separator">
+        <Marker>
           <MarkerIcon>
             <GitBranch className="size-3.5" />
           </MarkerIcon>
