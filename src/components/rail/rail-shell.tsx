@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { useEffect } from "react";
+import { PanelRightOpen, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { Button } from "@/components/ui/button";
@@ -22,106 +23,206 @@ interface Props {
   /** "Session" or "Page" — the rail is one object with two section sets. */
   label: string;
   targets: RailTarget[];
+  /** The whole stack, shown when the rail is pinned open. */
   children: ReactNode;
+  /** One section on its own, shown as a peek over the thread. */
+  peek?: (sectionId: string | null) => ReactNode;
 }
 
+const sectionOf = (target: RailTarget) => target.section ?? target.id;
+
 /**
- * The context shelf: a 288px disclosure stack that collapses to a 44px strip.
- * Session and page rails share this shell, its chrome clearance, and its
- * keyboard behavior; only the section sets differ.
+ * The context shelf. A 44px strip of section icons hangs below the window
+ * chrome; clicking one peeks that section over the thread, and `⌘.` pins the
+ * whole stack beside it. Nothing reserves a column, so the thread keeps its
+ * width until you actually open something.
  */
-export const RailShell: React.FC<Props> = ({ label, targets, children }) => {
+export const RailShell: React.FC<Props> = ({
+  label,
+  targets,
+  children,
+  peek,
+}) => {
   const railOpen = useUIStateStore((state) => state.chatState.railOpen);
+  const railPinned = useUIStateStore((state) => state.chatState.railPinned);
+  const railSection = useUIStateStore((state) => state.chatState.railSection);
   const setChatState = useUIStateStore((state) => state.setChatState);
 
-  useHotkey("Mod+.", () => setChatState({ railOpen: !railOpen }));
+  const close = () => setChatState({ railOpen: false });
+  const pin = () => setChatState({ railOpen: true, railPinned: true });
 
-  const openTarget = (target: RailTarget) => {
-    setChatState({
-      railOpen: true,
-      railSection: target.section === undefined ? target.id : target.section,
-    });
-  };
+  // ⌘. opens the full stack, pins a peek, or closes.
+  useHotkey("Mod+.", () => {
+    if (!railOpen) {
+      pin();
+      return;
+    }
+    if (railPinned) {
+      close();
+      return;
+    }
+    pin();
+  });
 
-  if (!railOpen) {
-    const stripClassName = cn(
-      "absolute left-3 top-12 z-40 flex w-11 flex-col items-center gap-[3px]",
-      "rounded-xl border border-border/60 bg-[color-mix(in_oklab,var(--card)_74%,var(--background))] py-1.5 shadow-lg shadow-black/25 backdrop-blur-xl",
-      "animate-in fade-in slide-in-from-top-1 duration-150",
-    );
+  // Escape dismisses a peek. Registered only while one is up.
+  useEffect(() => {
+    if (!railOpen || railPinned) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setChatState({ railOpen: false });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [railOpen, railPinned, setChatState]);
 
-    const iconClassName =
-      "relative flex size-[30px] items-center justify-center rounded-[6px] text-muted-foreground/60 outline-none transition-colors hover:bg-accent/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
+  const peekTarget = targets.find(
+    (target) => sectionOf(target) === railSection,
+  );
+  const peekContent = peek && peekTarget ? peek(sectionOf(peekTarget)) : null;
 
-    return (
-      <aside className={stripClassName}>
-        <button
-          type="button"
-          aria-label={`Open ${label.toLowerCase()} rail (⌘.)`}
-          onClick={() => setChatState({ railOpen: true })}
-          className={iconClassName}
-        >
-          <PanelLeftOpen className="size-3.5" strokeWidth={1.75} />
-        </button>
-        <span aria-hidden className="my-[3px] h-px w-4 bg-border/50" />
-        {targets.map((target) => {
-          const Icon = target.icon;
-          return (
-            <button
-              key={target.id}
-              type="button"
-              title={target.label}
-              aria-label={target.label}
-              onClick={() => openTarget(target)}
-              className={iconClassName}
-            >
-              <Icon className="size-3.5" strokeWidth={1.75} />
-              {target.badge ? (
-                <span className="absolute -right-0.5 -top-0.5 flex size-3 items-center justify-center rounded-full bg-amber-500 font-mono text-[8px] leading-none text-background">
-                  {target.badge}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-      </aside>
-    );
-  }
+  const stripClassName = cn(
+    // Below the navigation pill in the window chrome, so the two do not collide.
+    "absolute right-3 top-[3.75rem] z-40 flex w-11 flex-col items-center gap-[3px]",
+    "rounded-xl border border-border/60 bg-[color-mix(in_oklab,var(--card)_74%,var(--background))] py-1.5 shadow-lg shadow-black/25 backdrop-blur-xl",
+  );
 
-  // Floating shelf, not a column: it hangs below the chrome, sizes to its
-  // content, and scrolls only when the stack outgrows the window.
-  const railClassName = cn(
-    "absolute left-3 top-12 z-40 flex max-h-[calc(100%-8rem)] w-[288px] flex-col overflow-hidden rounded-xl",
+  const iconClassName =
+    "relative flex size-[30px] items-center justify-center rounded-[6px] text-muted-foreground/60 outline-none transition-colors hover:bg-accent/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
+
+  const strip = (
+    <aside className={stripClassName}>
+      <button
+        type="button"
+        aria-label={`Pin the ${label.toLowerCase()} rail open (⌘.)`}
+        aria-pressed={railOpen && railPinned}
+        onClick={pin}
+        className={cn(iconClassName, railPinned && "text-foreground")}
+      >
+        <PanelRightOpen className="size-3.5" strokeWidth={1.75} />
+      </button>
+      <span aria-hidden className="my-[3px] h-px w-4 bg-border/50" />
+      {targets.map((target) => {
+        const Icon = target.icon;
+        const active = railOpen && sectionOf(target) === railSection;
+        return (
+          <button
+            key={target.id}
+            type="button"
+            title={target.label}
+            aria-label={target.label}
+            aria-pressed={active}
+            onClick={() =>
+              setChatState({
+                railOpen: true,
+                railPinned: false,
+                railSection: sectionOf(target),
+              })
+            }
+            className={cn(iconClassName, active && "bg-accent/40 text-foreground")}
+          >
+            <Icon className="size-3.5" strokeWidth={1.75} />
+            {target.badge ? (
+              <span className="absolute -right-0.5 -top-0.5 flex size-3 items-center justify-center rounded-full bg-amber-500 font-mono text-[8px] leading-none text-background">
+                {target.badge}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+    </aside>
+  );
+
+  const panelClassName = cn(
+    // Hangs beside the strip, not over it, so another section is one click away.
+    "absolute right-[4.5rem] top-[3.75rem] z-40 flex max-h-[calc(100%-9rem)] flex-col overflow-hidden rounded-xl",
     "border border-border/60 bg-[color-mix(in_oklab,var(--card)_74%,var(--background))] shadow-2xl shadow-black/30 backdrop-blur-xl",
     "animate-in fade-in slide-in-from-top-2 duration-150",
   );
 
-  return (
-    <aside className={railClassName}>
-      <header className="flex h-[38px] shrink-0 items-center gap-2 border-b border-border/70 px-3">
-        <span className="text-[10.5px] font-semibold tracking-[0.02em] text-muted-foreground/60">
-          {label}
-        </span>
-        <div className="ml-auto flex items-center gap-1">
-          <kbd className="rounded border border-border/50 px-1 font-mono text-[10px] leading-4 text-muted-foreground/50">
-            ⌘.
-          </kbd>
-          <Button
-            type="button"
-            size="icon"
-            variant="ghost"
-            aria-label="Collapse context rail"
-            onClick={() => setChatState({ railOpen: false })}
-            className="size-6 text-muted-foreground/60 hover:text-foreground"
-          >
-            <PanelLeftClose className="size-3.5" strokeWidth={1.75} />
-          </Button>
-        </div>
-      </header>
+  // A peek is one section over the thread. With no section (or no sections
+  // provided) it falls back to the pinned stack.
+  if (railOpen && peekContent) {
+    const PeekIcon = peekTarget?.icon;
 
-      <div className="min-h-0 overflow-y-auto overflow-x-hidden pb-2">
-        {children}
-      </div>
-    </aside>
+    return (
+      <>
+        {strip}
+        <div
+          className="absolute inset-y-0 left-0 right-[3.5rem] z-30 bg-background/35 animate-in fade-in duration-150"
+          onClick={close}
+        />
+        <aside className={cn(panelClassName, "w-[308px]")}>
+          <header className="flex h-[38px] shrink-0 items-center gap-2 border-b border-border/70 px-2 pl-3">
+            {PeekIcon ? (
+              <PeekIcon
+                strokeWidth={1.75}
+                className="size-3.5 text-muted-foreground/70"
+              />
+            ) : null}
+            <span className="text-[11.5px] font-medium text-foreground/80">
+              {peekTarget?.label ?? label}
+            </span>
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              aria-label="Close peek"
+              onClick={close}
+              className="ml-auto size-6 text-muted-foreground/60 hover:text-foreground"
+            >
+              <X className="size-3.5" strokeWidth={1.75} />
+            </Button>
+          </header>
+
+          <div className="min-h-0 overflow-y-auto overflow-x-hidden px-1.5 py-2">
+            {peekContent}
+          </div>
+
+          <footer className="flex h-[30px] shrink-0 items-center gap-2 border-t border-border/70 px-3 text-[10px] text-muted-foreground/55">
+            <span>Esc closes</span>
+            <button
+              type="button"
+              onClick={pin}
+              className="ml-auto font-mono text-[9.5px] outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              ⌘. pin open
+            </button>
+          </footer>
+        </aside>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {strip}
+      {railOpen ? (
+        <aside className={cn(panelClassName, "w-[288px]")}>
+          <header className="flex h-[38px] shrink-0 items-center gap-2 border-b border-border/70 px-3">
+            <span className="text-[10.5px] font-semibold tracking-[0.02em] text-muted-foreground/60">
+              {label}
+            </span>
+            <div className="ml-auto flex items-center gap-1">
+              <kbd className="rounded border border-border/50 px-1 font-mono text-[10px] leading-4 text-muted-foreground/50">
+                ⌘.
+              </kbd>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                aria-label="Close context rail"
+                onClick={close}
+                className="size-6 text-muted-foreground/60 hover:text-foreground"
+              >
+                <X className="size-3.5" strokeWidth={1.75} />
+              </Button>
+            </div>
+          </header>
+
+          <div className="min-h-0 overflow-y-auto overflow-x-hidden pb-2">
+            {children}
+          </div>
+        </aside>
+      ) : null}
+    </>
   );
 };

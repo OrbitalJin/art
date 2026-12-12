@@ -1,8 +1,10 @@
+import { useContext } from "react";
 import type { LucideIcon } from "lucide-react";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
+import { RailPeekSection } from "./peek-context";
 
 interface Props {
   id: string;
@@ -26,6 +28,11 @@ export const RailDisclosure: React.FC<Props> = ({
 }) => {
   const open = useUIStateStore((state) => state.chatState.railSection === id);
   const setChatState = useUIStateStore((state) => state.setChatState);
+  const peekId = useContext(RailPeekSection);
+
+  if (peekId === id) {
+    return <div className="flex flex-col">{children}</div>;
+  }
 
   const rowClassName = cn(
     "group/row flex h-[34px] w-full items-center gap-2 rounded-[5px] px-1.5",

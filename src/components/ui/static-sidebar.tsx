@@ -55,7 +55,8 @@ export const StaticSidebar: React.FC<StaticSidebarProps> = ({
     <aside
       className={cn(
         "hidden lg:flex flex-col m-2",
-        "rounded-md border bg-card/50 backdrop-blur-xl border-border/50",
+        "rounded-xl border border-border/70",
+        "bg-[color-mix(in_oklab,var(--card)_74%,var(--background))] backdrop-blur-xl",
         "transition-all duration-300 ease-in-out",
         isOpen ? "min-w-[240px] w-[240px]" : "w-0 border-0",
         className,

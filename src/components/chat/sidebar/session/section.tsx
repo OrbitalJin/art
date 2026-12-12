@@ -22,8 +22,8 @@ export const SessionSection: React.FC<Props> = ({
 }) => {
   const headerClassName = cn(
     "group flex w-full cursor-pointer select-none items-center justify-between",
-    "rounded-[5px] px-2 py-1 text-left outline-none",
-    "text-[10px] font-medium text-muted-foreground/55",
+    "rounded-[5px] px-1.5 pb-1 pt-[9px] text-left outline-none",
+    "text-[9.5px] font-semibold text-muted-foreground/50",
     "transition-colors duration-150 hover:text-foreground",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
   );
@@ -45,13 +45,13 @@ export const SessionSection: React.FC<Props> = ({
       <button
         type="button"
         aria-expanded={open}
+        aria-label={`${title}, ${count}`}
         onClick={() => setOpen(!open)}
         className={headerClassName}
       >
         <span className="flex items-center gap-2">
           {leadingIcon}
           <span>{title}</span>
-          <span className="tabular-nums text-muted-foreground/40">{count}</span>
         </span>
         <ChevronRight strokeWidth={2.25} className={chevronClassName} />
       </button>

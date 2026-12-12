@@ -33,7 +33,6 @@ import { branchSession, deleteSession } from "@/lib/store/session/commands";
 import { useIsStreaming } from "@/lib/store/use-stream-store";
 import { useSessionAttention } from "@/hooks/use-session-attention";
 import type { SessionMeta } from "@/lib/store/session/types";
-import { Spinner } from "@/components/ui/spinner";
 
 interface Props {
   item: SessionMeta;
@@ -47,7 +46,7 @@ const stopPropagation = (event: React.SyntheticEvent) => {
 
 const AttentionDot: React.FC = () => {
   const haloClassName = cn(
-    "absolute inline-flex size-full animate-ping rounded-full bg-amber-500/60",
+    "absolute inline-flex size-full animate-ping rounded-full bg-amber-500/50",
     "motion-reduce:animate-none",
   );
 
@@ -63,13 +62,29 @@ const AttentionDot: React.FC = () => {
   );
 };
 
+/**
+ * Every row carries the same 6px marker column so titles line up down the
+ * list: emerald while it runs, ochre when it wants you, a quiet dot otherwise.
+ */
 const StatusMark: React.FC<{ streaming: boolean; attention: boolean }> = ({
   streaming,
   attention,
 }) => {
-  if (streaming) return <Spinner />;
+  if (streaming) {
+    return (
+      <span
+        aria-hidden
+        className="size-1.5 shrink-0 animate-pulse rounded-full bg-emerald-500 motion-reduce:animate-none"
+      />
+    );
+  }
   if (attention) return <AttentionDot />;
-  return null;
+  return (
+    <span
+      aria-hidden
+      className="size-1.5 shrink-0 rounded-full bg-muted-foreground/20"
+    />
+  );
 };
 
 const BranchLink: React.FC<{
@@ -325,7 +340,7 @@ const RowTime: React.FC<{
 }> = ({ label, swapWithMenu, hidden }) => {
   const timeClassName = cn(
     "pointer-events-none col-start-1 row-start-1",
-    "text-[10px] tabular-nums text-muted-foreground/55",
+    "font-mono text-[9.5px] tabular-nums text-muted-foreground/50",
     "transition-opacity duration-150",
     swapWithMenu && "group-hover:opacity-0 group-focus-within:opacity-0",
     hidden && "opacity-0",
@@ -399,8 +414,8 @@ export const SessionListItem: React.FC<Props> = ({
   };
 
   const rowClassName = cn(
-    "group relative flex w-full max-w-full min-w-0 items-center gap-2 overflow-hidden",
-    "rounded-[5px] px-2 py-[7px] text-[12px] select-none outline-none",
+    "group relative flex h-[30px] w-full max-w-full min-w-0 items-center gap-2 overflow-hidden",
+    "rounded-[5px] px-1.5 text-[11.5px] select-none outline-none",
     "transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50",
     canOpen ? "cursor-pointer" : "cursor-default",
     active

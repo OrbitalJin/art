@@ -5,6 +5,8 @@ import { create } from "zustand";
 interface ChatState {
   sidebarOpen: boolean;
   railOpen: boolean;
+  /** A peek shows one section; a pinned rail shows the whole stack. */
+  railPinned: boolean;
   railSection: string | null;
   pinnedOpen: boolean;
   sessionsOpen: boolean;
@@ -52,6 +54,7 @@ export const useUIStateStore = create<SettingsState>()(
       chatState: {
         sidebarOpen: false,
         railOpen: false,
+        railPinned: false,
         railSection: null,
         pinnedOpen: true,
         sessionsOpen: true,
@@ -87,7 +90,7 @@ export const useUIStateStore = create<SettingsState>()(
     }),
     {
       name: "ui-state-storage",
-      version: 6,
+      version: 7,
       storage: createSettingsStorage<PersistedUIState>(),
       partialize: (state): PersistedUIState => ({
         chatState: state.chatState,
@@ -128,6 +131,7 @@ export const useUIStateStore = create<SettingsState>()(
             last7DaysOpen: chat.last7DaysOpen ?? true,
             olderOpen: chat.olderOpen ?? true,
             railOpen: chat.railOpen ?? false,
+            railPinned: chat.railPinned ?? true,
             railSection: chat.railSection ?? null,
           };
         }
@@ -143,6 +147,14 @@ export const useUIStateStore = create<SettingsState>()(
             archivedOpen: journal.archivedOpen ?? false,
             zoomLevel: journal.zoomLevel ?? 100,
             selectedTags: journal.selectedTags ?? [],
+          };
+        }
+        if (version < 7) {
+          const chat = (state.chatState ?? {}) as Partial<ChatState>;
+          state.chatState = {
+            ...(state.chatState as ChatState),
+            // Existing rails keep the full stack; a peek is opt-in, per target.
+            railPinned: chat.railPinned ?? true,
           };
         }
         return state as SettingsState;

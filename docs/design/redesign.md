@@ -159,8 +159,15 @@ theme tokens so every theme keeps working; only `--primary`'s hue changes.
 └────────────┴──────────────────────────────────────┴───────────────┘
 ```
 
-- Dock flush to the column bottom: hairline top, no shadow, no glass card.
-- Rail 300px, mirrors the left sidebar's inset card, collapses to a 44px strip.
+- Left sidebar 240px, a panel-mix card inset 8px: new session + collapse, a
+  filled search row, one time group at a time, and a foot line for sessions
+  waiting on you. Every row carries a 6px marker: emerald running, ochre
+  waiting, quiet grey idle, so titles line up down the column.
+- Dock is a closed card inset from the column: 1px rule, 10px radius, panel mix,
+  8px of sheet below it.
+- Rail is a floating 288px card (308px as a peek) beside a 44px strip, hanging
+  below the window chrome. It never reserves layout width; the peek dims the
+  thread and `⌘.` pins the stack.
 - Below 1280 the rail starts collapsed. Below 1024 it becomes a sheet.
 - `Mod+.` rail · `Mod+Shift+.` needs-you · `Ctrl+Tab` now switches to the
   previous session instead of changing mode.
@@ -184,6 +191,12 @@ Only what is true renders.
      autonomous.
    - Send and stop share a footprint. Disabled send is an outline, never a
      mystery: the reason lives in a tooltip on a wrapper.
+
+The dock is a **closed card**, not the tail of the transcript: 10px radius, 1px
+rule, the lifted panel mix, inset from the sheet with a 8px gap below. The live
+strip and the field live inside it. Slash, stash, and journal hints sit on the
+placeholder's line at the right of the field, so an empty composer still shows
+what it accepts without adding a row.
 
 Removed from the dock: mode switch, persona menu, web menu, configure, access
 toggle, tool chips, approval cards, stash button (moves to `@`), jump search
@@ -242,6 +255,14 @@ One shell. Session and page are two section sets. The rail is a stack of
 and chevron. Content expands inline — no popovers, no hover cards, no nested
 menus. Status sections (Needs you, Plan) auto-open; settings sections remember
 their state; one settings section is open at a time.
+
+**Peek, then pin.** The resting rail is a 44px strip under the window chrome
+(below the navigation pill, never on it). Clicking a strip icon opens that one
+section as a **peek**: a 308px card beside the strip, with the thread dimmed
+behind it. `Esc` or the dimmed thread closes it, the strip stays visible so
+another section is one click away, and `⌘.` pins the full stack instead. The
+peek is where approvals and the plan grow from — the rail never reserves a
+column, so the thread keeps its width until you open something.
 
 ### Session sections
 

@@ -19,6 +19,7 @@ import { readSessionData } from "@/lib/store/session/adapter";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import type { PageMeta } from "@/lib/store/journal/types";
 import { RailDisclosure } from "./disclosure";
+import { RailPeekSection } from "./peek-context";
 import { RailShell, type RailTarget } from "./rail-shell";
 
 interface Heading {
@@ -407,27 +408,39 @@ export const PageRail: React.FC<{ page: PageMeta }> = ({ page }) => {
     ).length;
   }, [pages, page.id, page.tags]);
 
-  const targets: RailTarget[] = [
-    { id: "contents", label: "Contents", icon: List },
-    { id: "used", label: "Used in", icon: MessageSquare },
-    {
-      id: "related",
-      label: "Related",
-      icon: GitBranch,
-      badge: relatedCount > 0 ? relatedCount : undefined,
-    },
-    { id: "tags", label: "Tags", icon: TagIcon },
-    { id: "details", label: "Details", icon: Info },
+  const sections = [
+    { id: "contents", label: "Contents", icon: List, node: <ContentsSection pageId={page.id} /> },
+    { id: "used", label: "Used in", icon: MessageSquare, node: <UsedInSection pageId={page.id} /> },
+    { id: "related", label: "Related", icon: GitBranch, node: <RelatedSection page={page} /> },
+    { id: "tags", label: "Tags", icon: TagIcon, node: <TagsSection page={page} /> },
+    { id: "details", label: "Details", icon: Info, node: <DetailsSection page={page} /> },
   ];
 
+  const targets: RailTarget[] = sections.map((section) => ({
+    id: section.id,
+    label: section.label,
+    icon: section.icon,
+    badge:
+      section.id === "related" && relatedCount > 0 ? relatedCount : undefined,
+  }));
+
   return (
-    <RailShell label="Page" targets={targets}>
+    <RailShell
+      label="Page"
+      targets={targets}
+      peek={(id) => {
+        const section = sections.find((entry) => entry.id === id);
+        return section ? (
+          <RailPeekSection.Provider value={section.id}>
+            {section.node}
+          </RailPeekSection.Provider>
+        ) : null;
+      }}
+    >
       <div className="px-2.5 py-1">
-        <ContentsSection pageId={page.id} />
-        <UsedInSection pageId={page.id} />
-        <RelatedSection page={page} />
-        <TagsSection page={page} />
-        <DetailsSection page={page} />
+        {sections.map((section) => (
+          <div key={section.id}>{section.node}</div>
+        ))}
       </div>
     </RailShell>
   );

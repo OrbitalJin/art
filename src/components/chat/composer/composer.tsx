@@ -140,22 +140,29 @@ const HintKey: React.FC<{ keys: string; label: string }> = ({
   label,
 }) => {
   const keysClassName = cn(
-    "rounded-md border border-border/50 bg-background/40 px-1.5 py-0.5",
-    "text-[10px] font-medium text-muted-foreground/60",
+    "rounded-[3px] border border-border/60 px-1 py-px",
+    "font-mono text-[9px] leading-[13px] text-muted-foreground/55",
   );
 
   return (
-    <span className="flex items-center gap-1.5">
+    <span className="flex items-center gap-1">
       <kbd className={keysClassName}>{keys}</kbd>
       <span>{label}</span>
     </span>
   );
 };
 
-const EmptyHint: React.FC = () => (
+/**
+ * Sits on the same line as the placeholder, pinned to the right of the field,
+ * so the empty composer still says what it can take without adding a row.
+ */
+const ComposerHints: React.FC = () => (
   <div
     aria-hidden
-    className="flex items-center gap-4 px-4 pt-1.5 text-[10px] text-muted-foreground/50"
+    className={cn(
+      "pointer-events-none absolute right-4 top-[15px] hidden items-center gap-3 sm:flex",
+      "text-[10px] leading-4 text-muted-foreground/45",
+    )}
   >
     <HintKey keys="/" label="commands" />
     <HintKey keys="@" label="stash" />
@@ -290,7 +297,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const editorLabel = "Message";
 
   const openRail = (section: string | null) => {
-    setChatState({ railOpen: true, railSection: section });
+    setChatState({ railOpen: true, railPinned: false, railSection: section });
   };
 
   const handleSend = () => {
@@ -367,15 +374,18 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const handleSendClick = isSending ? () => abortStream() : handleSend;
 
   const dockClassName = cn(
-    "relative flex flex-col border-t border-border/50 bg-background/70 backdrop-blur-xl",
-    "transition-colors duration-200",
+    // A closed desk, not a continuation of the transcript: bordered card, lifted
+    // off the sheet, with the live bar and the field inside the same shell.
+    "relative flex flex-col overflow-hidden rounded-[10px]",
+    "border border-border/70 bg-[color-mix(in_oklab,var(--card)_74%,var(--background))]",
+    "shadow-sm shadow-black/10 transition-colors duration-200",
     "focus-within:border-border",
     dragging && "border-primary/40 bg-accent/10",
   );
 
   return (
-    <footer className={cn("pb-0", className)}>
-      <div className="mx-auto flex max-w-3xl flex-col">
+    <footer className={cn("pb-2", className)}>
+      <div className="mx-auto flex w-full max-w-3xl flex-col px-1">
         {(!hasKey || !hasUploadKey) && !keysLoading && (
           <KeyNotice className="mb-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2 text-xs">
             {keyNotice} to start chatting and attach files.
@@ -399,7 +409,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
           {showLive && (
             <div
               className={cn(
-                "flex h-8 items-center gap-2 border-b border-border/40 px-4",
+                "flex h-8 items-center gap-2 border-b border-border/60 px-4",
                 waiting ? "bg-amber-500/[0.05]" : "bg-emerald-500/[0.04]",
               )}
             >
@@ -461,10 +471,10 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
               onPaste={handlePaste}
               onSlashCommand={runSlashCommand}
             />
-            {showHint && <EmptyHint />}
+            {showHint && <ComposerHints />}
           </div>
 
-          <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-1">
+          <div className="flex items-center justify-between gap-2 px-3 pb-2 pt-1">
             <div className="flex min-w-0 items-center gap-0.5">
               <Attach />
               <span aria-hidden className="mx-1 h-3 w-px shrink-0 bg-border/60" />
