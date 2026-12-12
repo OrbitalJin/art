@@ -120,7 +120,7 @@ export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
 
   return (
     <div className="min-w-0 flex-1 overflow-hidden">
-      <ScrollArea className="h-full px-2 scroll-fade-y [&>[data-slot=scroll-area-viewport]>div]:block!">
+      <ScrollArea className="h-full scroll-fade-y [&>[data-slot=scroll-area-viewport]>div]:block!">
         <div className="flex min-w-0 flex-col pb-2">
           {pinned.length > 0 && (
             <SidebarSection

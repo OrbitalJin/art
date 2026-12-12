@@ -38,7 +38,7 @@ export const FloatingSidebar: React.FC<FloatingSidebarProps> = ({
       <div
         className={cn(
           "absolute top-2 bottom-2 left-2 z-50 lg:hidden",
-          "w-[85%] max-w-[288px] flex flex-col",
+          "group/sidebar w-[85%] max-w-[288px] flex flex-col",
           "rounded-xl border bg-background shadow-lg",
           "transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
           isOpen
