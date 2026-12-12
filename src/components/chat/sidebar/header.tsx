@@ -1,18 +1,8 @@
 import { Button } from "@/components/ui/button";
-import {
-  Drama,
-  MessageCircle,
-  PanelLeftClose,
-  Plus,
-  Search,
-  X,
-} from "lucide-react";
+import { PanelLeftClose, Plus, Search, X } from "lucide-react";
 import { createSession } from "@/lib/store/session/commands";
 import { cn } from "@/lib/utils";
-import { useNavigate, useParams } from "react-router-dom";
-
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { SessionType } from "@/lib/store/session/types";
+import { useNavigate } from "react-router-dom";
 import { useCallback } from "react";
 
 interface Props {
@@ -21,25 +11,17 @@ interface Props {
   setQuery: (query: string) => void;
 }
 
-const isSessionType = (value: string | undefined): value is SessionType =>
-  value === "chat" || value === "agent";
-
 export const SidebarHeader: React.FC<Props> = ({
   onClose,
   query,
   setQuery,
 }) => {
   const navigate = useNavigate();
-  const { type } = useParams<{ type: string }>();
-  const routeType = isSessionType(type) ? type : "chat";
 
   const handleCreate = useCallback(() => {
-    const id = createSession(
-      routeType,
-      `New ${routeType === "chat" ? "Chat" : "Agent"}`,
-    );
-    navigate(`/session/${routeType}/${id}`);
-  }, [navigate, routeType]);
+    const id = createSession();
+    navigate(`/session/${id}`);
+  }, [navigate]);
 
   return (
     <div className="flex flex-col">
@@ -49,8 +31,7 @@ export const SidebarHeader: React.FC<Props> = ({
           className="flex-1 items-center"
           onClick={handleCreate}
         >
-          <Plus className="h-4 w-4" /> New{" "}
-          {routeType === "chat" ? "Chat" : "Agent"}
+          <Plus className="h-4 w-4" /> New Session
         </Button>
         {onClose && (
           <Button variant="outline" size="icon" onClick={onClose}>
@@ -80,22 +61,6 @@ export const SidebarHeader: React.FC<Props> = ({
             />
           )}
         </div>
-      </div>
-      <div className="flex p-2 border-b border-border/50 bg-card/50">
-        <Tabs
-          className="flex-1"
-          value={routeType}
-          onValueChange={(v) => navigate(`/session/${v}`)}
-        >
-          <TabsList className="flex-1 w-full bg-transparent! p-0 gap-2">
-            <TabsTrigger value="chat">
-              <MessageCircle />
-            </TabsTrigger>
-            <TabsTrigger value="agent">
-              <Drama />
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
       </div>
     </div>
   );

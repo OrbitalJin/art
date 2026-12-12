@@ -4,7 +4,6 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import {
   BookPlus,
   CheckSquare,
-  Drama,
   MessageCirclePlus,
   Settings2,
 } from "lucide-react";
@@ -36,14 +35,9 @@ export const Command: React.FC<Props> = ({ items }) => {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
 
-  const handleQuickChat = () => {
-    const id = createSession("chat", "Quick Chat");
-    handleNavigate(`/session/chat/${id}`);
-  };
-
-  const handleQuickAgent = () => {
-    const id = createSession("agent", "Quick Agent");
-    handleNavigate(`/session/agent/${id}`);
+  const handleQuickSession = () => {
+    const id = createSession("Quick Session");
+    handleNavigate(`/session/${id}`);
   };
 
   const handleQuickThought = () => {
@@ -106,8 +100,7 @@ export const Command: React.FC<Props> = ({ items }) => {
     { ignoreInputs: false },
   );
 
-  useHotkey("Mod+Alt+C", handleQuickChat);
-  useHotkey("Mod+Alt+A", handleQuickAgent);
+  useHotkey("Mod+Alt+C", handleQuickSession);
   useHotkey("Mod+Alt+N", handleQuickThought);
   useHotkey("Mod+Alt+T", handleQuickTask);
   useHotkey("Mod+,", handleOpenSettings);
@@ -120,19 +113,11 @@ export const Command: React.FC<Props> = ({ items }) => {
         <CommandEmpty>No results found.</CommandEmpty>
 
         <CommandGroup heading="Quick Actions">
-          <CommandItem value="quick chat" onSelect={handleQuickChat}>
+          <CommandItem value="quick session" onSelect={handleQuickSession}>
             <MessageCirclePlus className="mr-2 h-4 w-4" />
-            New Chat
+            New Session
             <CommandShortcut className="flex flex-row items-center gap-1 scale-80">
               <Kbd>Ctrl</Kbd>+<Kbd>Alt</Kbd>+<Kbd>C</Kbd>
-            </CommandShortcut>
-          </CommandItem>
-
-          <CommandItem value="quick agent" onSelect={handleQuickAgent}>
-            <Drama className="mr-2 h-4 w-4" />
-            New Agent
-            <CommandShortcut className="flex flex-row items-center gap-1 scale-80">
-              <Kbd>Ctrl</Kbd>+<Kbd>Alt</Kbd>+<Kbd>A</Kbd>
             </CommandShortcut>
           </CommandItem>
 

@@ -230,7 +230,7 @@ const SessionMenu: React.FC<{
   const handleDelete = () => {
     setConfirmOpen(false);
     if (item.id === useSessionIndex.getState().activeId) {
-      navigate(`/session/${item.type ?? "chat"}`, { replace: true });
+      navigate(`/session`, { replace: true });
     }
     deleteSession(item.id);
     toast.success("Session deleted successfully.");
@@ -381,13 +381,13 @@ export const SessionListItem: React.FC<Props> = ({
 
   const handleOpen = () => {
     if (!canOpen) return;
-    navigate(`/session/${item.type ?? "chat"}/${id}`);
+    navigate(`/session/${id}`);
     onSwitch?.();
   };
 
   const handleOpenParent = () => {
     if (!parentSession) return;
-    navigate(`/session/${parentSession.type ?? "chat"}/${parentSession.id}`);
+    navigate(`/session/${parentSession.id}`);
   };
 
   const handleRowKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {

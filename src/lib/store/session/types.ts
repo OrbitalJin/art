@@ -3,8 +3,6 @@ import type { PersonaId } from "@/lib/ai/prompts/personas";
 import type { FsRoot } from "@/lib/fs";
 import type { JournalRef } from "@/lib/journal/ref";
 
-export type SessionType = "chat" | "agent";
-
 export type AccessMode = "readonly" | "confirm" | "autonomous";
 
 export interface AccessModeTone {
@@ -152,7 +150,6 @@ export const toolCallsOf = (parts: MessagePart[]): ToolCallBlock[] =>
 
 export interface SessionMeta {
   id: string;
-  type: SessionType;
   title: string;
   accessMode: AccessMode;
   folders?: FsRoot[];

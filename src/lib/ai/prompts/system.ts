@@ -1,4 +1,4 @@
-import type { AccessMode, SessionType } from "@/lib/store/session/types";
+import type { AccessMode } from "@/lib/store/session/types";
 import { DEFAULT_PERSONA, PERSONAS, type PersonaId } from "./personas";
 
 export const AGENT = {
@@ -29,7 +29,8 @@ export interface Profiles {
 interface Opts {
   persona?: PersonaId;
   profiles: Profiles;
-  type: SessionType;
+  /** Whether anything is in scope that lets the assistant act on the world. */
+  acts: boolean;
   accessMode?: AccessMode;
 }
 
@@ -52,11 +53,11 @@ const formatNow = (): string =>
     minute: "2-digit",
   });
 
-const SESSION_TYPE_RULES: Record<SessionType, string> = {
-  agent:
+const ROLE_RULES = {
+  acts:
     "You have tools and can take real actions. Use them when they help; " +
     "verify results instead of assuming success.",
-  chat:
+  answers:
     "You can converse, search the web, and render nutrition cards. If a task " +
     "requires other actions you cannot take, say so and offer what you can do " +
     "instead.",
@@ -89,7 +90,7 @@ const MATH_RULES: string = [
 export const system = ({
   persona,
   profiles,
-  type,
+  acts,
   accessMode,
 }: Opts): string => {
   const { user, agent } = profiles;
@@ -101,7 +102,7 @@ export const system = ({
       "ROLE",
       `You are ${AGENT.name}, an adaptive assistant and companion for ` +
         `${userName}, developed by ${AGENT.developer}.\n` +
-        SESSION_TYPE_RULES[type],
+        (acts ? ROLE_RULES.acts : ROLE_RULES.answers),
     ),
     section(
       "PERSONA",
@@ -125,7 +126,7 @@ export const system = ({
     section("CURRENT TIME", formatNow()),
     section(
       "ACCESS MODE",
-      type === "agent" && accessMode ? ACCESS_MODE_RULES[accessMode] : "",
+      acts && accessMode ? ACCESS_MODE_RULES[accessMode] : "",
     ),
     section(
       "BEHAVIOR",

@@ -58,7 +58,6 @@ interface SettingsState {
   fontSize: FontSize;
   cornerRadius: CornerRadius;
   defaultModel: ModelId;
-  defaultAgentModel: ModelId;
   defaultPersona: PersonaId;
   defaultAccessMode: AccessMode;
   enterKeySends: boolean;
@@ -73,7 +72,6 @@ interface SettingsState {
   setFontSize: (size: FontSize) => void;
   setCornerRadius: (radius: CornerRadius) => void;
   setDefaultModel: (model: ModelId) => void;
-  setDefaultAgentModel: (model: ModelId) => void;
   setDefaultPersona: (persona: PersonaId) => void;
   setDefaultAccessMode: (mode: AccessMode) => void;
   setEnterKeySends: (value: boolean) => void;
@@ -117,9 +115,8 @@ const initialState = {
   fontSize: "medium" as FontSize,
   cornerRadius: "medium" as CornerRadius,
   defaultModel: "model-1" as ModelId,
-  defaultAgentModel: "model-1" as ModelId,
   defaultPersona: DEFAULT_PERSONA,
-  defaultAccessMode: "confirm" as AccessMode,
+  defaultAccessMode: "readonly" as AccessMode,
   enterKeySends: true,
   groupToolCalls: false,
   reducedMotion: false,
@@ -139,7 +136,6 @@ const partialize = (state: SettingsState): PersistedSettings => ({
   fontSize: state.fontSize,
   cornerRadius: state.cornerRadius,
   defaultModel: state.defaultModel,
-  defaultAgentModel: state.defaultAgentModel,
   defaultPersona: state.defaultPersona,
   defaultAccessMode: state.defaultAccessMode,
   enterKeySends: state.enterKeySends,
@@ -161,7 +157,6 @@ export const useSettingsStore = create<SettingsState>()(
       setFontSize: (size: FontSize) => set({ fontSize: size }),
       setCornerRadius: (radius: CornerRadius) => set({ cornerRadius: radius }),
       setDefaultModel: (model: ModelId) => set({ defaultModel: model }),
-      setDefaultAgentModel: (model: ModelId) => set({ defaultAgentModel: model }),
       setDefaultPersona: (persona: PersonaId) =>
         set({ defaultPersona: persona }),
       setDefaultAccessMode: (mode: AccessMode) =>
@@ -181,10 +176,14 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: "settings-storage",
-      version: 16,
+      version: 17,
       storage: createSettingsStorage<PersistedSettings>(),
       partialize,
       migrate: (persistedState: unknown, version: number) => {
+        if (version < 17) {
+          const state = persistedState as { defaultAgentModel?: unknown };
+          if (state) delete state.defaultAgentModel;
+        }
         if (version < 2) {
           const state = persistedState as { defaultModel: ModelId };
           if (state) {
@@ -224,15 +223,12 @@ export const useSettingsStore = create<SettingsState>()(
           const state = persistedState as {
             defaultPersona?: PersonaId;
             defaultAccessMode?: AccessMode;
-            defaultAgentModel?: ModelId;
           };
           if (state) {
             if (state.defaultPersona === undefined)
               state.defaultPersona = DEFAULT_PERSONA;
             if (state.defaultAccessMode === undefined)
               state.defaultAccessMode = "confirm";
-            if (state.defaultAgentModel === undefined)
-              state.defaultAgentModel = "model-1";
           }
         }
         if (version < 6) {

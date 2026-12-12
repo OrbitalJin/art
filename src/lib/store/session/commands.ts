@@ -4,7 +4,7 @@ import { useStreamStore } from "@/lib/store/use-stream-store";
 import { sessionDataStore } from "./data-store";
 import { useSessionIndex } from "./index-store";
 import { createMeta } from "./meta";
-import type { Message, SessionMeta, SessionType } from "./types";
+import type { Message, SessionMeta } from "./types";
 
 export const appendMessage = async (
   sessionId: string,
@@ -25,8 +25,8 @@ export const revertMessage = async (
   return ok;
 };
 
-export const createSession = (type: SessionType, title?: string): string => {
-  const meta = createMeta({ type, title });
+export const createSession = (title?: string): string => {
+  const meta = createMeta({ title });
   useSessionIndex.getState().addMeta(meta);
   return meta.id;
 };
@@ -42,13 +42,11 @@ export const purgeSessions = (): void => {
   useStreamStore.getState().clearAll();
   useDraftStore.getState().clearAll();
 
-  const index = useSessionIndex.getState();
-  const active = index.sessions.find((s) => s.id === index.activeId);
-  for (const meta of index.sessions) {
+  for (const meta of useSessionIndex.getState().sessions) {
     sessionDataStore.getState().remove(meta.id);
   }
 
-  const meta = createMeta({ type: active?.type ?? "chat" });
+  const meta = createMeta({});
   useSessionIndex.setState({ sessions: [meta], activeId: meta.id });
 };
 
@@ -108,6 +106,16 @@ export const branchSession = async (id: string): Promise<boolean> => {
 export const hydrateSessions = async (): Promise<void> => {
   await useSettingsStore.persist.rehydrate();
   await useSessionIndex.persist.rehydrate();
+
+  // A migration that throws leaves the store unhydrated. Seeding a fresh
+  // session here would write over the stored index, so stop instead and leave
+  // the data on disk untouched for the next build to read.
+  if (!useSessionIndex.persist.hasHydrated()) {
+    console.error(
+      "Session index failed to hydrate; leaving stored data untouched.",
+    );
+    return;
+  }
 
   if (useSessionIndex.getState().sessions.length === 0) {
     const meta = createMeta({});

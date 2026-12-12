@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { useParams } from "react-router-dom";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import type { SessionMeta } from "@/lib/store/session/types";
 import { SessionListItem } from "./item";
@@ -51,8 +50,6 @@ interface Props {
 
 export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
   const sessions = useSessionIndex((s) => s.sessions);
-  const { type } = useParams<{ type: string }>();
-  const typeFilter = type === "agent" ? "agent" : "chat";
   const chatState = useUIStateStore((s) => s.chatState);
   const setChatState = useUIStateStore((s) => s.setChatState);
 
@@ -74,10 +71,8 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
   const setIsOlderOpen = (open: boolean) => setChatState({ olderOpen: open });
 
   const { pinned, regular, archived } = useMemo(() => {
-    const filtered = sessions.filter(
-      (session) =>
-        session.title.toLowerCase().includes(query.toLowerCase()) &&
-        (session.type ?? "chat") === typeFilter,
+    const filtered = sessions.filter((session) =>
+      session.title.toLowerCase().includes(query.toLowerCase()),
     );
 
     return {
@@ -91,7 +86,7 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
         .filter((session) => session.archived)
         .sort((a, b) => b.updatedAt - a.updatedAt),
     };
-  }, [sessions, query, typeFilter]);
+  }, [sessions, query]);
 
   const today = useMemo(
     () => regular.filter((s) => getTimeGroup(s.updatedAt) === "today"),

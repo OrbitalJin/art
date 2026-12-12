@@ -1,4 +1,5 @@
 import type { SessionMeta } from "@/lib/store/session/types";
+import { sessionActs } from "@/lib/store/session/scope";
 import type { ToolSet } from "ai";
 import { ExaTools, searchTools } from "./exa";
 import { READ_SHEET_TOOL_NAME, sheetsTools } from "./sheets";
@@ -25,7 +26,7 @@ export const toolsFor = async (session: SessionMeta): Promise<ToolSet> => {
     ? fetchMacrosTools()
     : {};
 
-  if (session.type === "chat") {
+  if (!sessionActs(session)) {
     return { ...search, ...nutrition, ...macros, ...journalTools() };
   }
 

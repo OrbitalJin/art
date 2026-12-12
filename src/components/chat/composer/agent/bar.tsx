@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useChatStream } from "@/hooks/use-chat-stream";
 import { useSessionIndex } from "@/lib/store/session/index-store";
+import { sessionActs } from "@/lib/store/session/scope";
 import {
   useApprovalStore,
   type PendingApproval,
@@ -279,7 +280,7 @@ export const AgentBar = () => {
   );
   const tools = useAgentTools(session, toolCalls);
 
-  if (!session || session.type !== "agent") return null;
+  if (!session || !sessionActs(session)) return null;
 
   const streaming = streamingSessionId === session.id && isSending;
   const hasPending = prompts.length > 0;

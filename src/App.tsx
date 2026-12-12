@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { Layout } from "@/layout/layout";
 import { useAppearanceEffects } from "./hooks/use-appearance-effects";
 import { useRestoreFolderScope } from "./hooks/use-restore-folder-scope";
@@ -19,6 +19,15 @@ const Interval = lazy(() =>
   import("@/pages/interval").then((m) => ({ default: m.Interval })),
 );
 
+/**
+ * Old links carried the mode in the path (`/session/chat/:id`). There is one
+ * session surface now, so drop the segment and keep the id.
+ */
+const LegacySessionRedirect = () => {
+  const { sessionId } = useParams<{ sessionId: string }>();
+  return <Navigate to={sessionId ? `/session/${sessionId}` : "/session"} replace />;
+};
+
 export default function App() {
   useAppearanceEffects();
   useRestoreFolderScope();
@@ -35,9 +44,13 @@ export default function App() {
           }
         >
           <Routes>
-            <Route path="/" element={<Navigate to="/session/chat" replace />} />
-            <Route path="/session/:type" element={<Chat />} />
-            <Route path="/session/:type/:sessionId" element={<Chat />} />
+            <Route path="/" element={<Navigate to="/session" replace />} />
+            <Route path="/session" element={<Chat />} />
+            <Route path="/session/:sessionId" element={<Chat />} />
+            <Route
+              path="/session/:legacyType/:sessionId"
+              element={<LegacySessionRedirect />}
+            />
             <Route path="/journal" element={<Journal />} />
             <Route path="/journal/:pageId" element={<Journal />} />
             <Route path="/tasks" element={<Tasks />} />

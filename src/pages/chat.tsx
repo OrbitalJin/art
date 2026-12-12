@@ -11,16 +11,9 @@ import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { useChatMessages } from "@/contexts/chat-context";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { createSession } from "@/lib/store/session/commands";
-import type { SessionType } from "@/lib/store/session/types";
-
-const isSessionType = (value: string | undefined): value is SessionType =>
-  value === "chat" || value === "agent";
 
 export const Chat = () => {
-  const { type, sessionId } = useParams<{
-    type: string;
-    sessionId: string;
-  }>();
+  const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
   const { messages } = useChatMessages();
   const chatState = useUIStateStore((state) => state.chatState);
@@ -29,27 +22,18 @@ export const Chat = () => {
   const didSyncRef = useRef<string | null>(null);
   const hydrated = useSessionIndex((s) => s.hydrated);
 
+  // The route owns which session is open. Without an id, resolve the active or
+  // most recent session and put its id in the URL so links are shareable.
   useEffect(() => {
     if (!hydrated) return;
     const store = useSessionIndex.getState();
-    const routeType = isSessionType(type) ? type : "chat";
-    const syncKey = `${type ?? "chat"}:${sessionId ?? ""}`;
+    const syncKey = sessionId ?? "";
     if (didSyncRef.current === syncKey) return;
     didSyncRef.current = syncKey;
 
-    if (!isSessionType(type)) {
-      navigate(`/session/${routeType}`, { replace: true });
-      return;
-    }
-
     if (sessionId) {
-      const session = store.getMeta(sessionId);
-      if (!session) {
-        navigate(`/session/${routeType}`, { replace: true });
-        return;
-      }
-      if (session.type !== routeType) {
-        navigate(`/session/${session.type}/${session.id}`, { replace: true });
+      if (!store.getMeta(sessionId)) {
+        navigate("/session", { replace: true });
         return;
       }
       store.setActive(sessionId);
@@ -57,22 +41,22 @@ export const Chat = () => {
     }
 
     const active = store.activeId ? store.getMeta(store.activeId) : undefined;
-    if (active && active.type === routeType) {
-      store.setActive(active.id);
+    if (active) {
+      navigate(`/session/${active.id}`, { replace: true });
       return;
     }
 
     const latest = store.sessions
-      .filter((s) => s.type === routeType && !s.archived && !s.readOnly)
+      .filter((session) => !session.archived && !session.readOnly)
       .sort((a, b) => b.updatedAt - a.updatedAt)[0];
     if (latest) {
-      store.setActive(latest.id);
+      navigate(`/session/${latest.id}`, { replace: true });
       return;
     }
 
-    const id = createSession(routeType);
-    store.setActive(id);
-  }, [type, sessionId, navigate, hydrated]);
+    const id = createSession();
+    navigate(`/session/${id}`, { replace: true });
+  }, [sessionId, navigate, hydrated]);
 
   const isOpen = chatState.sidebarOpen;
   const setIsOpen = (open: boolean) => {
@@ -80,9 +64,6 @@ export const Chat = () => {
   };
 
   useHotkey("Mod+/", () => composerRef.current?.focus());
-  useHotkey("Control+Tab", () =>
-    navigate(type === "chat" ? "/session/agent" : "/session/chat"),
-  );
 
   return (
     <div className="relative flex-1 flex flex-row min-w-0 select-none">

@@ -10,13 +10,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import type { SessionType } from "@/lib/store/session/types";
 import { cn } from "@/lib/utils";
 
 interface AttentionRow {
   sessionId: string;
   title: string;
-  type: SessionType;
   summary: string;
 }
 
@@ -120,7 +118,6 @@ export const AgentAttention: React.FC = () => {
         return {
           sessionId,
           title: session?.title ?? "",
-          type: session?.type ?? "chat",
           summary: candidates[0]?.summary ?? "Needs input",
         };
       }),
@@ -131,7 +128,7 @@ export const AgentAttention: React.FC = () => {
 
   const jump = (row: AttentionRow) => {
     setOpen(false);
-    navigate(`/session/${row.type}/${row.sessionId}`);
+    navigate(`/session/${row.sessionId}`);
   };
 
   if (rows.length === 1) {

@@ -18,13 +18,8 @@ import {
 export const SLASH_COMMANDS = [
   {
     id: "new",
-    label: "New chat",
-    description: "Start a fresh chat session",
-  },
-  {
-    id: "agent",
-    label: "New agent",
-    description: "Start a fresh agent session",
+    label: "New session",
+    description: "Start a fresh session",
   },
   {
     id: "note",

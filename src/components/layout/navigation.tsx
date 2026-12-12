@@ -10,7 +10,6 @@ import {
   SquareCheckBig,
   type LucideIcon,
 } from "lucide-react";
-import { useSessionIndex } from "@/lib/store/session/index-store";
 
 export interface NavigationItem {
   href: string;
@@ -24,16 +23,11 @@ export interface NavigationItem {
 export const useNavigation = () => {
   const { pathname } = useLocation();
 
-  const activeType = useSessionIndex((state) => {
-    const active = state.sessions.find((s) => s.id === state.activeId);
-    return active?.type ?? "chat";
-  });
-
   const items: NavigationItem[] = [
     {
-      href: `/session/${activeType}`,
+      href: "/session",
       base: "/session",
-      label: "Chat",
+      label: "Sessions",
       icon: MessageCircleDashed,
       activeIcon: MessageCircle,
       shortcut: "1",

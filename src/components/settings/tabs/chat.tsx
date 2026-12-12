@@ -361,12 +361,6 @@ export const ChatSettingsTab: React.FC = () => {
   const keysError = useSettingsStore((state) => state.keysError);
   const defaultModel = useSettingsStore((state) => state.defaultModel);
   const setDefaultModel = useSettingsStore((state) => state.setDefaultModel);
-  const defaultAgentModel = useSettingsStore(
-    (state) => state.defaultAgentModel,
-  );
-  const setDefaultAgentModel = useSettingsStore(
-    (state) => state.setDefaultAgentModel,
-  );
   const defaultPersona = useSettingsStore((state) => state.defaultPersona);
   const setDefaultPersona = useSettingsStore(
     (state) => state.setDefaultPersona,
@@ -403,8 +397,8 @@ export const ChatSettingsTab: React.FC = () => {
 
   return (
     <SettingsPage
-      title="Chat & Agent"
-      description="Configure your chat and agent experience."
+      title="Assistant"
+      description="Defaults for new sessions."
     >
       <SettingsSection title="Access">
         <div className={CARD_CLASSES}>
@@ -541,32 +535,10 @@ export const ChatSettingsTab: React.FC = () => {
       </SettingsSection>
 
       <SettingsSection
-        title="Agent"
-        description="Defaults applied to new agent sessions."
+        title="Tools & access"
+        description="What the assistant may do in a new session."
       >
         <SettingsCard>
-          <SettingRow
-            title="Default agent model"
-            description="Model used for new agent sessions."
-          >
-            <Select
-              value={defaultAgentModel}
-              onValueChange={(value) => {
-                if (value) setDefaultAgentModel(value)
-              }}
-            >
-              <SelectTrigger
-                className={SELECT_TRIGGER_CLASSES}
-                aria-label="Default agent model"
-              >
-                <SelectValue placeholder="Select a model" />
-              </SelectTrigger>
-              <SelectContent>
-                {modelItems}
-              </SelectContent>
-            </Select>
-          </SettingRow>
-
           <SettingRow
             title="Group tool calls"
             description="Collapse consecutive tool calls into one expandable summary row."

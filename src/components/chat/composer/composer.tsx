@@ -23,10 +23,12 @@ import {
 import { useChatInput } from "@/contexts/chat-context";
 import { useChatStream } from "@/hooks/use-chat-stream";
 import { PersonaSelect } from "./persona-select";
-import { WebMenu } from "./web-menu";
+import { ConfigureMenu } from "./agent/configure-menu";
+import { useAgentTools } from "./agent/use-agent-tools";
 import { ModelSelect } from "@/components/chat/composer/model-select";
 import { JumpSelect } from "./jump-select";
 import { useSessionIndex } from "@/lib/store/session/index-store";
+import { sessionActs } from "@/lib/store/session/scope";
 import { createSession } from "@/lib/store/session/commands";
 import { createPage } from "@/lib/store/journal/commands";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
@@ -213,7 +215,7 @@ const SendButton: React.FC<SendButtonProps> = ({
 export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const { prompt, setPrompt, attachments, sendMessage } = useChatInput();
   const { ingest, remove, retry, ingestClipboardImage } = useUpload();
-  const { abortStream, isSending } = useChatStream();
+  const { abortStream, isSending, toolCalls } = useChatStream();
   const navigate = useNavigate();
   const setSettingsDialogOpen = useUIStateStore(
     (state) => state.setSettingsDialogOpen,
@@ -228,8 +230,9 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   );
 
   const [dragging, setDragging] = useState(false);
+  const tools = useAgentTools(session, toolCalls);
 
-  const isAgent = session?.type === "agent";
+  const isAgent = session ? sessionActs(session) : false;
   const hasAttachments = attachments.length > 0;
   const hasText = Boolean(prompt.trim());
   const uploading = attachments.some((a) => a.status === "uploading");
@@ -259,10 +262,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const runSlashCommand = (id: SlashCommandId) => {
     switch (id) {
       case "new":
-        navigate(`/session/chat/${createSession("chat")}`);
-        break;
-      case "agent":
-        navigate(`/session/agent/${createSession("agent")}`);
+        navigate(`/session/${createSession()}`);
         break;
       case "note":
         navigate(
@@ -394,7 +394,16 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
             <div className="flex flex-row items-center gap-1.5">
               <Attach />
               {!isAgent && <PersonaSelect />}
-              {!isAgent && <WebMenu />}
+              {!isAgent && session && (
+                <ConfigureMenu
+                  disabled={isSending}
+                  session={session}
+                  onAddFolder={tools.onAddFolder}
+                  onRemoveFolder={tools.onRemoveFolder}
+                  onToggle={tools.onToggle}
+                  onRevokeAll={tools.onRevokeAll}
+                />
+              )}
               {hasText && <StashSaveButton />}
               <JumpSelect />
             </div>

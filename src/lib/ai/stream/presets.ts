@@ -1,4 +1,5 @@
 import type { SessionMeta } from "@/lib/store/session/types";
+import { sessionActs } from "@/lib/store/session/scope";
 import { system, type Profiles } from "../prompts/system";
 import { toolsFor } from "../tools/tools";
 import { DONE_TOOL_NAME } from "../tools/done";
@@ -13,12 +14,13 @@ export interface RequestContext {
 export const presetFor = async (ctx: RequestContext) => {
   const { session } = ctx;
   const tools = await toolsFor(session);
+  const acts = sessionActs(session);
 
-  if (session.type === "agent") {
+  if (acts) {
     return {
       system: system({
         ...ctx,
-        type: session.type,
+        acts: true,
         accessMode: session.accessMode,
       }),
       tools,
@@ -31,7 +33,7 @@ export const presetFor = async (ctx: RequestContext) => {
   }
 
   return {
-    system: system({ ...ctx, type: session.type, persona: session.persona }),
+    system: system({ ...ctx, acts: false, persona: session.persona }),
     tools,
     stopWhen: stepCountIs(5),
   };

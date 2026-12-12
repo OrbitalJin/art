@@ -1,9 +1,10 @@
 import React, { useMemo } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
+import { sessionActs } from "@/lib/store/session/scope";
 import { useChatInput } from "@/contexts/chat-context";
 import type { ComposerHandle } from "./composer/editor";
 
@@ -195,10 +196,11 @@ const AgentStarters: React.FC<{ onSelect: (prompt: string) => void }> = ({
 const WelcomeMessage: React.FC<Props> = ({ composerRef }) => {
   const { setPrompt } = useChatInput();
   const navigate = useNavigate();
-  const { type } = useParams<{ type: string }>();
 
-  const routeType = type === "agent" ? "agent" : "chat";
-  const isAgent = routeType === "agent";
+  const activeSession = useSessionIndex((state) =>
+    state.sessions.find((session) => session.id === state.activeId),
+  );
+  const isAgent = activeSession ? sessionActs(activeSession) : false;
 
   const userProfile = useSettingsStore((state) => state.userProfile);
   const enterKeySends = useSettingsStore((state) => state.enterKeySends);
@@ -211,14 +213,13 @@ const WelcomeMessage: React.FC<Props> = ({ composerRef }) => {
     return sessions
       .filter(
         (session) =>
-          (session.type ?? "chat") === routeType &&
           !session.archived &&
           session.id !== activeId &&
           !session.readOnly,
       )
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .slice(0, 3);
-  }, [sessions, activeId, routeType]);
+  }, [sessions, activeId]);
 
   const firstName = userProfile.name?.trim().split(" ")[0] || "there";
   const subtitle = isAgent
@@ -266,9 +267,7 @@ const WelcomeMessage: React.FC<Props> = ({ composerRef }) => {
               key={session.id}
               title={session.title}
               updatedAt={session.updatedAt}
-              onOpen={() =>
-                navigate(`/session/${session.type ?? "chat"}/${session.id}`)
-              }
+              onOpen={() => navigate(`/session/${session.id}`)}
             />
           ))}
         </Reveal>
