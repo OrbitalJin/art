@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   Select,
   SelectContent,
@@ -30,6 +31,21 @@ interface TaskUrgencySelectorProps {
   onChange: (value: Urgency) => void;
 }
 
+const URGENCY_OPTIONS = [
+  {
+    value: "low",
+    label: <UrgencyOption dotClassName="bg-green-500" label="Low" />,
+  },
+  {
+    value: "medium",
+    label: <UrgencyOption dotClassName="bg-amber-500" label="Medium" />,
+  },
+  {
+    value: "high",
+    label: <UrgencyOption dotClassName="bg-red-500" label="High" />,
+  },
+] satisfies { value: Urgency; label: ReactNode }[];
+
 export const TaskUrgencySelector: React.FC<TaskUrgencySelectorProps> = ({
   value,
   onChange,
@@ -40,20 +56,20 @@ export const TaskUrgencySelector: React.FC<TaskUrgencySelectorProps> = ({
 
   return (
     <TaskField label="Urgency">
-      <Select value={value} onValueChange={handleValueChange}>
+      <Select
+        value={value}
+        items={URGENCY_OPTIONS}
+        onValueChange={handleValueChange}
+      >
         <SelectTrigger className="w-full">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="low">
-            <UrgencyOption dotClassName="bg-green-500" label="Low" />
-          </SelectItem>
-          <SelectItem value="medium">
-            <UrgencyOption dotClassName="bg-amber-500" label="Medium" />
-          </SelectItem>
-          <SelectItem value="high">
-            <UrgencyOption dotClassName="bg-red-500" label="High" />
-          </SelectItem>
+          {URGENCY_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
     </TaskField>

@@ -1,84 +1,117 @@
-import { LayoutGrid, CalendarDays } from "lucide-react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ProjectActions } from "@/components/tasks/project-actions";
+import { useMemo } from "react";
+import { cn } from "@/lib/utils";
+import { useUIStateStore } from "@/lib/store/use-ui-state-store";
+import { useTaskManager } from "@/hooks/use-task-manager";
+import { TasksStaticSidebar } from "@/components/tasks/sidebar/static";
+import { TasksFloatingSidebar } from "@/components/tasks/sidebar/floating";
+import { TaskStream } from "@/components/tasks/stream/view";
+import { TaskDock } from "@/components/tasks/stream/dock";
+import { TaskBoard } from "@/components/tasks/board/board";
+import { CalendarView } from "@/components/tasks/calendar/view";
 import {
   CreateTaskDialog,
   EditTaskDialog,
 } from "@/components/tasks/dialogs/task";
-import { CalendarView } from "@/components/tasks/calendar/view";
-import { useTasksStore } from "@/lib/store/use-tasks-store";
-
-import { useTaskManager } from "@/hooks/use-task-manager";
-import { TaskBoard } from "@/components/tasks/board/board";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { ShortcutHint } from "@/components/ui/kbd";
-import { shortcutTokens } from "@/lib/shortcuts";
-import type { View } from "@/lib/store/tasks/types";
 
 export const Tasks = () => {
   const manager = useTaskManager();
-  const deleteTask = useTasksStore((state) => state.deleteTask);
-  const currentView = useTasksStore((state) => state.currentView);
-  const setView = useTasksStore((state) => state.setView);
+
+  const tasksState = useUIStateStore((state) => state.tasksState);
+  const setTasksState = useUIStateStore((state) => state.setTasksState);
+
+  const isOpen = tasksState.sidebarOpen;
+  const setIsOpen = (open: boolean) => setTasksState({ sidebarOpen: open });
+
+  const openCreate = () => manager.setIsCreateDialogOpen(true);
+
+  const projectNames = useMemo(
+    () => new Map(manager.projects.map((project) => [project.id, project.name])),
+    [manager.projects],
+  );
+
+  const showProject = manager.activeProjectId === "all";
+  const dockProject =
+    manager.activeProjectId === "all" || manager.activeProjectId === "inbox"
+      ? manager.inboxName
+      : (projectNames.get(manager.activeProjectId) ?? manager.inboxName);
 
   return (
-    <div className="flex h-full flex-1 flex-col p-2 gap-2">
-      <div className="flex flex-row items-center gap-2 p-1 bg-card/50 rounded-md border border-border/50">
-        <CreateTaskDialog
-          open={manager.isCreateDialogOpen}
-          onOpenChange={manager.setIsCreateDialogOpen}
-          onCreate={manager.createTask}
-          defaultDue={manager.createTaskDate}
-        />
-        <ProjectActions />
-        <Tooltip>
-          <TooltipTrigger render={<div />}>
-              <Tabs
-                value={currentView}
-                onValueChange={(v) => setView(v as View)}
-              >
-                <TabsList className="h-8 bg-muted/50 p-0.5">
-                  <TabsTrigger value="board">
-                    <LayoutGrid className="size-4" />
-                  </TabsTrigger>
-                  <TabsTrigger value="calendar">
-                    <CalendarDays className="size-4" />
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">
-            <ShortcutHint tokens={shortcutTokens("toggleView")} />
-          </TooltipContent>
-        </Tooltip>
-        <div className="flex-1" />
-      </div>
+    <div className="relative flex min-w-0 flex-1 flex-row">
+      <TasksStaticSidebar
+        isOpen={isOpen}
+        setIsOpen={setIsOpen}
+        query={manager.query}
+        setQuery={manager.setQuery}
+        onCreateTask={openCreate}
+      />
+      <TasksFloatingSidebar
+        isOpen={isOpen}
+        setIsOpen={setIsOpen}
+        query={manager.query}
+        setQuery={manager.setQuery}
+        onCreateTask={openCreate}
+      />
 
-      <div className="flex-1 overflow-hidden">
-        {currentView === "board" ? (
-          <TaskBoard tasks={manager.tasks} onEdit={manager.handleEditTask} />
+      <div
+        className={cn(
+          "flex min-w-0 flex-1 flex-col pb-2 pr-2",
+          // Open, the static sidebar's own margin owns the left edge; closed,
+          // the page has to keep that same 8px gutter.
+          !isOpen && "pl-2",
+        )}
+      >
+        {manager.currentView === "stream" ? (
+          <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col pt-2">
+            <TaskStream
+              tasks={manager.tasks}
+              allTasks={manager.allTasks}
+              projects={manager.projects}
+              showProject={showProject}
+              onEdit={manager.handleEditTask}
+              onDelete={manager.deleteTask}
+              onCreate={openCreate}
+            />
+
+            <TaskDock
+              projectLabel={dockProject}
+              onSubmit={manager.quickCreate}
+              onOpenForm={openCreate}
+            />
+          </div>
         ) : (
-          <CalendarView
-            tasks={manager.tasks}
-            onTaskClick={manager.handleEditTask}
-            onDeleteTask={deleteTask}
-            onDayClick={manager.handleCreateTaskForDay}
-          />
+          <div className="flex min-h-0 flex-1 flex-col pt-2">
+            {manager.currentView === "board" ? (
+              <TaskBoard tasks={manager.tasks} onEdit={manager.handleEditTask} />
+            ) : (
+              <CalendarView
+                tasks={manager.tasks}
+                allTasks={manager.allTasks}
+                projects={manager.projects}
+                showProject={showProject}
+                onTaskClick={manager.handleEditTask}
+                onDeleteTask={manager.deleteTask}
+                onDayClick={manager.handleCreateTaskForDay}
+              />
+            )}
+          </div>
         )}
       </div>
 
-      {manager.editingTask && (
+      <CreateTaskDialog
+        open={manager.isCreateDialogOpen}
+        onOpenChange={manager.setIsCreateDialogOpen}
+        onCreate={manager.createTask}
+        defaultDue={manager.createTaskDate}
+      />
+
+      {manager.editingTask ? (
         <EditTaskDialog
           task={manager.editingTask}
           open={manager.isEditDialogOpen}
           onOpenChange={manager.setIsEditDialogOpen}
           onUpdate={manager.updateTask}
         />
-      )}
+      ) : null}
     </div>
   );
 };

@@ -1,8 +1,6 @@
-import { Plus } from "lucide-react";
 import type { Task } from "@/lib/store/tasks/types";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 import { TaskFormHeader } from "./task-form-header";
 import { TaskForm } from "./task-form";
@@ -34,18 +32,6 @@ export const CreateTaskDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger
-        render={
-          <Button
-            size="icon"
-            variant="outline"
-            className="size-9"
-            aria-label="New task"
-          />
-        }
-      >
-        <Plus className="size-4" />
-      </DialogTrigger>
       <DialogContent className={dialogContentClassName}>
         <TaskFormHeader mode="create" />
         <TaskForm

@@ -20,25 +20,32 @@ export const TaskProjectSelector: React.FC<TaskProjectSelectorProps> = ({
   onChange,
   projects,
   inboxName,
-}) => (
-  <TaskField label="Project">
-    <Select
-      value={value}
-      onValueChange={(next) => {
-        if (next) onChange(next)
-      }}
-    >
-      <SelectTrigger className="w-full">
-        <SelectValue placeholder="Select project" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="inbox">{inboxName}</SelectItem>
-        {projects.map((project) => (
-          <SelectItem key={project.id} value={project.id}>
-            {project.name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  </TaskField>
-);
+}) => {
+  const options = [
+    { value: "inbox", label: inboxName },
+    ...projects.map((project) => ({ value: project.id, label: project.name })),
+  ];
+
+  return (
+    <TaskField label="Project">
+      <Select
+        value={value}
+        items={options}
+        onValueChange={(next) => {
+          if (next) onChange(next)
+        }}
+      >
+        <SelectTrigger className="w-full">
+          <SelectValue placeholder="Select project" />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </TaskField>
+  );
+};
