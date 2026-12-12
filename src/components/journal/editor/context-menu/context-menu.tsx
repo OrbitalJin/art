@@ -1,17 +1,20 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import type { Editor } from "@tiptap/react";
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { LinkDialog } from "./link-dialog";
 import { useEditorActions } from "@/hooks/use-editor-actions";
 import { getMenuGroups } from "@/components/journal/editor/editor-menu";
-import { EditorItemRenderer } from "./item";
 import { useEditorStateSelector } from "@/hooks/use-editor-state-selector";
 import { Copy } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useJournalEditor } from "@/contexts/note-editor-context";
 
 interface Props {
@@ -53,13 +56,36 @@ export const EditorContextMenu: React.FC<Props> = ({
 
         {isEditable ? (
           <ContextMenuContent className="w-64">
-            {menuGroups.map((group, idx) => (
-              <React.Fragment key={idx}>
-                {group.map((item) => (
-                  <EditorItemRenderer key={item.label} item={item} />
-                ))}
-              </React.Fragment>
-            ))}
+            {menuGroups.map((group) => {
+              const GroupIcon = group.icon;
+
+              return (
+                <ContextMenuSub key={group.label}>
+                  <ContextMenuSubTrigger>
+                    <GroupIcon className="mr-2 h-4 w-4" />
+                    <span>{group.label}</span>
+                  </ContextMenuSubTrigger>
+
+                  <ContextMenuSubContent>
+                    {group.items.map((item) => {
+                      const ItemIcon = item.icon;
+
+                      return (
+                        <ContextMenuItem
+                          key={item.label}
+                          onClick={item.action}
+                          disabled={item.isDisabled}
+                          className={cn(item.isActive && "bg-accent")}
+                        >
+                          <ItemIcon className="h-4 w-4" />
+                          <span>{item.label}</span>
+                        </ContextMenuItem>
+                      );
+                    })}
+                  </ContextMenuSubContent>
+                </ContextMenuSub>
+              );
+            })}
           </ContextMenuContent>
         ) : (
           editorState?.hasSelection && (

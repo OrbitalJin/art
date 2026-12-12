@@ -39,7 +39,6 @@ export const SHORTCUTS = {
   // Journal
   toggleEdit: { keys: "Mod+E", tokens: [MOD_TOKEN, "E"] },
   highlight: { keys: "Mod+H", tokens: [MOD_TOKEN, "H"] },
-  journalMenu: { keys: "Mod+O", tokens: [MOD_TOKEN, "O"] },
   zoomIn: { keys: "Mod+=", tokens: [MOD_TOKEN, "+"] },
   zoomInAlt: {
     keys: { key: "+", mod: true, shift: true },

@@ -27,20 +27,18 @@ import {
 } from "lucide-react";
 import type { Actions, EditorState } from "@/lib/types";
 
-interface MenuItem {
+export interface MenuItem {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   action: () => void;
-  isActive?: boolean;
-  isDisabled?: boolean;
-  items?: MenuItem[];
+  isActive: boolean;
+  isDisabled: boolean;
 }
 
-interface MenuGroup {
+export interface MenuGroup {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   items: MenuItem[];
-  action: () => void;
 }
 
 type MenuItemConfig = {
@@ -200,7 +198,7 @@ const INSERT_ITEMS: MenuItemConfig[] = [
   {
     icon: ImageIcon,
     label: "Image",
-    action: (_, __, actions) => actions.handlers.handleImageClick,
+    action: (_, __, actions) => actions.handlers.handleImageClick(),
   },
   {
     icon: SeparatorHorizontal,
@@ -241,7 +239,7 @@ const createMenuItem = (
 
 const createMenuGroup = (
   label: string,
-  icon: React.ComponentType,
+  icon: React.ComponentType<{ className?: string }>,
   items: MenuItemConfig[],
   editor: Editor,
   state: EditorState,
@@ -249,7 +247,6 @@ const createMenuGroup = (
 ): MenuGroup => ({
   icon,
   label,
-  action: () => {},
   items: items.map((config) => createMenuItem(config, editor, state, actions)),
 });
 
@@ -257,13 +254,10 @@ export const getMenuGroups = (
   editor: Editor,
   state: EditorState,
   actions: Actions,
-): MenuGroup[][] => {
-  const groups = [
-    createMenuGroup("Headings", Heading, HEADING_ITEMS, editor, state, actions),
-    createMenuGroup("Format", Bold, FORMATTING_ITEMS, editor, state, actions),
-    createMenuGroup("Blocks", List, LIST_ITEMS, editor, state, actions),
-    createMenuGroup("Table", Table, TABLE_ITEMS, editor, state, actions),
-    createMenuGroup("Insert", SquarePlus, INSERT_ITEMS, editor, state, actions),
-  ];
-  return groups.map((group) => [group]);
-};
+): MenuGroup[] => [
+  createMenuGroup("Headings", Heading, HEADING_ITEMS, editor, state, actions),
+  createMenuGroup("Format", Bold, FORMATTING_ITEMS, editor, state, actions),
+  createMenuGroup("Blocks", List, LIST_ITEMS, editor, state, actions),
+  createMenuGroup("Table", Table, TABLE_ITEMS, editor, state, actions),
+  createMenuGroup("Insert", SquarePlus, INSERT_ITEMS, editor, state, actions),
+];

@@ -10,7 +10,6 @@ import { StaticSidebar } from "@/components/journal/sidebar/static";
 import { FloatingSidebar } from "@/components/journal/sidebar/floating";
 import { PageRail } from "@/components/rail/page-rail";
 import { EditorContextMenu } from "@/components/journal/editor/context-menu/context-menu";
-import { Command } from "@/components/journal/command";
 import {
   JournalEditorProvider,
   useJournalEditor,
@@ -303,8 +302,6 @@ const EditorPane = () => {
           </div>
         </EditorContextMenu>
       </div>
-
-      <Command editor={editor} />
     </>
   );
 };
