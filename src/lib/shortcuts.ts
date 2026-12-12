@@ -13,6 +13,7 @@ const isMac =
 
 export const MOD_TOKEN = isMac ? "⌘" : "Ctrl";
 export const SHIFT_TOKEN = isMac ? "⇧" : "Shift";
+export const ALT_TOKEN = isMac ? "⌥" : "Alt";
 
 interface Shortcut {
   keys: RegisterableHotkey;
@@ -23,7 +24,7 @@ export const SHORTCUTS = {
   // Global / chrome
   commandPalette: { keys: "Mod+K", tokens: [MOD_TOKEN, "K"] },
   settings: { keys: "Mod+,", tokens: [MOD_TOKEN, ","] },
-  sidebar: { keys: "Mod+Shift+S", tokens: [MOD_TOKEN, SHIFT_TOKEN, "S"] },
+  sidebar: { keys: "Alt+S", tokens: [ALT_TOKEN, "S"] },
   rail: { keys: "Mod+.", tokens: [MOD_TOKEN, "."] },
 
   // Quick create
