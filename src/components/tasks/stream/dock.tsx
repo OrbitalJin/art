@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { ArrowUp, Folder, Inbox } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Folder, Inbox } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -58,12 +57,12 @@ export const TaskDock: React.FC<Props> = ({
     <div className="w-full shrink-0 pb-1">
       <div
         className={cn(
-          "flex flex-col overflow-hidden rounded-[10px] border border-border/70",
+          "flex flex-col gap-2 overflow-hidden rounded-[10px] border border-border/70",
           "bg-[color-mix(in_oklab,var(--card)_74%,var(--background))]",
           "shadow-sm shadow-black/10 transition-colors focus-within:border-border",
         )}
       >
-        <div className="relative px-3 pb-2 pt-3">
+        <div className="relative px-3 py-2">
           <input
             value={value}
             onChange={(event) => setValue(event.target.value)}
@@ -72,15 +71,6 @@ export const TaskDock: React.FC<Props> = ({
             aria-label="Add a task"
             className="w-full bg-transparent text-[13px] text-foreground outline-none placeholder:text-muted-foreground/45"
           />
-          {value.length === 0 ? (
-            <div
-              aria-hidden
-              className="pointer-events-none absolute right-4 top-[13px] hidden items-center gap-3 text-[10px] leading-4 text-muted-foreground/45 sm:flex"
-            >
-              <HintKey keys="↵" label="add" />
-              <HintKey keys="⇧↵" label="open the form" />
-            </div>
-          ) : null}
         </div>
 
         <div className="flex items-center justify-between gap-2 px-2 pb-1.5">
@@ -95,17 +85,15 @@ export const TaskDock: React.FC<Props> = ({
               <span className="truncate">{projectLabel}</span>
             </span>
           </div>
-
-          <Button
-            type="button"
-            size="icon"
-            aria-label="Add task"
-            disabled={!canSubmit}
-            onClick={submit}
-            className="size-7 shrink-0 rounded-full"
-          >
-            <ArrowUp strokeWidth={2.25} className="size-3.5" />
-          </Button>
+          {value.length === 0 ? (
+            <div
+              aria-hidden
+              className="hidden items-center gap-3 text-[10px] leading-4 text-muted-foreground/45 sm:flex"
+            >
+              <HintKey keys="Return" label="add" />
+              <HintKey keys="Shift + Return" label="open form" />
+            </div>
+          ) : null}
         </div>
       </div>
     </div>
