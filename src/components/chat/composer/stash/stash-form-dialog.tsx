@@ -126,7 +126,7 @@ const SaveShortcut: React.FC = () => {
 
   return (
     <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground/60">
-      <kbd className={keysClassName}>Ctrl ↵</kbd>
+      <kbd className={keysClassName}>Ctrl+Enter</kbd>
       save
     </span>
   );

@@ -187,7 +187,7 @@ const WelcomeMessage: React.FC<Props> = ({ composerRef }) => {
 
   const glowClassName = cn(
     "pointer-events-none absolute -left-12 -top-20 -z-10 size-72",
-    "rounded-full bg-primary/5 blur-3xl",
+    "rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--primary)_9%,transparent),transparent)]",
   );
 
   return (

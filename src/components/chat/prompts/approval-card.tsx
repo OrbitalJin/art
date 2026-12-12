@@ -355,7 +355,7 @@ export const ApprovalCard: React.FC<Props> = ({
                   className="h-6 rounded-md px-2.5 text-[11.5px] text-muted-foreground hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
                 >
                   {isDangerous ? "Keep it" : "Reject"}
-                  <kbd className="ml-1 font-mono text-[9px] opacity-50">⌘⌫</kbd>
+                  <kbd className="ml-1 font-mono text-[9px] opacity-50">Ctrl+Backspace</kbd>
                 </Button>
                 <Button
                   size="sm"
@@ -367,7 +367,7 @@ export const ApprovalCard: React.FC<Props> = ({
                   )}
                 >
                   {isDangerous ? "Delete" : "Approve"}
-                  <kbd className="ml-1 font-mono text-[9px] opacity-70">⌘⏎</kbd>
+                  <kbd className="ml-1 font-mono text-[9px] opacity-70">Ctrl+Enter</kbd>
                 </Button>
               </div>
             </div>

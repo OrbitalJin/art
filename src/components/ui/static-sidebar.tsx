@@ -13,14 +13,12 @@ interface StaticSidebarProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
-  className?: string;
 }
 
 export const StaticSidebar: React.FC<StaticSidebarProps> = ({
   isOpen,
   onOpenChange,
   children,
-  className,
 }) => {
   if (!isOpen) {
     return (
@@ -31,9 +29,7 @@ export const StaticSidebar: React.FC<StaticSidebarProps> = ({
               size="icon"
               variant="outline"
               onClick={() => onOpenChange(true)}
-              className={cn(
-                "hidden lg:flex bg-background/80 backdrop-blur m-2 opacity-70",
-              )}
+              className="hidden lg:flex bg-background m-2 opacity-70"
             />
           }
         >
@@ -54,12 +50,9 @@ export const StaticSidebar: React.FC<StaticSidebarProps> = ({
   return (
     <aside
       className={cn(
-        "hidden lg:flex flex-col m-2",
+        "hidden lg:flex w-[288px] min-w-[288px] flex-col m-2",
         "rounded-xl border border-border/70",
-        "bg-[color-mix(in_oklab,var(--card)_74%,var(--background))] backdrop-blur-xl",
-        "transition-all duration-300 ease-in-out",
-        isOpen ? "min-w-[240px] w-[240px]" : "w-0 border-0",
-        className,
+        "bg-[color-mix(in_oklab,var(--card)_74%,var(--background))]",
       )}
     >
       {children}

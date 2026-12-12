@@ -5,7 +5,7 @@ import { SidebarFooter } from "@/components/journal/sidebar/footer";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 
 interface Props {
-  onClose: (open: boolean) => void;
+  onClose: () => void;
 }
 
 export const SidebarContent: React.FC<Props> = ({ onClose }) => {

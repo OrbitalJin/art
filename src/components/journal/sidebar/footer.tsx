@@ -64,16 +64,16 @@ export const SidebarFooter = () => {
   }, [pages, currentTab]);
 
   return (
-    <footer className="flex items-center justify-between gap-2 border-t border-border/50 px-3 py-2">
-      <p className="min-w-0 truncate text-[11px] text-muted-foreground/70 tabular-nums">
+    <footer className="flex h-[30px] shrink-0 items-center gap-2 border-t border-border/70 px-3 text-[9.5px] text-muted-foreground/60">
+      <span className="font-mono tabular-nums">
         {formatStat(stats.count, "page", "pages")}
-        <span aria-hidden className="mx-1.5">
-          ·
-        </span>
+      </span>
+      <span aria-hidden className="size-[2px] rounded-full bg-muted-foreground/40" />
+      <span className="font-mono tabular-nums">
         {formatStat(stats.words, "word", "words")}
-      </p>
+      </span>
 
-      <div className="flex shrink-0 items-center gap-0.5">
+      <div className="ml-auto flex shrink-0 items-center">
         <ActionButton
           label={copied ? "Copied" : "Copy note"}
           onClick={copy}

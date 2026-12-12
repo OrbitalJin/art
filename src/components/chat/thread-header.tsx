@@ -15,7 +15,7 @@ export const ThreadHeader: React.FC = () => {
   if (!session) return null;
 
   return (
-    <header className="mx-auto flex h-11 w-full max-w-3xl shrink-0 items-center gap-2 px-1">
+    <header className="mx-auto flex h-11 w-full max-w-3xl shrink-0 items-center gap-2">
       <h1 className="min-w-0 truncate text-[13px] font-medium text-foreground/85">
         {session.title}
       </h1>

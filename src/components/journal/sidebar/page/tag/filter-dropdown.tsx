@@ -175,12 +175,12 @@ export const TagFilterDropdown = ({
   const hasSelection = selectedTags.length > 0;
 
   const triggerClassName = cn(
-    "cursor-pointer select-none items-center justify-center",
-    "rounded-lg outline-none transition-colors duration-150",
+    "flex size-5 shrink-0 cursor-pointer select-none items-center justify-center",
+    "rounded-[4px] outline-none transition-colors duration-150",
     "hover:bg-accent/60 hover:text-foreground active:bg-accent",
     "data-popup-open:bg-accent data-popup-open:text-foreground",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
-    hasSelection ? "text-primary" : "text-muted-foreground",
+    hasSelection ? "text-primary" : "text-muted-foreground/60",
   );
 
   const contentClassName = cn(
@@ -202,7 +202,7 @@ export const TagFilterDropdown = ({
           />
         }
       >
-        <AtSign strokeWidth={1.75} size={16} />
+        <AtSign strokeWidth={1.75} size={12} />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className={contentClassName} align="end">

@@ -26,9 +26,9 @@ export const FloatingSidebar: React.FC<FloatingSidebarProps> = ({
       <SidebarToggle open={isOpen} onOpenChange={onOpenChange} />
       <div
         className={cn(
-          "absolute inset-0 z-40 lg:hidden transition-all duration-500 ease-in-out",
+          "absolute inset-0 z-40 lg:hidden transition-[background-color,opacity] duration-500 ease-in-out",
           isOpen
-            ? "bg-black/10 backdrop-blur-[2px] opacity-100"
+            ? "bg-black/20 opacity-100"
             : "bg-transparent opacity-0 pointer-events-none",
         )}
         onClick={() => onOpenChange(false)}
@@ -37,9 +37,9 @@ export const FloatingSidebar: React.FC<FloatingSidebarProps> = ({
       <div
         className={cn(
           "absolute top-2 bottom-2 left-2 z-50 lg:hidden",
-          "w-[85%] max-w-[300px] flex flex-col",
+          "w-[85%] max-w-[288px] flex flex-col",
           "rounded-xl border bg-background shadow-lg",
-          "transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
+          "transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
           isOpen
             ? "translate-x-0 opacity-100 scale-100"
             : "-translate-x-[120%] opacity-0 scale-85",
@@ -67,7 +67,7 @@ const SidebarToggle: React.FC<{
               size="icon"
               onClick={() => onOpenChange(true)}
               className={cn(
-                "bg-background/80 backdrop-blur shadow-sm transition-all duration-300 opacity-70",
+                "bg-background shadow-sm transition-[transform,opacity] duration-300 opacity-70",
                 open && "opacity-0 pointer-events-none scale-90",
               )}
             />

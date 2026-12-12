@@ -9,7 +9,7 @@ interface Props {
 export const FloatingSidebar: React.FC<Props> = ({ isOpen, setIsOpen }) => {
   return (
     <SharedFloatingSidebar isOpen={isOpen} onOpenChange={setIsOpen}>
-      <SidebarContent onClose={(open) => setIsOpen(open)} />
+      <SidebarContent onClose={() => setIsOpen(false)} />
     </SharedFloatingSidebar>
   );
 };

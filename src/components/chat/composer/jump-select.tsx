@@ -223,7 +223,7 @@ const ResultsFooter = ({ count }: { count: number }) => {
     <div className={footerClassName}>
       <span className="tabular-nums">{label}</span>
       <div className="flex items-center gap-4">
-        <Hint keys="↵" label="jump" />
+        <Hint keys="Enter" label="jump" />
         <Hint keys="esc" label="close" />
       </div>
     </div>

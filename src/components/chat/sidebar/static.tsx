@@ -9,11 +9,7 @@ interface Props {
 
 export const StaticSidebar: React.FC<Props> = ({ isOpen, setIsOpen }) => {
   return (
-    <SharedStaticSidebar
-      isOpen={isOpen}
-      onOpenChange={setIsOpen}
-      className="m-2"
-    >
+    <SharedStaticSidebar isOpen={isOpen} onOpenChange={setIsOpen}>
       <SidebarContent onClose={() => setIsOpen(false)} />
     </SharedStaticSidebar>
   );

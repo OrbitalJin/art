@@ -2,9 +2,9 @@ import { useMemo } from "react";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import type { SessionMeta } from "@/lib/store/session/types";
 import { SessionListItem } from "./item";
-import { SessionSection } from "./section";
+import { SidebarSection } from "@/components/ui/sidebar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Archive } from "lucide-react";
+import { Archive, Pin } from "lucide-react";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 
 const getTimeGroup = (updatedAt: number) => {
@@ -112,78 +112,73 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
   return (
     <div className="min-w-0 flex-1 overflow-hidden">
       <ScrollArea className="h-full px-2 scroll-fade-y [&>[data-slot=scroll-area-viewport]>div]:block!">
-        <div className="flex min-w-0 flex-col gap-1 pb-3">
+        <div className="flex min-w-0 flex-col pb-2">
           {pinned.length > 0 && (
-            <SessionSection
+            <SidebarSection
               title="Pinned"
               count={pinned.length}
-              isPinned={true}
+              icon={Pin}
               open={isPinnedOpen}
               setOpen={setIsPinnedOpen}
             >
               <SessionRows sessions={pinned} onSwitch={onSessionSwitch} />
-            </SessionSection>
+            </SidebarSection>
           )}
 
           {today.length > 0 && (
-            <SessionSection
+            <SidebarSection
               title="Today"
               count={today.length}
-              isPinned={false}
               open={isTodayOpen}
               setOpen={setIsTodayOpen}
             >
               <SessionRows sessions={today} onSwitch={onSessionSwitch} />
-            </SessionSection>
+            </SidebarSection>
           )}
 
           {yesterday.length > 0 && (
-            <SessionSection
+            <SidebarSection
               title="Yesterday"
               count={yesterday.length}
-              isPinned={false}
               open={isYesterdayOpen}
               setOpen={setIsYesterdayOpen}
             >
               <SessionRows sessions={yesterday} onSwitch={onSessionSwitch} />
-            </SessionSection>
+            </SidebarSection>
           )}
 
           {last7Days.length > 0 && (
-            <SessionSection
+            <SidebarSection
               title="Last 7 days"
               count={last7Days.length}
-              isPinned={false}
               open={isLast7DaysOpen}
               setOpen={setIsLast7DaysOpen}
             >
               <SessionRows sessions={last7Days} onSwitch={onSessionSwitch} />
-            </SessionSection>
+            </SidebarSection>
           )}
 
           {older.length > 0 && (
-            <SessionSection
+            <SidebarSection
               title="Older"
               count={older.length}
-              isPinned={false}
               open={isOlderOpen}
               setOpen={setIsOlderOpen}
             >
               <SessionRows sessions={older} onSwitch={onSessionSwitch} />
-            </SessionSection>
+            </SidebarSection>
           )}
 
           {archived.length > 0 && (
-            <SessionSection
+            <SidebarSection
               title="Archived"
               count={archived.length}
-              isPinned={false}
               open={isArchivedOpen}
               icon={Archive}
               setOpen={setIsArchivedOpen}
             >
               <SessionRows sessions={archived} onSwitch={onSessionSwitch} />
-            </SessionSection>
+            </SidebarSection>
           )}
 
           {isEmpty && (

@@ -38,7 +38,7 @@ const sectionOf = (target: RailTarget) => target.section ?? target.id;
 
 /**
  * The context shelf. A 44px strip of section icons hangs below the window
- * chrome; clicking one peeks that section over the thread, and `⌘.` pins the
+ * chrome; clicking one peeks that section over the thread, and `Ctrl+.` pins the
  * whole stack beside it. Nothing reserves a column, so the thread keeps its
  * width until you actually open something.
  */
@@ -56,7 +56,7 @@ export const RailShell: React.FC<Props> = ({
   const close = () => setChatState({ railOpen: false });
   const pin = () => setChatState({ railOpen: true, railPinned: true });
 
-  // ⌘. opens the full stack, pins a peek, or closes.
+  // Ctrl+. opens the full stack, pins a peek, or closes.
   useHotkey("Mod+.", () => {
     if (!railOpen) {
       pin();
@@ -98,7 +98,7 @@ export const RailShell: React.FC<Props> = ({
     <aside className={stripClassName}>
       <button
         type="button"
-        aria-label={`Pin the ${label.toLowerCase()} rail open (⌘.)`}
+        aria-label={`Pin the ${label.toLowerCase()} rail open (Ctrl+.)`}
         aria-pressed={railOpen && railPinned}
         onClick={pin}
         className={cn(iconClassName, railPinned && "text-foreground")}
@@ -181,7 +181,7 @@ export const RailShell: React.FC<Props> = ({
                 size="icon"
                 variant="ghost"
                 aria-label="Open the full rail"
-                title="Open the full rail (⌘.)"
+                title="Open the full rail (Ctrl+.)"
                 onClick={pin}
                 className="size-6 text-muted-foreground/60 hover:text-foreground"
               >
@@ -211,7 +211,7 @@ export const RailShell: React.FC<Props> = ({
               onClick={pin}
               className="ml-auto font-mono text-[9.5px] outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
             >
-              ⌘. pin open
+              Ctrl+. pin open
             </button>
           </footer>
         </aside>
@@ -230,7 +230,7 @@ export const RailShell: React.FC<Props> = ({
             </span>
             <div className="ml-auto flex items-center gap-1">
               <kbd className="rounded border border-border/50 px-1 font-mono text-[10px] leading-4 text-muted-foreground/50">
-                ⌘.
+                Ctrl+.
               </kbd>
               <Button
                 type="button"

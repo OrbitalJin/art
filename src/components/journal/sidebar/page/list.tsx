@@ -1,10 +1,10 @@
 import { useMemo } from "react";
-import { Archive } from "lucide-react";
+import { Archive, Pin } from "lucide-react";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { PageListItem } from "@/components/journal/sidebar/page/item";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
-import { Section } from "./section";
+import { SidebarSection } from "@/components/ui/sidebar";
 
 const getTimeGroup = (createdAt: number) => {
   const todayStart = new Date();
@@ -121,65 +121,65 @@ export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
   return (
     <div className="min-w-0 flex-1 overflow-hidden">
       <ScrollArea className="h-full px-2 scroll-fade-y [&>[data-slot=scroll-area-viewport]>div]:block!">
-        <div className="flex min-w-0 flex-col gap-3 pb-4">
+        <div className="flex min-w-0 flex-col pb-2">
           {pinned.length > 0 && (
-            <Section
+            <SidebarSection
               title="Pinned"
               count={pinned.length}
-              isPinned={true}
+              icon={Pin}
               open={isPinnedOpen}
               setOpen={setIsPinnedOpen}
             >
               {rows(pinned)}
-            </Section>
+            </SidebarSection>
           )}
 
           {today.length > 0 && (
-            <Section
+            <SidebarSection
               title="Today"
               count={today.length}
               open={isTodayOpen}
               setOpen={setIsTodayOpen}
             >
               {rows(today)}
-            </Section>
+            </SidebarSection>
           )}
 
           {yesterday.length > 0 && (
-            <Section
+            <SidebarSection
               title="Yesterday"
               count={yesterday.length}
               open={isYesterdayOpen}
               setOpen={setIsYesterdayOpen}
             >
               {rows(yesterday)}
-            </Section>
+            </SidebarSection>
           )}
 
           {last7Days.length > 0 && (
-            <Section
+            <SidebarSection
               title="Last 7 days"
               count={last7Days.length}
               open={isLast7DaysOpen}
               setOpen={setIsLast7DaysOpen}
             >
               {rows(last7Days)}
-            </Section>
+            </SidebarSection>
           )}
 
           {older.length > 0 && (
-            <Section
+            <SidebarSection
               title="Older"
               count={older.length}
               open={isOlderOpen}
               setOpen={setIsOlderOpen}
             >
               {rows(older)}
-            </Section>
+            </SidebarSection>
           )}
 
           {archived.length > 0 && (
-            <Section
+            <SidebarSection
               title="Archived"
               count={archived.length}
               open={isArchivedOpen}
@@ -187,7 +187,7 @@ export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
               setOpen={setIsArchivedOpen}
             >
               {rows(archived)}
-            </Section>
+            </SidebarSection>
           )}
 
           {isEmpty && (

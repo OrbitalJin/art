@@ -1,29 +1,32 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  AtSign,
   Briefcase,
   Microscope,
-  PanelLeftClose,
-  Plus,
   User,
   X,
+  type LucideIcon,
 } from "lucide-react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { SidebarHead, SidebarSearch } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { WORKSPACES, type Workspace } from "@/lib/store/journal/types";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { createPage } from "@/lib/store/journal/commands";
 import { TagFilterDropdown } from "./page/tag/filter-dropdown";
 
 interface Props {
-  onClose: (open: boolean) => void;
+  onClose: () => void;
   setQuery: (query: string) => void;
   query: string;
   selectedTags: string[];
   setSelectedTags: React.Dispatch<React.SetStateAction<string[]>>;
 }
+
+const WORKSPACE_META: Record<Workspace, { label: string; icon: LucideIcon }> = {
+  work: { label: "Work", icon: Briefcase },
+  personal: { label: "Personal", icon: User },
+  research: { label: "Research", icon: Microscope },
+};
 
 export const SidebarHeader: React.FC<Props> = ({
   query,
@@ -76,102 +79,78 @@ export const SidebarHeader: React.FC<Props> = ({
 
   return (
     <div className="flex flex-col">
-      <div className="flex border-b border-border/50 p-2 gap-2">
-        <Button
-          variant="outline"
-          className="flex-1 items-center"
-          onClick={handleCreate}
+      <SidebarHead label="Pages" onClose={onClose} />
+
+      <div className="flex flex-col px-2 pb-2 pt-1.5">
+        <SidebarSearch
+          value={query}
+          onChange={setQuery}
+          placeholder="Search pages"
+          onAdd={handleCreate}
+          addLabel="New page"
         >
-          <Plus className="h-4 w-4" /> New Page
-        </Button>
-        <Button variant="outline" size="icon" onClick={() => onClose(false)}>
-          <PanelLeftClose />
-        </Button>
-      </div>
+          <TagFilterDropdown
+            allTags={allTags}
+            selectedTags={selectedTags}
+            onTagToggle={toggleTag}
+            onClearAll={() => setSelectedTags([])}
+            getTagCount={getTagCount}
+          />
+        </SidebarSearch>
 
-      <div className="flex flex-col border-b border-border/50 bg-card/30">
-        <div className="flex items-center gap-2 p-2 px-3 flex-1">
-          <div
-            className={cn(
-              "flex flex-1 flex-row items-center gap-2",
-              "text-foreground/70 text-sm rounded-md",
-            )}
-          >
-            <TagFilterDropdown
-              allTags={allTags}
-              selectedTags={selectedTags}
-              onTagToggle={toggleTag}
-              onClearAll={() => setSelectedTags([])}
-              getTagCount={getTagCount}
-            />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="outline-none flex-1 p-1"
-              placeholder="Search journal..."
-            />
-            {query && (
-              <X
-                size={16}
-                className="cursor-pointer text-muted-foreground hover:text-foreground"
-                onClick={() => setQuery("")}
-              />
-            )}
-          </div>
-        </div>
-
-        {selectedTags.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1 px-3 pb-2">
-            {selectedTags.map((tag) => (
+        <div className="mt-1 grid grid-cols-3 gap-0.5 rounded-[7px] bg-foreground/[0.035] p-0.5">
+          {WORKSPACES.map((workspace) => {
+            const { label, icon: Icon } = WORKSPACE_META[workspace];
+            const active = workspace === currentTab;
+            return (
               <button
-                key={tag}
+                key={workspace}
                 type="button"
-                onClick={() => clearTag(tag)}
+                aria-pressed={active}
+                onClick={() => setCurrentTab(workspace)}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full bg-background/70 py-0.5 pl-2 pr-1.5",
-                  "text-[11px] text-foreground/80 ring-1 ring-border/50",
-                  "transition-colors hover:bg-background hover:text-foreground",
+                  "flex h-6 items-center justify-center gap-1.5 rounded-[5px] outline-none",
+                  "text-[10px] font-medium text-muted-foreground/60 transition-colors",
+                  "hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+                  active &&
+                    "bg-card text-foreground shadow-sm ring-1 ring-inset ring-foreground/5",
                 )}
               >
-                <AtSign className="size-3 opacity-60" />
-                {tag}
-                <X className="size-3 opacity-60" />
+                <Icon strokeWidth={1.75} className="size-3" />
+                {label}
               </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setSelectedTags([])}
-              className="ml-0.5 text-[11px] text-muted-foreground transition-colors hover:text-destructive"
-            >
-              Clear
-            </button>
-          </div>
-        )}
+            );
+          })}
+        </div>
       </div>
 
-      <div className="flex border-b border-border/50 bg-card/50 p-2">
-        <Tabs
-          className="flex-1"
-          value={currentTab}
-          onValueChange={(v) => {
-            setCurrentTab(v as Workspace);
-          }}
-        >
-          <TabsList className="flex-1 w-full bg-transparent! p-0 gap-2">
-            {WORKSPACES.map((workspace) => (
-              <TabsTrigger key={workspace} value={workspace} className="flex-1">
-                {workspace === "work" ? (
-                  <Briefcase />
-                ) : workspace === "personal" ? (
-                  <User />
-                ) : (
-                  <Microscope />
-                )}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-      </div>
+      {selectedTags.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1 border-t border-border/70 px-3 py-2">
+          {selectedTags.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              onClick={() => clearTag(tag)}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-[4px] bg-foreground/[0.05] px-1.5 py-0.5",
+                "font-mono text-[9.5px] text-foreground/70 ring-1 ring-inset ring-border/40",
+                "outline-none transition-colors hover:text-foreground",
+                "focus-visible:ring-2 focus-visible:ring-ring/50",
+              )}
+            >
+              @{tag}
+              <X className="size-2.5 opacity-60" strokeWidth={1.75} />
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setSelectedTags([])}
+            className="ml-0.5 text-[9.5px] text-muted-foreground/60 transition-colors hover:text-destructive"
+          >
+            Clear
+          </button>
+        </div>
+      )}
     </div>
   );
 };

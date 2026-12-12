@@ -43,8 +43,6 @@ interface Props {
   wordCount: number;
 }
 
-const MAX_VISIBLE_TAGS = 3;
-
 const formatWords = (count: number) =>
   `${count.toLocaleString()} ${count === 1 ? "word" : "words"}`;
 
@@ -65,8 +63,8 @@ const TitleInput: React.FC<{
   };
 
   const inputClassName = cn(
-    "-mx-1.5 h-6 min-w-0 flex-1 rounded-md bg-background/60 px-1.5",
-    "text-[13px] text-foreground ring-1 ring-ring/40 outline-none",
+    "-ml-1 h-6 min-w-0 flex-1 rounded-[4px] bg-background/60 px-1.5",
+    "text-[11.5px] text-foreground ring-1 ring-ring/40 outline-none",
   );
 
   return (
@@ -286,52 +284,13 @@ const RowTime: React.FC<{
 }> = ({ label, swapWithMenu, hidden }) => {
   const timeClassName = cn(
     "pointer-events-none col-start-1 row-start-1",
-    "text-[11px] tabular-nums text-muted-foreground/70",
+    "font-mono text-[9.5px] tabular-nums text-muted-foreground/50",
     "transition-opacity duration-150",
     swapWithMenu && "group-hover:opacity-0 group-focus-within:opacity-0",
     hidden && "opacity-0",
   );
 
   return <span className={timeClassName}>{label}</span>;
-};
-
-const MetaLine: React.FC<{ wordCount: number }> = ({ wordCount }) => {
-  const isEmpty = wordCount === 0;
-  const label = isEmpty ? "Empty" : formatWords(wordCount);
-
-  const metaClassName = cn(
-    "text-[11px] tabular-nums",
-    isEmpty ? "italic text-muted-foreground/40" : "text-muted-foreground/60",
-  );
-
-  return <p className={metaClassName}>{label}</p>;
-};
-
-const TagChips: React.FC<{ tags: string[]; hiddenCount: number }> = ({
-  tags,
-  hiddenCount,
-}) => {
-  const chipClassName = cn(
-    "max-w-full truncate rounded-md bg-muted/50 px-1.5 py-0.5",
-    "text-[10px] text-muted-foreground",
-  );
-
-  const overflowClassName = cn(
-    "rounded-md px-1 py-0.5 text-[10px] tabular-nums text-muted-foreground/60",
-  );
-
-  return (
-    <div className="flex min-w-0 flex-wrap items-center gap-1">
-      {tags.map((tag) => (
-        <span key={tag} className={chipClassName}>
-          @{tag}
-        </span>
-      ))}
-      {hiddenCount > 0 && (
-        <span className={overflowClassName}>+{hiddenCount}</span>
-      )}
-    </div>
-  );
 };
 
 export const PageListItem: React.FC<Props> = ({
@@ -356,9 +315,9 @@ export const PageListItem: React.FC<Props> = ({
   const hideTime = showMenu && menuOpen;
   const timeLabel = formatDateAsAgo(updatedAt);
 
-  const visibleTags = tags.slice(0, MAX_VISIBLE_TAGS);
-  const hiddenTagCount = Math.max(0, tags.length - MAX_VISIBLE_TAGS);
-  const hasTags = tags.length > 0;
+  const wordLabel = wordCount === 0 ? "Empty" : formatWords(wordCount);
+  const visibleTags = tags.slice(0, 2);
+  const hiddenTags = Math.max(0, tags.length - visibleTags.length);
 
   const handleStartEditing = () => {
     setText(title);
@@ -396,8 +355,8 @@ export const PageListItem: React.FC<Props> = ({
   };
 
   const rowClassName = cn(
-    "group relative flex w-full max-w-full min-w-0 flex-col gap-1.5 overflow-hidden",
-    "rounded-lg px-3 py-2.5 text-[13px] select-none outline-none",
+    "group relative flex w-full max-w-full min-w-0 items-start gap-2 overflow-hidden",
+    "rounded-[6px] px-1.5 py-1.5 text-[11.5px] select-none outline-none",
     "transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50",
     canOpen ? "cursor-pointer" : "cursor-default",
     active
@@ -406,7 +365,7 @@ export const PageListItem: React.FC<Props> = ({
   );
 
   const titleClassName = cn(
-    "block min-w-0 flex-1 truncate font-medium",
+    "block min-w-0 truncate font-medium",
     active ? "text-foreground" : "text-foreground/85",
     generating && "shimmer font-normal text-muted-foreground",
   );
@@ -421,9 +380,11 @@ export const PageListItem: React.FC<Props> = ({
       onKeyDown={handleRowKeyDown}
       className={rowClassName}
     >
-      <div className="flex w-full min-w-0 items-center gap-2">
-        {generating && <Spinner />}
+      {generating && (
+        <Spinner className="mt-px size-3 shrink-0 text-muted-foreground/60" />
+      )}
 
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         {editing ? (
           <TitleInput
             value={text}
@@ -432,40 +393,49 @@ export const PageListItem: React.FC<Props> = ({
             onCancel={handleCancel}
           />
         ) : (
-          <span title={titleLabel} className={titleClassName}>
+          <span title={title} className={titleClassName}>
             {titleLabel}
           </span>
         )}
 
-        <div
-          className="relative grid shrink-0 items-center justify-items-end"
-          onClick={stopPropagation}
-          onKeyDown={stopPropagation}
-        >
-          <RowTime
-            label={timeLabel}
-            swapWithMenu={showMenu}
-            hidden={hideTime}
-          />
-
-          {showMenu && (
-            <div className="relative col-start-1 row-start-1">
-              <PageMenu
-                id={id}
-                title={title}
-                pinned={!!pinned}
-                onRename={handleStartEditing}
-                onGenerate={handleGenerate}
-                onOpenChange={setMenuOpen}
-              />
-            </div>
-          )}
-        </div>
+        <span className="flex min-w-0 items-center gap-1 overflow-hidden font-mono text-[9px] text-muted-foreground/50">
+          <span className="shrink-0 tabular-nums">{wordLabel}</span>
+          {visibleTags.map((tag) => (
+            <span
+              key={tag}
+              className="shrink-0 rounded-[3px] bg-foreground/[0.05] px-1 leading-[13px] text-muted-foreground/55"
+            >
+              @{tag}
+            </span>
+          ))}
+          {hiddenTags > 0 ? (
+            <span className="shrink-0 tabular-nums text-muted-foreground/40">
+              +{hiddenTags}
+            </span>
+          ) : null}
+        </span>
       </div>
 
-      <MetaLine wordCount={wordCount} />
+      <div
+        className="relative mt-0.5 grid shrink-0 items-center justify-items-end"
+        onClick={stopPropagation}
+        onKeyDown={stopPropagation}
+      >
+        <RowTime label={timeLabel} swapWithMenu={showMenu} hidden={hideTime} />
 
-      {hasTags && <TagChips tags={visibleTags} hiddenCount={hiddenTagCount} />}
+        {showMenu && (
+          <div className="relative col-start-1 row-start-1">
+            <PageMenu
+              id={id}
+              title={title}
+              pinned={!!pinned}
+              onRename={handleStartEditing}
+              onGenerate={handleGenerate}
+              onOpenChange={setMenuOpen}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 };

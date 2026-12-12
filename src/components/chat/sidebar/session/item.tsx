@@ -45,20 +45,17 @@ const stopPropagation = (event: React.SyntheticEvent) => {
 };
 
 const AttentionDot: React.FC = () => {
-  const haloClassName = cn(
-    "absolute inline-flex size-full animate-ping rounded-full bg-amber-500/50",
-    "motion-reduce:animate-none",
+  const dotClassName = cn(
+    "size-1.5 shrink-0 rounded-full bg-amber-500",
+    "ring-[3px] ring-amber-500/15",
   );
 
   return (
     <span
       role="status"
       aria-label="Needs your attention"
-      className="relative flex size-1.5 shrink-0"
-    >
-      <span className="relative inline-flex size-1.5 rounded-full bg-amber-500" />
-      <span className={haloClassName} />
-    </span>
+      className={dotClassName}
+    />
   );
 };
 
@@ -82,7 +79,7 @@ const StatusMark: React.FC<{ streaming: boolean; attention: boolean }> = ({
   return (
     <span
       aria-hidden
-      className="size-1.5 shrink-0 rounded-full bg-muted-foreground/20"
+      className="size-1.5 shrink-0 rounded-full bg-muted-foreground/25"
     />
   );
 };
