@@ -236,35 +236,37 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
   );
 
   return (
-    <section data-slot="ledger" className="flex flex-col">
+    <section data-slot="ledger" className="flex flex-col pl-1.5">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setManual(!open)}
         className={cn(
-          "flex h-6 w-full items-center gap-2 rounded-sm text-left",
+          "flex h-6 w-full min-w-0 items-center gap-2 rounded-sm text-left",
           "outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
         )}
       >
-        <span aria-hidden className={ledClassName} />
-        <span className="text-[12px] font-medium text-foreground/80">
+        <span aria-hidden className={cn(ledClassName, "shrink-0")} />
+        <span className="min-w-0 truncate text-[12px] font-medium text-foreground/80">
           {title}
         </span>
-        {meta.map((entry) => (
-          <span key={entry.text} className="flex items-center gap-2">
-            <span aria-hidden className="h-2.5 w-px bg-border/60" />
-            <span
-              className={cn(
-                "font-mono text-[10.5px]",
-                entry.tone === "error"
-                  ? "text-red-600/90 dark:text-red-400/90"
-                  : "text-muted-foreground/50",
-              )}
-            >
-              {entry.text}
+        <span className="hidden min-w-0 items-center gap-2 @min-[18rem]:flex">
+          {meta.map((entry) => (
+            <span key={entry.text} className="flex shrink-0 items-center gap-2">
+              <span aria-hidden className="h-2.5 w-px bg-border/60" />
+              <span
+                className={cn(
+                  "font-mono text-[10.5px]",
+                  entry.tone === "error"
+                    ? "text-red-600/90 dark:text-red-400/90"
+                    : "text-muted-foreground/50",
+                )}
+              >
+                {entry.text}
+              </span>
             </span>
-          </span>
-        ))}
+          ))}
+        </span>
         <ChevronDown strokeWidth={2} className={chevronClassName} />
       </button>
 

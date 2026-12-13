@@ -89,7 +89,7 @@ const Kicker: React.FC<{ status: ApprovalStatus }> = ({ status }) => {
   return (
     <span className="flex min-w-0 items-center gap-2">
       <span aria-hidden className={ledClassName} />
-      <span className={className}>{label}</span>
+      <span className={cn(className, "truncate")}>{label}</span>
     </span>
   );
 };
@@ -232,7 +232,7 @@ export const ApprovalCard: React.FC<Props> = ({
   const showActions = isPending && expanded;
 
   const containerClassName = cn(
-    "overflow-hidden rounded-md transition-colors duration-200 outline-none",
+    "min-w-0 overflow-hidden rounded-md transition-colors duration-200 outline-none",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
     isPending
       ? "bg-amber-500/[0.045]"
@@ -243,7 +243,7 @@ export const ApprovalCard: React.FC<Props> = ({
   );
 
   const headerClassName = cn(
-    "flex w-full items-center gap-2 px-2.5 text-left",
+    "flex w-full min-w-0 items-center gap-2 px-2.5 text-left",
     expanded ? "pt-2" : "h-8",
   );
 
@@ -269,21 +269,18 @@ export const ApprovalCard: React.FC<Props> = ({
           className={headerClassName}
         >
           <Kicker status={status} />
-          {time ? (
-            <span className="ml-auto shrink-0 font-mono text-[9.5px] text-muted-foreground/50">
-              {time}
-            </span>
-          ) : null}
-          {isPending && !expanded ? (
-            <span
-              className={cn(
-                "shrink-0 text-[10.5px] font-medium text-amber-600 dark:text-amber-400",
-                !time && "ml-auto",
-              )}
-            >
-              Review
-            </span>
-          ) : null}
+          <span className="ml-auto flex min-w-0 shrink-0 items-center gap-2">
+            {time ? (
+              <span className="hidden shrink-0 font-mono text-[9.5px] text-muted-foreground/50 @min-[18rem]:inline">
+                {time}
+              </span>
+            ) : null}
+            {isPending && !expanded ? (
+              <span className="shrink-0 text-[10.5px] font-medium text-amber-600 dark:text-amber-400">
+                Review
+              </span>
+            ) : null}
+          </span>
           <ChevronDown
             strokeWidth={2}
             className={cn(
@@ -329,7 +326,7 @@ export const ApprovalCard: React.FC<Props> = ({
           ) : null}
 
           {showActions ? (
-            <div className="flex items-center gap-2 px-2.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-2.5">
               {folder ? (
                 <span className="flex min-w-0 items-center gap-1.5 font-mono text-[10px] text-muted-foreground/50">
                   <FolderClosed className="size-3 shrink-0" />
@@ -351,7 +348,9 @@ export const ApprovalCard: React.FC<Props> = ({
                   className="h-6 rounded-md px-2.5 text-[11.5px] text-muted-foreground hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
                 >
                   {isDangerous ? "Keep it" : "Reject"}
-                  <kbd className="ml-1 font-mono text-[9px] opacity-50">Ctrl+Backspace</kbd>
+                  <kbd className="ml-1 hidden font-mono text-[9px] opacity-50 @min-[24rem]:inline">
+                    Ctrl+Backspace
+                  </kbd>
                 </Button>
                 <Button
                   size="sm"
@@ -363,7 +362,9 @@ export const ApprovalCard: React.FC<Props> = ({
                   )}
                 >
                   {isDangerous ? "Delete" : "Approve"}
-                  <kbd className="ml-1 font-mono text-[9px] opacity-70">Ctrl+Enter</kbd>
+                  <kbd className="ml-1 hidden font-mono text-[9px] opacity-70 @max-[24rem]:hidden @min-[24rem]:inline">
+                    Ctrl+Enter
+                  </kbd>
                 </Button>
               </div>
             </div>
