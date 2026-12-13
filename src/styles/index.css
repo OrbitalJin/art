@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "./themes.generated.css";
 
 /* Palettes swap every colour token at once, so any element with a colour
    transition starts a 150ms cross-fade on every theme switch and the switch
@@ -46,10 +49,6 @@ html :where(*, *::before, *::after) {
     0px 20px 25px -5px hsl(0 0% 0% / 0.1), 0px 8px 10px -6px hsl(0 0% 0% / 0.1);
   --shadow-2xl: 0px 25px 50px -12px hsl(0 0% 0% / 0.25);
 }
-
-@import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
-@import "./themes.generated.css";
 
 @custom-variant dark (&:is(.dark *));
 
