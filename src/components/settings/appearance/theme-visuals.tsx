@@ -1,5 +1,10 @@
 import { cn } from "@/lib/utils";
-import type { PaletteMode, Theme, ThemeMode, ThemeTokens } from "@/lib/theme/types";
+import type {
+  PaletteMode,
+  Theme,
+  ThemeMode,
+  ThemeTokens,
+} from "@/lib/theme/types";
 
 const MODES: ReadonlyArray<{ value: ThemeMode; label: string }> = [
   { value: "system", label: "System" },
@@ -112,7 +117,9 @@ export const ModePicker = ({
           <span
             className={cn(
               "pb-0.5 text-[11px]",
-              selected ? "font-medium text-foreground" : "text-muted-foreground",
+              selected
+                ? "font-medium text-foreground"
+                : "text-muted-foreground",
             )}
           >
             {option.label}
@@ -123,12 +130,23 @@ export const ModePicker = ({
   </div>
 );
 
-const Stat = ({ value, label, tokens }: { value: string; label: string; tokens: ThemeTokens }) => (
+const Stat = ({
+  value,
+  label,
+  tokens,
+}: {
+  value: string;
+  label: string;
+  tokens: ThemeTokens;
+}) => (
   <div
     className="rounded-md border px-1.5 py-1"
     style={{ borderColor: tokens.border, background: tokens.card }}
   >
-    <div className="text-[9px] font-semibold" style={{ color: tokens.foreground }}>
+    <div
+      className="text-[9px] font-semibold"
+      style={{ color: tokens.foreground }}
+    >
       {value}
     </div>
     <div className="text-[7px]" style={{ color: tokens["muted-foreground"] }}>
@@ -156,8 +174,12 @@ export const ThemePreview = ({
 
   return (
     <div
-      className="overflow-hidden rounded-lg border"
-      style={{ borderColor: t.border, background: t.background, color: t.foreground }}
+      className="overflow-hidden rounded-lg border mt-2"
+      style={{
+        borderColor: t.border,
+        background: t.background,
+        color: t.foreground,
+      }}
     >
       <div className="flex h-[330px]">
         <div
@@ -166,9 +188,14 @@ export const ThemePreview = ({
         >
           <span
             className="size-3.5 rounded"
-            style={{ background: `linear-gradient(140deg, ${t.primary}, ${t.accent})` }}
+            style={{
+              background: `linear-gradient(140deg, ${t.primary}, ${t.accent})`,
+            }}
           />
-          <span className="size-3 rounded-[3px]" style={{ background: t.primary }} />
+          <span
+            className="size-3 rounded-[3px]"
+            style={{ background: t.primary }}
+          />
           <span
             className="size-3 rounded-[3px]"
             style={{ background: t.foreground, opacity: 0.18 }}
@@ -223,7 +250,9 @@ export const ThemePreview = ({
                   <span style={{ color: keywordColor }}>const</span>{" "}
                   <span style={{ color: functionColor }}>focus</span>{" "}
                   <span style={{ color: t["muted-foreground"] }}>=</span>{" "}
-                  <span style={{ color: stringColor }}>&quot;deep work&quot;</span>
+                  <span style={{ color: stringColor }}>
+                    &quot;deep work&quot;
+                  </span>
                   <span style={{ color: t["muted-foreground"] }}>;</span>
                 </div>
                 <div className="grid grid-cols-3 gap-1">
@@ -245,7 +274,10 @@ export const ThemePreview = ({
               <span>Ask anything…</span>
               <span
                 className="flex size-4 items-center justify-center rounded-full text-[9px] font-bold"
-                style={{ background: t.primary, color: t["primary-foreground"] }}
+                style={{
+                  background: t.primary,
+                  color: t["primary-foreground"],
+                }}
               >
                 ↑
               </span>

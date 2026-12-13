@@ -95,7 +95,7 @@ export const SettingsDialog = () => {
           onValueChange={setTab}
           className="flex min-h-0 flex-1 flex-col gap-0"
         >
-          <div className="border-b bg-muted/20 p-2">
+          <div className="border-b bg-muted/40 p-2">
             <TabsList className="w-full justify-start gap-6 bg-transparent p-0">
               {TABS.map((tab) => (
                 <TabsTrigger key={tab.value} value={tab.value}>
@@ -108,7 +108,7 @@ export const SettingsDialog = () => {
             </TabsList>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto bg-background">
+          <div className="min-h-0 flex-1 overflow-y-auto">
             {TABS.map((tab) => (
               <TabsContent
                 key={tab.value}

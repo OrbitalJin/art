@@ -295,9 +295,6 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
 
         <div className="flex min-w-0 flex-col gap-2 sm:sticky sm:top-0 sm:self-start">
           <ThemePreview theme={draft} mode={mode} />
-          <p className="text-center text-[10px] text-muted-foreground/80">
-            Preview uses this theme&apos;s real tokens — nothing is hardcoded.
-          </p>
         </div>
       </div>
     </div>
