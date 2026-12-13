@@ -45,6 +45,7 @@ import { toast } from "sonner";
 import { useChatMessages } from "@/contexts/chat-context";
 import { useChatStream } from "@/hooks/use-chat-stream";
 import { resolveAttachmentUrl } from "@/lib/upload/pocketbase";
+import { FooterAction } from "./footer-action";
 import {
   Dialog,
   DialogContent,
@@ -498,32 +499,6 @@ export const UserMessage: React.FC<Message> = (message) => {
 };
 
 /* --------------------------------- Footer --------------------------------- */
-
-const FooterAction: React.FC<{
-  label: string;
-  disabled?: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}> = ({ label, disabled, onClick, children }) => (
-  <Tooltip>
-    <TooltipTrigger
-      render={
-        <Button
-          type="button"
-          size="icon"
-          variant="ghost"
-          aria-label={label}
-          disabled={disabled}
-          onClick={onClick}
-          className="size-7 text-muted-foreground/70 hover:bg-muted/60 hover:text-foreground"
-        />
-      }
-    >
-      {children}
-    </TooltipTrigger>
-    <TooltipContent side="bottom">{label}</TooltipContent>
-  </Tooltip>
-);
 
 const RevertAction: React.FC<{
   disabled: boolean;

@@ -1,48 +1,17 @@
 import React from "react";
 import { useCopy } from "@/hooks/use-copy";
-import { Button } from "@/components/ui/button";
 import { Check, Copy, GitBranch } from "lucide-react";
 import type { Message } from "@/lib/store/session/types";
 import { messageText, isReasoningPart } from "@/lib/store/session/types";
 import { MessageParts } from "./parts";
 import { cn, formatDate, formatMessageTime } from "@/lib/utils";
 import { MODELS } from "@/lib/ai/models";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { branchFromSession } from "@/lib/store/session/commands";
 import { toast } from "sonner";
+import { FooterAction } from "./footer-action";
 import { ThinkingSection } from "./thinking-section";
 import { useChatStream } from "@/hooks/use-chat-stream";
-
-const FooterAction: React.FC<{
-  label: string;
-  disabled?: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}> = ({ label, disabled, onClick, children }) => (
-  <Tooltip>
-    <TooltipTrigger
-      render={
-        <Button
-          type="button"
-          size="icon"
-          variant="ghost"
-          aria-label={label}
-          disabled={disabled}
-          onClick={onClick}
-          className="size-7 text-muted-foreground/70 hover:bg-muted/60 hover:text-foreground"
-        />
-      }
-    >
-      {children}
-    </TooltipTrigger>
-    <TooltipContent side="bottom">{label}</TooltipContent>
-  </Tooltip>
-);
 
 const MessageMeta: React.FC<{
   tokens: number;
