@@ -18,10 +18,12 @@ import {
   SidebarRowFrame,
   SidebarRowTrailing,
   SidebarTitleInput,
+} from "@/components/ui/sidebar-row";
+import {
   sidebarMenuDeleteClassName,
   sidebarMenuItemClassName,
   useSidebarMenu,
-} from "@/components/ui/sidebar-row";
+} from "@/components/ui/sidebar-row-state";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { deletePage } from "@/lib/store/journal/commands";
 import { WORKSPACES } from "@/lib/store/journal/types";

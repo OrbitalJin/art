@@ -4,11 +4,8 @@ import { CSS } from "@dnd-kit/utilities";
 import { Check, Link2, Pencil, Trash2, Undo2 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-import {
-  EnergyLevel,
-  UrgencyMeter,
-  taskActionClassName,
-} from "@/components/tasks/task-badges";
+import { EnergyLevel, UrgencyMeter } from "@/components/tasks/task-badges";
+import { taskActionClassName } from "@/components/tasks/task-styles";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
 import type { Task } from "@/lib/store/tasks/types";
 import { isDueToday, isOverdue } from "@/lib/tasks/filters";

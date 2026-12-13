@@ -14,10 +14,12 @@ import {
   SidebarRowFrame,
   SidebarRowTrailing,
   SidebarTitleInput,
+} from "@/components/ui/sidebar-row";
+import {
   sidebarMenuDeleteClassName,
   sidebarMenuItemClassName,
   useSidebarMenu,
-} from "@/components/ui/sidebar-row";
+} from "@/components/ui/sidebar-row-state";
 import {
   Tooltip,
   TooltipContent,

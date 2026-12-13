@@ -11,11 +11,8 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-import {
-  EnergyLevel,
-  UrgencyMeter,
-  taskActionClassName,
-} from "@/components/tasks/task-badges";
+import { EnergyLevel, UrgencyMeter } from "@/components/tasks/task-badges";
+import { taskActionClassName } from "@/components/tasks/task-styles";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
 import {
   COLUMN_LABELS,
