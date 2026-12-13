@@ -83,6 +83,10 @@ const youtubeRenderers = {
 } satisfies Record<YoutubeToolName, ToolRendererEntry>;
 
 const searchRenderers = {
+  web_search: webSearch,
+  fetch_page: fetchUrl,
+  news_search: newsSearch,
+  // Legacy ids: messages recorded before the tools were renamed still resolve.
   exa_search: webSearch,
   exa_fetch: fetchUrl,
   exa_news: newsSearch,

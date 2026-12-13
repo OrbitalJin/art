@@ -9,7 +9,7 @@ export interface PersistedSessionIndex {
  * Pure migration for the persisted session index. Kept out of the store so it
  * can be run against fixtures without Tauri's store plugin.
  *
- * v1 → v2: Composio search tool ids become the Exa tool ids; retired groups
+ * v1 → v2: Composio search tool ids become the search tool ids; retired groups
  *          (flights, hotels, maps, gmail, sheets) are dropped.
  * v2 → v3: chat and agent merged into one session type; `type` is dropped
  *          because scope (groups + folders) already describes what a session
@@ -23,9 +23,9 @@ export const migrateSessionIndex = (
 
   if (version < 2 && Array.isArray(state?.sessions)) {
     const remap: Record<string, string> = {
-      COMPOSIO_SEARCH_WEB: "exa_search",
-      COMPOSIO_SEARCH_FETCH_URL_CONTENT: "exa_fetch",
-      COMPOSIO_SEARCH_NEWS: "exa_news",
+      COMPOSIO_SEARCH_WEB: "web_search",
+      COMPOSIO_SEARCH_FETCH_URL_CONTENT: "fetch_page",
+      COMPOSIO_SEARCH_NEWS: "news_search",
     };
 
     state.sessions = state.sessions.map((meta) => {

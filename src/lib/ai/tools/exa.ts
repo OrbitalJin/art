@@ -4,9 +4,9 @@ import { nativeFetch } from "@/lib/native-fetch";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 
 export const ExaTools = {
-  web: "exa_search",
-  news: "exa_news",
-  fetch: "exa_fetch",
+  web: "web_search",
+  news: "news_search",
+  fetch: "fetch_page",
 } as const;
 
 
@@ -183,12 +183,12 @@ const runSearch = async (
 const searchDescription =
   "Search the web and get ranked results with page excerpts. `query` is the " +
   "natural-language search string. Results carry a title, URL, and an excerpt; " +
-  "call `exa_fetch` on a URL when you need the full page text.";
+  "call `fetch_page` on a URL when you need the full page text.";
 
 const newsDescription =
   "Search recent news and get ranked articles with excerpts. `query` is the " +
   "search string; `startPublishedDate` (YYYY-MM-DD) limits recency. Use this " +
-  "instead of `exa_search` when the user asks for news or recent events.";
+  "instead of `web_search` when the user asks for news or recent events.";
 
 const fetchDescription =
   "Fetch and extract the readable content of one or more pages. `urls` is the " +
