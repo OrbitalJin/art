@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/resizable";
 import { IntervalContextProvider } from "@/contexts/interval-context";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { arrange } from "@/lib/interval/layout";
+import { arrange, DEFAULT_LAYOUTS } from "@/lib/interval/layout";
 import { useIntervalStore } from "@/lib/store/use-interval-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { cn } from "@/lib/utils";
@@ -37,10 +37,14 @@ const IntervalContent = () => {
   const fullscreen = useIntervalStore((state) => state.fullscreen);
   const setFullscreen = useIntervalStore((state) => state.setFullscreen);
 
-  const main = useUIStateStore((state) => state.intervalState.main);
-  const edge = useUIStateStore((state) => state.intervalState.edge);
-  const outerLayouts = useUIStateStore((state) => state.intervalState.outer);
-  const innerLayouts = useUIStateStore((state) => state.intervalState.inner);
+  const main = useUIStateStore((state) => state.intervalState?.main ?? "clock");
+  const edge = useUIStateStore((state) => state.intervalState?.edge ?? "left");
+  const outerLayouts = useUIStateStore(
+    (state) => state.intervalState?.outer ?? DEFAULT_LAYOUTS.outer,
+  );
+  const innerLayouts = useUIStateStore(
+    (state) => state.intervalState?.inner ?? DEFAULT_LAYOUTS.inner,
+  );
   const setIntervalState = useUIStateStore((state) => state.setIntervalState);
 
   const isDesktop = useMediaQuery("(min-width: 1024px)");
@@ -50,8 +54,12 @@ const IntervalContent = () => {
   const innerRef = useRef<GroupImperativeHandle | null>(null);
 
   const arrangement = arrange(main, edge);
-  const outerLayout = outerLayouts[arrangement.orientation];
-  const innerLayout = innerLayouts[arrangement.sideOrientation];
+  const outerLayout =
+    outerLayouts[arrangement.orientation] ??
+    DEFAULT_LAYOUTS.outer[arrangement.orientation];
+  const innerLayout =
+    innerLayouts[arrangement.sideOrientation] ??
+    DEFAULT_LAYOUTS.inner[arrangement.sideOrientation];
 
   // The store hydrates asynchronously from a Tauri file, so a layout saved
   // before mount arrives as `defaultLayout` and one that arrives later is

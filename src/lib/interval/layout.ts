@@ -90,3 +90,37 @@ export interface IntervalLayouts {
   outer: Record<Orientation, Layout>;
   inner: Record<Orientation, Layout>;
 }
+
+/** Everything the interval page remembers between launches. */
+export interface IntervalState extends IntervalLayouts {
+  main: Main;
+  edge: Edge;
+}
+
+const EDGES: readonly Edge[] = ["left", "right", "top", "bottom"];
+
+/**
+ * Coerces anything read from disk into the current shape.
+ *
+ * The persisted file outlives this code: a layout saved by an older build (or
+ * a half-written one) must never reach a component missing an axis, so every
+ * field is validated here instead of trusted.
+ */
+export function normalizeIntervalState(value: unknown): IntervalState {
+  const state = (value ?? {}) as Partial<IntervalState>;
+
+  return {
+    main: state.main === "memo" ? "memo" : "clock",
+    edge: EDGES.includes(state.edge as Edge) ? (state.edge as Edge) : "left",
+    outer: {
+      horizontal:
+        state.outer?.horizontal ?? { ...DEFAULT_LAYOUTS.outer.horizontal },
+      vertical: state.outer?.vertical ?? { ...DEFAULT_LAYOUTS.outer.vertical },
+    },
+    inner: {
+      horizontal:
+        state.inner?.horizontal ?? { ...DEFAULT_LAYOUTS.inner.horizontal },
+      vertical: state.inner?.vertical ?? { ...DEFAULT_LAYOUTS.inner.vertical },
+    },
+  };
+}

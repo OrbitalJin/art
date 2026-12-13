@@ -2,10 +2,8 @@ import { persist } from "zustand/middleware";
 import { createFileStorage } from "@/lib/store/persisted-storage";
 import { create } from "zustand";
 import {
-  DEFAULT_LAYOUTS,
-  type Edge,
-  type IntervalLayouts,
-  type Main,
+  normalizeIntervalState,
+  type IntervalState,
 } from "@/lib/interval/layout";
 
 interface ChatState {
@@ -42,12 +40,7 @@ interface TasksUIState {
   calendarRailOpen: boolean;
 }
 
-interface IntervalUIState extends IntervalLayouts {
-  /** Which tile takes the big slot on the interval page. */
-  main: Main;
-  /** Which edge the big tile sits on. */
-  edge: Edge;
-}
+type IntervalUIState = IntervalState;
 
 interface SettingsState {
   chatState: ChatState;
@@ -107,18 +100,7 @@ export const useUIStateStore = create<SettingsState>()(
         sidebarOpen: true,
         calendarRailOpen: true,
       },
-      intervalState: {
-        main: "clock",
-        edge: "left",
-        outer: {
-          horizontal: { ...DEFAULT_LAYOUTS.outer.horizontal },
-          vertical: { ...DEFAULT_LAYOUTS.outer.vertical },
-        },
-        inner: {
-          horizontal: { ...DEFAULT_LAYOUTS.inner.horizontal },
-          vertical: { ...DEFAULT_LAYOUTS.inner.vertical },
-        },
-      },
+      intervalState: normalizeIntervalState(null),
       settingsDialogOpen: false,
       updateDialogOpen: false,
       updateAvailable: false,
@@ -140,7 +122,7 @@ export const useUIStateStore = create<SettingsState>()(
     }),
     {
       name: "ui-state-storage",
-      version: 10,
+      version: 11,
       storage: createFileStorage<PersistedUIState>("settings.json"),
       partialize: (state): PersistedUIState => ({
         chatState: state.chatState,
@@ -192,25 +174,7 @@ export const useUIStateStore = create<SettingsState>()(
           calendarRailOpen: tasks.calendarRailOpen ?? true,
         };
 
-        const interval = (state.intervalState ?? {}) as Partial<IntervalUIState>;
-        state.intervalState = {
-          main: interval.main ?? "clock",
-          edge: interval.edge ?? "left",
-          outer: {
-            horizontal:
-              interval.outer?.horizontal ??
-              { ...DEFAULT_LAYOUTS.outer.horizontal },
-            vertical:
-              interval.outer?.vertical ?? { ...DEFAULT_LAYOUTS.outer.vertical },
-          },
-          inner: {
-            horizontal:
-              interval.inner?.horizontal ??
-              { ...DEFAULT_LAYOUTS.inner.horizontal },
-            vertical:
-              interval.inner?.vertical ?? { ...DEFAULT_LAYOUTS.inner.vertical },
-          },
-        };
+        state.intervalState = normalizeIntervalState(state.intervalState);
 
         return state as SettingsState;
       },
