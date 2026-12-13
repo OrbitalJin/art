@@ -32,6 +32,16 @@ export function getYoutubeThumbnail(
   return id ? `https://img.youtube.com/vi/${id}/${quality}.jpg` : null;
 }
 
+const dayFormat = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+});
+const dayYearFormat = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
 export const formatDateAsAgo = (timestamp: number) => {
   const date = new Date(timestamp);
   const now = new Date();
@@ -41,7 +51,8 @@ export const formatDateAsAgo = (timestamp: number) => {
   if (diffHours < 1) return "Just now";
   if (diffHours < 24) return `${diffHours}h ago`;
   if (diffHours < 48) return "Yesterday";
-  return date.toLocaleDateString();
+  const sameYear = date.getFullYear() === now.getFullYear();
+  return (sameYear ? dayFormat : dayYearFormat).format(date);
 };
 
 export function formatMessageTime(timestamp: number): string {
