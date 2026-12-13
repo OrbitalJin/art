@@ -22,7 +22,8 @@ import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { cn } from "@/lib/utils";
 
 // The gutter is the separator itself: 8px wide, transparent, tinted on hover.
-// Padding on the outer group gives the bento its 4px frame.
+// Padding on the outer group gives the bento its 8px frame, so the frame reads
+// as the same step as the gutters.
 const HANDLE = cn(
   "w-2 shrink-0 bg-transparent outline-none transition-colors duration-150",
   "hover:bg-primary/10 focus-visible:bg-primary/15 focus-visible:ring-1 focus-visible:ring-ring",
@@ -164,12 +165,12 @@ const IntervalContent = () => {
           defaultLayout={outerLayout}
           onLayoutChanged={saveOuter}
           groupRef={outerRef}
-          className="bg-secondary/20 p-1"
+          className="bg-secondary/20 p-2"
         >
           {panels}
         </ResizablePanelGroup>
       ) : (
-        <div className="grid h-full flex-1 grid-cols-1 grid-rows-2 gap-2 p-1">
+        <div className="grid h-full flex-1 grid-cols-1 grid-rows-2 gap-2 p-2">
           {clockPanel}
           {memoPanel}
         </div>
