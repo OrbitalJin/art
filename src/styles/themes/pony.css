@@ -1,5 +1,4 @@
-:root[data-theme="pony"],
-:root:not([data-theme]) {
+:root[data-theme="pony"] {
   --background: oklch(0.9809 0.0025 228.7836);
   --foreground: oklch(0.3211 0 0);
   --card: oklch(1 0 0);
@@ -20,12 +19,6 @@
   --input: oklch(0.8699 0 0);
   --ring: oklch(0.8677 0.0735 7.0855);
   --radius: 0.5rem;
-  --shadow-x: 0;
-  --shadow-y: 1px;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: oklch(0 0 0);
   --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
   --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
   --shadow-sm:
@@ -42,8 +35,7 @@
   --spacing: 0.25rem;
 }
 
-.dark:root[data-theme="pony"],
-.dark:root:not([data-theme]) {
+.dark:root[data-theme="pony"] {
   --background: oklch(0.2303 0.0125 264.2926);
   --foreground: oklch(0.9219 0 0);
   --card: oklch(0.321 0.0078 223.6661);
@@ -64,12 +56,6 @@
   --input: oklch(0.3867 0 0);
   --ring: oklch(0.8027 0.1355 349.2347);
   --radius: 0.5rem;
-  --shadow-x: 0;
-  --shadow-y: 1px;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: oklch(0 0 0);
   --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
   --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
   --shadow-sm:

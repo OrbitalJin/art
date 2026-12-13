@@ -1,5 +1,4 @@
-:root[data-theme="t3 chat"],
-:root:not([data-theme]) {
+:root[data-theme="t3 chat"] {
   --background: oklch(0.9754 0.0084 325.6414);
   --foreground: oklch(0.3257 0.1161 325.0372);
   --card: oklch(0.9754 0.0084 325.6414);
@@ -19,12 +18,6 @@
   --border: oklch(0.8568 0.0829 328.911);
   --input: oklch(0.8517 0.0558 336.6002);
   --ring: oklch(0.5916 0.218 0.5844);
-  --shadow-x: 0;
-  --shadow-y: 1px;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: oklch(0 0 0);
   --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
   --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
   --shadow-sm:
@@ -41,8 +34,7 @@
   --spacing: 0.25rem;
 }
 
-.dark:root[data-theme="t3 chat"],
-.dark:root:not([data-theme]) {
+.dark:root[data-theme="t3 chat"] {
   --background: oklch(0.2409 0.0201 307.5346);
   --foreground: oklch(0.8398 0.0387 309.5391);
   --card: oklch(0.2803 0.0232 307.5413);
@@ -62,12 +54,6 @@
   --border: oklch(0.3286 0.0154 343.4461);
   --input: oklch(0.3387 0.0195 332.8347);
   --ring: oklch(0.5916 0.218 0.5844);
-  --shadow-x: 0;
-  --shadow-y: 1px;
-  --shadow-blur: 3px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: oklch(0 0 0);
   --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
   --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
   --shadow-sm:

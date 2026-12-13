@@ -1,5 +1,4 @@
-:root[data-theme="sunny sprout"],
-:root:not([data-theme]) {
+:root[data-theme="sunny sprout"] {
   --background: oklch(0.9885 0.0057 84.5659);
   --foreground: oklch(0.4538 0.0276 90.9045);
   --card: oklch(0.964 0.0082 91.4831);
@@ -20,12 +19,6 @@
   --input: oklch(0.7695 0.1261 70.1641);
   --ring: oklch(0.6819 0.0308 120.1873);
   --radius: 0.75rem;
-  --shadow-x: 0px;
-  --shadow-y: 4px;
-  --shadow-blur: 10px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: #92886d;
   --shadow-2xs: 0px 4px 10px 0px hsl(43.7838 14.5098% 50% / 0.05);
   --shadow-xs: 0px 4px 10px 0px hsl(43.7838 14.5098% 50% / 0.05);
   --shadow-sm:
@@ -48,8 +41,7 @@
   --spacing: 0.25rem;
 }
 
-.dark:root[data-theme="sunny sprout"],
-.dark:root:not([data-theme]) {
+.dark:root[data-theme="sunny sprout"] {
   --background: oklch(0.3007 0.0126 120.1308);
   --foreground: oklch(0.8967 0.1113 99.9037);
   --card: oklch(0.3425 0.0158 122.2444);
@@ -70,12 +62,6 @@
   --input: oklch(0.3729 0.0171 120.8157);
   --ring: oklch(0.8274 0.0903 112.4121);
   --radius: 0.75rem;
-  --shadow-x: 0px;
-  --shadow-y: 6px;
-  --shadow-blur: 12px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.4;
-  --shadow-color: #000000;
   --shadow-2xs: 0px 6px 12px 0px hsl(0 0% 0% / 0.2);
   --shadow-xs: 0px 6px 12px 0px hsl(0 0% 0% / 0.2);
   --shadow-sm:

@@ -1,5 +1,4 @@
-:root[data-theme="vercel"],
-:root:not([data-theme]) {
+:root[data-theme="vercel"] {
   --background: oklch(0.99 0 0);
   --foreground: oklch(0 0 0);
   --card: oklch(1 0 0);
@@ -20,12 +19,6 @@
   --input: oklch(0.94 0 0);
   --ring: oklch(0 0 0);
   --radius: 0.5rem;
-  --shadow-x: 0px;
-  --shadow-y: 1px;
-  --shadow-blur: 2px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.18;
-  --shadow-color: hsl(0 0% 0%);
   --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
   --shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
   --shadow-sm:
@@ -43,8 +36,7 @@
   --spacing: 0.25rem;
 }
 
-.dark:root[data-theme="vercel"],
-.dark:root:not([data-theme]) {
+.dark:root[data-theme="vercel"] {
   --background: oklch(0 0 0);
   --foreground: oklch(1 0 0);
   --card: oklch(0.14 0 0);
@@ -65,12 +57,6 @@
   --input: oklch(0.32 0 0);
   --ring: oklch(0.72 0 0);
   --radius: 0.5rem;
-  --shadow-x: 0px;
-  --shadow-y: 1px;
-  --shadow-blur: 2px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.18;
-  --shadow-color: hsl(0 0% 0%);
   --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
   --shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.09);
   --shadow-sm:

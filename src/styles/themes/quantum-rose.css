@@ -1,5 +1,4 @@
-:root[data-theme="quantum rose"],
-:root:not([data-theme]) {
+:root[data-theme="quantum rose"] {
   --background: oklch(0.9692 0.0192 343.9344);
   --foreground: oklch(0.4426 0.1653 352.3762);
   --card: oklch(0.9837 0.0107 339.3288);
@@ -41,8 +40,7 @@
   --spacing: 0.25rem;
 }
 
-.dark:root[data-theme="quantum rose"],
-.dark:root:not([data-theme]) {
+.dark:root[data-theme="quantum rose"] {
   --background: oklch(0.1808 0.0535 313.7159);
   --foreground: oklch(0.8624 0.1307 326.6356);
   --card: oklch(0.2398 0.0661 313.2337);
@@ -62,12 +60,6 @@
   --border: oklch(0.328 0.1202 313.5393);
   --input: oklch(0.3184 0.0915 319.6465);
   --ring: oklch(0.7543 0.2319 332.0212);
-  --shadow-x: 0px;
-  --shadow-y: 3px;
-  --shadow-blur: 0px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.18;
-  --shadow-color: hsl(300 80% 50% / 0.25);
   --shadow-2xs: 0px 3px 0px 0px hsl(300 80% 50% / 0.09);
   --shadow-xs: 0px 3px 0px 0px hsl(300 80% 50% / 0.09);
   --shadow-sm:

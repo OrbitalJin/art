@@ -1,5 +1,4 @@
-:root[data-theme="flutter shy"],
-:root:not([data-theme]) {
+:root[data-theme="flutter shy"] {
   --background: oklch(0.9399 0.0203 345.6985);
   --foreground: oklch(0.4712 0 0);
   --card: oklch(0.9498 0.05 86.8891);
@@ -41,8 +40,7 @@
   --spacing: 0.25rem;
 }
 
-.dark:root[data-theme="flutter shy"],
-.dark:root:not([data-theme]) {
+.dark:root[data-theme="flutter shy"] {
   --background: oklch(0.2497 0.0305 234.1628);
   --foreground: oklch(0.9306 0.0197 349.0785);
   --card: oklch(0.2902 0.0299 233.5352);
@@ -62,12 +60,6 @@
   --border: oklch(0.3907 0.0399 242.2181);
   --input: oklch(0.3093 0.0305 232.0027);
   --ring: oklch(0.6998 0.0896 201.8672);
-  --shadow-x: 3px;
-  --shadow-y: 3px;
-  --shadow-blur: 0px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 1;
-  --shadow-color: #324859;
   --shadow-2xs: 3px 3px 0px 0px hsl(206.1538 28.0576% 27.2549% / 0.5);
   --shadow-xs: 3px 3px 0px 0px hsl(206.1538 28.0576% 27.2549% / 0.5);
   --shadow-sm:
