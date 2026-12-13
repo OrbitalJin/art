@@ -40,6 +40,11 @@ export const SLASH_COMMANDS = [
     description: "Archive or restore this session",
   },
   {
+    id: "settle",
+    label: "Settle",
+    description: "Settle or reopen this session",
+  },
+  {
     id: "pin",
     label: "Pin",
     description: "Pin or unpin this session",

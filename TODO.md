@@ -52,6 +52,7 @@ This file tracks shipped work, in-progress items, and planned improvements.
 - [x] Inline tool calls and agent activity bar
 - [x] Ask-user tool with clarifying choices
 - [x] Per-session folder scoping for local context
+- [x] Settle finished sessions without archiving them
 
 ### In progress
 

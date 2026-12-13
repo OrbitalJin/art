@@ -31,6 +31,8 @@ export interface SessionIndexState {
   setAccessMode: (id: string, mode: AccessMode) => void;
   togglePinned: (id: string) => void;
   toggleArchived: (id: string) => void;
+  settle: (id: string) => void;
+  reopen: (id: string) => void;
   updateTitle: (id: string, title: string) => void;
   setTitleGenerated: (id: string, value: boolean) => void;
   startTitleGeneration: (id: string) => void;
@@ -174,6 +176,23 @@ export const useSessionIndex = create<SessionIndexState>()(
           sessions: mapMeta(state.sessions, id, (meta) => ({
             ...meta,
             archived: !meta.archived,
+          })),
+        })),
+
+      settle: (id) =>
+        set((state) => ({
+          sessions: mapMeta(state.sessions, id, (meta) => ({
+            ...meta,
+            settledAt: Date.now(),
+            pinned: false,
+          })),
+        })),
+
+      reopen: (id) =>
+        set((state) => ({
+          sessions: mapMeta(state.sessions, id, (meta) => ({
+            ...meta,
+            settledAt: undefined,
           })),
         })),
 

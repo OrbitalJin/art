@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { GitBranch } from "lucide-react";
+import { Check, GitBranch } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { cn, formatDateAsAgo } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DropdownMenuGroup,
@@ -27,7 +28,11 @@ import {
 } from "@/components/ui/tooltip";
 import { generateSessionTitle } from "@/lib/ai/generate-session-title";
 import { useSessionIndex } from "@/lib/store/session/index-store";
-import { branchSession, deleteSession } from "@/lib/store/session/commands";
+import {
+  branchSession,
+  deleteSession,
+  toggleSessionSettled,
+} from "@/lib/store/session/commands";
 import { useIsStreaming } from "@/lib/store/use-stream-store";
 import { useSessionAttention } from "@/hooks/use-session-attention";
 import type { SessionMeta } from "@/lib/store/session/types";
@@ -107,6 +112,40 @@ const BranchLink: React.FC<{
   );
 };
 
+const SettleButton: React.FC<{ item: SessionMeta }> = ({ item }) => {
+  const settled = Boolean(item.settledAt);
+
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            aria-label={settled ? "Reopen session" : "Settle session"}
+            aria-pressed={settled}
+            onClick={() => toggleSessionSettled(item.id)}
+            className={cn(
+              "size-6 shrink-0 rounded-md transition-opacity duration-150",
+              "hover:bg-accent hover:text-foreground",
+              "focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50",
+              settled
+                ? "text-foreground/60 opacity-100"
+                : "text-muted-foreground/70 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100",
+            )}
+          />
+        }
+      >
+        <Check strokeWidth={2} className="size-3.5" />
+      </TooltipTrigger>
+      <TooltipContent side="top">
+        {settled ? "Reopen session" : "Settle session"}
+      </TooltipContent>
+    </Tooltip>
+  );
+};
+
 const SessionMenu: React.FC<{
   item: SessionMeta;
   onRename: () => void;
@@ -114,6 +153,7 @@ const SessionMenu: React.FC<{
 }> = ({ item, onRename, menu }) => {
   const togglePinned = useSessionIndex((state) => state.togglePinned);
   const toggleArchived = useSessionIndex((state) => state.toggleArchived);
+  const needsAttention = useSessionAttention(item.id);
   const navigate = useNavigate();
 
   const handleBranch = async () => {
@@ -141,7 +181,7 @@ const SessionMenu: React.FC<{
         open={menu.open}
         onOpenChange={menu.handleOpenChange}
       >
-        {!item.archived && (
+        {!item.archived && !item.settledAt && (
           <>
             <DropdownMenuGroup>
               <DropdownMenuItem
@@ -174,6 +214,14 @@ const SessionMenu: React.FC<{
         )}
 
         <DropdownMenuGroup>
+          {!item.archived && (item.settledAt || !needsAttention) && (
+            <DropdownMenuItem
+              className={sidebarMenuItemClassName}
+              onClick={() => toggleSessionSettled(item.id)}
+            >
+              {item.settledAt ? "Reopen" : "Settle"}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem
             className={sidebarMenuItemClassName}
             onClick={handleBranch}
@@ -240,6 +288,11 @@ export const SessionListItem: React.FC<Props> = ({
   const parentSession = branchOf ? getMeta(branchOf) : undefined;
   const canOpen = !editing && !isTitleGenerating;
   const showMenu = !editing && !isTitleGenerating && !isStreaming;
+  const canSettle =
+    !editing &&
+    !isTitleGenerating &&
+    !item.archived &&
+    (Boolean(item.settledAt) || (!isStreaming && !needsAttention));
   const hideTime = showMenu && menuOpen;
 
   const handleStartEditing = () => {
@@ -311,13 +364,20 @@ export const SessionListItem: React.FC<Props> = ({
       <SidebarRowTrailing
         timeLabel={formatDateAsAgo(item.updatedAt)}
         swapWithMenu={showMenu}
-        hidden={hideTime}
+        hidden={hideTime || Boolean(item.settledAt)}
       >
-        {showMenu && (
-          <div className="relative col-start-1 row-start-1">
-            <SessionMenu item={item} onRename={handleStartEditing} menu={menu} />
+        {canSettle || showMenu ? (
+          <div className="relative col-start-1 row-start-1 flex items-center gap-0.5">
+            {canSettle && <SettleButton item={item} />}
+            {showMenu && (
+              <SessionMenu
+                item={item}
+                onRename={handleStartEditing}
+                menu={menu}
+              />
+            )}
           </div>
-        )}
+        ) : null}
       </SidebarRowTrailing>
     </SidebarRowFrame>
   );

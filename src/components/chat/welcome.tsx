@@ -113,7 +113,10 @@ const WelcomeMessage: React.FC = () => {
     return sessions
       .filter(
         (session) =>
-          !session.archived && session.id !== activeId && !session.readOnly,
+          !session.archived &&
+          !session.settledAt &&
+          session.id !== activeId &&
+          !session.readOnly,
       )
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .slice(0, 3);

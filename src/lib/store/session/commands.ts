@@ -1,10 +1,22 @@
+import { toast } from "sonner";
+import { useApprovalStore } from "@/lib/store/use-approval-store";
 import { useDraftStore } from "@/lib/store/use-draft-store";
+import { useQuestionStore } from "@/lib/store/use-question-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { useStreamStore } from "@/lib/store/use-stream-store";
+import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { sessionDataStore } from "./data-store";
 import { useSessionIndex } from "./index-store";
 import { createMeta } from "./meta";
 import type { Message, ScopeEvent, SessionMeta } from "./types";
+
+/** A reopen takes the row out of the Settled view, so show where it went. */
+const revealReopenedSession = (): void => {
+  const ui = useUIStateStore.getState();
+  if (ui.chatState.sessionFilter === "settled") {
+    ui.setChatState({ sessionFilter: "all" });
+  }
+};
 
 export const appendMessage = async (
   sessionId: string,
@@ -12,6 +24,17 @@ export const appendMessage = async (
 ): Promise<void> => {
   await sessionDataStore.getState().ensure(sessionId);
   sessionDataStore.getState().addMessage(sessionId, message);
+
+  // A user message means the thread is working again. Hooked here, at the one
+  // place every user message lands, so no send path can skip it.
+  if (
+    message.role === "user" &&
+    useSessionIndex.getState().getMeta(sessionId)?.settledAt
+  ) {
+    useSessionIndex.getState().reopen(sessionId);
+    revealReopenedSession();
+  }
+
   useSessionIndex.getState().touch(sessionId, Date.now());
 };
 
@@ -56,6 +79,58 @@ export const deleteSession = (id: string): void => {
   sessionDataStore.getState().remove(id);
 };
 
+const hasPendingAttention = (sessionId: string): boolean =>
+  [
+    ...Object.values(useApprovalStore.getState().pending),
+    ...Object.values(useQuestionStore.getState().pending),
+  ].some(
+    (entry) => entry.status === "pending" && entry.sessionId === sessionId,
+  );
+
+/**
+ * Settle a finished thread, or reopen it. Settling is reversible and quiet,
+ * with the undo in the toast so the row check stays a one-click gesture. A
+ * thread that is still running or waiting on you is not finished yet.
+ */
+export const toggleSessionSettled = (id: string): void => {
+  const meta = useSessionIndex.getState().getMeta(id);
+  if (!meta) return;
+
+  if (meta.settledAt) {
+    useSessionIndex.getState().reopen(id);
+    revealReopenedSession();
+    toast.success("Session reopened.", {
+      action: {
+        label: "Undo",
+        onClick: () => useSessionIndex.getState().settle(id),
+      },
+    });
+    return;
+  }
+
+  if (useStreamStore.getState().streams[id]) {
+    toast.info("This session is still running.");
+    return;
+  }
+
+  if (hasPendingAttention(id)) {
+    toast.info("This session is waiting on you.");
+    return;
+  }
+
+  const wasPinned = Boolean(meta.pinned);
+  useSessionIndex.getState().settle(id);
+  toast.success("Session settled.", {
+    action: {
+      label: "Undo",
+      onClick: () => {
+        useSessionIndex.getState().reopen(id);
+        if (wasPinned) useSessionIndex.getState().togglePinned(id);
+      },
+    },
+  });
+};
+
 export const purgeSessions = (): void => {
   useStreamStore.getState().clearAll();
   useDraftStore.getState().clearAll();
@@ -89,6 +164,7 @@ export const branchFromSession = async (
     createdAt: Date.now(),
     updatedAt: Date.now(),
     branchOf: sessionId,
+    settledAt: undefined,
   };
 
   useSessionIndex.getState().addMeta(meta);
@@ -111,6 +187,7 @@ export const branchSession = async (id: string): Promise<boolean> => {
     createdAt: Date.now(),
     updatedAt: Date.now(),
     branchOf: id,
+    settledAt: undefined,
   };
 
   useSessionIndex.getState().addMeta(meta);

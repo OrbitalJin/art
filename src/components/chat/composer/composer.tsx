@@ -14,7 +14,11 @@ import { useSessionAttention } from "@/hooks/use-session-attention";
 import { JumpSelect } from "./jump-select";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { sessionActs } from "@/lib/store/session/scope";
-import { branchSession, createSession } from "@/lib/store/session/commands";
+import {
+  branchSession,
+  createSession,
+  toggleSessionSettled,
+} from "@/lib/store/session/commands";
 import { createPage } from "@/lib/store/journal/commands";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
@@ -136,6 +140,10 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
         toast.success(
           session.pinned ? "Session unpinned." : "Session pinned.",
         );
+        break;
+      case "settle":
+        if (!session) break;
+        toggleSessionSettled(session.id);
         break;
       case "branch":
         if (!session) break;

@@ -78,7 +78,7 @@ export const useUIStateStore = create<SettingsState>()(
         pinnedOpen: true,
         sessionsOpen: true,
         archivedOpen: false,
-        settledOpen: true,
+        settledOpen: false,
         todayOpen: true,
         yesterdayOpen: true,
         last7DaysOpen: true,
@@ -124,6 +124,7 @@ export const useUIStateStore = create<SettingsState>()(
       // View state only: a synchronous localStorage read means the first
       // render already sees the saved layout, with no hydration pass.
       name: "art-ui-state",
+      version: 1,
       storage: createJSONStorage<PersistedUIState>(() => localStorage),
       partialize: (state): PersistedUIState => ({
         chatState: state.chatState,
@@ -131,6 +132,16 @@ export const useUIStateStore = create<SettingsState>()(
         tasksState: state.tasksState,
         intervalState: state.intervalState,
       }),
+      // The settled pile shipped open for a moment; close it once so people
+      // meet the resting state, then respect their toggle from here on.
+      migrate: (persisted) => {
+        const state = persisted as Partial<PersistedUIState> | undefined;
+        if (!state?.chatState) return state as PersistedUIState;
+        return {
+          ...state,
+          chatState: { ...state.chatState, settledOpen: false },
+        } as PersistedUIState;
+      },
     },
   ),
 );

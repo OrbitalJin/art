@@ -51,7 +51,10 @@ export const Chat = () => {
     }
 
     const latest = store.sessions
-      .filter((session) => !session.archived && !session.readOnly)
+      .filter(
+        (session) =>
+          !session.archived && !session.settledAt && !session.readOnly,
+      )
       .sort((a, b) => b.updatedAt - a.updatedAt)[0];
     if (latest) {
       navigate(`/session/${latest.id}`, { replace: true });
