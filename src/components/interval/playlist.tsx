@@ -1,20 +1,10 @@
 import { useIntervalStore } from "@/lib/store/use-interval-store";
 import { usePlaylist } from "@/hooks/use-playlist";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { AudioLines, ListPlus, ListX, Play, X } from "lucide-react";
 import { memo, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -46,35 +36,24 @@ const ClearQueueButton: React.FC = () => {
   };
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger
-        render={
-          <Button
-            size="icon"
-            variant="outline"
-            className={buttonClassName}
-            aria-label="Clear playlist"
-          />
-        }
-      >
-        <ListX className="size-4" />
-      </AlertDialogTrigger>
-
-      <AlertDialogContent size="sm">
-        <AlertDialogHeader>
-          <AlertDialogTitle>Clear the queue?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This action cannot be undone.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={handleClear}>
-            Clear
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Button
+          size="icon"
+          variant="outline"
+          className={buttonClassName}
+          aria-label="Clear playlist"
+        >
+          <ListX className="size-4" />
+        </Button>
+      }
+      title="Clear the queue?"
+      description="This action cannot be undone."
+      confirmLabel="Clear"
+      onConfirm={handleClear}
+    />
   );
 };
 

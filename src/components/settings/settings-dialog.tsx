@@ -7,18 +7,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Palette, UserCircle, MessageCircle, RotateCcw } from "lucide-react";
 import { ChatSettingsTab } from "./tabs/chat";
 import { IdentitiesSettingsTab } from "./tabs/identities";
@@ -135,40 +125,23 @@ export const SettingsDialog = () => {
 
         <DialogFooter className="border-t px-6 py-3">
           <div className="flex flex-row items-center justify-between flex-1">
-            <AlertDialog
+            <ConfirmDialog
               open={showResetDialog}
               onOpenChange={setShowResetDialog}
-            >
-              <AlertDialogTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="opacity-35 hover:opacity-100 hover:text-destructive"
-                  />
-                }
-              >
-                <RotateCcw />
-              </AlertDialogTrigger>
-              <AlertDialogContent size="sm">
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Reset to Factory?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This will permanently erase all your settings and restore
-                    defaults. This action cannot be undone.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    variant="destructive"
-                    onClick={handleReset}
-                  >
-                    Reset
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+              trigger={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="opacity-35 hover:opacity-100 hover:text-destructive"
+                >
+                  <RotateCcw />
+                </Button>
+              }
+              title="Reset to Factory?"
+              description="This will permanently erase all your settings and restore defaults. This action cannot be undone."
+              confirmLabel="Reset"
+              onConfirm={handleReset}
+            />
             <div />
             <AppVersion />
           </div>

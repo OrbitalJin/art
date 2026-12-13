@@ -1,15 +1,5 @@
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -591,38 +581,22 @@ export const ChatSettingsTab: React.FC = () => {
             title="Delete chat history"
             description="Permanently delete all conversations."
           >
-            <AlertDialog>
-              <AlertDialogTrigger
-                render={
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="h-8 text-xs text-destructive shadow-none hover:bg-destructive/10 hover:text-destructive"
-                  />
-                }
-              >
+            <ConfirmDialog
+              trigger={
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-8 text-xs text-destructive shadow-none hover:bg-destructive/10 hover:text-destructive"
+                >
                   Delete all
-              </AlertDialogTrigger>
-              <AlertDialogContent size="sm">
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Delete all chat history?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Every session will be permanently deleted. This can't be
-                    undone.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    variant="destructive"
-                    onClick={handleClearHistory}
-                  >
-                    Delete all
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+                </Button>
+              }
+              title="Delete all chat history?"
+              description="Every session will be permanently deleted. This can't be undone."
+              confirmLabel="Delete all"
+              onConfirm={handleClearHistory}
+            />
           </SettingRow>
         </SettingsCard>
       </SettingsSection>

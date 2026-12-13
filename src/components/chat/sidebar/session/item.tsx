@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { cn, formatDateAsAgo } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,16 +13,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import {
   Tooltip,
   TooltipContent,
@@ -159,23 +150,19 @@ const DeleteDialog: React.FC<{
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
 }> = ({ open, title, onOpenChange, onConfirm }) => (
-  <AlertDialog open={open} onOpenChange={onOpenChange}>
-    <AlertDialogContent size="sm">
-      <AlertDialogHeader>
-        <AlertDialogTitle>Delete this session?</AlertDialogTitle>
-        <AlertDialogDescription className="break-words">
-          <span className="font-medium text-foreground">“{title}”</span> will be
-          permanently deleted. This can't be undone.
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-      <AlertDialogFooter>
-        <AlertDialogCancel>Cancel</AlertDialogCancel>
-        <AlertDialogAction variant="destructive" onClick={onConfirm}>
-          Delete
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+  <ConfirmDialog
+    open={open}
+    onOpenChange={onOpenChange}
+    title="Delete this session?"
+    description={
+      <>
+        <span className="font-medium text-foreground">“{title}”</span> will be
+        permanently deleted. This can't be undone.
+      </>
+    }
+    confirmLabel="Delete"
+    onConfirm={onConfirm}
+  />
 );
 
 const MenuTrigger: React.FC = () => {

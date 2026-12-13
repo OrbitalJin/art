@@ -14,16 +14,7 @@ import {
   SidebarSearch,
   SidebarSection,
 } from "@/components/ui/sidebar";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
 import { useTaskCounts } from "@/hooks/use-task-counts";
 import type { Project, TaskFilter } from "@/lib/store/tasks/types";
@@ -230,34 +221,19 @@ export const TasksSidebarContent: React.FC<Props> = ({
         />
       ) : null}
 
-      <AlertDialog
+      <ConfirmDialog
         open={Boolean(deletingProject)}
         onOpenChange={(open) => {
           if (!open) setDeletingProject(null);
         }}
-      >
-        <AlertDialogContent size="sm">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete this project?</AlertDialogTitle>
-            <AlertDialogDescription>
-              “{deletingProject?.name}” and its tasks will be permanently
-              deleted. This can't be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => {
-                if (deletingProject) deleteProject(deletingProject.id);
-                setDeletingProject(null);
-              }}
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        title="Delete this project?"
+        description={`“${deletingProject?.name}” and its tasks will be permanently deleted. This can't be undone.`}
+        confirmLabel="Delete"
+        onConfirm={() => {
+          if (deletingProject) deleteProject(deletingProject.id);
+          setDeletingProject(null);
+        }}
+      />
     </div>
   );
 };
