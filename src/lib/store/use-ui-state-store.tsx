@@ -117,72 +117,48 @@ export const useUIStateStore = create<SettingsState>()(
         settingsDialogOpen: state.settingsDialogOpen,
         updateDialogOpen: state.updateDialogOpen,
       }),
-      migrate: (persistedState: unknown, version: number) => {
+      // One idempotent pass: fill every field this store reads and drop keys
+      // from retired features. Ordering bugs cannot creep back in.
+      migrate: (persistedState: unknown) => {
         const state = persistedState as Partial<SettingsState> & {
           captureState?: unknown;
         };
-        if (version < 3) {
-          delete state.captureState;
-        }
-        if (version < 4) {
-          const journal = (state.journalState ?? {}) as Record<string, unknown>;
-          state.journalState = {
-            sidebarOpen: (journal.sidebarOpen as boolean) ?? false,
-            pinnedOpen: (journal.pinnedOpen as boolean) ?? true,
-            archivedOpen: (journal.archivedOpen as boolean) ?? false,
-            zoomLevel: (journal.zoomLevel as number) ?? 100,
-            selectedTags: (journal.selectedTags as string[]) ?? [],
-            todayOpen: true,
-            yesterdayOpen: true,
-            last7DaysOpen: true,
-            olderOpen: true,
-          };
-        }
-        if (version < 5) {
-          const chat = (state.chatState ?? {}) as Partial<ChatState>;
-          state.chatState = {
-            sidebarOpen: chat.sidebarOpen ?? false,
-            pinnedOpen: chat.pinnedOpen ?? true,
-            sessionsOpen: chat.sessionsOpen ?? true,
-            archivedOpen: chat.archivedOpen ?? false,
-            todayOpen: chat.todayOpen ?? true,
-            yesterdayOpen: chat.yesterdayOpen ?? true,
-            last7DaysOpen: chat.last7DaysOpen ?? true,
-            olderOpen: chat.olderOpen ?? true,
-            railOpen: chat.railOpen ?? false,
-            railPinned: chat.railPinned ?? true,
-            railSection: chat.railSection ?? null,
-          };
-        }
-        if (version < 6) {
-          const journal = (state.journalState ?? {}) as Partial<JournalState>;
-          state.journalState = {
-            sidebarOpen: journal.sidebarOpen ?? false,
-            pinnedOpen: journal.pinnedOpen ?? true,
-            todayOpen: journal.todayOpen ?? true,
-            yesterdayOpen: journal.yesterdayOpen ?? true,
-            last7DaysOpen: journal.last7DaysOpen ?? true,
-            olderOpen: journal.olderOpen ?? true,
-            archivedOpen: journal.archivedOpen ?? false,
-            zoomLevel: journal.zoomLevel ?? 100,
-            selectedTags: journal.selectedTags ?? [],
-          };
-        }
-        if (version < 9) {
-          const tasks = (state.tasksState ?? {}) as Partial<TasksUIState>;
-          state.tasksState = {
-            sidebarOpen: tasks.sidebarOpen ?? true,
-            calendarRailOpen: true,
-          };
-        }
-        if (version < 7) {
-          const chat = (state.chatState ?? {}) as Partial<ChatState>;
-          state.chatState = {
-            ...(state.chatState as ChatState),
-            // Existing rails keep the full stack; a peek is opt-in, per target.
-            railPinned: chat.railPinned ?? true,
-          };
-        }
+        delete state.captureState;
+
+        const journal = (state.journalState ?? {}) as Partial<JournalState>;
+        state.journalState = {
+          sidebarOpen: journal.sidebarOpen ?? false,
+          pinnedOpen: journal.pinnedOpen ?? true,
+          todayOpen: journal.todayOpen ?? true,
+          yesterdayOpen: journal.yesterdayOpen ?? true,
+          last7DaysOpen: journal.last7DaysOpen ?? true,
+          olderOpen: journal.olderOpen ?? true,
+          archivedOpen: journal.archivedOpen ?? false,
+          zoomLevel: journal.zoomLevel ?? 100,
+          selectedTags: journal.selectedTags ?? [],
+        };
+
+        const chat = (state.chatState ?? {}) as Partial<ChatState>;
+        state.chatState = {
+          sidebarOpen: chat.sidebarOpen ?? false,
+          pinnedOpen: chat.pinnedOpen ?? true,
+          sessionsOpen: chat.sessionsOpen ?? true,
+          archivedOpen: chat.archivedOpen ?? false,
+          todayOpen: chat.todayOpen ?? true,
+          yesterdayOpen: chat.yesterdayOpen ?? true,
+          last7DaysOpen: chat.last7DaysOpen ?? true,
+          olderOpen: chat.olderOpen ?? true,
+          railOpen: chat.railOpen ?? false,
+          railPinned: chat.railPinned ?? true,
+          railSection: chat.railSection ?? null,
+        };
+
+        const tasks = (state.tasksState ?? {}) as Partial<TasksUIState>;
+        state.tasksState = {
+          sidebarOpen: tasks.sidebarOpen ?? true,
+          calendarRailOpen: tasks.calendarRailOpen ?? true,
+        };
+
         return state as SettingsState;
       },
     },
