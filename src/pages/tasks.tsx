@@ -2,8 +2,9 @@ import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { useTaskManager } from "@/hooks/use-task-manager";
-import { TasksStaticSidebar } from "@/components/tasks/sidebar/static";
-import { TasksFloatingSidebar } from "@/components/tasks/sidebar/floating";
+import { useFloatingControlsGhost } from "@/hooks/use-floating-controls-ghost";
+import { TasksSidebarContent } from "@/components/tasks/sidebar/content";
+import { FeatureSidebar } from "@/components/ui/feature-sidebar";
 import { TaskStream } from "@/components/tasks/stream/view";
 import { TaskDock } from "@/components/tasks/stream/dock";
 import { TaskBoard } from "@/components/tasks/board/board";
@@ -21,6 +22,7 @@ export const Tasks = () => {
 
   const isOpen = tasksState.sidebarOpen;
   const setIsOpen = (open: boolean) => setTasksState({ sidebarOpen: open });
+  const ghost = useFloatingControlsGhost();
 
   const openCreate = () => manager.setIsCreateDialogOpen(true);
 
@@ -37,20 +39,14 @@ export const Tasks = () => {
 
   return (
     <div className="relative flex min-w-0 flex-1 flex-row">
-      <TasksStaticSidebar
-        isOpen={isOpen}
-        setIsOpen={setIsOpen}
-        query={manager.query}
-        setQuery={manager.setQuery}
-        onCreateTask={openCreate}
-      />
-      <TasksFloatingSidebar
-        isOpen={isOpen}
-        setIsOpen={setIsOpen}
-        query={manager.query}
-        setQuery={manager.setQuery}
-        onCreateTask={openCreate}
-      />
+      <FeatureSidebar isOpen={isOpen} onOpenChange={setIsOpen} ghost={ghost}>
+        <TasksSidebarContent
+          onClose={() => setIsOpen(false)}
+          query={manager.query}
+          setQuery={manager.setQuery}
+          onCreateTask={openCreate}
+        />
+      </FeatureSidebar>
 
       <div
         className={cn(

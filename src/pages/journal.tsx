@@ -6,8 +6,8 @@ import { Eye, Pen, ZoomIn, ZoomOut } from "lucide-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 
 import { cn } from "@/lib/utils";
-import { StaticSidebar } from "@/components/journal/sidebar/static";
-import { FloatingSidebar } from "@/components/journal/sidebar/floating";
+import { SidebarContent } from "@/components/journal/sidebar/content";
+import { FeatureSidebar } from "@/components/ui/feature-sidebar";
 import { PageRail } from "@/components/rail/page-rail";
 import { EditorContextMenu } from "@/components/journal/editor/context-menu/context-menu";
 import {
@@ -201,18 +201,13 @@ const JournalContent = () => {
 
   return (
     <div className="relative flex flex-1 flex-row gap-2 lg:px-0">
-      <StaticSidebar
-        isOpen={isOpen}
-        setIsOpen={setIsOpen}
-        query={sidebarQuery}
-        setQuery={setSidebarQuery}
-      />
-      <FloatingSidebar
-        isOpen={isOpen}
-        setIsOpen={setIsOpen}
-        query={sidebarQuery}
-        setQuery={setSidebarQuery}
-      />
+      <FeatureSidebar isOpen={isOpen} onOpenChange={setIsOpen}>
+        <SidebarContent
+          onClose={() => setIsOpen(false)}
+          query={sidebarQuery}
+          setQuery={setSidebarQuery}
+        />
+      </FeatureSidebar>
 
       <JournalEditorProvider pageId={pageId}>
         <EditorPane />

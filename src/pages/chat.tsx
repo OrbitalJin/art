@@ -1,8 +1,8 @@
 import { MessageList } from "@/components/chat/messages/list";
-import { StaticSidebar } from "@/components/chat/sidebar/static";
+import { SidebarContent } from "@/components/chat/sidebar/content";
 import { Composer } from "@/components/chat/composer/composer";
 import type { ComposerHandle } from "@/components/chat/composer/editor";
-import { FloatingSidebar } from "@/components/chat/sidebar/floating";
+import { FeatureSidebar } from "@/components/ui/feature-sidebar";
 import { ContextRail } from "@/components/rail/context-rail";
 import { ThreadHeader } from "@/components/chat/thread-header";
 import { MessageScrollerProvider } from "@/components/ui/message-scroller";
@@ -71,18 +71,13 @@ export const Chat = () => {
 
   return (
     <div className="relative flex-1 flex flex-row min-w-0 select-none">
-      <StaticSidebar
-        isOpen={isOpen}
-        setIsOpen={setIsOpen}
-        query={sidebarQuery}
-        setQuery={setSidebarQuery}
-      />
-      <FloatingSidebar
-        isOpen={isOpen}
-        setIsOpen={setIsOpen}
-        query={sidebarQuery}
-        setQuery={setSidebarQuery}
-      />
+      <FeatureSidebar isOpen={isOpen} onOpenChange={setIsOpen}>
+        <SidebarContent
+          onClose={() => setIsOpen(false)}
+          query={sidebarQuery}
+          setQuery={setSidebarQuery}
+        />
+      </FeatureSidebar>
       <div
         data-chat-thread
         className="relative flex-1 flex flex-col selection:bg-primary/50 min-w-0 overflow-x-hidden pt-0 px-2"
