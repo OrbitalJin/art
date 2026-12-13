@@ -17,7 +17,6 @@ export function Layout({ children }: LayoutProps) {
   return (
     <>
       <div
-        data-app-shell
         className={cn(
           "relative flex flex-row h-screen w-screen bg-background text-foreground border rounded-md",
           "antialiased select-none overflow-hidden",

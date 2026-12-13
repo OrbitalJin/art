@@ -3,7 +3,7 @@
  * Run `bun run generate:themes` after changing a built-in palette.
  */
 
-[data-theme="mocha-mousse"] {
+:root[data-theme="mocha-mousse"] {
   color-scheme: light;
   --background: oklch(0.9529 0.0146 102.4597);
   --foreground: oklch(0.4063 0.0255 40.3627);
@@ -26,7 +26,7 @@
   --ring: oklch(0.6083 0.0623 44.3588);
 }
 
-.dark [data-theme="mocha-mousse"] {
+.dark:root[data-theme="mocha-mousse"] {
   color-scheme: dark;
   --background: oklch(0.2721 0.0141 48.1783);
   --foreground: oklch(0.9529 0.0146 102.4597);
@@ -48,7 +48,7 @@
   --input: oklch(0.4063 0.0255 40.3627);
   --ring: oklch(0.7272 0.0539 52.332);
 }
-[data-theme="amethyst-haze"] {
+:root[data-theme="amethyst-haze"] {
   color-scheme: light;
   --background: oklch(0.9777 0.0041 301.4256);
   --foreground: oklch(0.3651 0.0325 287.0807);
@@ -71,7 +71,7 @@
   --ring: oklch(0.6104 0.0767 299.7335);
 }
 
-.dark [data-theme="amethyst-haze"] {
+.dark:root[data-theme="amethyst-haze"] {
   color-scheme: dark;
   --background: oklch(0.2166 0.0215 292.8474);
   --foreground: oklch(0.9053 0.0245 293.557);
@@ -93,7 +93,7 @@
   --input: oklch(0.2847 0.0346 291.2726);
   --ring: oklch(0.7058 0.0777 302.0489);
 }
-[data-theme="cosmic-night"] {
+:root[data-theme="cosmic-night"] {
   color-scheme: light;
   --background: oklch(0.973 0.0133 286.1503);
   --foreground: oklch(0.3015 0.0572 282.4176);
@@ -116,7 +116,7 @@
   --ring: oklch(0.5417 0.179 288.0332);
 }
 
-.dark [data-theme="cosmic-night"] {
+.dark:root[data-theme="cosmic-night"] {
   color-scheme: dark;
   --background: oklch(0.1743 0.0227 283.7998);
   --foreground: oklch(0.9185 0.0257 285.8834);
@@ -138,7 +138,7 @@
   --input: oklch(0.3261 0.0597 282.5832);
   --ring: oklch(0.7162 0.1597 290.3962);
 }
-[data-theme="midnight-bloom"] {
+:root[data-theme="midnight-bloom"] {
   color-scheme: light;
   --background: oklch(0.9821 0 0);
   --foreground: oklch(0.3211 0 0);
@@ -161,7 +161,7 @@
   --ring: oklch(0.5676 0.2021 283.0838);
 }
 
-.dark [data-theme="midnight-bloom"] {
+.dark:root[data-theme="midnight-bloom"] {
   color-scheme: dark;
   --background: oklch(0.2303 0.0125 264.2926);
   --foreground: oklch(0.9219 0 0);
@@ -183,7 +183,7 @@
   --input: oklch(0.3867 0 0);
   --ring: oklch(0.5676 0.2021 283.0838);
 }
-[data-theme="pastel-dreams"] {
+:root[data-theme="pastel-dreams"] {
   color-scheme: light;
   --background: oklch(0.9689 0.009 314.7819);
   --foreground: oklch(0.3729 0.0306 259.7328);
@@ -206,7 +206,7 @@
   --ring: oklch(0.709 0.1592 293.5412);
 }
 
-.dark [data-theme="pastel-dreams"] {
+.dark:root[data-theme="pastel-dreams"] {
   color-scheme: dark;
   --background: oklch(0.2161 0.0061 56.0434);
   --foreground: oklch(0.9299 0.0334 272.7879);
@@ -228,7 +228,7 @@
   --input: oklch(0.3416 0.0444 308.8496);
   --ring: oklch(0.7874 0.1179 295.7538);
 }
-[data-theme="violet-bloom"] {
+:root[data-theme="violet-bloom"] {
   color-scheme: light;
   --background: oklch(0.994 0 0);
   --foreground: oklch(0 0 0);
@@ -251,7 +251,7 @@
   --ring: oklch(0 0 0);
 }
 
-.dark [data-theme="violet-bloom"] {
+.dark:root[data-theme="violet-bloom"] {
   color-scheme: dark;
   --background: oklch(0.2223 0.006 271.1393);
   --foreground: oklch(0.9551 0 0);
@@ -273,7 +273,7 @@
   --input: oklch(0.3289 0.0092 268.3843);
   --ring: oklch(0.6132 0.2294 291.7437);
 }
-[data-theme="sunny-sprout"] {
+:root[data-theme="sunny-sprout"] {
   color-scheme: light;
   --background: oklch(0.9885 0.0057 84.5659);
   --foreground: oklch(0.4538 0.0276 90.9045);
@@ -296,7 +296,7 @@
   --ring: oklch(0.6819 0.0308 120.1873);
 }
 
-.dark [data-theme="sunny-sprout"] {
+.dark:root[data-theme="sunny-sprout"] {
   color-scheme: dark;
   --background: oklch(0.3007 0.0126 120.1308);
   --foreground: oklch(0.8967 0.1113 99.9037);
@@ -318,7 +318,7 @@
   --input: oklch(0.3729 0.0171 120.8157);
   --ring: oklch(0.8274 0.0903 112.4121);
 }
-[data-theme="claude"] {
+:root[data-theme="claude"] {
   color-scheme: light;
   --background: oklch(0.9818 0.0054 95.0986);
   --foreground: oklch(0.3438 0.0269 95.7226);
@@ -341,7 +341,7 @@
   --ring: oklch(0.6171 0.1375 39.0427);
 }
 
-.dark [data-theme="claude"] {
+.dark:root[data-theme="claude"] {
   color-scheme: dark;
   --background: oklch(0.2679 0.0036 106.6427);
   --foreground: oklch(0.9576 0.0027 106.4494);
@@ -363,7 +363,7 @@
   --input: oklch(0.4336 0.0113 100.2195);
   --ring: oklch(0.6724 0.1308 38.7559);
 }
-[data-theme="notebook"] {
+:root[data-theme="notebook"] {
   color-scheme: light;
   --background: oklch(0.9821 0 0);
   --foreground: oklch(0.3485 0 0);
@@ -386,7 +386,7 @@
   --ring: oklch(0.7058 0 0);
 }
 
-.dark [data-theme="notebook"] {
+.dark:root[data-theme="notebook"] {
   color-scheme: dark;
   --background: oklch(0.2891 0 0);
   --foreground: oklch(0.8945 0 0);
@@ -408,7 +408,7 @@
   --input: oklch(0.3211 0 0);
   --ring: oklch(0.8078 0 0);
 }
-[data-theme="terminal"] {
+:root[data-theme="terminal"] {
   color-scheme: light;
   --background: oklch(0.9851 0 0);
   --foreground: oklch(0.1448 0 0);
@@ -431,7 +431,7 @@
   --ring: oklch(0.6996 0.202 44.4414);
 }
 
-.dark [data-theme="terminal"] {
+.dark:root[data-theme="terminal"] {
   color-scheme: dark;
   --background: oklch(0.1822 0 0);
   --foreground: oklch(0.9612 0 0);
@@ -453,7 +453,7 @@
   --input: oklch(0.3715 0 0);
   --ring: oklch(0.6996 0.202 44.4414);
 }
-[data-theme="t3-chat"] {
+:root[data-theme="t3-chat"] {
   color-scheme: light;
   --background: oklch(0.9754 0.0084 325.6414);
   --foreground: oklch(0.3257 0.1161 325.0372);
@@ -476,7 +476,7 @@
   --ring: oklch(0.5916 0.218 0.5844);
 }
 
-.dark [data-theme="t3-chat"] {
+.dark:root[data-theme="t3-chat"] {
   color-scheme: dark;
   --background: oklch(0.2409 0.0201 307.5346);
   --foreground: oklch(0.8398 0.0387 309.5391);
@@ -498,7 +498,7 @@
   --input: oklch(0.3387 0.0195 332.8347);
   --ring: oklch(0.5916 0.218 0.5844);
 }
-[data-theme="vercel"] {
+:root[data-theme="vercel"] {
   color-scheme: light;
   --background: oklch(0.99 0 0);
   --foreground: oklch(0 0 0);
@@ -521,7 +521,7 @@
   --ring: oklch(0 0 0);
 }
 
-.dark [data-theme="vercel"] {
+.dark:root[data-theme="vercel"] {
   color-scheme: dark;
   --background: oklch(0 0 0);
   --foreground: oklch(1 0 0);
@@ -543,7 +543,7 @@
   --input: oklch(0.32 0 0);
   --ring: oklch(0.72 0 0);
 }
-[data-theme="aero"] {
+:root[data-theme="aero"] {
   color-scheme: light;
   --background: oklch(0.9771 0.0125 236.6197);
   --foreground: oklch(0.2077 0.0398 265.7549);
@@ -566,7 +566,7 @@
   --ring: oklch(0.7535 0.139 232.6615);
 }
 
-.dark [data-theme="aero"] {
+.dark:root[data-theme="aero"] {
   color-scheme: dark;
   --background: oklch(0.1288 0.0406 264.6952);
   --foreground: oklch(0.9842 0.0034 247.8575);
@@ -588,7 +588,7 @@
   --input: oklch(0.2795 0.0368 260.031);
   --ring: oklch(0.6847 0.1479 237.3225);
 }
-[data-theme="pony"] {
+:root[data-theme="pony"] {
   color-scheme: light;
   --background: oklch(0.9809 0.0025 228.7836);
   --foreground: oklch(0.3211 0 0);
@@ -611,7 +611,7 @@
   --ring: oklch(0.8677 0.0735 7.0855);
 }
 
-.dark [data-theme="pony"] {
+.dark:root[data-theme="pony"] {
   color-scheme: dark;
   --background: oklch(0.2303 0.0125 264.2926);
   --foreground: oklch(0.9219 0 0);
@@ -633,7 +633,7 @@
   --input: oklch(0.3867 0 0);
   --ring: oklch(0.8027 0.1355 349.2347);
 }
-[data-theme="zen"] {
+:root[data-theme="zen"] {
   color-scheme: light;
   --background: oklch(0.9195 0.0169 88.003);
   --foreground: oklch(0.235 0 0);
@@ -656,7 +656,7 @@
   --ring: oklch(0.3012 0 0);
 }
 
-.dark [data-theme="zen"] {
+.dark:root[data-theme="zen"] {
   color-scheme: dark;
   --background: oklch(0.1913 0 0);
   --foreground: oklch(0.9173 0.0133 82.4015);

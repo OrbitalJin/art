@@ -27,8 +27,8 @@ export function themeToCss(theme: Theme): string {
   };
 
   return [
-    block(theme.light, `[data-theme="${id}"]`, "light"),
-    block(theme.dark, `.dark [data-theme="${id}"]`, "dark"),
+    block(theme.light, `:root[data-theme="${id}"]`, "light"),
+    block(theme.dark, `.dark:root[data-theme="${id}"]`, "dark"),
   ].join("\n\n");
 }
 
@@ -69,15 +69,15 @@ function ensureUserThemeCss(theme: Theme): void {
 }
 
 /**
- * Activate a theme. The tokens are scoped to the app shell, so a palette
- * change never invalidates dialogs, menus, or toasts portaled to <body>.
- * Built-ins are already in the bundled CSS; only `data-theme` changes.
+ * Activate a theme. Tokens live on <html> so portaled UI — dialogs, menus,
+ * selects, toasts — inherits the palette too. Built-ins are already in the
+ * bundled CSS, so this is a single attribute write.
  */
 export function applyTheme(theme: Theme): void {
   ensureUserThemeCss(theme);
 
-  const shell = document.querySelector<HTMLElement>("[data-app-shell]");
-  if (shell) shell.dataset.theme = theme.id;
+  const root = document.documentElement;
+  root.dataset.theme = theme.id;
 }
 
 export function resolveIsDark(mode: "light" | "dark" | "system"): boolean {

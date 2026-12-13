@@ -52,7 +52,7 @@ export const useActiveTheme = (): Theme => {
 /** Only the mode, so mode-independent consumers don't re-render on a palette change. */
 export const useThemeMode = () => useThemeStore((state) => state.mode);
 
-/** Apply the mode before React's first render; the shell applies its palette. */
+/** Apply the persisted palette and mode before React's first render. */
 export function initializeTheme(): void {
   // Drop style elements from earlier theme iterations if HMR left them.
   document.getElementById("art-theme")?.remove();
@@ -60,5 +60,7 @@ export function initializeTheme(): void {
     .querySelectorAll('style[data-theme-css]')
     .forEach((element) => element.remove());
 
-  applyMode(useThemeStore.getState().mode);
+  const { activeId, userThemes, mode } = useThemeStore.getState();
+  applyTheme(resolveTheme(activeId, userThemes));
+  applyMode(mode);
 }
