@@ -34,6 +34,9 @@ html :where(*, *::before, *::after) {
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
+  /* Sidebar surface: the page background darkened a step, so the panel reads
+     slightly deeper than the thread without introducing a new hue. */
+  --sidebar-shade: color-mix(in oklab, var(--background) 90%, #000);
   --tracking-normal: 0em;
   --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.05);
   --shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.05);
@@ -132,6 +135,7 @@ body {
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
+  --color-sidebar: var(--sidebar-shade);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -187,4 +191,5 @@ body {
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
+  --sidebar-shade: color-mix(in oklab, var(--background) 90%, #000);
 }

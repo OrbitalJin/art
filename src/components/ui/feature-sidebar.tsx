@@ -157,7 +157,7 @@ export const FeatureSidebar: React.FC<FeatureSidebarProps> = ({
           "group/sidebar relative z-50 flex flex-col",
           // drawer (narrow screens)
           "absolute top-2 bottom-2 left-2 w-[85%] max-w-[300px]",
-          "rounded-xl border bg-card shadow-lg",
+          "rounded-xl border bg-sidebar shadow-lg",
           "transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
           isOpen
             ? "translate-x-0 opacity-100 scale-100"
@@ -166,7 +166,7 @@ export const FeatureSidebar: React.FC<FeatureSidebarProps> = ({
           "lg:static lg:left-auto lg:top-auto lg:right-auto lg:bottom-auto",
           "lg:m-2 lg:w-[300px] lg:min-w-[300px] lg:max-w-none",
           "lg:rounded-xl lg:border-border/70 lg:shadow-none",
-          "lg:bg-card",
+          "lg:bg-sidebar",
           "lg:translate-x-0 lg:opacity-100 lg:scale-100 lg:pointer-events-auto",
           isOpen ? "lg:flex" : "lg:hidden",
         )}
