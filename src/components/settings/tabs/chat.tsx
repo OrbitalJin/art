@@ -13,7 +13,10 @@ import { MODELS } from "@/lib/ai/models";
 import { PERSONAS } from "@/lib/ai/prompts/personas";
 import { purgeSessions } from "@/lib/store/session/commands";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
-import { ACCESS_MODE_TONES, type AccessMode } from "@/lib/store/session/types";
+import {
+  ACCESS_MODE_TONES,
+  type AccessModeTone,
+} from "@/lib/store/session/types";
 import { cn } from "@/lib/utils";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
@@ -236,84 +239,35 @@ const SecretKeyField: React.FC<SecretKeyFieldProps> = ({
   );
 };
 
-interface AccessModeOptionProps {
-  mode: AccessMode;
+interface RadioOptionProps {
   label: string;
   description: string;
   selected: boolean;
   onSelect: () => void;
+  /** Access modes carry a per-mode tone; plain options use the primary tint. */
+  tone?: AccessModeTone;
 }
 
-const AccessModeOption: React.FC<AccessModeOptionProps> = ({
-  mode,
+const RadioOption: React.FC<RadioOptionProps> = ({
   label,
   description,
   selected,
   onSelect,
-}) => {
-  const tone = ACCESS_MODE_TONES[mode];
-
-  const optionClasses = cn(
-    "flex w-full cursor-pointer items-start gap-3 px-4 py-3.5 text-left",
-    "outline-none transition-colors duration-150",
-    "hover:bg-muted/40 focus-visible:bg-muted/40",
-    selected && tone.fill,
-  );
-
-  const indicatorClasses = cn(
-    "mt-0.5 flex size-3.5 shrink-0 items-center justify-center rounded-full border",
-    "transition-colors duration-150",
-    selected ? tone.dot : "border-muted-foreground/40",
-  );
-
-  const labelClasses = cn(
-    "text-[13px] font-medium",
-    selected ? "text-foreground" : "text-foreground/80",
-  );
-
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      onClick={onSelect}
-      className={optionClasses}
-    >
-      <span className={indicatorClasses}>
-        {selected && <span className="size-1.5 rounded-full bg-background" />}
-      </span>
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className={labelClasses}>{label}</span>
-        <span className="text-xs text-muted-foreground">{description}</span>
-      </span>
-    </button>
-  );
-};
-
-interface KeySourceOptionProps {
-  label: string;
-  description: string;
-  selected: boolean;
-  onSelect: () => void;
-}
-
-const KeySourceOption: React.FC<KeySourceOptionProps> = ({
-  label,
-  description,
-  selected,
-  onSelect,
+  tone,
 }) => {
   const optionClasses = cn(
     "flex w-full cursor-pointer items-start gap-3 px-4 py-3.5 text-left",
     "outline-none transition-colors duration-150",
     "hover:bg-muted/40 focus-visible:bg-muted/40",
-    selected && "bg-primary/5",
+    selected && (tone ? tone.fill : "bg-primary/5"),
   );
 
   const indicatorClasses = cn(
     "mt-0.5 flex size-3.5 shrink-0 items-center justify-center rounded-full border",
     "transition-colors duration-150",
-    selected ? "border-primary bg-primary" : "border-muted-foreground/40",
+    selected
+      ? (tone ? tone.dot : "border-primary bg-primary")
+      : "border-muted-foreground/40",
   );
 
   const labelClasses = cn(
@@ -403,13 +357,13 @@ export const ChatSettingsTab: React.FC = () => {
             aria-label="Key source"
             className="divide-y divide-border/50"
           >
-            <KeySourceOption
+            <RadioOption
               label="Art (managed)"
               description="Resolve your keys from Art with a single key."
               selected={keySource === "art"}
               onSelect={() => setKeySource("art")}
             />
-            <KeySourceOption
+            <RadioOption
               label="Your own keys"
               description="Use keys you provide. Stored on this device only."
               selected={keySource === "own"}
@@ -550,22 +504,22 @@ export const ChatSettingsTab: React.FC = () => {
             aria-label="Default access mode"
             className="divide-y divide-border/50"
           >
-            <AccessModeOption
-              mode="readonly"
+            <RadioOption
+              tone={ACCESS_MODE_TONES["readonly"]}
               label="Read only"
               description="The agent can read, search, and ask questions, but cannot create, edit, or delete anything."
               selected={defaultAccessMode === "readonly"}
               onSelect={() => setDefaultAccessMode("readonly")}
             />
-            <AccessModeOption
-              mode="confirm"
+            <RadioOption
+              tone={ACCESS_MODE_TONES["confirm"]}
               label="Ask to write"
               description="Reads run freely; every create, edit, or delete pauses for your approval first."
               selected={defaultAccessMode === "confirm"}
               onSelect={() => setDefaultAccessMode("confirm")}
             />
-            <AccessModeOption
-              mode="autonomous"
+            <RadioOption
+              tone={ACCESS_MODE_TONES["autonomous"]}
               label="Autonomous"
               description="The agent runs tools immediately, including writes, without waiting for you."
               selected={defaultAccessMode === "autonomous"}

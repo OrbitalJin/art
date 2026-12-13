@@ -1,27 +1,30 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
-// 1. Define your available color themes here
+/** Every theme shipped in src/styles/themes. Order drives the settings list. */
+export const THEME_COLORS = [
+  "mocha mousse",
+  "amethyst haze",
+  "cosmic night",
+  "midnight bloom",
+  "pastel dreams",
+  "violet bloom",
+  "quantum rose",
+  "flutter shy",
+  "sunny sprout",
+  "dark matter",
+  "claude plus",
+  "notebook",
+  "terminal",
+  "t3 chat",
+  "vercel",
+  "claude",
+  "aero",
+  "pony",
+  "zen",
+] as const;
+
 export type ThemeMode = "dark" | "light" | "system";
-export type ThemeColor =
-  | "mocha mousse"
-  | "amethyst haze"
-  | "cosmic night"
-  | "midnight bloom"
-  | "pastel dreams"
-  | "violet bloom"
-  | "quantum rose"
-  | "flutter shy"
-  | "sunny sprout"
-  | "dark matter"
-  | "claude plus"
-  | "notebook"
-  | "terminal"
-  | "t3 chat"
-  | "vercel"
-  | "claude"
-  | "aero"
-  | "pony"
-  | "zen";
+export type ThemeColor = (typeof THEME_COLORS)[number];
 
 type ThemeProviderProps = {
   children: React.ReactNode;

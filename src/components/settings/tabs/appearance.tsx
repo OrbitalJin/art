@@ -7,7 +7,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { useTheme } from "@/contexts/theme-context";
+import { THEME_COLORS, useTheme } from "@/contexts/theme-context";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { cn } from "@/lib/utils";
 import {
@@ -18,65 +18,68 @@ import {
   SettingsSection,
 } from "./settings-layout";
 
-const Segmented: React.FC<{
+const Segmented = <T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
   label: string;
-  children: React.ReactNode;
-}> = ({ label, children }) => (
+  value: T;
+  options: ReadonlyArray<{ value: T; label: string }>;
+  onChange: (value: T) => void;
+}) => (
   <div
     role="radiogroup"
     aria-label={label}
     className="flex items-center rounded-lg bg-muted/50 p-0.5 ring-1 ring-border/60"
   >
-    {children}
+    {options.map((option) => (
+      <button
+        key={option.value}
+        type="button"
+        role="radio"
+        aria-checked={option.value === value}
+        onClick={() => onChange(option.value)}
+        className={cn(
+          "h-7 cursor-pointer rounded-md px-3 text-xs whitespace-nowrap outline-none",
+          "transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50",
+          option.value === value
+            ? "bg-background text-foreground shadow-sm ring-1 ring-border/60"
+            : "text-muted-foreground hover:text-foreground",
+        )}
+      >
+        {option.label}
+      </button>
+    ))}
   </div>
 );
 
-const SegmentedItem: React.FC<{
-  label: string;
-  selected: boolean;
-  onSelect: () => void;
-}> = ({ label, selected, onSelect }) => {
-  const itemClasses = cn(
-    "h-7 cursor-pointer rounded-md px-3 text-xs whitespace-nowrap outline-none",
-    "transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50",
-    selected
-      ? "bg-background text-foreground shadow-sm ring-1 ring-border/60"
-      : "text-muted-foreground hover:text-foreground",
-  );
+const THEME_OPTIONS = THEME_COLORS.map((value) => ({
+  value,
+  label:
+    value === "t3 chat"
+      ? "T3"
+      : value.replace(/\b\w/g, (letter) => letter.toUpperCase()),
+}));
 
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      onClick={onSelect}
-      className={itemClasses}
-    >
-      {label}
-    </button>
-  );
-};
+const MODE_OPTIONS = [
+  { value: "light" as const, label: "Light" },
+  { value: "dark" as const, label: "Dark" },
+  { value: "system" as const, label: "System" },
+];
 
-const THEME_OPTIONS = [
-  { value: "midnight bloom", label: "Midnight Bloom" },
-  { value: "pastel dreams", label: "Pastel Dreams" },
-  { value: "amethyst haze", label: "Amethyst Haze" },
-  { value: "violet bloom", label: "Violet Bloom" },
-  { value: "cosmic night", label: "Cosmic Night" },
-  { value: "sunny sprout", label: "Sunny Sprout" },
-  { value: "quantum rose", label: "Quantum Rose" },
-  { value: "flutter shy", label: "Flutter Shy" },
-  { value: "claude plus", label: "Claude Plus" },
-  { value: "dark matter", label: "Dark Matter" },
-  { value: "mocha mousse", label: "Mocha Mousse" },
-  { value: "terminal", label: "Terminal" },
-  { value: "notebook", label: "Notebook" },
-  { value: "vercel", label: "Vercel" },
-  { value: "claude", label: "Claude" },
-  { value: "pony", label: "Pony" },
-  { value: "aero", label: "Aero" },
-  { value: "zen", label: "Zen" },
-  { value: "t3 chat", label: "T3" },
+const FONT_SIZE_OPTIONS = [
+  { value: "small" as const, label: "Small" },
+  { value: "medium" as const, label: "Medium" },
+  { value: "large" as const, label: "Large" },
+];
+
+const RADIUS_OPTIONS = [
+  { value: "none" as const, label: "None" },
+  { value: "small" as const, label: "Small" },
+  { value: "medium" as const, label: "Medium" },
+  { value: "large" as const, label: "Large" },
 ];
 
 export const AppearanceSettingTab = () => {
@@ -96,23 +99,7 @@ export const AppearanceSettingTab = () => {
       <SettingsSection title="Theme">
         <SettingsCard>
           <SettingRow title="Mode" description="Choose a light or dark mode.">
-            <Segmented label="Theme">
-              <SegmentedItem
-                label="Light"
-                selected={mode === "light"}
-                onSelect={() => setMode("light")}
-              />
-              <SegmentedItem
-                label="Dark"
-                selected={mode === "dark"}
-                onSelect={() => setMode("dark")}
-              />
-              <SegmentedItem
-                label="System"
-                selected={mode === "system"}
-                onSelect={() => setMode("system")}
-              />
-            </Segmented>
+            <Segmented label="Theme" value={mode} options={MODE_OPTIONS} onChange={setMode} />
           </SettingRow>
 
           <SettingRow
@@ -150,51 +137,24 @@ export const AppearanceSettingTab = () => {
             title="Font size"
             description="Adjust the text size across the app."
           >
-            <Segmented label="Font size">
-              <SegmentedItem
-                label="Small"
-                selected={fontSize === "small"}
-                onSelect={() => setFontSize("small")}
-              />
-              <SegmentedItem
-                label="Medium"
-                selected={fontSize === "medium"}
-                onSelect={() => setFontSize("medium")}
-              />
-              <SegmentedItem
-                label="Large"
-                selected={fontSize === "large"}
-                onSelect={() => setFontSize("large")}
-              />
-            </Segmented>
+            <Segmented
+              label="Font size"
+              value={fontSize}
+              options={FONT_SIZE_OPTIONS}
+              onChange={setFontSize}
+            />
           </SettingRow>
 
           <SettingRow
             title="Corner radius"
             description="How round corners are across the app."
           >
-            <Segmented label="Corner radius">
-              <SegmentedItem
-                label="None"
-                selected={cornerRadius === "none"}
-                onSelect={() => setCornerRadius("none")}
-              />
-              <SegmentedItem
-                label="Small"
-                selected={cornerRadius === "small"}
-                onSelect={() => setCornerRadius("small")}
-              />
-              <SegmentedItem
-                label="Medium"
-                selected={cornerRadius === "medium"}
-                onSelect={() => setCornerRadius("medium")}
-              />
-              <SegmentedItem
-                label="Large"
-                selected={cornerRadius === "large"}
-                onSelect={() => setCornerRadius("large")}
-              />
-            </Segmented>
+            <Segmented
+              label="Corner radius"
+              value={cornerRadius}
+              options={RADIUS_OPTIONS}
+              onChange={setCornerRadius}
+            />
           </SettingRow>
 
           <SettingRow
