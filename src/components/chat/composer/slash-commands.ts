@@ -29,6 +29,41 @@ export const SLASH_COMMANDS = [
     label: "Settings",
     description: "Open app settings",
   },
+  {
+    id: "sidebar",
+    label: "Sidebar",
+    description: "Show or hide the session sidebar",
+  },
+  {
+    id: "archive",
+    label: "Archive",
+    description: "Archive or restore this session",
+  },
+  {
+    id: "pin",
+    label: "Pin",
+    description: "Pin or unpin this session",
+  },
+  {
+    id: "branch",
+    label: "Branch",
+    description: "Branch this session into a copy",
+  },
+  {
+    id: "model",
+    label: "Model",
+    description: "Open the model picker",
+  },
+  {
+    id: "tools",
+    label: "Tools",
+    description: "Open the tools in scope",
+  },
+  {
+    id: "plan",
+    label: "Plan",
+    description: "Open the plan rail",
+  },
 ] as const;
 
 export type SlashCommand = (typeof SLASH_COMMANDS)[number];

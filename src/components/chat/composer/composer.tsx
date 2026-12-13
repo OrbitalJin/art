@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import {
   ArrowUp,
   Cpu,
@@ -28,7 +29,7 @@ import { useSessionAttention } from "@/hooks/use-session-attention";
 import { JumpSelect } from "./jump-select";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { sessionActs } from "@/lib/store/session/scope";
-import { createSession } from "@/lib/store/session/commands";
+import { branchSession, createSession } from "@/lib/store/session/commands";
 import { createPage } from "@/lib/store/journal/commands";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
@@ -314,6 +315,42 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
         break;
       case "settings":
         setSettingsDialogOpen(true);
+        break;
+      case "sidebar":
+        setChatState({
+          sidebarOpen: !useUIStateStore.getState().chatState.sidebarOpen,
+        });
+        break;
+      case "archive":
+        if (!session) break;
+        useSessionIndex.getState().toggleArchived(session.id);
+        toast.success(
+          session.archived ? "Session restored." : "Session archived.",
+        );
+        break;
+      case "pin":
+        if (!session) break;
+        useSessionIndex.getState().togglePinned(session.id);
+        toast.success(
+          session.pinned ? "Session unpinned." : "Session pinned.",
+        );
+        break;
+      case "branch":
+        if (!session) break;
+        void branchSession(session.id).then((ok) =>
+          ok
+            ? toast.success("Session branched successfully.")
+            : toast.error("Failed to branch session."),
+        );
+        break;
+      case "model":
+        openRail("model");
+        break;
+      case "tools":
+        openRail("tools");
+        break;
+      case "plan":
+        openRail("plan");
         break;
     }
   };
