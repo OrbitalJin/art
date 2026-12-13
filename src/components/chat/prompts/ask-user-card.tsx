@@ -5,10 +5,17 @@ import {
   Circle,
   CircleCheck,
   CornerDownLeft,
+  Square,
+  SquareCheck,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  isMultiSelect,
+  questionMeta,
+  selectLimit,
+} from "@/lib/ai/tools/ask-user";
 import { cn } from "@/lib/utils";
 import {
   useQuestionStore,
@@ -25,55 +32,87 @@ interface Props {
   variant?: "inline" | "rail";
 }
 
-const headerOf = (question: AskUserQuestion): string => {
-  const parts = [question.header];
-  if (question.multiple) parts.push("Select all that apply");
-  return parts.filter(Boolean).join(" · ");
-};
-
 const OptionRow: React.FC<{
   label: string;
   description?: string;
   selected: boolean;
+  multi: boolean;
+  quota?: string;
+  quotaFull?: boolean;
+  blocked?: boolean;
   disabled: boolean;
   onSelect: () => void;
-}> = ({ label, description, selected, disabled, onSelect }) => (
-  <button
-    type="button"
-    role="option"
-    aria-selected={selected}
-    disabled={disabled}
-    onClick={onSelect}
-    className={cn(
-      "flex min-h-10 w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left",
-      "outline-none transition-colors",
-      "hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring/50",
-      "disabled:pointer-events-none",
-      selected && "bg-accent/25",
-    )}
-  >
-    {selected ? (
-      <CircleCheck className="size-3.5 shrink-0 text-primary" />
-    ) : (
-      <Circle className="size-3.5 shrink-0 text-muted-foreground/40" />
-    )}
-    <span className="flex min-w-0 flex-col gap-0.5">
-      <span
+}> = ({
+  label,
+  description,
+  selected,
+  multi,
+  quota,
+  quotaFull,
+  blocked,
+  disabled,
+  onSelect,
+}) => {
+  const Glyph = selected
+    ? multi
+      ? SquareCheck
+      : CircleCheck
+    : multi
+      ? Square
+      : Circle;
+
+  return (
+    <button
+      type="button"
+      role="option"
+      aria-selected={selected}
+      disabled={disabled || blocked}
+      onClick={onSelect}
+      className={cn(
+        "flex min-h-10 w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left",
+        "outline-none transition-colors",
+        "hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring/50",
+        "disabled:pointer-events-none",
+        selected && "bg-accent/25",
+        blocked && "opacity-40",
+      )}
+    >
+      <Glyph
         className={cn(
-          "text-[12px] text-foreground/80",
-          selected && "font-medium text-foreground",
+          "size-3.5 shrink-0",
+          selected ? "text-primary" : "text-muted-foreground/40",
         )}
-      >
-        {label}
+      />
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span
+          className={cn(
+            "text-[12px] text-foreground/80",
+            selected && "font-medium text-foreground",
+          )}
+        >
+          {label}
+        </span>
+        {description ? (
+          <span className="text-[10.5px] leading-snug text-muted-foreground/55">
+            {description}
+          </span>
+        ) : null}
       </span>
-      {description ? (
-        <span className="text-[10.5px] leading-snug text-muted-foreground/55">
-          {description}
+      {quota ? (
+        <span
+          className={cn(
+            "ml-auto shrink-0 font-mono text-[10px]",
+            quotaFull
+              ? "font-semibold text-primary"
+              : "text-muted-foreground/40",
+          )}
+        >
+          {quota}
         </span>
       ) : null}
-    </span>
-  </button>
-);
+    </button>
+  );
+};
 
 const QuestionBody: React.FC<{
   question: AskUserQuestion;
@@ -101,35 +140,53 @@ const QuestionBody: React.FC<{
   onCustomChange,
 }) => {
   const [typing, setTyping] = useState(Boolean(custom));
-  const multiple = Boolean(question.multiple);
+  const multi = isMultiSelect(question);
+  const cap = selectLimit(question);
   const options = question.options ?? [];
   const hasCustom = custom.trim().length > 0;
+  const showQuota = !disabled && multi && cap < options.length;
+  const atCap = showQuota && selected.length >= cap;
+  const meta = atCap
+    ? [question.header, `${selected.length} selected · deselect one to swap`]
+        .filter(Boolean)
+        .join(" · ")
+    : questionMeta(question);
 
   return (
     <div className="flex flex-col gap-1.5 pb-2.5">
-      {headerOf(question) ? (
-        <p className="px-2.5 text-[10.5px] text-muted-foreground/50">
-          {headerOf(question)}
-        </p>
+      {meta ? (
+        <p className="px-2.5 text-[10.5px] text-muted-foreground/50">{meta}</p>
       ) : null}
 
       {options.length > 0 ? (
         <div
           role="listbox"
-          aria-multiselectable={multiple}
+          aria-multiselectable={multi}
           aria-label={question.question}
-          className="flex flex-col px-1"
+          className="flex flex-col gap-1 px-1"
         >
-          {options.map((option) => (
-            <OptionRow
-              key={option.label}
-              label={option.label}
-              description={option.description}
-              selected={selected.includes(option.label)}
-              disabled={disabled}
-              onSelect={() => onToggle(option.label)}
-            />
-          ))}
+          {options.map((option) => {
+            const isSelected = selected.includes(option.label);
+
+            return (
+              <OptionRow
+                key={option.label}
+                label={option.label}
+                description={option.description}
+                selected={isSelected}
+                multi={multi}
+                quota={
+                  showQuota && isSelected
+                    ? `${selected.length} / ${cap}`
+                    : undefined
+                }
+                quotaFull={atCap}
+                blocked={atCap && !isSelected}
+                disabled={disabled}
+                onSelect={() => onToggle(option.label)}
+              />
+            );
+          })}
         </div>
       ) : null}
 
@@ -241,19 +298,21 @@ export const AskUserCard: React.FC<Props> = ({
   const activeQuestion = questions[activeIndex];
   const isLast = activeIndex === total - 1;
 
-  const toggle = (index: number, label: string, multiple: boolean) => {
+  const toggle = (index: number, label: string, question: AskUserQuestion) => {
     if (!isPending) return;
+    const cap = selectLimit(question);
+    const multi = isMultiSelect(question);
     setSelected((prev) => {
       const current = prev[index] ?? [];
-      if (multiple) {
+      if (!multi) return { ...prev, [index]: [label] };
+      if (current.includes(label)) {
         return {
           ...prev,
-          [index]: current.includes(label)
-            ? current.filter((entry) => entry !== label)
-            : [...current, label],
+          [index]: current.filter((entry) => entry !== label),
         };
       }
-      return { ...prev, [index]: [label] };
+      if (current.length >= cap) return prev;
+      return { ...prev, [index]: [...current, label] };
     });
   };
 
@@ -371,9 +430,7 @@ export const AskUserCard: React.FC<Props> = ({
             onNext={() =>
               setCurrentIndex(Math.min(activeIndex + 1, total - 1))
             }
-            onToggle={(label) =>
-              toggle(activeIndex, label, Boolean(activeQuestion.multiple))
-            }
+            onToggle={(label) => toggle(activeIndex, label, activeQuestion)}
             onCustomChange={(value) =>
               setCustom((prev) => ({ ...prev, [activeIndex]: value }))
             }

@@ -1,23 +1,12 @@
 import { create } from "zustand";
+import type {
+  AskUserAnswer,
+  AskUserOption,
+  AskUserQuestion,
+} from "@/lib/ai/tools/ask-user";
 import { PendingRequestQueue } from "@/lib/store/pending-request-queue";
 
-export interface AskUserOption {
-  label: string;
-  description?: string;
-}
-
-export interface AskUserQuestion {
-  header: string;
-  question: string;
-  options?: AskUserOption[];
-  multiple?: boolean;
-}
-
-export interface AskUserAnswer {
-  question: string;
-  selected: string[];
-  custom?: string;
-}
+export type { AskUserAnswer, AskUserOption, AskUserQuestion };
 
 export type QuestionStatus = "pending" | "answered" | "skipped";
 

@@ -27,6 +27,7 @@ const questionSchema = z.object({
   options: z
     .array(optionSchema)
     .max(3)
+    .optional()
     .describe(
       "Provide 2–3 multiple-choice options when a choice is needed. For " +
         "open-ended input, omit `options` (the user gets a free-text field). " +
@@ -34,9 +35,13 @@ const questionSchema = z.object({
         "or drop `options`. Users can always type their own answer.",
     ),
   multiple: z
-    .boolean()
+    .union([z.boolean(), z.number().int().min(1).max(3)])
     .optional()
-    .describe("Allow selecting more than one option. Defaults to false."),
+    .describe(
+      "How many options may be picked. Omit or false for a single choice, " +
+        "true for any number, or a number n to allow up to n picks. Use a " +
+        "cap only when more picks would be incoherent.",
+    ),
 });
 
 const answerSchema = z.object({
@@ -53,8 +58,37 @@ const askUserOutputSchema = z.object({
   answers: z.array(answerSchema),
 });
 
+export type AskUserOption = z.infer<typeof optionSchema>;
 export type AskUserQuestion = z.infer<typeof questionSchema>;
 export type AskUserAnswer = z.infer<typeof answerSchema>;
+
+/**
+ * How many options this question allows to be picked at once. Derived from
+ * `multiple`, clamped to the options that actually exist so a bad cap can
+ * never lock the card.
+ */
+export const selectLimit = (question: AskUserQuestion): number => {
+  const optionCount = question.options?.length ?? 0;
+  if (question.multiple === true) return Math.max(optionCount, 1);
+  if (typeof question.multiple !== "number") return 1;
+  const cap = Math.max(question.multiple, 1);
+  return optionCount > 0 ? Math.min(cap, optionCount) : cap;
+};
+
+export const isMultiSelect = (question: AskUserQuestion): boolean =>
+  selectLimit(question) > 1;
+
+export const questionMeta = (question: AskUserQuestion): string => {
+  const parts: string[] = [question.header];
+  if (isMultiSelect(question)) {
+    const optionCount = question.options?.length ?? 0;
+    const cap = selectLimit(question);
+    parts.push(
+      cap >= optionCount ? "Select all that apply" : `Select up to ${cap}`,
+    );
+  }
+  return parts.filter(Boolean).join(" · ");
+};
 
 export const askUserToolSchemas = {
   [ASK_USER_TOOL_NAME]: { input: askUserInputSchema, output: askUserOutputSchema },

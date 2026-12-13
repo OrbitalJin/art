@@ -6,8 +6,8 @@ import type { ToolCallBlock } from "@/lib/store/session/types";
 import {
   ASK_USER_TOOL_NAME,
   askUserToolSchemas,
+  questionMeta,
   type AskUserAnswer,
-  type AskUserQuestion,
 } from "@/lib/ai/tools/ask-user";
 import {
   Trace,
@@ -37,12 +37,6 @@ const hasAnswer = (answer: AskUserAnswer): boolean =>
 
 const givenOf = (answer: AskUserAnswer): string =>
   [...answer.selected, answer.custom].filter(Boolean).join(", ");
-
-const headerOf = (question: AskUserQuestion): string => {
-  const parts = [question.header];
-  if (question.multiple) parts.push("Select all that apply");
-  return parts.filter(Boolean).join(" · ");
-};
 
 const OptionLine: FC<{
   label: string;
@@ -134,7 +128,7 @@ const Detail: FC<RendererProps<AskUserInput, AskUserOutput>> = ({
           const answer = answers[index];
           const answered = answer !== undefined && hasAnswer(answer);
           const options = question.options ?? [];
-          const header = headerOf(question);
+          const header = questionMeta(question);
 
           return (
             <Fragment key={index}>
