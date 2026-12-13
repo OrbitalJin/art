@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check, ChevronRight, Undo2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
-import type { Project, Task } from "@/lib/store/tasks/types";
+import { COLUMN_LABELS, type Project, type Task } from "@/lib/store/tasks/types";
 import { TaskCard } from "./card";
 
 interface Props {
@@ -150,7 +150,7 @@ export const TaskStream: React.FC<Props> = ({
 
       {inProgress.length > 0 ? (
         <Group
-          label="In progress"
+          label={COLUMN_LABELS.inProgress}
           tone="bg-emerald-500"
           count={inProgress.length}
           open={openGroups.inProgress}

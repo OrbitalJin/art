@@ -13,7 +13,12 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
-import type { Task, TaskStatus, Urgency } from "@/lib/store/tasks/types";
+import {
+  COLUMN_LABELS,
+  type Task,
+  type TaskStatus,
+  type Urgency,
+} from "@/lib/store/tasks/types";
 import {
   getUnmetDependencies,
   hasUnmetDependencies,
@@ -107,14 +112,14 @@ export const TaskCard: React.FC<Props> = ({
       ? {
           to: "inProgress",
           label: "Start task",
-          hint: "Move to In progress",
+          hint: `Move to ${COLUMN_LABELS.inProgress}`,
           Icon: Play,
         }
       : task.status === "inProgress"
         ? {
             to: "backlog",
             label: "Move to backlog",
-            hint: "Move to Backlog",
+            hint: `Move to ${COLUMN_LABELS.backlog}`,
             Icon: Pause,
           }
         : null;

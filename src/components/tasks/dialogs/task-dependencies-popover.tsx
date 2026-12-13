@@ -8,7 +8,11 @@ import {
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { Task, Project } from "@/lib/store/tasks/types";
+import {
+  COLUMN_LABELS,
+  type Project,
+  type Task,
+} from "@/lib/store/tasks/types";
 import { TaskField } from "./task-field";
 
 interface DependencyOptionProps {
@@ -133,12 +137,6 @@ export function TaskDependenciesPopover({
     );
   }, [query, selectedTasks, recentTasks, availableTasks]);
 
-  const getStatusLabel = (status: Task["status"]) => {
-    if (status === "inProgress") return "In Progress";
-    if (status === "completed") return "Completed";
-    return "Backlog";
-  };
-
   const getProjectName = React.useCallback(
     (projectId?: string) => {
       if (!projectId) return inboxName;
@@ -233,7 +231,7 @@ export function TaskDependenciesPopover({
                     key={task.id}
                     title={task.title}
                     meta={meta}
-                    status={getStatusLabel(task.status)}
+                    status={COLUMN_LABELS[task.status]}
                     selected={isSelected}
                     onToggle={() => onToggle(task.id)}
                   />
