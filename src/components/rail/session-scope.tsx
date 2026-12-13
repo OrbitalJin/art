@@ -42,6 +42,10 @@ interface ChoiceRowProps {
   description?: string;
   selected: boolean;
   disabled?: boolean;
+  /** Class for the selected dot and title (access modes carry a tone). */
+  tone?: string;
+  /** Slightly smaller title, used by the denser access list. */
+  dense?: boolean;
   onSelect: () => void;
 }
 
@@ -55,6 +59,8 @@ const ChoiceRow: React.FC<ChoiceRowProps> = ({
   description,
   selected,
   disabled,
+  tone,
+  dense,
   onSelect,
 }) => (
   <button
@@ -74,7 +80,7 @@ const ChoiceRow: React.FC<ChoiceRowProps> = ({
     {selected ? (
       <CircleDot
         strokeWidth={2}
-        className="mt-px size-3.5 shrink-0 text-primary"
+        className={cn("mt-px size-3.5 shrink-0", tone ?? "text-primary")}
       />
     ) : (
       <Circle
@@ -86,8 +92,9 @@ const ChoiceRow: React.FC<ChoiceRowProps> = ({
       <span className="flex items-baseline gap-1.5">
         <span
           className={cn(
-            "text-[12px] font-medium",
-            selected ? "text-foreground" : "text-foreground/75",
+            dense ? "text-[11.5px]" : "text-[12px]",
+            "font-medium",
+            selected ? (tone ?? "text-foreground") : "text-foreground/75",
           )}
         >
           {title}
@@ -376,50 +383,17 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
         aria-label="Access mode"
         className="flex flex-col gap-0.5"
       >
-        {ACCESS.map((entry) => {
-          const selected = entry.mode === mode;
-          const entryTone = ACCESS_MODE_TONES[entry.mode];
-          return (
-            <button
-              key={entry.mode}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => onSelect(entry.mode)}
-              className={cn(
-                "flex w-full items-start gap-2 rounded-[6px] px-2 py-[7px] text-left",
-                "outline-none transition-colors",
-                "hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring/50",
-                selected && "bg-primary/[0.06]",
-              )}
-            >
-              {selected ? (
-                <CircleDot
-                  strokeWidth={2}
-                  className={cn("mt-px size-3.5 shrink-0", entryTone.text)}
-                />
-              ) : (
-                <Circle
-                  strokeWidth={1.5}
-                  className="mt-px size-3.5 shrink-0 text-muted-foreground/35"
-                />
-              )}
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span
-                  className={cn(
-                    "text-[11.5px] font-medium",
-                    selected ? entryTone.text : "text-foreground/75",
-                  )}
-                >
-                  {accessModeLabel(entry.mode)}
-                </span>
-                <span className="line-clamp-2 text-[10.5px] leading-snug text-muted-foreground/60">
-                  {entry.description}
-                </span>
-              </span>
-            </button>
-          );
-        })}
+        {ACCESS.map((entry) => (
+          <ChoiceRow
+            key={entry.mode}
+            title={accessModeLabel(entry.mode)}
+            description={entry.description}
+            selected={entry.mode === mode}
+            tone={ACCESS_MODE_TONES[entry.mode].text}
+            dense
+            onSelect={() => onSelect(entry.mode)}
+          />
+        ))}
       </div>
     </RailDisclosure>
   );
