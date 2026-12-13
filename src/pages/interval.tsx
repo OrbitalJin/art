@@ -192,8 +192,11 @@ const IntervalContent = () => {
           onMainChange={(next) => setIntervalState({ main: next })}
           onEdgeChange={(next) => setIntervalState({ edge: next })}
           className={cn(
-            "absolute right-2 top-2 z-20 opacity-0 transition-opacity duration-200",
-            "group-hover/page:opacity-100 focus-within:opacity-100",
+            // Top centre: the top-right corner belongs to the window chrome.
+            "absolute left-1/2 top-2 z-30 -translate-x-1/2",
+            "pointer-events-none opacity-0 transition-opacity duration-200",
+            "group-hover/page:pointer-events-auto group-hover/page:opacity-100",
+            "focus-within:pointer-events-auto focus-within:opacity-100",
           )}
         />
       )}
