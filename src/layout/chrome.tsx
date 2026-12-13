@@ -22,7 +22,7 @@ import { WindowControls } from "@/components/layout/window-controls";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { PanelRow } from "@/components/ui/panel-row";
 import { sectionShortcut } from "@/lib/shortcuts";
-import { usePointerNearCorner } from "@/hooks/use-pointer-near-corner";
+import { usePointerNearEdge } from "@/hooks/use-pointer-near-edge";
 import { useFloatingControlsGhost } from "@/hooks/use-floating-controls-ghost";
 
 const iconButtonClassName = cn(
@@ -305,8 +305,8 @@ export const Chrome = () => {
   const { items, isSelected } = useNavigation();
   // The pill floats over the page, so where it ghosts it stays invisible until
   // you reach for the corner — and the window controls come back with it.
-  const nearCorner = usePointerNearCorner({
-    corner: "top-right",
+  const nearCorner = usePointerNearEdge({
+    region: "top-right",
     ...REVEAL_SIZE,
   });
 

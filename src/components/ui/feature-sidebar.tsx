@@ -10,7 +10,7 @@ import {
 import { ShortcutHint } from "@/components/ui/kbd";
 import { SidebarRail } from "@/components/ui/sidebar";
 import { useSidebarToggle } from "@/hooks/use-sidebar-toggle";
-import { usePointerNearCorner } from "@/hooks/use-pointer-near-corner";
+import { usePointerNearEdge } from "@/hooks/use-pointer-near-edge";
 import { SHORTCUTS, shortcutTokens } from "@/lib/shortcuts";
 
 /** How close to the top-left corner the pointer has to come to show the toggle. */
@@ -46,8 +46,8 @@ export const FeatureSidebar: React.FC<FeatureSidebarProps> = ({
 }) => {
   useSidebarToggle(() => onOpenChange(!isOpen));
 
-  const nearCorner = usePointerNearCorner({
-    corner: "top-left",
+  const nearCorner = usePointerNearEdge({
+    region: "top-left",
     ...REVEAL_SIZE,
   });
 

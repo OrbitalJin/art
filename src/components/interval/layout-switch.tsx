@@ -1,10 +1,18 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Clock,
+  StickyNote,
+} from "lucide-react";
+import { usePointerNearEdge } from "@/hooks/use-pointer-near-edge";
 import type { Edge, Main } from "@/lib/interval/layout";
 import { cn } from "@/lib/utils";
 
-const MAIN_TILES: { value: Main; label: string }[] = [
-  { value: "clock", label: "Clock" },
-  { value: "memo", label: "Memo" },
+const MAIN_TILES: { value: Main; label: string; Icon: typeof Clock }[] = [
+  { value: "clock", label: "Clock", Icon: Clock },
+  { value: "memo", label: "Memo", Icon: StickyNote },
 ];
 
 const EDGES: { value: Edge; label: string; Icon: typeof ArrowLeft }[] = [
@@ -14,69 +22,75 @@ const EDGES: { value: Edge; label: string; Icon: typeof ArrowLeft }[] = [
   { value: "bottom", label: "bottom", Icon: ArrowDown },
 ];
 
+const buttonClassName = (active: boolean) =>
+  cn(
+    "relative flex size-[30px] items-center justify-center rounded-[6px] outline-none transition-colors",
+    "focus-visible:ring-2 focus-visible:ring-ring/50",
+    active
+      ? "bg-accent text-foreground"
+      : "text-muted-foreground/60 hover:bg-accent hover:text-foreground",
+  );
+
 interface Props {
   main: Main;
   edge: Edge;
   onMainChange: (main: Main) => void;
   onEdgeChange: (edge: Edge) => void;
-  className?: string;
 }
 
-const buttonClass = (active: boolean) =>
-  cn(
-    "flex h-6 items-center justify-center rounded-full text-[11px] font-medium transition-colors duration-150",
-    active
-      ? "bg-primary text-primary-foreground"
-      : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-  );
-
 /**
- * Arrangement picker for the interval bento: which tile takes the spanning
- * slot, and which edge it sits on. Hidden until the page is hovered, so the
- * tiles stay the only thing on screen.
+ * Arrangement picker for the interval bento: which tile takes the big slot and
+ * which edge it sits on. A strip like the context rail — it floats over the
+ * page and only appears when the pointer comes to the left edge.
  */
 export const LayoutSwitch: React.FC<Props> = ({
   main,
   edge,
   onMainChange,
   onEdgeChange,
-  className,
-}) => (
-  <div
-    role="group"
-    aria-label="Interval layout"
-    className={cn(
-      "flex items-center gap-1 rounded-full border border-border/40 bg-background/70 p-0.5 shadow-sm backdrop-blur-md",
-      className,
-    )}
-  >
-    {MAIN_TILES.map(({ value, label }) => (
-      <button
-        key={value}
-        type="button"
-        aria-pressed={main === value}
-        title={`${label} takes the big slot`}
-        onClick={() => onMainChange(value)}
-        className={cn(buttonClass(main === value), "px-2")}
-      >
-        {label}
-      </button>
-    ))}
+}) => {
+  const revealed = usePointerNearEdge({ region: "left", width: 72 });
 
-    <span aria-hidden className="mx-0.5 h-4 w-px bg-border/60" />
+  const stripClassName = cn(
+    "absolute left-2 top-1/2 z-40 flex w-10 -translate-y-1/2 flex-col items-center gap-1",
+    "rounded-xl border border-border/60 bg-card py-1.5 shadow-lg backdrop-blur-xl",
+    "transition-opacity duration-200",
+    revealed
+      ? "opacity-100"
+      : "pointer-events-none opacity-0 focus-within:pointer-events-auto focus-within:opacity-100",
+  );
 
-    {EDGES.map(({ value, label, Icon }) => (
-      <button
-        key={value}
-        type="button"
-        aria-label={`Move the ${main} ${label}`}
-        aria-pressed={edge === value}
-        title={`${main === "clock" ? "Clock" : "Memo"} on the ${label}`}
-        onClick={() => onEdgeChange(value)}
-        className={cn(buttonClass(edge === value), "size-6")}
-      >
-        <Icon className="size-3.5" />
-      </button>
-    ))}
-  </div>
-);
+  return (
+    <aside aria-label="Interval layout" className={stripClassName}>
+      {MAIN_TILES.map(({ value, label, Icon }) => (
+        <button
+          key={value}
+          type="button"
+          title={`${label} takes the big slot`}
+          aria-label={`${label} takes the big slot`}
+          aria-pressed={main === value}
+          onClick={() => onMainChange(value)}
+          className={buttonClassName(main === value)}
+        >
+          <Icon className="size-3.5" strokeWidth={1.75} />
+        </button>
+      ))}
+
+      <span aria-hidden className="my-[3px] h-px w-4 bg-border/50" />
+
+      {EDGES.map(({ value, label, Icon }) => (
+        <button
+          key={value}
+          type="button"
+          title={`Move the ${main} to the ${label}`}
+          aria-label={`Move the ${main} to the ${label}`}
+          aria-pressed={edge === value}
+          onClick={() => onEdgeChange(value)}
+          className={buttonClassName(edge === value)}
+        >
+          <Icon className="size-3.5" strokeWidth={1.75} />
+        </button>
+      ))}
+    </aside>
+  );
+};
