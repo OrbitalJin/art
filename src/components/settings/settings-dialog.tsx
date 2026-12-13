@@ -53,6 +53,12 @@ function AppVersion() {
   );
 }
 
+const TABS = [
+  { value: "chat", label: "Assistant", icon: MessageCircle, component: ChatSettingsTab },
+  { value: "identities", label: "Identities", icon: UserCircle, component: IdentitiesSettingsTab },
+  { value: "appearance", label: "Appearance", icon: Palette, component: AppearanceSettingTab },
+];
+
 export const SettingsDialog = () => {
   const resetSettings = useSettingsStore((state) => state.resetSettings);
   const settingsOpen = useUIStateStore((state) => state.settingsDialogOpen);
@@ -85,41 +91,27 @@ export const SettingsDialog = () => {
         >
           <div className="border-b bg-muted/20 p-2">
             <TabsList className="w-full justify-start gap-6 bg-transparent p-0">
-              <TabsTrigger value="chat">
-                <div className="flex items-center gap-2">
-                  <MessageCircle className="h-4 w-4" />
-                  Assistant
-                </div>
-              </TabsTrigger>
-
-              <TabsTrigger value="identities">
-                <div className="flex items-center gap-2">
-                  <UserCircle className="h-4 w-4" />
-                  Identities
-                </div>
-              </TabsTrigger>
-
-              <TabsTrigger value="appearance">
-                <div className="flex items-center gap-2">
-                  <Palette className="h-4 w-4" />
-                  Appearance
-                </div>
-              </TabsTrigger>
+              {TABS.map((tab) => (
+                <TabsTrigger key={tab.value} value={tab.value}>
+                  <div className="flex items-center gap-2">
+                    <tab.icon className="h-4 w-4" />
+                    {tab.label}
+                  </div>
+                </TabsTrigger>
+              ))}
             </TabsList>
           </div>
 
           <div className="overflow-y-auto bg-background">
-            <TabsContent value="chat" className="m-0 space-y-4 p-6">
-              <ChatSettingsTab />
-            </TabsContent>
-
-            <TabsContent value="identities" className="m-0 space-y-4 p-6">
-              <IdentitiesSettingsTab />
-            </TabsContent>
-
-            <TabsContent value="appearance" className="m-0 space-y-4 p-6">
-              <AppearanceSettingTab />
-            </TabsContent>
+            {TABS.map((tab) => (
+              <TabsContent
+                key={tab.value}
+                value={tab.value}
+                className="m-0 space-y-4 p-6"
+              >
+                <tab.component />
+              </TabsContent>
+            ))}
           </div>
         </Tabs>
 

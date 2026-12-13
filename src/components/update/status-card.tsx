@@ -10,7 +10,6 @@ interface Props {
   badge?: string;
   tone?: Tone;
   busy?: boolean;
-  docked?: boolean;
   children?: React.ReactNode;
 }
 

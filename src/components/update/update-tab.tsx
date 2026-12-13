@@ -117,57 +117,31 @@ const UpdateActions: React.FC<{
   onUpdate: () => void;
   onRestart: () => void;
 }> = ({ status, onCheck, onUpdate, onRestart }) => {
-  if (status === "checking") {
-    return (
-      <Button type="button" size="sm" disabled>
-        Checking…
-      </Button>
-    );
-  }
+  const actions: Record<
+    UpdaterStatus,
+    { label: string; onClick?: () => void; disabled?: boolean; outline?: boolean }
+  > = {
+    idle: { label: "Check for updates", onClick: onCheck, outline: true },
+    checking: { label: "Checking…", disabled: true },
+    available: { label: "Update", onClick: onUpdate },
+    unavailable: { label: "Check for updates", onClick: onCheck, outline: true },
+    downloading: { label: "Downloading…", disabled: true },
+    installing: { label: "Installing…", disabled: true },
+    installed: { label: "Restart to finish", onClick: onRestart },
+    error: { label: "Try again", onClick: onCheck },
+  };
 
-  if (status === "available") {
-    return (
-      <Button type="button" size="sm" onClick={onUpdate}>
-        Update
-      </Button>
-    );
-  }
-
-  if (status === "downloading") {
-    return (
-      <Button type="button" size="sm" disabled>
-        Downloading…
-      </Button>
-    );
-  }
-
-  if (status === "installing") {
-    return (
-      <Button type="button" size="sm" disabled>
-        Installing…
-      </Button>
-    );
-  }
-
-  if (status === "installed") {
-    return (
-      <Button type="button" size="sm" onClick={onRestart}>
-        Restart to finish
-      </Button>
-    );
-  }
-
-  if (status === "error") {
-    return (
-      <Button type="button" size="sm" onClick={onCheck}>
-        Try again
-      </Button>
-    );
-  }
+  const action = actions[status];
 
   return (
-    <Button type="button" size="sm" variant="outline" onClick={onCheck}>
-      Check for updates
+    <Button
+      type="button"
+      size="sm"
+      variant={action.outline ? "outline" : undefined}
+      disabled={action.disabled}
+      onClick={action.onClick}
+    >
+      {action.label}
     </Button>
   );
 };

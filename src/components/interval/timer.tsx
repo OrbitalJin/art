@@ -281,33 +281,22 @@ const TimerSettingsContent = () => {
 
   return (
     <div className="space-y-1 pt-2">
-      <SettingRow
-        icon={<TimerIcon className="h-4 w-4" />}
-        label="Focus"
-        hint="Per session"
-        value={focusTime}
-        suffix="min"
-        onIncrement={() => setFocusTime(focusTime + 5)}
-        onDecrement={() => setFocusTime(Math.max(5, focusTime - 5))}
-      />
-      <SettingRow
-        icon={<Coffee className="h-4 w-4" />}
-        label="Short break"
-        hint="Between sessions"
-        value={shortBreakTime}
-        suffix="min"
-        onIncrement={() => setShortBreakTime(shortBreakTime + 5)}
-        onDecrement={() => setShortBreakTime(Math.max(5, shortBreakTime - 5))}
-      />
-      <SettingRow
-        icon={<Sunset className="h-4 w-4" />}
-        label="Long break"
-        hint="After full cycle"
-        value={longBreakTime}
-        suffix="min"
-        onIncrement={() => setLongBreakTime(longBreakTime + 5)}
-        onDecrement={() => setLongBreakTime(Math.max(5, longBreakTime - 5))}
-      />
+      {[
+        { Icon: TimerIcon, label: "Focus", hint: "Per session", value: focusTime, set: setFocusTime },
+        { Icon: Coffee, label: "Short break", hint: "Between sessions", value: shortBreakTime, set: setShortBreakTime },
+        { Icon: Sunset, label: "Long break", hint: "After full cycle", value: longBreakTime, set: setLongBreakTime },
+      ].map(({ Icon, label, hint, value, set }) => (
+        <SettingRow
+          key={label}
+          icon={<Icon className="h-4 w-4" />}
+          label={label}
+          hint={hint}
+          value={value}
+          suffix="min"
+          onIncrement={() => set(value + 5)}
+          onDecrement={() => set(Math.max(5, value - 5))}
+        />
+      ))}
       <div className="pt-1">
         <p className="mb-2 px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
           Sessions
