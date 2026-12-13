@@ -186,7 +186,6 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
             icon={CircleCheck}
             open={settledOpen}
             setOpen={(open) => setChatState({ settledOpen: open })}
-            footer
           >
             <div className="flex max-h-44 flex-col gap-[2px] overflow-y-auto scroll-fade-y">
               <SessionRows
