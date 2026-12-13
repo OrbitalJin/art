@@ -1,13 +1,10 @@
 import { useState } from "react";
-import { MoreHorizontal } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { cn, formatDateAsAgo } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuPortal,
@@ -15,9 +12,16 @@ import {
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Spinner } from "@/components/ui/spinner";
+import {
+  SidebarMenu,
+  SidebarRowFrame,
+  SidebarRowTrailing,
+  SidebarTitleInput,
+  sidebarMenuDeleteClassName,
+  sidebarMenuItemClassName,
+  useSidebarMenu,
+} from "@/components/ui/sidebar-row";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { deletePage } from "@/lib/store/journal/commands";
 import { WORKSPACES } from "@/lib/store/journal/types";
@@ -37,96 +41,14 @@ interface Props {
 const formatWords = (count: number) =>
   `${count.toLocaleString()} ${count === 1 ? "word" : "words"}`;
 
-const stopPropagation = (event: React.SyntheticEvent) => {
-  event.stopPropagation();
-};
-
-const TitleInput: React.FC<{
-  value: string;
-  onChange: (value: string) => void;
-  onSubmit: () => void;
-  onCancel: () => void;
-}> = ({ value, onChange, onSubmit, onCancel }) => {
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing) return;
-    if (event.key === "Enter") onSubmit();
-    if (event.key === "Escape") onCancel();
-  };
-
-  const inputClassName = cn(
-    "-ml-1 h-6 min-w-0 flex-1 rounded-[4px] bg-background/60 px-1.5",
-    "text-[11.5px] text-foreground ring-1 ring-ring/40 outline-none",
-  );
-
-  return (
-    <input
-      type="text"
-      value={value}
-      autoFocus
-      aria-label="Page title"
-      onChange={(event) => onChange(event.target.value)}
-      onBlur={onCancel}
-      onKeyDown={handleKeyDown}
-      className={inputClassName}
-    />
-  );
-};
-
-const DeleteDialog: React.FC<{
-  open: boolean;
-  title: string;
-  onOpenChange: (open: boolean) => void;
-  onConfirm: () => void;
-}> = ({ open, title, onOpenChange, onConfirm }) => (
-  <ConfirmDialog
-    open={open}
-    onOpenChange={onOpenChange}
-    title="Delete this page?"
-    description={
-      <>
-        <span className="font-medium text-foreground">“{title}”</span> will be
-        permanently deleted. This can't be undone.
-      </>
-    }
-    confirmLabel="Delete"
-    onConfirm={onConfirm}
-  />
-);
-
-const MenuTrigger: React.FC = () => {
-  const triggerClassName = cn(
-    "size-6 rounded-md text-muted-foreground/70 opacity-0 transition-opacity duration-150",
-    "group-hover:opacity-100 group-focus-within:opacity-100",
-    "focus-visible:opacity-100 data-popup-open:opacity-100",
-    "hover:bg-accent/60 hover:text-foreground",
-  );
-
-  return (
-    <DropdownMenuTrigger
-      render={
-        <Button
-          type="button"
-          size="icon"
-          variant="ghost"
-          className={triggerClassName}
-          onClick={stopPropagation}
-        />
-      }
-    >
-      <MoreHorizontal strokeWidth={1.75} className="size-4" />
-      <span className="sr-only">Page options</span>
-    </DropdownMenuTrigger>
-  );
-};
-
 const PageMenu: React.FC<{
   id: string;
   title: string;
   pinned: boolean;
   onRename: () => void;
   onGenerate: () => void;
-  onOpenChange?: (open: boolean) => void;
-}> = ({ id, title, pinned, onRename, onGenerate, onOpenChange }) => {
+  menu: ReturnType<typeof useSidebarMenu>;
+}> = ({ id, title, pinned, onRename, onGenerate, menu }) => {
   const togglePinned = useJournalIndex((state) => state.togglePinned);
   const toggleArchived = useJournalIndex((state) => state.toggleArchived);
   const changeWorkspace = useJournalIndex((state) => state.changeWorkspace);
@@ -135,21 +57,8 @@ const PageMenu: React.FC<{
 
   const navigate = useNavigate();
 
-  const [open, setOpen] = useState(false);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-
-  const handleOpenChange = (next: boolean) => {
-    setOpen(next);
-    onOpenChange?.(next);
-  };
-
-  const handleDeleteSelect = () => {
-    handleOpenChange(false);
-    requestAnimationFrame(() => setConfirmOpen(true));
-  };
-
   const handleDelete = () => {
-    setConfirmOpen(false);
+    menu.setConfirmOpen(false);
     if (id === useJournalIndex.getState().activeId) {
       navigate("/journal", { replace: true });
     }
@@ -157,127 +66,107 @@ const PageMenu: React.FC<{
     toast.success("Page deleted successfully.");
   };
 
-  const contentClassName = cn(
-    "w-44 rounded-xl border-border/40 bg-popover/80 p-1",
-    "shadow-lg shadow-black/10 backdrop-blur-2xl",
-  );
-
-  const itemClassName = "rounded-lg";
-
-  const deleteClassName = cn(
-    itemClassName,
-    "text-destructive focus:bg-destructive/10 focus:text-destructive",
-  );
-
   return (
     <>
-      <DropdownMenu open={open} onOpenChange={handleOpenChange}>
-        <MenuTrigger />
+      <SidebarMenu
+        label="Page options"
+        open={menu.open}
+        onOpenChange={menu.handleOpenChange}
+      >
+        {!page?.archived && (
+          <>
+            <DropdownMenuGroup>
+              <DropdownMenuItem
+                className={sidebarMenuItemClassName}
+                onClick={() => togglePinned(id)}
+              >
+                {pinned ? "Unpin" : "Pin"}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className={sidebarMenuItemClassName}
+                onClick={onRename}
+              >
+                Rename
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
 
-        <DropdownMenuContent align="end" className={contentClassName}>
-          {!page?.archived && (
-            <>
-              <DropdownMenuGroup>
-                <DropdownMenuItem
-                  className={itemClassName}
-                  onClick={() => togglePinned(id)}
-                >
-                  {pinned ? "Unpin" : "Pin"}
-                </DropdownMenuItem>
-                <DropdownMenuItem className={itemClassName} onClick={onRename}>
-                  Rename
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
+            <DropdownMenuSeparator />
 
-              <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem
+                className={sidebarMenuItemClassName}
+                onClick={onGenerate}
+              >
+                Generate Title
+              </DropdownMenuItem>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger className={sidebarMenuItemClassName}>
+                  Move to
+                </DropdownMenuSubTrigger>
+                <DropdownMenuPortal>
+                  <DropdownMenuSubContent className="w-44 rounded-xl border-border/40 bg-popover/80 p-1 shadow-lg shadow-black/10 backdrop-blur-2xl">
+                    {WORKSPACES.map(
+                      (workspace) =>
+                        workspace !== page?.workspace && (
+                          <DropdownMenuItem
+                            key={workspace}
+                            className={sidebarMenuItemClassName}
+                            onClick={() => changeWorkspace(id, workspace)}
+                          >
+                            {workspace.charAt(0).toUpperCase() +
+                              workspace.slice(1)}
+                          </DropdownMenuItem>
+                        ),
+                    )}
+                  </DropdownMenuSubContent>
+                </DropdownMenuPortal>
+              </DropdownMenuSub>
+            </DropdownMenuGroup>
 
-              <DropdownMenuGroup>
-                <DropdownMenuItem
-                  className={itemClassName}
-                  onClick={onGenerate}
-                >
-                  Generate Title
-                </DropdownMenuItem>
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger className={itemClassName}>
-                    Move to
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuPortal>
-                    <DropdownMenuSubContent className={contentClassName}>
-                      {WORKSPACES.map(
-                        (workspace) =>
-                          workspace !== page?.workspace && (
-                            <DropdownMenuItem
-                              key={workspace}
-                              className={itemClassName}
-                              onClick={() => changeWorkspace(id, workspace)}
-                            >
-                              {workspace.charAt(0).toUpperCase() +
-                                workspace.slice(1)}
-                            </DropdownMenuItem>
-                          ),
-                      )}
-                    </DropdownMenuSubContent>
-                  </DropdownMenuPortal>
-                </DropdownMenuSub>
-              </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+          </>
+        )}
 
-              <DropdownMenuSeparator />
-            </>
-          )}
-
-          <DropdownMenuGroup>
-            <DropdownMenuItem
-              className={itemClassName}
-              onClick={() => exportPage(id)}
-            >
-              Export
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              className={itemClassName}
-              onClick={() => toggleArchived(id)}
-            >
-              {page?.archived ? "Unarchive" : "Archive"}
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-
-          <DropdownMenuSeparator />
-
+        <DropdownMenuGroup>
           <DropdownMenuItem
-            className={deleteClassName}
-            onClick={handleDeleteSelect}
+            className={sidebarMenuItemClassName}
+            onClick={() => exportPage(id)}
           >
-            Delete
+            Export
           </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+          <DropdownMenuItem
+            className={sidebarMenuItemClassName}
+            onClick={() => toggleArchived(id)}
+          >
+            {page?.archived ? "Unarchive" : "Archive"}
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
 
-      <DeleteDialog
-        open={confirmOpen}
-        title={title}
-        onOpenChange={setConfirmOpen}
+        <DropdownMenuSeparator />
+
+        <DropdownMenuItem
+          className={sidebarMenuDeleteClassName}
+          onClick={menu.selectDelete}
+        >
+          Delete
+        </DropdownMenuItem>
+      </SidebarMenu>
+
+      <ConfirmDialog
+        open={menu.confirmOpen}
+        onOpenChange={menu.setConfirmOpen}
+        title="Delete this page?"
+        description={
+          <>
+            <span className="font-medium text-foreground">“{title}”</span> will
+            be permanently deleted. This can't be undone.
+          </>
+        }
+        confirmLabel="Delete"
         onConfirm={handleDelete}
       />
     </>
   );
-};
-
-// pointer-events-none: the label fades out on hover but would otherwise keep
-// intercepting clicks meant for the menu button underneath it.
-const RowTime: React.FC<{
-  label: string;
-  swapWithMenu: boolean;
-  hidden: boolean;
-}> = ({ label, swapWithMenu, hidden }) => {
-  const timeClassName = cn(
-    "pointer-events-none col-start-1 row-start-1",
-    "font-mono text-[9.5px] tabular-nums text-muted-foreground/50",
-    "transition-opacity duration-150",
-    swapWithMenu && "group-hover:opacity-0 group-focus-within:opacity-0",
-    hidden && "opacity-0",
-  );
-
-  return <span className={timeClassName}>{label}</span>;
 };
 
 export const PageListItem: React.FC<Props> = ({
@@ -296,11 +185,11 @@ export const PageListItem: React.FC<Props> = ({
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(title);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menu = useSidebarMenu(setMenuOpen);
 
   const canOpen = !editing && !generating;
   const showMenu = canOpen;
   const hideTime = showMenu && menuOpen;
-  const timeLabel = formatDateAsAgo(updatedAt);
 
   const wordLabel = wordCount === 0 ? "Empty" : formatWords(wordCount);
   const visibleTags = tags.slice(0, 2);
@@ -329,43 +218,14 @@ export const PageListItem: React.FC<Props> = ({
     navigate(`/journal/${id}`);
   };
 
-  const handleGenerate = () => {
-    void generateTitle(id);
-  };
-
-  const handleRowKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget) return;
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      handleOpen();
-    }
-  };
-
-  const rowClassName = cn(
-    "group relative flex w-full max-w-full min-w-0 items-start gap-2 overflow-hidden",
-    "rounded-[6px] px-1.5 py-1.5 text-[11.5px] select-none outline-none",
-    "transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50",
-    canOpen ? "cursor-pointer" : "cursor-default",
-    active
-      ? "bg-accent/50 text-foreground"
-      : "text-foreground/70 hover:bg-accent/30 hover:text-foreground",
-  );
-
-  const titleClassName = cn(
-    "block min-w-0 truncate font-medium",
-    active ? "text-foreground" : "text-foreground/85",
-    generating && "shimmer font-normal text-muted-foreground",
-  );
-
   const titleLabel = generating ? "Generating title…" : title;
 
   return (
-    <div
-      tabIndex={0}
-      aria-current={active ? "page" : undefined}
-      onClick={handleOpen}
-      onKeyDown={handleRowKeyDown}
-      className={rowClassName}
+    <SidebarRowFrame
+      active={active}
+      canOpen={canOpen}
+      onOpen={handleOpen}
+      className="items-start gap-2 rounded-[6px] px-1.5 py-1.5 text-[11.5px]"
     >
       {generating && (
         <Spinner className="mt-px size-3 shrink-0 text-muted-foreground/60" />
@@ -373,14 +233,23 @@ export const PageListItem: React.FC<Props> = ({
 
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         {editing ? (
-          <TitleInput
+          <SidebarTitleInput
             value={text}
             onChange={setText}
             onSubmit={handleSubmit}
             onCancel={handleCancel}
+            aria-label="Page title"
+            className="-ml-1 rounded-[4px] text-[11.5px]"
           />
         ) : (
-          <span title={title} className={titleClassName}>
+          <span
+            title={title}
+            className={cn(
+              "block min-w-0 truncate font-medium",
+              active ? "text-foreground" : "text-foreground/85",
+              generating && "shimmer font-normal text-muted-foreground",
+            )}
+          >
             {titleLabel}
           </span>
         )}
@@ -403,13 +272,12 @@ export const PageListItem: React.FC<Props> = ({
         </span>
       </div>
 
-      <div
-        className="relative mt-0.5 grid shrink-0 items-center justify-items-end"
-        onClick={stopPropagation}
-        onKeyDown={stopPropagation}
+      <SidebarRowTrailing
+        className="mt-0.5"
+        timeLabel={formatDateAsAgo(updatedAt)}
+        swapWithMenu={showMenu}
+        hidden={hideTime}
       >
-        <RowTime label={timeLabel} swapWithMenu={showMenu} hidden={hideTime} />
-
         {showMenu && (
           <div className="relative col-start-1 row-start-1">
             <PageMenu
@@ -417,12 +285,12 @@ export const PageListItem: React.FC<Props> = ({
               title={title}
               pinned={!!pinned}
               onRename={handleStartEditing}
-              onGenerate={handleGenerate}
-              onOpenChange={setMenuOpen}
+              onGenerate={() => void generateTitle(id)}
+              menu={menu}
             />
           </div>
         )}
-      </div>
-    </div>
+      </SidebarRowTrailing>
+    </SidebarRowFrame>
   );
 };

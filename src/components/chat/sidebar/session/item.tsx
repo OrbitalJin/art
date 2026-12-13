@@ -1,18 +1,23 @@
 import { useState } from "react";
-import { GitBranch, MoreHorizontal } from "lucide-react";
+import { GitBranch } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { cn, formatDateAsAgo } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  SidebarMenu,
+  SidebarRowFrame,
+  SidebarRowTrailing,
+  SidebarTitleInput,
+  sidebarMenuDeleteClassName,
+  sidebarMenuItemClassName,
+  useSidebarMenu,
+} from "@/components/ui/sidebar-row";
 import {
   Tooltip,
   TooltipContent,
@@ -31,25 +36,6 @@ interface Props {
   onSwitch?: () => void;
 }
 
-const stopPropagation = (event: React.SyntheticEvent) => {
-  event.stopPropagation();
-};
-
-const AttentionDot: React.FC = () => {
-  const dotClassName = cn(
-    "size-1.5 shrink-0 rounded-full bg-amber-500",
-    "ring-[3px] ring-amber-500/15",
-  );
-
-  return (
-    <span
-      role="status"
-      aria-label="Needs your attention"
-      className={dotClassName}
-    />
-  );
-};
-
 /**
  * Every row carries the same 6px marker column so titles line up down the
  * list: emerald while it runs, ochre when it wants you, a quiet dot otherwise.
@@ -66,7 +52,15 @@ const StatusMark: React.FC<{ streaming: boolean; attention: boolean }> = ({
       />
     );
   }
-  if (attention) return <AttentionDot />;
+  if (attention) {
+    return (
+      <span
+        role="status"
+        aria-label="Needs your attention"
+        className="size-1.5 shrink-0 rounded-full bg-amber-500 ring-[3px] ring-amber-500/15"
+      />
+    );
+  }
   return (
     <span
       aria-hidden
@@ -83,12 +77,6 @@ const BranchLink: React.FC<{
     ? `Branched from ${parentTitle}`
     : "Original session no longer exists";
 
-  const buttonClassName = cn(
-    "shrink-0 cursor-pointer rounded-sm text-muted-foreground/50 outline-none",
-    "transition-colors duration-150 hover:text-foreground",
-    "focus-visible:ring-2 focus-visible:ring-ring/50",
-  );
-
   const handleClick = (event: React.MouseEvent) => {
     event.stopPropagation();
     onOpen();
@@ -102,7 +90,11 @@ const BranchLink: React.FC<{
             type="button"
             aria-label={label}
             onClick={handleClick}
-            className={buttonClassName}
+            className={cn(
+              "shrink-0 cursor-pointer rounded-sm text-muted-foreground/50 outline-none",
+              "transition-colors duration-150 hover:text-foreground",
+              "focus-visible:ring-2 focus-visible:ring-ring/50",
+            )}
           />
         }
       >
@@ -113,104 +105,14 @@ const BranchLink: React.FC<{
   );
 };
 
-const TitleInput: React.FC<{
-  value: string;
-  onChange: (value: string) => void;
-  onSubmit: () => void;
-  onCancel: () => void;
-}> = ({ value, onChange, onSubmit, onCancel }) => {
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing) return;
-    if (event.key === "Enter") onSubmit();
-    if (event.key === "Escape") onCancel();
-  };
-
-  const inputClassName = cn(
-    "-mx-1.5 h-6 min-w-0 flex-1 rounded-md bg-background/60 px-1.5",
-    "text-[13px] text-foreground ring-1 ring-ring/40 outline-none",
-  );
-
-  return (
-    <input
-      type="text"
-      value={value}
-      autoFocus
-      aria-label="Session title"
-      onChange={(event) => onChange(event.target.value)}
-      onBlur={onCancel}
-      onKeyDown={handleKeyDown}
-      className={inputClassName}
-    />
-  );
-};
-
-const DeleteDialog: React.FC<{
-  open: boolean;
-  title: string;
-  onOpenChange: (open: boolean) => void;
-  onConfirm: () => void;
-}> = ({ open, title, onOpenChange, onConfirm }) => (
-  <ConfirmDialog
-    open={open}
-    onOpenChange={onOpenChange}
-    title="Delete this session?"
-    description={
-      <>
-        <span className="font-medium text-foreground">“{title}”</span> will be
-        permanently deleted. This can't be undone.
-      </>
-    }
-    confirmLabel="Delete"
-    onConfirm={onConfirm}
-  />
-);
-
-const MenuTrigger: React.FC = () => {
-  const triggerClassName = cn(
-    "size-6 rounded-md text-muted-foreground/70 opacity-0 transition-opacity duration-150",
-    "group-hover:opacity-100 group-focus-within:opacity-100",
-    "focus-visible:opacity-100 data-popup-open:opacity-100",
-    "hover:bg-accent/60 hover:text-foreground",
-  );
-
-  return (
-    <DropdownMenuTrigger
-      render={
-        <Button
-          type="button"
-          size="icon"
-          variant="ghost"
-          className={triggerClassName}
-        />
-      }
-    >
-      <MoreHorizontal strokeWidth={1.75} className="size-4" />
-      <span className="sr-only">Session options</span>
-    </DropdownMenuTrigger>
-  );
-};
-
 const SessionMenu: React.FC<{
   item: SessionMeta;
   onRename: () => void;
-  onOpenChange?: (open: boolean) => void;
-}> = ({ item, onRename, onOpenChange }) => {
+  menu: ReturnType<typeof useSidebarMenu>;
+}> = ({ item, onRename, menu }) => {
   const togglePinned = useSessionIndex((state) => state.togglePinned);
   const toggleArchived = useSessionIndex((state) => state.toggleArchived);
-
   const navigate = useNavigate();
-
-  const [open, setOpen] = useState(false);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-
-  const handleOpenChange = (next: boolean) => {
-    setOpen(next);
-    onOpenChange?.(next);
-  };
-
-  const handleRegenerateTitle = () => {
-    void generateSessionTitle(item.id);
-  };
 
   const handleBranch = async () => {
     const success = await branchSession(item.id);
@@ -221,13 +123,8 @@ const SessionMenu: React.FC<{
     }
   };
 
-  const handleDeleteSelect = () => {
-    handleOpenChange(false);
-    requestAnimationFrame(() => setConfirmOpen(true));
-  };
-
   const handleDelete = () => {
-    setConfirmOpen(false);
+    menu.setConfirmOpen(false);
     if (item.id === useSessionIndex.getState().activeId) {
       navigate(`/session`, { replace: true });
     }
@@ -235,102 +132,85 @@ const SessionMenu: React.FC<{
     toast.success("Session deleted successfully.");
   };
 
-  const contentClassName = cn(
-    "w-44 rounded-xl border-border/40 bg-popover/80 p-1",
-    "shadow-lg shadow-black/10 backdrop-blur-2xl",
-  );
-
-  const itemClassName = "rounded-lg";
-
-  const deleteClassName = cn(
-    itemClassName,
-    "text-destructive focus:bg-destructive/10 focus:text-destructive",
-  );
-
   return (
     <>
-      <DropdownMenu open={open} onOpenChange={handleOpenChange}>
-        <MenuTrigger />
+      <SidebarMenu
+        label="Session options"
+        open={menu.open}
+        onOpenChange={menu.handleOpenChange}
+      >
+        {!item.archived && (
+          <>
+            <DropdownMenuGroup>
+              <DropdownMenuItem
+                className={sidebarMenuItemClassName}
+                onClick={() => togglePinned(item.id)}
+              >
+                {item.pinned ? "Unpin" : "Pin"}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className={sidebarMenuItemClassName}
+                onClick={onRename}
+              >
+                Rename
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
 
-        <DropdownMenuContent align="end" className={contentClassName}>
-          {!item.archived && (
-            <>
-              <DropdownMenuGroup>
-                <DropdownMenuItem
-                  className={itemClassName}
-                  onClick={() => togglePinned(item.id)}
-                >
-                  {item.pinned ? "Unpin" : "Pin"}
-                </DropdownMenuItem>
-                <DropdownMenuItem className={itemClassName} onClick={onRename}>
-                  Rename
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
+            <DropdownMenuSeparator />
 
-              <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem
+                className={sidebarMenuItemClassName}
+                onClick={() => void generateSessionTitle(item.id)}
+              >
+                Regenerate title
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
 
-              <DropdownMenuGroup>
-                <DropdownMenuItem
-                  className={itemClassName}
-                  onClick={handleRegenerateTitle}
-                >
-                  Regenerate title
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+          </>
+        )}
 
-              <DropdownMenuSeparator />
-            </>
-          )}
-
-          <DropdownMenuGroup>
-            <DropdownMenuItem className={itemClassName} onClick={handleBranch}>
-              Branch
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              className={itemClassName}
-              onClick={() => toggleArchived(item.id)}
-            >
-              {item.archived ? "Unarchive" : "Archive"}
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-
-          <DropdownMenuSeparator />
-
+        <DropdownMenuGroup>
           <DropdownMenuItem
-            className={deleteClassName}
-            onClick={handleDeleteSelect}
+            className={sidebarMenuItemClassName}
+            onClick={handleBranch}
           >
-            Delete
+            Branch
           </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+          <DropdownMenuItem
+            className={sidebarMenuItemClassName}
+            onClick={() => toggleArchived(item.id)}
+          >
+            {item.archived ? "Unarchive" : "Archive"}
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
 
-      <DeleteDialog
-        open={confirmOpen}
-        title={item.title}
-        onOpenChange={setConfirmOpen}
+        <DropdownMenuSeparator />
+
+        <DropdownMenuItem
+          className={sidebarMenuDeleteClassName}
+          onClick={menu.selectDelete}
+        >
+          Delete
+        </DropdownMenuItem>
+      </SidebarMenu>
+
+      <ConfirmDialog
+        open={menu.confirmOpen}
+        onOpenChange={menu.setConfirmOpen}
+        title="Delete this session?"
+        description={
+          <>
+            <span className="font-medium text-foreground">“{item.title}”</span>{" "}
+            will be permanently deleted. This can't be undone.
+          </>
+        }
+        confirmLabel="Delete"
         onConfirm={handleDelete}
       />
     </>
   );
-};
-
-// pointer-events-none: the label fades out on hover but would otherwise keep
-// intercepting clicks meant for the menu button underneath it.
-const RowTime: React.FC<{
-  label: string;
-  swapWithMenu: boolean;
-  hidden: boolean;
-}> = ({ label, swapWithMenu, hidden }) => {
-  const timeClassName = cn(
-    "pointer-events-none col-start-1 row-start-1",
-    "font-mono text-[9.5px] tabular-nums text-muted-foreground/50",
-    "transition-opacity duration-150",
-    swapWithMenu && "group-hover:opacity-0 group-focus-within:opacity-0",
-    hidden && "opacity-0",
-  );
-
-  return <span className={timeClassName}>{label}</span>;
 };
 
 export const SessionListItem: React.FC<Props> = ({
@@ -353,12 +233,12 @@ export const SessionListItem: React.FC<Props> = ({
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(title);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menu = useSidebarMenu(setMenuOpen);
 
   const parentSession = branchOf ? getMeta(branchOf) : undefined;
   const canOpen = !editing && !isTitleGenerating;
   const showMenu = !editing && !isTitleGenerating && !isStreaming;
   const hideTime = showMenu && menuOpen;
-  const timeLabel = formatDateAsAgo(item.updatedAt);
 
   const handleStartEditing = () => {
     setText(title);
@@ -384,88 +264,59 @@ export const SessionListItem: React.FC<Props> = ({
     onSwitch?.();
   };
 
-  const handleOpenParent = () => {
-    if (!parentSession) return;
-    navigate(`/session/${parentSession.id}`);
-  };
-
-  const handleRowKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget) return;
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      handleOpen();
-    }
-  };
-
-  const rowClassName = cn(
-    "group relative flex h-[30px] w-full max-w-full min-w-0 items-center gap-2 overflow-hidden",
-    "rounded-[5px] px-1.5 text-[11.5px] select-none outline-none",
-    "transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50",
-    canOpen ? "cursor-pointer" : "cursor-default",
-    active
-      ? "bg-accent/50 text-foreground"
-      : "text-foreground/70 hover:bg-accent/30 hover:text-foreground",
-  );
-
-  const titleClassName = cn(
-    "block min-w-0 flex-1 truncate",
-    isStreaming && "shimmer",
-    isTitleGenerating && "shimmer text-muted-foreground",
-  );
-
-  const trailingClassName = cn(
-    "relative grid shrink-0 items-center justify-items-end",
-  );
-
   const titleLabel = isTitleGenerating ? "Generating title…" : title;
 
   return (
-    <div
-      tabIndex={0}
-      aria-current={active ? "page" : undefined}
-      onClick={handleOpen}
-      onKeyDown={handleRowKeyDown}
-      className={rowClassName}
+    <SidebarRowFrame
+      active={active}
+      canOpen={canOpen}
+      onOpen={handleOpen}
+      className="h-[30px] items-center gap-2 rounded-[5px] px-1.5 text-[11.5px]"
     >
       {branchOf && (
         <BranchLink
           parentTitle={parentSession?.title}
-          onOpen={handleOpenParent}
+          onOpen={() => {
+            if (parentSession) navigate(`/session/${parentSession.id}`);
+          }}
         />
       )}
 
       <StatusMark streaming={isStreaming} attention={needsAttention} />
 
       {editing ? (
-        <TitleInput
+        <SidebarTitleInput
           value={text}
           onChange={setText}
           onSubmit={handleSubmit}
           onCancel={handleCancel}
+          aria-label="Session title"
+          className="-mx-1.5 text-[13px]"
         />
       ) : (
-        <span title={titleLabel} className={titleClassName}>
+        <span
+          title={titleLabel}
+          className={cn(
+            "block min-w-0 flex-1 truncate",
+            isStreaming && "shimmer",
+            isTitleGenerating && "shimmer text-muted-foreground",
+          )}
+        >
           {titleLabel}
         </span>
       )}
 
-      <div
-        className={trailingClassName}
-        onClick={stopPropagation}
-        onKeyDown={stopPropagation}
+      <SidebarRowTrailing
+        timeLabel={formatDateAsAgo(item.updatedAt)}
+        swapWithMenu={showMenu}
+        hidden={hideTime}
       >
-        <RowTime label={timeLabel} swapWithMenu={showMenu} hidden={hideTime} />
-
         {showMenu && (
           <div className="relative col-start-1 row-start-1">
-            <SessionMenu
-              item={item}
-              onRename={handleStartEditing}
-              onOpenChange={setMenuOpen}
-            />
+            <SessionMenu item={item} onRename={handleStartEditing} menu={menu} />
           </div>
         )}
-      </div>
-    </div>
+      </SidebarRowTrailing>
+    </SidebarRowFrame>
   );
 };
