@@ -64,7 +64,7 @@ export const SidebarFooter = () => {
   }, [pages, currentTab]);
 
   return (
-    <footer className="flex h-[30px] shrink-0 items-center gap-2 border-t border-border/70 px-3 text-[9.5px] text-muted-foreground/60">
+    <footer className="flex h-9 shrink-0 items-center gap-2 border-t border-border/70 px-3.5 text-[10.5px] text-muted-foreground/60">
       <span className="font-mono tabular-nums">
         {formatStat(stats.count, "page", "pages")}
       </span>

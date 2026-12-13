@@ -22,6 +22,7 @@ export const SidebarMenu: React.FC<{
 }> = ({ label, open, onOpenChange, children }) => {
   const triggerClassName = cn(
     "size-6 rounded-md text-muted-foreground/70 opacity-0 transition-opacity duration-150",
+    "shrink-0",
     "group-hover:opacity-100 group-focus-within:opacity-100",
     "focus-visible:opacity-100 data-popup-open:opacity-100",
     "hover:bg-accent hover:text-foreground",
@@ -72,7 +73,7 @@ export const SidebarRowTrailing: React.FC<{
     <span
       className={cn(
         "pointer-events-none col-start-1 row-start-1",
-        "font-mono text-[9.5px] tabular-nums text-muted-foreground/50",
+        "font-mono text-[10.5px] tabular-nums text-muted-foreground/50",
         "transition-opacity duration-150",
         swapWithMenu && "group-hover:opacity-0 group-focus-within:opacity-0",
         hidden && "opacity-0",

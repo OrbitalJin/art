@@ -25,7 +25,7 @@ export const SidebarHeader: React.FC<Props> = ({
     <div className="flex flex-col">
       <SidebarHead label="Sessions" onClose={onClose} />
 
-      <div className="px-2 pb-2 pt-1.5">
+      <div className="px-2.5 pb-2.5 pt-2">
         <SidebarSearch
           value={query}
           onChange={setQuery}

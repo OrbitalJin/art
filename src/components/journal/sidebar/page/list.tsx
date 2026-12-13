@@ -111,7 +111,7 @@ export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
   return (
     <div className="min-w-0 flex-1 overflow-hidden">
       <ScrollArea className="h-full scroll-fade-y [&>[data-slot=scroll-area-viewport]>div]:block!">
-        <div className="flex min-w-0 flex-col pb-2">
+        <div className="flex min-w-0 flex-col pb-3">
           {sections.map((section) =>
             section.items.length === 0 ? null : (
               <SidebarSection

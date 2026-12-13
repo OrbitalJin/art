@@ -18,8 +18,8 @@ import { cn } from "@/lib/utils";
 import { SHORTCUTS } from "@/lib/shortcuts";
 
 const searchClassName = cn(
-  "flex h-[30px] items-center gap-2 rounded-[6px] px-2",
-  "bg-foreground/[0.035] text-[11px] text-foreground/70",
+  "flex h-[34px] items-center gap-2.5 rounded-[7px] px-2.5",
+  "bg-foreground/[0.035] text-[12px] text-foreground/70",
   "transition-colors focus-within:bg-foreground/[0.055]",
 );
 
@@ -36,9 +36,9 @@ interface HeadProps {
  * the panel never depends on people finding a 1px edge.
  */
 export const SidebarHead: React.FC<HeadProps> = ({ label, title, onClose }) => (
-  <header className="flex h-11 shrink-0 items-center gap-2 border-b border-border/70 pl-3 pr-1.5">
+  <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border/70 pl-3.5 pr-2">
     {title ?? (
-      <span className="min-w-0 truncate text-[13px] font-medium text-foreground/85">
+      <span className="min-w-0 truncate text-[13.5px] font-medium text-foreground/85">
         {label}
       </span>
     )}
@@ -240,18 +240,18 @@ export const SidebarSection: React.FC<SectionProps> = ({
   icon: Icon,
   children,
 }) => (
-  <section className="pb-1.5">
+  <section className="pb-2.5">
     {/* Full-bleed: the line is the panel's own rule, not a row's, so it runs
         edge to edge like the head's border. */}
     <div aria-hidden className="border-t border-border/70" />
-    <div className="px-2 pt-1">
+    <div className="px-2.5 pt-2">
       <button
         type="button"
         aria-expanded={open}
         aria-label={`${title}, ${count}`}
         onClick={() => setOpen(!open)}
         className={cn(
-          "group/head flex h-7 w-full items-center gap-2 rounded-[5px] px-1.5 text-left outline-none",
+          "group/head flex h-8 w-full items-center gap-2 rounded-[6px] px-2 text-left outline-none",
           "text-foreground/70 transition-colors hover:text-foreground",
           "focus-visible:ring-2 focus-visible:ring-ring/50",
         )}
@@ -259,11 +259,11 @@ export const SidebarSection: React.FC<SectionProps> = ({
         {Icon ? (
           <Icon
             strokeWidth={1.75}
-            className="size-3 shrink-0 text-muted-foreground/70"
+            className="size-3.5 shrink-0 text-muted-foreground/70"
           />
         ) : null}
-        <span className="text-[11.5px] font-medium">{title}</span>
-        <span className="ml-auto font-mono text-[10.5px] tabular-nums text-muted-foreground/50">
+        <span className="text-[12px] font-medium">{title}</span>
+        <span className="ml-auto font-mono text-[11px] tabular-nums text-muted-foreground/50">
           {count}
         </span>
         <ChevronRight
@@ -275,7 +275,7 @@ export const SidebarSection: React.FC<SectionProps> = ({
           )}
         />
       </button>
-      {open ? <div className="flex flex-col">{children}</div> : null}
+      {open ? <div className="flex flex-col gap-[2px] pt-1">{children}</div> : null}
     </div>
   </section>
 );
