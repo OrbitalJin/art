@@ -58,6 +58,7 @@
     "cn": "^0.5.2",
     "cnfast": "^0.0.8",
     "date-fns": "^4.4.0",
+    "fflate": "^0.8.4",
     "katex": "^0.17.0",
     "lucide-react": "^1.21.0",
     "papaparse": "^5.7.0",

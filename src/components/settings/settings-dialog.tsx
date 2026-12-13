@@ -9,10 +9,17 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
-import { Palette, UserCircle, MessageCircle, RotateCcw } from "lucide-react";
+import {
+  DatabaseBackup,
+  Palette,
+  UserCircle,
+  MessageCircle,
+  RotateCcw,
+} from "lucide-react";
 import { ChatSettingsTab } from "./tabs/chat";
 import { IdentitiesSettingsTab } from "./tabs/identities";
 import { AppearanceSettingTab } from "./tabs/appearance";
+import { DataSettingsTab } from "./tabs/data";
 import { getVersion } from "@tauri-apps/api/app";
 import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
@@ -58,9 +65,30 @@ function AppVersion() {
 }
 
 const TABS = [
-  { value: "chat", label: "Assistant", icon: MessageCircle, component: ChatSettingsTab },
-  { value: "identities", label: "Identities", icon: UserCircle, component: IdentitiesSettingsTab },
-  { value: "appearance", label: "Appearance", icon: Palette, component: AppearanceSettingTab },
+  {
+    value: "chat",
+    label: "Chat",
+    icon: MessageCircle,
+    component: ChatSettingsTab,
+  },
+  {
+    value: "identities",
+    label: "Identities",
+    icon: UserCircle,
+    component: IdentitiesSettingsTab,
+  },
+  {
+    value: "appearance",
+    label: "Appearance",
+    icon: Palette,
+    component: AppearanceSettingTab,
+  },
+  {
+    value: "data",
+    label: "Data",
+    icon: DatabaseBackup,
+    component: DataSettingsTab,
+  },
 ];
 
 export const SettingsDialog = () => {
@@ -84,10 +112,12 @@ export const SettingsDialog = () => {
   };
   return (
     <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
-      <DialogContent className={cn(
-        "flex flex-col gap-0 overflow-hidden p-0",
-        tab === "appearance" ? "h-[85vh] sm:max-w-2xl" : "max-h-[85vh]",
-      )}>
+      <DialogContent
+        className={cn(
+          "flex flex-col gap-0 overflow-hidden p-0",
+          tab === "appearance" ? "h-[85vh] sm:max-w-2xl" : "max-h-[85vh]",
+        )}
+      >
         <DialogHeader className="border-b px-6 py-4">
           <DialogTitle className="text-xl">Settings</DialogTitle>
           <DialogDescription>Manage your preferences.</DialogDescription>

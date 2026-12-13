@@ -1,5 +1,3 @@
-import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Select,
   SelectContent,
@@ -10,11 +8,9 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { MODELS } from "@/lib/ai/models";
 import { PERSONAS } from "@/lib/ai/prompts/personas";
-import { purgeSessions } from "@/lib/store/session/commands";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { ACCESS_MODE_TONES } from "@/lib/store/session/types";
 import React from "react";
-import { toast } from "sonner";
 import {
   CARD_CLASSES,
   SELECT_TRIGGER_CLASSES,
@@ -49,11 +45,6 @@ export const ChatSettingsTab: React.FC = () => {
   );
   const enterKeySends = useSettingsStore((state) => state.enterKeySends);
   const setEnterKeySends = useSettingsStore((state) => state.setEnterKeySends);
-
-  const handleClearHistory = () => {
-    purgeSessions();
-    toast.success("Chat history cleared");
-  };
 
   const modelOptions = MODELS.map((model) => ({
     value: model.id,
@@ -259,32 +250,6 @@ export const ChatSettingsTab: React.FC = () => {
             />
           </div>
         </div>
-      </SettingsSection>
-
-      <SettingsSection title="Data">
-        <SettingsCard>
-          <SettingRow
-            title="Delete chat history"
-            description="Permanently delete all conversations."
-          >
-            <ConfirmDialog
-              trigger={
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className="h-8 text-xs text-destructive shadow-none hover:bg-destructive/10 hover:text-destructive"
-                >
-                  Delete all
-                </Button>
-              }
-              title="Delete all chat history?"
-              description="Every session will be permanently deleted. This can't be undone."
-              confirmLabel="Delete all"
-              onConfirm={handleClearHistory}
-            />
-          </SettingRow>
-        </SettingsCard>
       </SettingsSection>
     </SettingsPage>
   );
