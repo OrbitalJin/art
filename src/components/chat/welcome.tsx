@@ -92,11 +92,11 @@ const ShortcutRow: React.FC<{
   label: string;
   tokens: readonly string[];
 }> = ({ label, tokens }) => (
-  <div className="flex w-full items-center gap-4 py-2 text-left">
-    <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground/70">
+  <div className="flex w-full items-center gap-4 py-1.5 text-left">
+    <span className="min-w-0 flex-1 truncate text-sm font-light text-muted-foreground/70">
       {label}
     </span>
-    <ShortcutHint tokens={tokens} className="shrink-0 opacity-70" />
+    <ShortcutHint tokens={tokens} compact className="shrink-0 opacity-70" />
   </div>
 );
 

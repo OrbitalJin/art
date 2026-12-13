@@ -17,7 +17,7 @@ export const ThreadHeader: React.FC = () => {
 
   return (
     <header className="mx-auto flex h-11 w-full max-w-3xl shrink-0 items-center gap-2">
-      <h1 className="min-w-0 truncate font-bold text-foreground/85">
+      <h1 className="min-w-0 truncate font-medium text-foreground/85">
         {session.title}
       </h1>
       {session.branchOf ? (
@@ -47,9 +47,7 @@ export const ThreadHeader: React.FC = () => {
         ) : null}
         <time
           dateTime={new Date(session.updatedAt).toISOString()}
-          className={cn(
-            "shrink-0 font-mono text-2xs text-muted-foreground/45",
-          )}
+          className={cn("shrink-0 font-mono text-2xs text-muted-foreground/45")}
         >
           {formatDateAsAgo(session.updatedAt)}
         </time>

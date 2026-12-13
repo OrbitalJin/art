@@ -26,16 +26,37 @@ function KbdGroup({ className, ...props }: React.ComponentProps<"div">) {
 function ShortcutHint({
   tokens,
   className,
+  compact = false,
 }: {
   tokens: readonly string[]
   className?: string
+  /** Tighter keycaps for dense lists; leaves tooltips on the default size. */
+  compact?: boolean
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-1", className)}>
+    <span
+      className={cn(
+        "inline-flex items-center",
+        compact ? "gap-0.5" : "gap-1",
+        className
+      )}
+    >
       {tokens.map((token, index) => (
-        <span key={index} className="inline-flex items-center gap-1">
-          {index > 0 && <span>+</span>}
-          <Kbd>{token}</Kbd>
+        <span key={index} className="inline-flex items-center gap-0.5">
+          {index > 0 && (
+            <span className="text-2xs leading-none text-muted-foreground/50">
+              +
+            </span>
+          )}
+          <Kbd
+            className={
+              compact
+                ? "h-4 min-w-4 rounded-[3px] px-1 text-2xs leading-none"
+                : undefined
+            }
+          >
+            {token}
+          </Kbd>
         </span>
       ))}
     </span>
