@@ -16,7 +16,7 @@ export const ThreadHeader: React.FC = () => {
 
   return (
     <header className="mx-auto flex h-11 w-full max-w-3xl shrink-0 items-center gap-2">
-      <h1 className="min-w-0 truncate text-[13px] font-medium text-foreground/85">
+      <h1 className="min-w-0 truncate font-bold text-foreground/85">
         {session.title}
       </h1>
       {session.branchOf ? (

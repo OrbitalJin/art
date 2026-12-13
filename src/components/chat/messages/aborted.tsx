@@ -18,7 +18,7 @@ const StoppedDot: React.FC = () => (
 
 const pillClasses = cn(
   "flex items-center gap-2 rounded-full px-3 py-1",
-  "bg-destructive/5 text-xs text-destructive/80 ring-1 ring-destructive/20",
+  "bg-destructive/5 text-xs text-destructive/80 ring-1 ring-inset ring-destructive/20",
 );
 
 interface PartialFooterProps {
@@ -99,7 +99,7 @@ export const AbortedMessage: React.FC<Message> = (message) => {
     pillClasses,
     "cursor-pointer outline-none select-none",
     "transition-colors duration-150 hover:bg-destructive/10",
-    "focus-visible:ring-2 focus-visible:ring-ring/50",
+    "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
   );
 
   const chevronClasses = cn(
