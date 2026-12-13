@@ -13,6 +13,7 @@ import {
   SidebarHead,
   SidebarSearch,
   SidebarSection,
+  sidebarFooterClassName,
 } from "@/components/ui/sidebar";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
@@ -202,7 +203,7 @@ export const TasksSidebarContent: React.FC<Props> = ({
         </SidebarSection>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2 border-t border-border/70 px-3 py-[7px] text-3xs text-muted-foreground/60">
+      <div className={sidebarFooterClassName}>
         <span
           aria-hidden
           className="size-1.5 shrink-0 rounded-full bg-amber-500 ring-[3px] ring-amber-500/15"

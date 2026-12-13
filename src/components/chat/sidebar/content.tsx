@@ -1,6 +1,7 @@
 import { useAttentionOwners } from "@/hooks/use-session-attention";
 import { SidebarHeader } from "@/components/chat/sidebar/header";
 import { SessionList } from "@/components/chat/sidebar/session/list";
+import { sidebarFooterClassName } from "@/components/ui/sidebar";
 
 /** One quiet line at the foot of the list: what wants you, across sessions. */
 const AttentionFooter: React.FC = () => {
@@ -8,7 +9,7 @@ const AttentionFooter: React.FC = () => {
   if (owners.length === 0) return null;
 
   return (
-    <div className="flex shrink-0 items-center gap-2 border-t border-border/70 px-3.5 py-2.5 text-2xs text-muted-foreground/60">
+    <div className={sidebarFooterClassName}>
       <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-amber-500 ring-[3px] ring-amber-500/15" />
       {owners.length} {owners.length === 1 ? "session" : "sessions"} waiting on
       you

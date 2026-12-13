@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Check, Copy } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { sidebarFooterClassName } from "@/components/ui/sidebar";
 import {
   Tooltip,
   TooltipContent,
@@ -64,7 +65,7 @@ export const SidebarFooter = () => {
   }, [pages, currentTab]);
 
   return (
-    <footer className="flex h-9 shrink-0 items-center gap-2 border-t border-border/70 px-3.5 text-2xs text-muted-foreground/60">
+    <footer className={sidebarFooterClassName}>
       <span className="font-mono tabular-nums">
         {formatStat(stats.count, "page", "pages")}
       </span>

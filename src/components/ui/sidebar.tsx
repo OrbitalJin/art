@@ -189,8 +189,17 @@ interface SectionProps {
   icon?: LucideIcon;
   /** A header for a list that cannot fold: filtered results, pinned blocks. */
   static?: boolean;
+  /**
+   * Draw the header as the panel's foot bar: full-bleed rule, footer height,
+   * no section padding. For blocks that live below the list's scroll area.
+   */
+  footer?: boolean;
   children: ReactNode;
 }
+
+/** The panel's foot bar: every sidebar ends on the same 36px strip. */
+export const sidebarFooterClassName =
+  "flex h-9 shrink-0 items-center gap-2 border-t border-border/70 px-3.5 text-2xs text-muted-foreground/60";
 
 interface RailProps extends ComponentProps<"button"> {
   /** The panel's side; the rail rides its inner border. */
@@ -241,11 +250,14 @@ export const SidebarSection: React.FC<SectionProps> = ({
   setOpen,
   icon: Icon,
   static: isStatic = false,
+  footer = false,
   children,
 }) => {
   const headClassName = cn(
-    "flex h-8 w-full items-center gap-2 rounded-[6px] px-2 text-left",
-    "text-foreground/70",
+    "flex w-full items-center gap-2 text-left text-foreground/70",
+    footer
+      ? "h-9 rounded-none border-t border-border/70 px-3.5"
+      : "h-8 rounded-[6px] px-2",
   );
 
   const head = (
@@ -264,11 +276,14 @@ export const SidebarSection: React.FC<SectionProps> = ({
   );
 
   return (
-    <section className="pb-2.5">
+    <section className={footer && !open ? undefined : "pb-2.5"}>
       {/* Full-bleed: the line is the panel's own rule, not a row's, so it runs
-          edge to edge like the head's border. */}
-      <div aria-hidden className="border-t border-border/70" />
-      <div className="px-2.5 pt-2">
+          edge to edge like the head's border. The foot bar carries it itself so
+          its 36px includes the hairline. */}
+      {footer ? null : (
+        <div aria-hidden className="border-t border-border/70" />
+      )}
+      <div className={footer ? undefined : "px-2.5 pt-2"}>
         {isStatic ? (
           <div className={headClassName}>{head}</div>
         ) : (
@@ -295,7 +310,14 @@ export const SidebarSection: React.FC<SectionProps> = ({
           </button>
         )}
         {isStatic || open ? (
-          <div className="flex flex-col gap-[2px] pt-1">{children}</div>
+          <div
+            className={cn(
+              "flex flex-col gap-[2px] pt-1",
+              footer && "px-2.5",
+            )}
+          >
+            {children}
+          </div>
         ) : null}
       </div>
     </section>
