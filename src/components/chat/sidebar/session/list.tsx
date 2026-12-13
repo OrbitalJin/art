@@ -4,7 +4,7 @@ import type { SessionMeta } from "@/lib/store/session/types";
 import { SessionListItem } from "./item";
 import { SidebarSection } from "@/components/ui/sidebar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Archive, CircleCheck, Pin } from "lucide-react";
+import { Archive, CalendarDays, CalendarRange, CircleCheck, Clock, Pin, Sun } from "lucide-react";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { GROUP_TITLES } from "@/lib/sidebar-groups";
 import {
@@ -85,12 +85,30 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
 
   const sections = [
     { key: "pinned", title: "Pinned", sessions: buckets.pinned, icon: Pin },
-    ...(["today", "yesterday", "last7Days", "older"] as const).map((key) => ({
-      key,
-      title: GROUP_TITLES[key],
-      sessions: buckets[key],
-      icon: undefined,
-    })),
+    {
+      key: "today",
+      title: GROUP_TITLES.today,
+      sessions: buckets.today,
+      icon: Sun,
+    },
+    {
+      key: "yesterday",
+      title: GROUP_TITLES.yesterday,
+      sessions: buckets.yesterday,
+      icon: Clock,
+    },
+    {
+      key: "last7Days",
+      title: GROUP_TITLES.last7Days,
+      sessions: buckets.last7Days,
+      icon: CalendarRange,
+    },
+    {
+      key: "older",
+      title: GROUP_TITLES.older,
+      sessions: buckets.older,
+      icon: CalendarDays,
+    },
     {
       key: "archived",
       title: "Archived",
@@ -114,7 +132,7 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
   // pile stays at the foot of the panel. Choosing Settled itself lifts it back
   // into the list, so it is never drawn twice.
   const showSettled = filter !== "settled" && buckets.settled.length > 0;
-  const settledOpen = chatState.settledOpen ?? true;
+  const settledOpen = chatState.settledOpen ?? false;
   const FilterIcon = filter === "all" ? undefined : SESSION_FILTER_ICONS[filter];
 
   return (
@@ -169,7 +187,7 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
             open={settledOpen}
             setOpen={(open) => setChatState({ settledOpen: open })}
           >
-            <div className="max-h-44 overflow-y-auto scroll-fade-y">
+            <div className="flex max-h-44 flex-col gap-[2px] overflow-y-auto scroll-fade-y">
               <SessionRows
                 sessions={buckets.settled}
                 onSwitch={onSessionSwitch}
