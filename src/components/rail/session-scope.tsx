@@ -1,7 +1,6 @@
 import {
   Book,
-  Circle,
-  CircleDot,
+  Check,
   Cpu,
   FolderClosed,
   Lock,
@@ -39,7 +38,7 @@ interface ChoiceRowProps {
   description?: string;
   selected: boolean;
   disabled?: boolean;
-  /** Class for the selected dot and title (access modes carry a tone). */
+  /** Class for the selected check and title (access modes carry a tone). */
   tone?: string;
   /** Slightly smaller title, used by the denser access list. */
   dense?: boolean;
@@ -47,8 +46,9 @@ interface ChoiceRowProps {
 }
 
 /**
- * A radio choice: the dot carries the state, the row tint stays neutral, and
- * nothing depends on a left border to say "selected".
+ * A compact choice row: the label and description on one tight line each, with
+ * a small check at the right edge carrying the selection. No radio chrome, so
+ * the list stays dense and reads like a menu rather than a form.
  */
 const ChoiceRow: React.FC<ChoiceRowProps> = ({
   title,
@@ -67,31 +67,20 @@ const ChoiceRow: React.FC<ChoiceRowProps> = ({
     disabled={disabled}
     onClick={onSelect}
     className={cn(
-      "flex w-full items-start gap-2 rounded-[6px] px-2 py-[7px] text-left",
+      "group flex w-full items-center gap-1.5 rounded-[5px] px-1.5 py-1 text-left",
       "outline-none transition-colors",
       "hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring/50",
       "disabled:pointer-events-none disabled:opacity-50",
       selected && "bg-primary/[0.06]",
     )}
   >
-    {selected ? (
-      <CircleDot
-        strokeWidth={2}
-        className={cn("mt-px size-3.5 shrink-0", tone ?? "text-primary")}
-      />
-    ) : (
-      <Circle
-        strokeWidth={1.5}
-        className="mt-px size-3.5 shrink-0 text-muted-foreground/35"
-      />
-    )}
-    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+    <span className="flex min-w-0 flex-1 flex-col">
       <span className="flex items-baseline gap-1.5">
         <span
           className={cn(
-            dense ? "text-[11.5px]" : "text-[12px]",
-            "font-medium",
-            selected ? (tone ?? "text-foreground") : "text-foreground/75",
+            dense ? "text-[11px]" : "text-[11.5px]",
+            "font-medium leading-tight",
+            selected ? (tone ?? "text-foreground") : "text-foreground/70",
           )}
         >
           {title}
@@ -103,11 +92,19 @@ const ChoiceRow: React.FC<ChoiceRowProps> = ({
         ) : null}
       </span>
       {description ? (
-        <span className="line-clamp-2 text-[10.5px] leading-snug text-muted-foreground/60">
+        <span className="truncate text-[10px] leading-snug text-muted-foreground/55">
           {description}
         </span>
       ) : null}
     </span>
+    <Check
+      strokeWidth={2.25}
+      aria-hidden
+      className={cn(
+        "size-3 shrink-0 transition-opacity",
+        selected ? (tone ?? "text-primary") : "opacity-0",
+      )}
+    />
   </button>
 );
 

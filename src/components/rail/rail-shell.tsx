@@ -87,10 +87,8 @@ export const RailShell: React.FC<Props> = ({
   const peekContent = peek && peekTarget ? peek(sectionOf(peekTarget)) : null;
 
   const stripClassName = cn(
-    // Vertically centered on the right edge, clear of the navigation pill and
-    // the composer.
-    "absolute right-3 top-1/2 z-40 flex w-11 -translate-y-1/2 flex-col items-center gap-[3px]",
-    "rounded-xl border border-border/60 bg-[color-mix(in_oklab,var(--card)_74%,var(--background))] py-1.5 shadow-lg shadow-black/25 backdrop-blur-xl",
+    "absolute right-2 top-1/2 z-40 flex w-10 -translate-y-1/2 flex-col items-center gap-1",
+    "rounded-xl border border-border/60 bg-card/40 py-1.5 shadow-lg shadow-black/25 backdrop-blur-xl",
   );
 
   const iconClassName =
@@ -149,7 +147,7 @@ export const RailShell: React.FC<Props> = ({
 
   const panelClassName = cn(
     // Beside the strip, centered on the same axis, sized to its content.
-    "absolute right-[4.5rem] top-1/2 z-40 flex max-h-[calc(100%-8rem)] -translate-y-1/2 flex-col overflow-hidden rounded-xl",
+    "absolute right-[3.5rem] top-1/2 z-40 flex max-h-[calc(100%-8rem)] -translate-y-1/2 flex-col overflow-hidden rounded-xl",
     "border border-border/60 bg-[color-mix(in_oklab,var(--card)_74%,var(--background))] shadow-2xl shadow-black/30 backdrop-blur-xl",
     "animate-in fade-in duration-150",
   );
