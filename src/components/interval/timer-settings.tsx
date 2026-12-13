@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -25,20 +25,7 @@ import {
   DialogTrigger,
 } from "../ui/dialog";
 import { useIntervalStore } from "@/lib/store/use-interval-store";
-
-function useMediaQuery(query: string) {
-  const [matches, setMatches] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    const update = () => setMatches(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, [query]);
-
-  return matches;
-}
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 interface TimerSettingsProps {
   fullscreen?: boolean;
@@ -57,8 +44,7 @@ export const TimerSettings: React.FC<TimerSettingsProps> = ({
       variant="ghost"
       size="icon"
       className={cn(
-        "absolute top-2 h-8 w-8 rounded-full",
-        fullscreen || !isDesktop ? "left-2" : "right-2",
+        "absolute top-2 left-2 h-8 w-8 rounded-full",
         "opacity-0 transition-all duration-200",
         "group-hover:opacity-60 hover:opacity-100 focus-visible:opacity-100",
       )}

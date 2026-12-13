@@ -27,14 +27,12 @@ export const Timer: React.FC<TimerProps> = ({
       className={cn(
         className,
         "group relative flex h-full flex-col",
-        "items-center justify-center rounded-tl-md lg:rounded-l-md bg-card/50 p-2 shadow-sm",
-        fullscreen ? "rounded-l-md" : "rounded-tl-md lg:rounded-l-md",
+        "items-center justify-center p-2",
+        // Digits size off the tile, so the clock stays legible as a side tile.
+        "[container-type:size]",
       )}
     >
-      <div className="absolute -z-10 h-full w-full bg-secondary/5" />
-
       <TimerFill
-        fullscreen={fullscreen}
         variant={session.variant}
         progress={session.current ?? 0}
       />
@@ -50,7 +48,7 @@ export const Timer: React.FC<TimerProps> = ({
 
         <p
           className={cn(
-            "text-5xl lg:text-6xl text-foreground/80",
+            "text-[clamp(1.75rem,13cqmin,3.25rem)] text-foreground/80",
             "transition-opacity opacity-70 group-hover:opacity-100",
           )}
           style={{ fontFamily: "monospace" }}

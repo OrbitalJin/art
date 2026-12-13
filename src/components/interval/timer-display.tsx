@@ -77,21 +77,19 @@ const VARIANT_BG: Record<SessionVariant, string> = {
 };
 
 interface TimerFillProps {
-  fullscreen?: boolean;
   progress: number;
   variant: SessionVariant;
 }
 
 export const TimerFill = memo<TimerFillProps>(
-  ({ progress, variant, fullscreen }) => {
+  ({ progress, variant }) => {
     const clamped = 100 - Math.max(0, Math.min(100, progress));
 
     return (
       <div
         className={cn(
           "pointer-events-none absolute inset-[8px]",
-          "overflow-hidden rounded-tl lg:rounded-l-md transition-all group-hover:inset-0",
-          fullscreen ? "rounded-l-md" : "rounded-tl-md lg:rounded-l-md",
+          "overflow-hidden rounded-lg transition-all group-hover:inset-0",
         )}
       >
         <div

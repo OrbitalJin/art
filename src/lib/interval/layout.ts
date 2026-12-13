@@ -1,0 +1,92 @@
+// The interval page's bento arrangement, as data.
+//
+// The page is built from two nested shadcn `ResizablePanelGroup`s: an outer
+// group splits the big tile from the side strip, and the side strip splits the
+// player from the remaining tile. Everything that changes when the arrangement
+// changes — group orientations, panel order, panel minimums — is derived here
+// so the page stays a thin view.
+
+import type { Layout } from "react-resizable-panels";
+
+export type Edge = "left" | "right" | "top" | "bottom";
+
+/** The tile that takes the big slot. The other one joins the player. */
+export type Main = "clock" | "memo";
+
+export type Orientation = "horizontal" | "vertical";
+
+export interface Arrangement {
+  /** Axis the big tile and the side strip are split along. */
+  orientation: Orientation;
+  /** The big tile takes the leading slot (left/top) rather than the trailing one. */
+  bigFirst: boolean;
+  /** The tile in the big slot. */
+  big: Main;
+  /** The tile that shares the side strip with the player. */
+  other: Main;
+  /** The side strip splits on the perpendicular axis. */
+  sideOrientation: Orientation;
+  /** Panel minimums in pixels, each measured along its own group's axis. */
+  minSize: { main: number; side: number; player: number; other: number };
+}
+
+// Pixel minimums per tile: the size below which the tile's own content breaks.
+const TILE_MIN = {
+  player: { width: 240, height: 132 },
+  clockBig: { width: 320, height: 190 },
+  clockSmall: { width: 220, height: 160 },
+  memoBig: { width: 220, height: 150 },
+  memoSmall: { width: 168, height: 120 },
+} as const;
+
+export function arrange(main: Main, edge: Edge): Arrangement {
+  const orientation: Orientation =
+    edge === "left" || edge === "right" ? "horizontal" : "vertical";
+  const sideOrientation: Orientation =
+    orientation === "horizontal" ? "vertical" : "horizontal";
+  const other: Main = main === "clock" ? "memo" : "clock";
+
+  const bigMin = main === "clock" ? TILE_MIN.clockBig : TILE_MIN.memoBig;
+  const otherMin = other === "clock" ? TILE_MIN.clockSmall : TILE_MIN.memoSmall;
+  const playerMin = TILE_MIN.player;
+
+  // A panel's minimum is measured along its group's axis.
+  const along = (size: { width: number; height: number }, axis: Orientation) =>
+    axis === "horizontal" ? size.width : size.height;
+
+  return {
+    orientation,
+    bigFirst: edge === "left" || edge === "top",
+    big: main,
+    other,
+    sideOrientation,
+    minSize: {
+      main: along(bigMin, orientation),
+      // The side strip must fit whichever of its two tiles is wider along the
+      // outer axis.
+      side: Math.max(along(playerMin, orientation), along(otherMin, orientation)),
+      player: along(playerMin, sideOrientation),
+      other: along(otherMin, sideOrientation),
+    },
+  };
+}
+
+/** First paint sizes, per group orientation, keyed by panel id. */
+export const DEFAULT_LAYOUTS: Record<
+  "outer" | "inner",
+  Record<Orientation, Layout>
+> = {
+  outer: {
+    horizontal: { main: 52, side: 48 },
+    vertical: { main: 40, side: 60 },
+  },
+  inner: {
+    vertical: { player: 46, other: 54 },
+    horizontal: { player: 50, other: 50 },
+  },
+};
+
+export interface IntervalLayouts {
+  outer: Record<Orientation, Layout>;
+  inner: Record<Orientation, Layout>;
+}

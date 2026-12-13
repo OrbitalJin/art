@@ -1,6 +1,12 @@
 import { persist } from "zustand/middleware";
 import { createFileStorage } from "@/lib/store/persisted-storage";
 import { create } from "zustand";
+import {
+  DEFAULT_LAYOUTS,
+  type Edge,
+  type IntervalLayouts,
+  type Main,
+} from "@/lib/interval/layout";
 
 interface ChatState {
   sidebarOpen: boolean;
@@ -36,16 +42,25 @@ interface TasksUIState {
   calendarRailOpen: boolean;
 }
 
+interface IntervalUIState extends IntervalLayouts {
+  /** Which tile takes the big slot on the interval page. */
+  main: Main;
+  /** Which edge the big tile sits on. */
+  edge: Edge;
+}
+
 interface SettingsState {
   chatState: ChatState;
   journalState: JournalState;
   tasksState: TasksUIState;
+  intervalState: IntervalUIState;
   settingsDialogOpen: boolean;
   updateDialogOpen: boolean;
   updateAvailable: boolean;
   setChatState: (partial: Partial<ChatState>) => void;
   setJournalState: (partial: Partial<JournalState>) => void;
   setTasksState: (partial: Partial<TasksUIState>) => void;
+  setIntervalState: (partial: Partial<IntervalUIState>) => void;
   setSettingsDialogOpen: (open: boolean) => void;
   setUpdateDialogOpen: (open: boolean) => void;
   setUpdateAvailable: (available: boolean) => void;
@@ -56,6 +71,7 @@ type PersistedUIState = Pick<
   | "chatState"
   | "journalState"
   | "tasksState"
+  | "intervalState"
   | "settingsDialogOpen"
   | "updateDialogOpen"
 >;
@@ -91,6 +107,18 @@ export const useUIStateStore = create<SettingsState>()(
         sidebarOpen: true,
         calendarRailOpen: true,
       },
+      intervalState: {
+        main: "clock",
+        edge: "left",
+        outer: {
+          horizontal: { ...DEFAULT_LAYOUTS.outer.horizontal },
+          vertical: { ...DEFAULT_LAYOUTS.outer.vertical },
+        },
+        inner: {
+          horizontal: { ...DEFAULT_LAYOUTS.inner.horizontal },
+          vertical: { ...DEFAULT_LAYOUTS.inner.vertical },
+        },
+      },
       settingsDialogOpen: false,
       updateDialogOpen: false,
       updateAvailable: false,
@@ -100,6 +128,10 @@ export const useUIStateStore = create<SettingsState>()(
         set((state) => ({ journalState: { ...state.journalState, ...partial } })),
       setTasksState: (partial: Partial<TasksUIState>) =>
         set((state) => ({ tasksState: { ...state.tasksState, ...partial } })),
+      setIntervalState: (partial: Partial<IntervalUIState>) =>
+        set((state) => ({
+          intervalState: { ...state.intervalState, ...partial },
+        })),
       setSettingsDialogOpen: (open: boolean) =>
         set({ settingsDialogOpen: open }),
       setUpdateDialogOpen: (open: boolean) => set({ updateDialogOpen: open }),
@@ -108,12 +140,13 @@ export const useUIStateStore = create<SettingsState>()(
     }),
     {
       name: "ui-state-storage",
-      version: 9,
+      version: 10,
       storage: createFileStorage<PersistedUIState>("settings.json"),
       partialize: (state): PersistedUIState => ({
         chatState: state.chatState,
         journalState: state.journalState,
         tasksState: state.tasksState,
+        intervalState: state.intervalState,
         settingsDialogOpen: state.settingsDialogOpen,
         updateDialogOpen: state.updateDialogOpen,
       }),
@@ -157,6 +190,26 @@ export const useUIStateStore = create<SettingsState>()(
         state.tasksState = {
           sidebarOpen: tasks.sidebarOpen ?? true,
           calendarRailOpen: tasks.calendarRailOpen ?? true,
+        };
+
+        const interval = (state.intervalState ?? {}) as Partial<IntervalUIState>;
+        state.intervalState = {
+          main: interval.main ?? "clock",
+          edge: interval.edge ?? "left",
+          outer: {
+            horizontal:
+              interval.outer?.horizontal ??
+              { ...DEFAULT_LAYOUTS.outer.horizontal },
+            vertical:
+              interval.outer?.vertical ?? { ...DEFAULT_LAYOUTS.outer.vertical },
+          },
+          inner: {
+            horizontal:
+              interval.inner?.horizontal ??
+              { ...DEFAULT_LAYOUTS.inner.horizontal },
+            vertical:
+              interval.inner?.vertical ?? { ...DEFAULT_LAYOUTS.inner.vertical },
+          },
         };
 
         return state as SettingsState;
