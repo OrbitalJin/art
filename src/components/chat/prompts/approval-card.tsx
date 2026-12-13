@@ -111,19 +111,18 @@ export const ApprovalCard: React.FC<Props> = ({
 
   const isPending = status === "pending";
   const isDangerous = toolName === "remove_path";
-  // The rail is a queue: rows stay compact until you ask to review one.
-  const [expanded, setExpanded] = useState(
-    variant === "inline" ? isPending : false,
-  );
+  // Both surfaces start compact: a pending approval is a row you open when you
+  // want to review it, not a wall of diff.
+  const [expanded, setExpanded] = useState(false);
   const [showRequest, setShowRequest] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [prevStatus, setPrevStatus] = useState(status);
 
   // A decision made anywhere (rail or call site) collapses the card to its
-  // stamped row; the pending card opens itself.
+  // stamped row; a fresh pending card stays collapsed too.
   if (prevStatus !== status) {
     setPrevStatus(status);
-    setExpanded(status === "pending");
+    setExpanded(false);
     setSubmitting(false);
   }
 
@@ -152,7 +151,7 @@ export const ApprovalCard: React.FC<Props> = ({
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (!isPending || !(event.metaKey || event.ctrlKey)) return;
+    if (!isPending || !expanded || !(event.metaKey || event.ctrlKey)) return;
     if (event.key === "Enter") {
       event.preventDefault();
       handleResolve(true);
@@ -233,13 +232,13 @@ export const ApprovalCard: React.FC<Props> = ({
   const showActions = isPending && expanded;
 
   const containerClassName = cn(
-    "overflow-hidden rounded-lg border transition-colors duration-200 outline-none",
+    "overflow-hidden rounded-md transition-colors duration-200 outline-none",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
     isPending
-      ? "border-amber-500/35 border-l-2 border-l-amber-500 bg-amber-500/[0.045]"
+      ? "bg-amber-500/[0.045]"
       : status === "approved"
-        ? "border-border/50 border-l-2 border-l-emerald-500 bg-muted/20"
-        : "border-border/50 border-l-2 border-l-red-500 bg-muted/20",
+        ? "bg-emerald-500/[0.04]"
+        : "bg-red-500/[0.04]",
     "my-1.5",
   );
 
@@ -248,18 +247,11 @@ export const ApprovalCard: React.FC<Props> = ({
     expanded ? "pt-2" : "h-8",
   );
 
-  const chipClassName = cn(
-    "shrink-0 rounded border border-border/60 px-1.5 py-px",
-    "font-mono text-[9.5px] text-muted-foreground/60",
-  );
-
   const intentClassName = cn(
     "px-2.5 pt-1.5 text-[12.5px] leading-snug text-foreground/90",
   );
 
-  const evidenceClassName = cn(
-    "mx-2.5 mt-2 overflow-hidden rounded-md border border-border/50 bg-foreground/[0.03] px-2.5 py-2",
-  );
+  const evidenceClassName = cn("px-2.5");
 
   return (
     <div
@@ -277,10 +269,19 @@ export const ApprovalCard: React.FC<Props> = ({
           className={headerClassName}
         >
           <Kicker status={status} />
-          <span className={chipClassName}>{toolLabel}</span>
           {time ? (
             <span className="ml-auto shrink-0 font-mono text-[9.5px] text-muted-foreground/50">
               {time}
+            </span>
+          ) : null}
+          {isPending && !expanded ? (
+            <span
+              className={cn(
+                "shrink-0 text-[10.5px] font-medium text-amber-600 dark:text-amber-400",
+                !time && "ml-auto",
+              )}
+            >
+              Review
             </span>
           ) : null}
           <ChevronDown
@@ -311,21 +312,16 @@ export const ApprovalCard: React.FC<Props> = ({
                 </p>
               ) : null}
 
-              <div className="mt-1.5 flex items-center justify-between border-t border-border/40 pt-1.5">
-                <span className="text-[10.5px] text-muted-foreground/50">
-                  {isPending ? "Nothing runs until you approve." : "Request"}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setShowRequest((value) => !value)}
-                  className="text-[10.5px] font-medium text-muted-foreground/60 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-                >
-                  {showRequest ? "Hide request" : "Show full request"}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowRequest((value) => !value)}
+                className="mt-1 ml-auto block text-[10.5px] font-medium text-muted-foreground/55 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+              >
+                {showRequest ? "Hide request" : "Show full request"}
+              </button>
 
               {showRequest ? (
-                <pre className="mt-1.5 max-h-48 overflow-auto font-mono text-[10px] leading-relaxed break-words whitespace-pre-wrap text-foreground/60">
+                <pre className="mt-1.5 max-h-48 overflow-auto rounded-md bg-foreground/[0.03] p-2 font-mono text-[10px] leading-relaxed break-words whitespace-pre-wrap text-foreground/60">
                   {formatInput(input)}
                 </pre>
               ) : null}
