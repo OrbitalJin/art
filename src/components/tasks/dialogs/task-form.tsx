@@ -1,12 +1,16 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
+import {
+  Controller,
+  useForm,
+  type Control,
+  type FieldValues,
+} from "react-hook-form";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup } from "@/components/ui/field";
 
-import { TaskTitleField } from "./task-title-field";
-import { TaskDescriptionField } from "./task-description-field";
+import { TaskTextField } from "./task-text-field";
 import { TaskProjectSelector } from "./task-project-selector";
 import { TaskUrgencySelector } from "./task-urgency-selector";
 import { TaskDueDatePicker } from "./task-due-date-picker";
@@ -22,6 +26,32 @@ interface TaskFormProps {
   onSubmit: (values: TaskFormValues) => void;
   onCancel: () => void;
 }
+
+const GridCell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="min-w-0">{children}</div>
+);
+
+/** A form field wired to react-hook-form, with its inline error. */
+const ControlledField = <TName extends keyof TaskFormValues>({
+  name,
+  control,
+  children,
+}: {
+  name: TName;
+  control: Control<TaskFormValues>;
+  children: (field: FieldValues, invalid: boolean) => React.ReactNode;
+}) => (
+  <Controller
+    name={name}
+    control={control}
+    render={({ field, fieldState }) => (
+      <Field data-invalid={fieldState.invalid}>
+        {children(field, fieldState.invalid)}
+        {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+      </Field>
+    )}
+  />
+);
 
 export const TaskForm: React.FC<TaskFormProps> = ({
   initialValues,
@@ -60,126 +90,89 @@ export const TaskForm: React.FC<TaskFormProps> = ({
       className="min-w-0 space-y-6 p-6"
     >
       <FieldGroup>
-        <Controller
-          name="title"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <TaskTitleField
-                value={field.value}
-                onChange={field.onChange}
-                aria-invalid={fieldState.invalid}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
+        <ControlledField name="title" control={form.control}>
+          {(field, invalid) => (
+            <TaskTextField
+              label="Title"
+              value={field.value}
+              onChange={field.onChange}
+              placeholder="What needs to be done?"
+              aria-invalid={invalid}
+              autoFocus
+            />
           )}
-        />
+        </ControlledField>
 
-        <Controller
-          name="description"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <TaskDescriptionField
-                value={field.value ?? ""}
-                onChange={field.onChange}
-                aria-invalid={fieldState.invalid}
-              />
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
+        <ControlledField name="description" control={form.control}>
+          {(field, invalid) => (
+            <TaskTextField
+              label="Description"
+              value={field.value ?? ""}
+              onChange={field.onChange}
+              placeholder="Add details, notes, or subtasks..."
+              aria-invalid={invalid}
+              multiline
+            />
           )}
-        />
+        </ControlledField>
       </FieldGroup>
 
       <div className="grid min-w-0 grid-cols-2 gap-4">
-        {/* Project */}
-        <div className="min-w-0">
-          <Controller
-            name="projectId"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <TaskProjectSelector
-                  value={field.value}
-                  onChange={field.onChange}
-                  projects={projects}
-                  inboxName={inboxName}
-                />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
+        <GridCell>
+          <ControlledField name="projectId" control={form.control}>
+            {(field) => (
+              <TaskProjectSelector
+                value={field.value}
+                onChange={field.onChange}
+                projects={projects}
+                inboxName={inboxName}
+              />
             )}
-          />
-        </div>
+          </ControlledField>
+        </GridCell>
 
-        {/* Urgency */}
-        <div className="min-w-0">
-          <Controller
-            name="urgency"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <TaskUrgencySelector
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
+        <GridCell>
+          <ControlledField name="urgency" control={form.control}>
+            {(field) => (
+              <TaskUrgencySelector
+                value={field.value}
+                onChange={field.onChange}
+              />
             )}
-          />
-        </div>
+          </ControlledField>
+        </GridCell>
 
-        {/* Due date */}
-        <div className="min-w-0">
-          <Controller
-            name="due"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <TaskDueDatePicker
-                  value={field.value}
-                  onChange={field.onChange}
-                  required={requireDue}
-                />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
+        <GridCell>
+          <ControlledField name="due" control={form.control}>
+            {(field) => (
+              <TaskDueDatePicker
+                value={field.value}
+                onChange={field.onChange}
+                required={requireDue}
+              />
             )}
-          />
-        </div>
+          </ControlledField>
+        </GridCell>
 
-        {/* Energy */}
-        <div className="min-w-0">
-          <Controller
-            name="energy"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <TaskEnergySelector
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
-                )}
-              </Field>
+        <GridCell>
+          <ControlledField name="energy" control={form.control}>
+            {(field) => (
+              <TaskEnergySelector
+                value={field.value}
+                onChange={field.onChange}
+              />
             )}
-          />
-        </div>
+          </ControlledField>
+        </GridCell>
 
-        {/* Dependencies */}
         <div className="col-span-2 min-w-0">
           <Controller
             name="dependencies"
             control={form.control}
-            render={({ field }) => (
+            render={() => (
               <Field>
                 <TaskDependenciesPopover
-                  selectedIds={field.value}
+                  selectedIds={form.getValues("dependencies")}
                   onToggle={toggleDependency}
                   onClear={() => form.setValue("dependencies", [])}
                   tasks={tasks}

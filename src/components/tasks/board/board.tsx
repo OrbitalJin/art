@@ -111,6 +111,16 @@ export const TaskBoard = ({ tasks, onEdit }: TaskBoardProps) => {
     setActiveId(event.active.id as string);
   };
 
+  /** Completing a task is refused while its dependencies are open. */
+  const canComplete = (task: Task) => {
+    const unmet = getUnmetDependencies(task, tasks);
+    if (unmet.length === 0) return true;
+    toast.error("Cannot complete task", {
+      description: `Unmet dependencies: ${unmet.map((d) => d.title).join(", ")}`,
+    });
+    return false;
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveId(null);
@@ -126,15 +136,7 @@ export const TaskBoard = ({ tasks, onEdit }: TaskBoardProps) => {
       const destStatus = overTargetId.replace("zone-", "") as TaskStatus;
 
       if (activeTask.status !== destStatus) {
-        if (destStatus === "completed") {
-          const unmetDeps = getUnmetDependencies(activeTask, tasks);
-          if (unmetDeps.length > 0) {
-            toast.error("Cannot complete task", {
-              description: "All dependencies must be completed first.",
-            });
-            return;
-          }
-        }
+        if (destStatus === "completed" && !canComplete(activeTask)) return;
         moveTaskToPosition(activeTask.id, destStatus, 0);
         setActiveTab(destStatus as ColumnId);
       }
@@ -154,15 +156,7 @@ export const TaskBoard = ({ tasks, onEdit }: TaskBoardProps) => {
           arrayMove(ids, ids.indexOf(activeTask.id), ids.length - 1),
         );
       } else {
-        if (destStatus === "completed") {
-          const unmetDeps = getUnmetDependencies(activeTask, tasks);
-          if (unmetDeps.length > 0) {
-            toast.error("Cannot complete task", {
-              description: "All dependencies must be completed first.",
-            });
-            return;
-          }
-        }
+        if (destStatus === "completed" && !canComplete(activeTask)) return;
         moveTaskToPosition(activeTask.id, destStatus, 0);
       }
 
@@ -189,15 +183,7 @@ export const TaskBoard = ({ tasks, onEdit }: TaskBoardProps) => {
         ),
       );
     } else {
-      if (destStatus === "completed") {
-        const unmetDeps = getUnmetDependencies(activeTask, tasks);
-        if (unmetDeps.length > 0) {
-          toast.error("Cannot complete task", {
-            description: `Unmet dependencies: ${unmetDeps.map((d) => d.title).join(", ")}`,
-          });
-          return;
-        }
-      }
+      if (destStatus === "completed" && !canComplete(activeTask)) return;
       moveTaskToPosition(activeTask.id, destStatus, 0);
     }
   };
