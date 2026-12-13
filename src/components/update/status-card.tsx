@@ -80,7 +80,7 @@ export const StatusCard: React.FC<Props> = ({
         {title || badge ? (
           <div className="flex flex-wrap items-center gap-2">
             {title ? (
-              <p className="text-[13px] font-medium text-foreground/90">
+              <p className="text-sm font-medium text-foreground/90">
                 {title}
               </p>
             ) : null}

@@ -79,7 +79,7 @@ const HoverCaption: React.FC<{ name: string; details: string }> = ({
     )}
   >
     <span className="truncate text-xs font-medium">{name}</span>
-    {details && <span className="text-[10px] text-white/70">{details}</span>}
+    {details && <span className="text-2xs text-white/70">{details}</span>}
   </div>
 );
 
@@ -196,7 +196,7 @@ const FileCard: React.FC<{ attachment: MessageAttachment }> = ({
           {attachment.name}
         </span>
         {details && (
-          <span className="text-[11px] text-muted-foreground">{details}</span>
+          <span className="text-2xs text-muted-foreground">{details}</span>
         )}
       </span>
       <Download className="size-4 shrink-0 text-muted-foreground/60 transition-colors group-hover/file:text-foreground" />

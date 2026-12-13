@@ -26,7 +26,7 @@ export const DetailTitle: FC<{ title: string; children?: ReactNode }> = ({
 }) => (
   <div className="flex min-w-0 items-center gap-2">
     <span
-      className="min-w-0 truncate text-[12px] font-medium text-foreground/90"
+      className="min-w-0 truncate text-xs font-medium text-foreground/90"
       title={title}
     >
       {title}

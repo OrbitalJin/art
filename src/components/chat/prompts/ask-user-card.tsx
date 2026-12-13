@@ -86,14 +86,14 @@ const OptionRow: React.FC<{
       <span className="flex min-w-0 flex-col gap-0.5">
         <span
           className={cn(
-            "text-[12px] text-foreground/80",
+            "text-xs text-foreground/80",
             selected && "font-medium text-foreground",
           )}
         >
           {label}
         </span>
         {description ? (
-          <span className="text-[10.5px] leading-snug text-muted-foreground/55">
+          <span className="text-2xs leading-snug text-muted-foreground/55">
             {description}
           </span>
         ) : null}
@@ -101,7 +101,7 @@ const OptionRow: React.FC<{
       {quota ? (
         <span
           className={cn(
-            "ml-auto shrink-0 font-mono text-[10px]",
+            "ml-auto shrink-0 font-mono text-2xs",
             quotaFull
               ? "font-semibold text-primary"
               : "text-muted-foreground/40",
@@ -155,7 +155,7 @@ const QuestionBody: React.FC<{
   return (
     <div className="flex flex-col gap-1.5 pb-2.5">
       {meta ? (
-        <p className="px-2.5 text-[10.5px] text-muted-foreground/50">{meta}</p>
+        <p className="px-2.5 text-2xs text-muted-foreground/50">{meta}</p>
       ) : null}
 
       {options.length > 0 ? (
@@ -201,7 +201,7 @@ const QuestionBody: React.FC<{
               options.length > 0 ? "Type your own answer…" : "Your answer…"
             }
             aria-label={`Custom answer: ${question.question}`}
-            className="h-8 rounded-md border-border/50 bg-transparent px-2.5 text-[12px]"
+            className="h-8 rounded-md border-border/50 bg-transparent px-2.5 text-xs"
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey && canSubmit) {
                 event.preventDefault();
@@ -227,7 +227,7 @@ const QuestionBody: React.FC<{
           onClick={() => setTyping(true)}
           className={cn(
             "mx-1 flex min-h-9 items-center gap-2.5 rounded-md px-2 text-left",
-            "text-[12px] text-muted-foreground/60 outline-none transition-colors",
+            "text-xs text-muted-foreground/60 outline-none transition-colors",
             "hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
             "disabled:pointer-events-none",
           )}
@@ -244,7 +244,7 @@ const QuestionBody: React.FC<{
               size="sm"
               variant="ghost"
               onClick={onSkip}
-              className="h-6 rounded-md px-2 text-[11.5px] text-muted-foreground hover:text-foreground"
+              className="h-6 rounded-md px-2 text-xs text-muted-foreground hover:text-foreground"
             >
               Skip
             </Button>
@@ -255,7 +255,7 @@ const QuestionBody: React.FC<{
               variant="ghost"
               disabled={!canSubmit}
               onClick={onSubmit}
-              className="h-6 rounded-md px-2.5 text-[11.5px]"
+              className="h-6 rounded-md px-2.5 text-xs"
             >
               Submit
             </Button>
@@ -375,7 +375,7 @@ export const AskUserCard: React.FC<Props> = ({
           />
           <span
             className={cn(
-              "min-w-0 flex-1 text-left text-[12px] leading-snug",
+              "min-w-0 flex-1 text-left text-xs leading-snug",
               isPending
                 ? "font-medium text-foreground/90"
                 : "text-foreground/70",
@@ -385,12 +385,12 @@ export const AskUserCard: React.FC<Props> = ({
             {activeQuestion.question}
           </span>
           {total > 1 ? (
-            <span className="shrink-0 font-mono text-[10px] text-muted-foreground/50">
+            <span className="shrink-0 font-mono text-2xs text-muted-foreground/50">
               {activeIndex + 1} / {total}
             </span>
           ) : null}
           {time ? (
-            <span className="shrink-0 font-mono text-[9.5px] text-muted-foreground/50">
+            <span className="shrink-0 font-mono text-3xs text-muted-foreground/50">
               {time}
             </span>
           ) : null}
@@ -410,7 +410,7 @@ export const AskUserCard: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setCurrentIndex(Math.max(activeIndex - 1, 0))}
-              className="ml-2 flex items-center gap-1 text-[10.5px] text-muted-foreground/50 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="ml-2 flex items-center gap-1 text-2xs text-muted-foreground/50 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <ChevronLeft className="size-3" />
               Previous
@@ -444,7 +444,7 @@ export const AskUserCard: React.FC<Props> = ({
                 onClick={() =>
                   setCurrentIndex(Math.min(activeIndex + 1, total - 1))
                 }
-                className="h-6 rounded-md px-2.5 text-[11.5px]"
+                className="h-6 rounded-md px-2.5 text-xs"
               >
                 Next
               </Button>

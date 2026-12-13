@@ -226,7 +226,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
         )}
 
         {session?.legacyMedia && (
-          <div className="mb-2 rounded-lg border border-border/60 bg-muted px-3 py-2 text-[11px] leading-snug text-muted-foreground">
+          <div className="mb-2 rounded-lg border border-border/60 bg-muted px-3 py-2 text-2xs leading-snug text-muted-foreground">
             This session predates the attachment system — some media may be
             missing or broken.
           </div>
@@ -257,7 +257,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
               />
               <span
                 className={cn(
-                  "shrink-0 text-[11px] font-medium",
+                  "shrink-0 text-2xs font-medium",
                   waiting
                     ? "text-amber-600 dark:text-amber-400"
                     : "text-emerald-600 dark:text-emerald-400",
@@ -266,7 +266,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
                 {waiting ? "Waiting for approval" : "Working"}
               </span>
               {!waiting && lastTool && (
-                <span className="truncate font-mono text-[10px] text-muted-foreground/60">
+                <span className="truncate font-mono text-2xs text-muted-foreground/60">
                   {stepLabel ? `${stepLabel} · ` : ""}
                   {formatToolName(lastTool.toolName)}
                 </span>
@@ -275,7 +275,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
                 <button
                   type="button"
                   onClick={() => openRail(waiting ? null : "plan")}
-                  className="ml-auto shrink-0 text-[11px] font-medium text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                  className="ml-auto shrink-0 text-2xs font-medium text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   {waiting ? "Review" : "Plan"}
                 </button>

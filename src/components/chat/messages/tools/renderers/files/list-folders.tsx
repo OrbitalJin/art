@@ -18,10 +18,10 @@ const Detail: FC<RendererProps<ListFoldersInput, ListFoldersOutput>> = ({
     <RowList>
       {folders.map((folder, index) => (
         <ListRow key={index}>
-          <span className="truncate text-[12px] font-medium text-foreground/85">
+          <span className="truncate text-xs font-medium text-foreground/85">
             {folder.name}
           </span>
-          <span className="truncate font-mono text-[10px] text-muted-foreground/50">
+          <span className="truncate font-mono text-2xs text-muted-foreground/50">
             {folder.path}
           </span>
         </ListRow>

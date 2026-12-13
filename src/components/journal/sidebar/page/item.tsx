@@ -227,7 +227,7 @@ export const PageListItem: React.FC<Props> = ({
       active={active}
       canOpen={canOpen}
       onOpen={handleOpen}
-      className="items-start gap-2.5 rounded-[7px] px-2 py-2 text-[12.5px]"
+      className="items-start gap-2.5 rounded-[7px] px-2 py-2 text-xs"
     >
       {generating && (
         <Spinner className="mt-px size-3 shrink-0 text-muted-foreground/60" />
@@ -241,7 +241,7 @@ export const PageListItem: React.FC<Props> = ({
             onSubmit={handleSubmit}
             onCancel={handleCancel}
             aria-label="Page title"
-            className="-ml-1 rounded-[4px] text-[12.5px]"
+            className="-ml-1 rounded-[4px] text-xs"
           />
         ) : (
           <span
@@ -256,12 +256,12 @@ export const PageListItem: React.FC<Props> = ({
           </span>
         )}
 
-        <span className="flex min-w-0 items-center gap-1 overflow-hidden font-mono text-[9.5px] text-muted-foreground/50">
+        <span className="flex min-w-0 items-center gap-1 overflow-hidden font-mono text-3xs text-muted-foreground/50">
           <span className="shrink-0 tabular-nums">{wordLabel}</span>
           {visibleTags.map((tag) => (
             <span
               key={tag}
-              className="shrink-0 rounded-[3px] bg-foreground/[0.05] px-1 leading-[13px] text-muted-foreground/55"
+              className="shrink-0 rounded-[3px] bg-foreground/[0.05] px-1 leading-[0.8125rem] text-muted-foreground/55"
             >
               @{tag}
             </span>

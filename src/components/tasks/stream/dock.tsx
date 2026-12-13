@@ -13,7 +13,7 @@ const HintKey: React.FC<{ keys: string; label: string }> = ({
   label,
 }) => (
   <span className="flex items-center gap-1">
-    <kbd className="rounded-[3px] border border-border/60 px-1 py-px font-mono text-[9px] leading-[13px] text-muted-foreground/55">
+    <kbd className="rounded-[3px] border border-border/60 px-1 py-px font-mono text-3xs leading-[0.8125rem] text-muted-foreground/55">
       {keys}
     </kbd>
     <span>{label}</span>
@@ -69,12 +69,12 @@ export const TaskDock: React.FC<Props> = ({
             onKeyDown={handleKeyDown}
             placeholder="Add a task…"
             aria-label="Add a task"
-            className="w-full bg-transparent text-[13px] text-foreground outline-none placeholder:text-muted-foreground/45"
+            className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/45"
           />
         </div>
 
         <div className="flex items-center justify-between gap-2 px-2 pb-1.5">
-          <div className="flex min-w-0 items-center gap-0.5 text-[10.5px] text-muted-foreground/70">
+          <div className="flex min-w-0 items-center gap-0.5 text-2xs text-muted-foreground/70">
             <span className="flex items-center gap-1 px-1">
               <Inbox strokeWidth={1.75} className="size-3" />
               Backlog
@@ -88,7 +88,7 @@ export const TaskDock: React.FC<Props> = ({
           {value.length === 0 ? (
             <div
               aria-hidden
-              className="hidden items-center gap-3 text-[10px] leading-4 text-muted-foreground/45 sm:flex"
+              className="hidden items-center gap-3 text-2xs leading-4 text-muted-foreground/45 sm:flex"
             >
               <HintKey keys="Return" label="add" />
               <HintKey keys="Shift + Return" label="open form" />

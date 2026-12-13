@@ -58,9 +58,9 @@ export const RailDisclosure: React.FC<Props> = ({
           strokeWidth={1.75}
           className="size-3 shrink-0 text-muted-foreground/75"
         />
-        <span className="text-[11.5px] font-medium">{label}</span>
+        <span className="text-xs font-medium">{label}</span>
         {summary ? (
-          <span className="ml-auto flex min-w-0 items-center justify-end gap-1.5 truncate font-mono text-[9.5px] text-muted-foreground/60">
+          <span className="ml-auto flex min-w-0 items-center justify-end gap-1.5 truncate font-mono text-3xs text-muted-foreground/60">
             {summary}
           </span>
         ) : null}

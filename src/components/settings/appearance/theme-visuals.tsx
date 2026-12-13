@@ -116,7 +116,7 @@ export const ModePicker = ({
           </div>
           <span
             className={cn(
-              "pb-0.5 text-[11px]",
+              "pb-0.5 text-2xs",
               selected
                 ? "font-medium text-foreground"
                 : "text-muted-foreground",
@@ -144,12 +144,12 @@ const Stat = ({
     style={{ borderColor: tokens.border, background: tokens.card }}
   >
     <div
-      className="text-[9px] font-semibold"
+      className="text-3xs font-semibold"
       style={{ color: tokens.foreground }}
     >
       {value}
     </div>
-    <div className="text-[7px]" style={{ color: tokens["muted-foreground"] }}>
+    <div className="text-3xs" style={{ color: tokens["muted-foreground"] }}>
       {label}
     </div>
   </div>
@@ -181,7 +181,7 @@ export const ThemePreview = ({
         color: t.foreground,
       }}
     >
-      <div className="flex h-[330px]">
+      <div className="flex h-[20.625rem]">
         <div
           className="flex w-9 shrink-0 flex-col items-center gap-2 border-r py-2"
           style={{ borderColor: t.border, background: t.card }}
@@ -211,9 +211,9 @@ export const ThemePreview = ({
             className="flex h-8 shrink-0 items-center justify-between border-b px-2.5"
             style={{ borderColor: t.border, background: t.card }}
           >
-            <span className="text-[10px] font-semibold">Journal</span>
+            <span className="text-2xs font-semibold">Journal</span>
             <span
-              className="rounded-full border px-1.5 py-px text-[7px]"
+              className="rounded-full border px-1.5 py-px text-3xs"
               style={{ borderColor: t.border, color: t["muted-foreground"] }}
             >
               Today
@@ -222,7 +222,7 @@ export const ThemePreview = ({
 
           <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden p-2.5">
             <div
-              className="max-w-[84%] self-end rounded-lg rounded-br-sm px-2 py-1 text-[9px] font-medium"
+              className="max-w-[84%] self-end rounded-lg rounded-br-sm px-2 py-1 text-3xs font-medium"
               style={{ background: t.primary, color: t["primary-foreground"] }}
             >
               What patterns showed up this week?
@@ -236,11 +236,11 @@ export const ThemePreview = ({
                 }}
               />
               <div className="min-w-0 space-y-1.5">
-                <p className="text-[9px] leading-snug">
+                <p className="text-3xs leading-snug">
                   Three wins and one recurring pattern:
                 </p>
                 <div
-                  className="rounded-md border px-1.5 py-1 font-mono text-[7.5px] leading-relaxed"
+                  className="rounded-md border px-1.5 py-1 font-mono text-3xs leading-relaxed"
                   style={{
                     borderColor: t.border,
                     background: t.popover,
@@ -264,7 +264,7 @@ export const ThemePreview = ({
             </div>
 
             <div
-              className="mt-auto flex items-center justify-between rounded-lg border px-2 py-1.5 text-[8px]"
+              className="mt-auto flex items-center justify-between rounded-lg border px-2 py-1.5 text-3xs"
               style={{
                 borderColor: t.border,
                 background: t.input,
@@ -273,7 +273,7 @@ export const ThemePreview = ({
             >
               <span>Ask anything…</span>
               <span
-                className="flex size-4 items-center justify-center rounded-full text-[9px] font-bold"
+                className="flex size-4 items-center justify-center rounded-full text-3xs font-bold"
                 style={{
                   background: t.primary,
                   color: t["primary-foreground"],

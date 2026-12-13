@@ -134,14 +134,14 @@ const StateMessage: React.FC<{
 );
 
 const EntryRow: React.FC<{ entry: ChangelogEntry }> = ({ entry }) => (
-  <li className="text-[13px] leading-6 break-words text-foreground/80">
+  <li className="text-sm leading-6 break-words text-foreground/80">
     {entry.scope && (
-      <span className="mr-1.5 font-mono text-[11px] text-muted-foreground/60">
+      <span className="mr-1.5 font-mono text-2xs text-muted-foreground/60">
         {entry.scope}
       </span>
     )}
     {entry.message}
-    <span className="ml-2 font-mono text-[10px] text-muted-foreground/40">
+    <span className="ml-2 font-mono text-2xs text-muted-foreground/40">
       {entry.hash}
     </span>
   </li>
@@ -182,16 +182,16 @@ const VersionBlock: React.FC<{ group: VersionGroup }> = ({ group }) => {
             {getVersionLabel(group.version)}
           </h2>
           {note && (
-            <span className="text-[11px] text-muted-foreground/60">{note}</span>
+            <span className="text-2xs text-muted-foreground/60">{note}</span>
           )}
         </div>
-        <p className="shrink-0 text-[11px] text-muted-foreground/60">
+        <p className="shrink-0 text-2xs text-muted-foreground/60">
           {group.date}
         </p>
       </header>
 
       {sections.length === 0 ? (
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           No user-facing changes in this release.
         </p>
       ) : (

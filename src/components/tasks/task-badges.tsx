@@ -41,7 +41,7 @@ export const EnergyLevel: React.FC<{ energy?: number }> = ({ energy }) => {
       title={`Energy: ${energy} of 5`}
     >
       <Zap strokeWidth={2.25} className="size-2.5" />
-      <span className="font-mono text-[9px] tabular-nums">{energy}/5</span>
+      <span className="font-mono text-3xs tabular-nums">{energy}/5</span>
     </span>
   );
 };

@@ -51,11 +51,11 @@ const DependencyOption = ({
     </span>
     <span className="min-w-0 flex-1">
       <span className="block truncate text-sm font-medium">{title}</span>
-      <span className="block truncate text-[11px] text-muted-foreground">
+      <span className="block truncate text-2xs text-muted-foreground">
         {meta}
       </span>
     </span>
-    <span className="shrink-0 text-[11px] text-muted-foreground">{status}</span>
+    <span className="shrink-0 text-2xs text-muted-foreground">{status}</span>
   </button>
 );
 

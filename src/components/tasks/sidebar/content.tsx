@@ -164,7 +164,7 @@ export const TasksSidebarContent: React.FC<Props> = ({
                 type="button"
                 className={cn(
                   "flex h-7 w-full items-center gap-2 rounded-[5px] px-1.5",
-                  "text-[11px] text-muted-foreground/60 outline-none",
+                  "text-2xs text-muted-foreground/60 outline-none",
                   "transition-colors hover:text-foreground",
                   "focus-visible:ring-2 focus-visible:ring-ring/50",
                 )}
@@ -202,7 +202,7 @@ export const TasksSidebarContent: React.FC<Props> = ({
         </SidebarSection>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2 border-t border-border/70 px-3 py-[7px] text-[9.5px] text-muted-foreground/60">
+      <div className="flex shrink-0 items-center gap-2 border-t border-border/70 px-3 py-[7px] text-3xs text-muted-foreground/60">
         <span
           aria-hidden
           className="size-1.5 shrink-0 rounded-full bg-amber-500 ring-[3px] ring-amber-500/15"

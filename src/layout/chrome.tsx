@@ -65,7 +65,7 @@ const MusicMenu = ({ className }: { className?: string }) => {
 
 const UpdateBadge = () => {
   return (
-    <span className="flex items-center gap-1.5 rounded-full bg-green-400/10 px-1.5 py-0.5 text-[10px] font-medium text-green-400">
+    <span className="flex items-center gap-1.5 rounded-full bg-green-400/10 px-1.5 py-0.5 text-2xs font-medium text-green-400">
       <span className="relative flex size-1.5">
         <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-400 opacity-75" />
         <span className="relative inline-flex size-1.5 rounded-full bg-green-400" />
@@ -133,7 +133,7 @@ const ModeRow = ({ item, selected, onSelect }: ModeRowProps) => {
 
   const hintClassName = cn(
     "rounded-md border border-border/50 bg-background/40 px-1.5 py-0.5",
-    "text-[10px] font-medium tabular-nums text-muted-foreground/70",
+    "text-2xs font-medium tabular-nums text-muted-foreground/70",
     "transition-opacity",
     selected ? "opacity-100" : "opacity-0 group-hover/row:opacity-100",
   );

@@ -94,7 +94,7 @@ const headerBarClassName = cn(
 export const SuggestionHeader: React.FC<{ label: string }> = ({ label }) => {
   const labelClassName = cn(
     headerBarClassName,
-    "text-[10px] font-medium uppercase tracking-wider text-muted-foreground/60",
+    "text-2xs font-medium uppercase tracking-wider text-muted-foreground/60",
   );
 
   return <div className={labelClassName}>{label}</div>;
@@ -114,7 +114,7 @@ export const SuggestionTab: React.FC<{
   onSelect: () => void;
 }> = ({ label, selected, onSelect }) => {
   const tabClassName = cn(
-    "rounded-md px-2 py-0.5 text-[11px] font-medium",
+    "rounded-md px-2 py-0.5 text-2xs font-medium",
     "transition-colors duration-150",
     selected
       ? "bg-accent text-foreground"

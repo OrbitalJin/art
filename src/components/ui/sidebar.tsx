@@ -19,7 +19,7 @@ import { SHORTCUTS } from "@/lib/shortcuts";
 
 const searchClassName = cn(
   "flex h-[34px] items-center gap-2.5 rounded-[7px] px-2.5",
-  "bg-foreground/[0.035] text-[12px] text-foreground/70",
+  "bg-foreground/[0.035] text-xs text-foreground/70",
   "transition-colors focus-within:bg-foreground/[0.055]",
 );
 
@@ -38,12 +38,12 @@ interface HeadProps {
 export const SidebarHead: React.FC<HeadProps> = ({ label, title, onClose }) => (
   <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border/70 pl-3.5 pr-2">
     {title ?? (
-      <span className="min-w-0 truncate text-[13.5px] font-medium text-foreground/85">
+      <span className="min-w-0 truncate text-sm font-medium text-foreground/85">
         {label}
       </span>
     )}
     <div className="ml-auto flex shrink-0 items-center gap-1">
-      <kbd className="rounded border border-border/50 px-1 font-mono text-[10px] leading-4 text-muted-foreground/50">
+      <kbd className="rounded border border-border/50 px-1 font-mono text-2xs leading-4 text-muted-foreground/50">
         {SHORTCUTS.sidebar.tokens.join("+")}
       </kbd>
       {onClose ? (
@@ -100,7 +100,7 @@ export const SidebarSwitcher: React.FC<SwitcherProps> = ({
         <span className="flex size-4 shrink-0 items-center justify-center text-primary">
           {icon}
         </span>
-        <span className="min-w-0 truncate text-[13px] font-medium text-foreground/85">
+        <span className="min-w-0 truncate text-sm font-medium text-foreground/85">
           {label}
         </span>
         <ChevronDown
@@ -262,8 +262,8 @@ export const SidebarSection: React.FC<SectionProps> = ({
             className="size-3.5 shrink-0 text-muted-foreground/70"
           />
         ) : null}
-        <span className="text-[12px] font-medium">{title}</span>
-        <span className="ml-auto font-mono text-[11px] tabular-nums text-muted-foreground/50">
+        <span className="text-xs font-medium">{title}</span>
+        <span className="ml-auto font-mono text-2xs tabular-nums text-muted-foreground/50">
           {count}
         </span>
         <ChevronRight

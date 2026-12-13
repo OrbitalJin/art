@@ -135,7 +135,7 @@
 
           &:checked::after {
             content: "✓";
-            @apply absolute inset-0 flex items-center justify-center text-[10px] text-primary-foreground font-bold;
+            @apply absolute inset-0 flex items-center justify-center text-2xs text-primary-foreground font-bold;
           }
         }
       }

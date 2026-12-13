@@ -114,7 +114,7 @@ const AddTrackBar: React.FC<{ hasTracks: boolean }> = ({ hasTracks }) => {
 const QueueLabel: React.FC<{ count: number }> = ({ count }) => {
   const labelClassName = cn(
     "flex items-center justify-between px-2 pb-1 pt-2",
-    "text-[10px] font-medium uppercase tracking-wider text-muted-foreground/60",
+    "text-2xs font-medium uppercase tracking-wider text-muted-foreground/60",
   );
 
   return (
@@ -141,7 +141,7 @@ const QueueEmpty: React.FC = () => {
       </span>
       <div className="flex flex-col items-center gap-0.5">
         <p className="text-xs text-muted-foreground">Queue is empty</p>
-        <p className="text-[10px] text-muted-foreground/50">
+        <p className="text-2xs text-muted-foreground/50">
           Paste a YouTube link above to add a track
         </p>
       </div>
@@ -260,7 +260,7 @@ const PlaylistItem = memo<PlaylistItemProps>(
         <div className="min-w-0 flex-1">
           <p className={titleClassName}>{item.title || "Untitled"}</p>
           {item.author && (
-            <p className="truncate text-[10px] text-muted-foreground/60">
+            <p className="truncate text-2xs text-muted-foreground/60">
               {item.author}
             </p>
           )}

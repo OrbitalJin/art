@@ -112,6 +112,16 @@ body {
   }
 }
 
+/* Two steps below Tailwind's `xs`, for micro labels (keycaps, timestamps,
+   miniature previews). Named tokens, not arbitrary px, so the Font size
+   setting scales them along with everything else. */
+@theme {
+  --text-3xs: 0.5625rem;
+  --text-3xs--line-height: 0.75rem;
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 0.875rem;
+}
+
 @theme inline {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);

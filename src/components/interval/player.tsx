@@ -258,7 +258,7 @@ const PlayerProgress: React.FC = () => {
   const progress = useProgress();
 
   const timeClassName = cn(
-    "w-9 shrink-0 text-[10px] tabular-nums text-muted-foreground/70",
+    "w-9 shrink-0 text-2xs tabular-nums text-muted-foreground/70",
   );
 
   return (

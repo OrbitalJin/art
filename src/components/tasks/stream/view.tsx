@@ -48,11 +48,11 @@ const Group: React.FC<{
           aria-hidden
           className={cn("size-1.5 shrink-0 rounded-full", tone)}
         />
-        <span className="text-[11.5px] font-medium text-foreground/70 transition-colors group-hover/head:text-foreground">
+        <span className="text-xs font-medium text-foreground/70 transition-colors group-hover/head:text-foreground">
           {label}
         </span>
         <span aria-hidden className="h-px min-w-3 flex-1 bg-border/60" />
-        <span className="font-mono text-[9.5px] tabular-nums text-muted-foreground/50">
+        <span className="font-mono text-3xs tabular-nums text-muted-foreground/50">
           {count}
         </span>
         <ChevronRight
@@ -108,13 +108,13 @@ export const TaskStream: React.FC<Props> = ({
   if (tasks.length === 0) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-2 pb-10">
-        <p className="text-[12.5px] text-muted-foreground/60">
+        <p className="text-xs text-muted-foreground/60">
           No tasks in this view.
         </p>
         <button
           type="button"
           onClick={onCreate}
-          className="text-[11.5px] font-medium text-foreground/80 underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="text-xs font-medium text-foreground/80 underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           Add the first one
         </button>
@@ -188,7 +188,7 @@ export const TaskStream: React.FC<Props> = ({
               }}
               className={cn(
                 "group flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-[5px] px-1.5",
-                "text-[11.5px] text-muted-foreground/60 outline-none",
+                "text-xs text-muted-foreground/60 outline-none",
                 "transition-colors hover:bg-accent hover:text-accent-foreground",
                 "focus-visible:ring-2 focus-visible:ring-ring/50",
               )}
@@ -201,7 +201,7 @@ export const TaskStream: React.FC<Props> = ({
                 {task.title}
               </span>
               {nameOf(task) ? (
-                <span className="shrink-0 font-mono text-[9px] text-muted-foreground/40">
+                <span className="shrink-0 font-mono text-3xs text-muted-foreground/40">
                   {nameOf(task)}
                 </span>
               ) : null}

@@ -33,11 +33,11 @@ export const RailSection: React.FC<Props> = ({
     <section className={sectionClassName}>
       <header className="mb-1.5 flex items-center gap-2">
         {led ? <span aria-hidden className={ledClassName} /> : null}
-        <h4 className="text-[11.5px] font-medium text-foreground/70">
+        <h4 className="text-xs font-medium text-foreground/70">
           {label}
         </h4>
         {count !== undefined && (
-          <span className="ml-auto font-mono text-[10.5px] text-muted-foreground/60">
+          <span className="ml-auto font-mono text-2xs text-muted-foreground/60">
             {count}
           </span>
         )}

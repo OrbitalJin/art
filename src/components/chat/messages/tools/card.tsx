@@ -16,7 +16,7 @@ export const ToolCard: FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
     <section className="my-1.5 min-w-0 rounded-xl border border-border/60 bg-muted/15 p-3">
       <header className="mb-2.5 flex min-w-0 items-center gap-2 border-b border-border/40 pb-2.5">
         <Icon className="size-4 shrink-0 text-muted-foreground/70" />
-        <span className="min-w-0 truncate text-[13px] font-medium text-foreground/90">
+        <span className="min-w-0 truncate text-sm font-medium text-foreground/90">
           {surfaceTitle(block, entry)}
         </span>
         {Summary ? (

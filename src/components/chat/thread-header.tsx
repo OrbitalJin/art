@@ -29,7 +29,7 @@ export const ThreadHeader: React.FC = () => {
       <time
         dateTime={new Date(session.updatedAt).toISOString()}
         className={cn(
-          "ml-auto shrink-0 font-mono text-[10.5px] text-muted-foreground/45",
+          "ml-auto shrink-0 font-mono text-2xs text-muted-foreground/45",
         )}
       >
         {formatDateAsAgo(session.updatedAt)}

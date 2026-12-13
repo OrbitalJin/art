@@ -27,7 +27,7 @@ import {
   SettingsSection,
 } from "./settings-layout";
 
-const Segmented = <T extends string>({
+const Segmented = <T extends string | number>({
   label,
   value,
   options,
@@ -70,6 +70,13 @@ const FONT_SIZE_OPTIONS = [
   { value: "large" as const, label: "Large" },
 ];
 
+const INTERFACE_SCALE_OPTIONS = [
+  { value: 1, label: "100%" },
+  { value: 1.1, label: "110%" },
+  { value: 1.2, label: "120%" },
+  { value: 1.3, label: "130%" },
+];
+
 const RADIUS_OPTIONS = [
   { value: "none" as const, label: "None" },
   { value: "small" as const, label: "Small" },
@@ -91,6 +98,10 @@ export const AppearanceSettingTab = () => {
   const setCornerRadius = useAppearanceStore((state) => state.setCornerRadius);
   const reducedMotion = useAppearanceStore((state) => state.reducedMotion);
   const setReducedMotion = useAppearanceStore((state) => state.setReducedMotion);
+  const interfaceScale = useAppearanceStore((state) => state.interfaceScale);
+  const setInterfaceScale = useAppearanceStore(
+    (state) => state.setInterfaceScale,
+  );
 
   const [draft, setDraft] = useState<Theme | null>(null);
   const [importOpen, setImportOpen] = useState(false);
@@ -202,6 +213,18 @@ export const AppearanceSettingTab = () => {
 
       <SettingsSection title="Display">
         <SettingsCard>
+          <SettingRow
+            title="Interface scale"
+            description="Scale the whole app, including panel sizes and controls."
+          >
+            <Segmented
+              label="Interface scale"
+              value={interfaceScale}
+              options={INTERFACE_SCALE_OPTIONS}
+              onChange={setInterfaceScale}
+            />
+          </SettingRow>
+
           <SettingRow
             title="Font size"
             description="Adjust the text size across the app."

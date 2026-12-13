@@ -75,7 +75,7 @@ const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
 
   const outcome = pending ? "waiting" : line.outcome;
   const outcomeClassName = cn(
-    "ml-auto shrink-0 font-mono text-[10px]",
+    "ml-auto shrink-0 font-mono text-2xs",
     pending
       ? "text-amber-600 dark:text-amber-400"
       : block.state === "error"
@@ -111,12 +111,12 @@ const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
             )}
           />
         )}
-        <span className="w-[52px] shrink-0 pl-1 text-[12px] font-medium text-foreground/70">
+        <span className="w-[52px] shrink-0 pl-1 text-xs font-medium text-foreground/70">
           <span className={cn(pending && "text-amber-600 dark:text-amber-400")}>
             {line.verb}
           </span>
         </span>
-        <span className="min-w-0 truncate font-mono text-[11px] text-muted-foreground/60">
+        <span className="min-w-0 truncate font-mono text-2xs text-muted-foreground/60">
           {line.object}
         </span>
         {outcome ? <span className={outcomeClassName}>{outcome}</span> : null}
@@ -247,7 +247,7 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
         )}
       >
         <span aria-hidden className={cn(ledClassName, "shrink-0")} />
-        <span className="min-w-0 truncate text-[12px] font-medium text-foreground/80">
+        <span className="min-w-0 truncate text-xs font-medium text-foreground/80">
           {title}
         </span>
         <span className="hidden min-w-0 items-center gap-2 @min-[18rem]:flex">
@@ -256,7 +256,7 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
               <span aria-hidden className="h-2.5 w-px bg-border/60" />
               <span
                 className={cn(
-                  "font-mono text-[10.5px]",
+                  "font-mono text-2xs",
                   entry.tone === "error"
                     ? "text-red-600/90 dark:text-red-400/90"
                     : "text-muted-foreground/50",

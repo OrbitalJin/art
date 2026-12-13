@@ -224,7 +224,7 @@ export const ChatSettingsTab: React.FC = () => {
       >
         <div className={CARD_CLASSES}>
           <div className="flex flex-col gap-0.5 px-4 py-3.5">
-            <p className="text-[13px] font-medium text-foreground">
+            <p className="text-sm font-medium text-foreground">
               Default access mode
             </p>
             <p className="text-xs text-muted-foreground">

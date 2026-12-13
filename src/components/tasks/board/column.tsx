@@ -67,11 +67,11 @@ const OrderingLockedHint = () => (
       side="bottom"
       className="w-56 rounded-xl border border-border p-3 shadow-xl"
     >
-      <p className="mb-1 flex items-center gap-2 text-[11.5px] font-medium">
+      <p className="mb-1 flex items-center gap-2 text-xs font-medium">
         <Lock className="size-3 text-primary" />
         Ordering locked
       </p>
-      <p className="text-[10.5px] leading-relaxed text-muted-foreground">
+      <p className="text-2xs leading-relaxed text-muted-foreground">
         Reordering is off while a sort is active. Clear it to move tasks by hand.
       </p>
     </HoverCardContent>
@@ -112,7 +112,7 @@ export const BoardColumn: React.FC<Props> = ({
       <button
         type="button"
         onClick={() => handleSort(sortConfig.field)}
-        className="flex h-6 items-center gap-1 rounded-[5px] px-1.5 text-[10px] text-foreground/70 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="flex h-6 items-center gap-1 rounded-[5px] px-1.5 text-2xs text-foreground/70 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         {ActiveSortIcon ? <ActiveSortIcon className="size-3" /> : null}
         {activeSort?.label}
@@ -134,7 +134,7 @@ export const BoardColumn: React.FC<Props> = ({
         render={
           <button
             type="button"
-            className="flex h-6 items-center gap-1 rounded-[5px] px-1.5 text-[10px] text-muted-foreground/50 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="flex h-6 items-center gap-1 rounded-[5px] px-1.5 text-2xs text-muted-foreground/50 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           />
         }
       >
@@ -184,10 +184,10 @@ export const BoardColumn: React.FC<Props> = ({
             LANE_TONE[id] ?? "bg-muted-foreground/25",
           )}
         />
-        <p className="truncate text-[11.5px] font-medium text-foreground/70">
+        <p className="truncate text-xs font-medium text-foreground/70">
           {title}
         </p>
-        <span className="font-mono text-[9.5px] text-muted-foreground/50">
+        <span className="font-mono text-3xs text-muted-foreground/50">
           {items.length}
         </span>
         {!isManualOrder && <OrderingLockedHint />}
@@ -213,7 +213,7 @@ export const BoardColumn: React.FC<Props> = ({
             </div>
           ) : (
             <div className="flex h-full items-center justify-center">
-              <p className="text-[11px] text-muted-foreground/50">No tasks</p>
+              <p className="text-2xs text-muted-foreground/50">No tasks</p>
             </div>
           )}
         </div>

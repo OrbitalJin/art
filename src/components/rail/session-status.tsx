@@ -69,7 +69,7 @@ export const PlanSection: React.FC<{ sessionId: string }> = ({
 
   const stepClassName = (status: string) =>
     cn(
-      "flex items-start gap-2 rounded-r px-1.5 py-[5px] text-[11.5px] leading-[1.35]",
+      "flex items-start gap-2 rounded-r px-1.5 py-[5px] text-xs leading-[1.35]",
       status === "completed" && "text-muted-foreground/60",
       status === "in_progress" && "font-medium text-foreground",
       status === "pending" && "text-foreground/70",

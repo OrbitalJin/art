@@ -13,7 +13,7 @@ import {
 import { formatResultDate, type WebResult } from "./helpers";
 
 const headlineClasses =
-  "line-clamp-2 text-[13px] font-medium leading-snug text-foreground/90 outline-none";
+  "line-clamp-2 text-sm font-medium leading-snug text-foreground/90 outline-none";
 
 const Headline: FC<{ href: string | null; title: string }> = ({
   href,
@@ -60,7 +60,7 @@ export const ResultItem: FC<{ result: WebResult }> = ({ result }) => {
       <Headline href={result.url} title={title} />
 
       {result.snippet ? (
-        <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground/70">
+        <p className="line-clamp-2 text-2xs leading-snug text-muted-foreground/70">
           {result.snippet}
         </p>
       ) : null}

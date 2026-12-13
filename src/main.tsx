@@ -8,6 +8,7 @@ import { hydrateSessions } from "@/lib/store/session/commands";
 import { hydrateJournal } from "@/lib/store/journal/commands";
 import { initTray } from "@/lib/tray";
 import { initToastNotifications } from "@/lib/notifications/toast-bridge";
+import { applyInterfaceScale } from "@/lib/interface-scale";
 
 void hydrateSessions();
 void hydrateJournal();
@@ -16,12 +17,18 @@ void initToastNotifications();
 
 initializeTheme();
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <ThemeProvider>
-      <ChatProvider>
-        <App />
-      </ChatProvider>
-    </ThemeProvider>
-  </StrictMode>,
-);
+const bootstrap = () => {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <ThemeProvider>
+        <ChatProvider>
+          <App />
+        </ChatProvider>
+      </ThemeProvider>
+    </StrictMode>,
+  );
+};
+
+// Zoom before first paint: it scales fixed-px chrome that the root font size
+// cannot reach, and applying it up front avoids a flash at 100%.
+void applyInterfaceScale().finally(bootstrap);

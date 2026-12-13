@@ -38,7 +38,7 @@ const Detail: FC<RendererProps<SearchFilesInput, SearchFilesOutput>> = ({
       {hits.map((hit, index) => (
         <li
           key={`${hit.path}-${index}`}
-          className="py-1 font-mono text-[11px] break-all text-foreground/80"
+          className="py-1 font-mono text-2xs break-all text-foreground/80"
         >
           {hit.path}
         </li>

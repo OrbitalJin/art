@@ -135,7 +135,7 @@ export const RailShell: React.FC<Props> = ({
           >
             <Icon className="size-3.5" strokeWidth={1.75} />
             {target.badge ? (
-              <span className="absolute -right-0.5 -top-0.5 flex size-3 items-center justify-center rounded-full bg-amber-500 font-mono text-[8px] leading-none text-background">
+              <span className="absolute -right-0.5 -top-0.5 flex size-3 items-center justify-center rounded-full bg-amber-500 font-mono text-3xs leading-none text-background">
                 {target.badge}
               </span>
             ) : null}
@@ -172,7 +172,7 @@ export const RailShell: React.FC<Props> = ({
                 className="size-3.5 text-muted-foreground/70"
               />
             ) : null}
-            <span className="text-[11.5px] font-medium text-foreground/80">
+            <span className="text-xs font-medium text-foreground/80">
               {peekTarget?.label ?? label}
             </span>
             <div className="ml-auto flex items-center gap-0.5">
@@ -204,12 +204,12 @@ export const RailShell: React.FC<Props> = ({
             {peekContent}
           </div>
 
-          <footer className="flex h-[30px] shrink-0 items-center gap-2 border-t border-border/70 px-3 text-[10px] text-muted-foreground/55">
+          <footer className="flex h-[30px] shrink-0 items-center gap-2 border-t border-border/70 px-3 text-2xs text-muted-foreground/55">
             <span>Esc closes</span>
             <button
               type="button"
               onClick={pin}
-              className="ml-auto font-mono text-[9.5px] outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="ml-auto font-mono text-3xs outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               {railHint} pin open
             </button>
@@ -225,11 +225,11 @@ export const RailShell: React.FC<Props> = ({
       {railOpen ? (
         <aside className={cn(panelClassName, "w-[288px]")}>
           <header className="flex h-[38px] shrink-0 items-center gap-2 border-b border-border/70 px-3">
-            <span className="text-[10.5px] font-semibold tracking-[0.02em] text-muted-foreground/60">
+            <span className="text-2xs font-semibold tracking-[0.02em] text-muted-foreground/60">
               {label}
             </span>
             <div className="ml-auto flex items-center gap-1">
-              <kbd className="rounded border border-border/50 px-1 font-mono text-[10px] leading-4 text-muted-foreground/50">
+              <kbd className="rounded border border-border/50 px-1 font-mono text-2xs leading-4 text-muted-foreground/50">
                 {railHint}
               </kbd>
               <Button

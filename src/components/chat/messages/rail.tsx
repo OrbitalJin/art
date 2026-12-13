@@ -158,12 +158,12 @@ const RailTooltip: React.FC<RailTooltipProps> = ({
   );
 
   const headerClassName = cn(
-    "flex items-center justify-between text-[10px] font-medium tracking-wide",
+    "flex items-center justify-between text-2xs font-medium tracking-wide",
     "text-muted-foreground",
   );
 
   const bodyClassName = cn(
-    "mt-1 line-clamp-3 text-[11.5px] leading-snug text-foreground",
+    "mt-1 line-clamp-3 text-xs leading-snug text-foreground",
   );
 
   return (

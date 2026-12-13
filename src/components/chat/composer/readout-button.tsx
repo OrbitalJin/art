@@ -11,7 +11,7 @@ export const ReadoutButton: React.FC<{
     onClick={onClick}
     className={cn(
       "inline-flex h-6 min-w-0 items-center gap-1 rounded-md px-1.5",
-      "font-sans text-[11.5px] text-muted-foreground/80 outline-none",
+      "font-sans text-xs text-muted-foreground/80 outline-none",
       "transition-colors hover:bg-accent hover:text-foreground",
       "focus-visible:ring-2 focus-visible:ring-ring/50",
     )}

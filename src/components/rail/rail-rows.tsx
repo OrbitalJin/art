@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 export const EmptyNote: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => (
-  <p className="px-2 pb-1 text-[10.5px] leading-snug text-muted-foreground/60">
+  <p className="px-2 pb-1 text-2xs leading-snug text-muted-foreground/60">
     {children}
   </p>
 );
@@ -22,7 +22,7 @@ export const Row: React.FC<{
     style={{ paddingLeft: 8 + indent * 10 }}
     className={cn(
       "flex min-h-7 w-full items-center gap-2 rounded-md py-1 pr-2 text-left",
-      "text-[11.5px] text-foreground/70 outline-none transition-colors",
+      "text-xs text-foreground/70 outline-none transition-colors",
       "hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
       "disabled:pointer-events-none",
       active && "bg-accent text-foreground",

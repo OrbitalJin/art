@@ -87,7 +87,7 @@ const JsonNode: FC<{ value: unknown; depth: number }> = ({ value, depth }) => {
 };
 
 export const JsonTree: FC<{ value: unknown }> = ({ value }) => (
-  <div className="font-mono text-[11px] leading-relaxed">
+  <div className="font-mono text-2xs leading-relaxed">
     <JsonNode value={value} depth={0} />
   </div>
 );

@@ -86,14 +86,14 @@ const JournalRow: React.FC<JournalRowProps> = ({
       className="gap-3 py-2"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-[13px] font-medium">{item.label}</span>
-        <span className="truncate text-[11px] tabular-nums text-muted-foreground/70">
+        <span className="truncate text-sm font-medium">{item.label}</span>
+        <span className="truncate text-2xs tabular-nums text-muted-foreground/70">
           {meta}
         </span>
       </span>
 
       {showWorkspace && (
-        <span className="shrink-0 text-[10px] text-muted-foreground/50">
+        <span className="shrink-0 text-2xs text-muted-foreground/50">
           {tabLabel(item.workspace)}
         </span>
       )}

@@ -104,7 +104,7 @@ export const TaskCard: React.FC<Props> = ({
     >
       <p
         className={cn(
-          "pr-16 text-[13px] font-normal leading-snug text-foreground/95",
+          "pr-16 text-sm font-normal leading-snug text-foreground/95",
           move ? "pr-28" : null,
           completed && "text-muted-foreground/60 line-through",
         )}
@@ -115,7 +115,7 @@ export const TaskCard: React.FC<Props> = ({
       {task.description ? (
         <p
           className={cn(
-            "mt-1 line-clamp-1 text-[11.5px] leading-relaxed text-muted-foreground/70",
+            "mt-1 line-clamp-1 text-xs leading-relaxed text-muted-foreground/70",
             completed && "text-muted-foreground/45",
           )}
         >
@@ -124,7 +124,7 @@ export const TaskCard: React.FC<Props> = ({
       ) : null}
 
       {hasMeta ? (
-      <div className="mt-1.5 flex min-w-0 items-center gap-2 text-[10.5px] text-muted-foreground/65">
+      <div className="mt-1.5 flex min-w-0 items-center gap-2 text-2xs text-muted-foreground/65">
         {projectName ? (
           <>
             <span className="max-w-32 truncate">{projectName}</span>
@@ -135,7 +135,7 @@ export const TaskCard: React.FC<Props> = ({
         {dueLabel ? (
           <span
             className={cn(
-              "shrink-0 font-mono text-[9.5px]",
+              "shrink-0 font-mono text-3xs",
               (today || overdue) && "text-amber-500",
             )}
           >
@@ -144,7 +144,7 @@ export const TaskCard: React.FC<Props> = ({
         ) : null}
 
         {blocked ? (
-          <span className="flex shrink-0 items-center gap-1 font-mono text-[9.5px] text-destructive">
+          <span className="flex shrink-0 items-center gap-1 font-mono text-3xs text-destructive">
             <Link2 strokeWidth={1.75} className="size-2.5" />
             {unmet} waiting
           </span>

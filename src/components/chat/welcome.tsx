@@ -53,7 +53,7 @@ const Reveal: React.FC<{
 const SectionLabel: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => (
-  <div className="mb-1 flex items-center gap-2.5 text-[10.5px] font-medium text-muted-foreground/60">
+  <div className="mb-1 flex items-center gap-2.5 text-2xs font-medium text-muted-foreground/60">
     <span>{children}</span>
     <span aria-hidden className="h-px flex-1 bg-border/50" />
   </div>
@@ -69,13 +69,13 @@ const RecentRow: React.FC<{
   );
 
   const titleClassName = cn(
-    "min-w-0 flex-1 truncate text-[13px] text-muted-foreground/70",
+    "min-w-0 flex-1 truncate text-sm text-muted-foreground/70",
     "transition-colors duration-150",
     "group-hover:text-foreground group-focus-visible:text-foreground",
   );
 
   const timeClassName = cn(
-    "shrink-0 text-[10.5px] tabular-nums text-muted-foreground/45",
+    "shrink-0 text-2xs tabular-nums text-muted-foreground/45",
     "transition-colors duration-150",
     "group-hover:text-muted-foreground/70 group-focus-visible:text-muted-foreground/70",
   );
@@ -93,7 +93,7 @@ const ShortcutRow: React.FC<{
   tokens: readonly string[];
 }> = ({ label, tokens }) => (
   <div className="flex w-full items-center gap-4 py-2 text-left">
-    <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground/70">
+    <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground/70">
       {label}
     </span>
     <ShortcutHint tokens={tokens} className="shrink-0 opacity-70" />

@@ -128,7 +128,7 @@ export const SidebarHeader: React.FC<Props> = ({
                       active={active}
                       aria-current={active ? "true" : undefined}
                       trailing={
-                        <span className="font-mono text-[10px] text-muted-foreground/60">
+                        <span className="font-mono text-2xs text-muted-foreground/60">
                           {workspaceCounts[workspace] ?? 0}
                         </span>
                       }
@@ -170,7 +170,7 @@ export const SidebarHeader: React.FC<Props> = ({
               onClick={() => clearTag(tag)}
               className={cn(
                 "inline-flex items-center gap-1 rounded-[4px] bg-foreground/[0.05] px-1.5 py-0.5",
-                "font-mono text-[9.5px] text-foreground/70 ring-1 ring-inset ring-border/40",
+                "font-mono text-3xs text-foreground/70 ring-1 ring-inset ring-border/40",
                 "outline-none transition-colors hover:text-foreground",
                 "focus-visible:ring-2 focus-visible:ring-ring/50",
               )}
@@ -182,7 +182,7 @@ export const SidebarHeader: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setSelectedTags([])}
-            className="ml-0.5 text-[9.5px] text-muted-foreground/60 transition-colors hover:text-destructive"
+            className="ml-0.5 text-3xs text-muted-foreground/60 transition-colors hover:text-destructive"
           >
             Clear
           </button>

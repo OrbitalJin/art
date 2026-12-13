@@ -69,7 +69,7 @@ const Kicker: React.FC<{ status: ApprovalStatus }> = ({ status }) => {
         : "Rejected";
 
   const className = cn(
-    "text-[12px] font-semibold",
+    "text-xs font-semibold",
     status === "pending"
       ? "text-amber-600 dark:text-amber-400"
       : status === "approved"
@@ -176,14 +176,14 @@ export const ApprovalCard: React.FC<Props> = ({
             className="size-1.5 shrink-0 animate-pulse rounded-full bg-amber-500 ring-[3px] ring-amber-500/15 motion-reduce:animate-none"
           />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[11.5px] font-medium text-foreground/85">
+            <span className="block truncate text-xs font-medium text-foreground/85">
               {intent ?? toolLabel}
             </span>
-            <span className="mt-0.5 block truncate font-mono text-[9.5px] text-muted-foreground/50">
+            <span className="mt-0.5 block truncate font-mono text-3xs text-muted-foreground/50">
               {waiting ?? time ?? toolLabel}
             </span>
           </span>
-          <span className="shrink-0 text-[10.5px] font-medium text-amber-600 dark:text-amber-400">
+          <span className="shrink-0 text-2xs font-medium text-amber-600 dark:text-amber-400">
             {expanded ? "Close" : "Review"}
           </span>
         </button>
@@ -191,12 +191,12 @@ export const ApprovalCard: React.FC<Props> = ({
         {expanded ? (
           <div className="mt-2 border-t border-border/70 pt-2">
             {intent ? (
-              <p className="px-0.5 text-[11.5px] leading-snug text-foreground/80">
+              <p className="px-0.5 text-xs leading-snug text-foreground/80">
                 {intent}
               </p>
             ) : null}
             <div className="mt-1.5 flex items-center gap-1.5">
-              <span className="min-w-0 truncate text-[10.5px] text-muted-foreground/55">
+              <span className="min-w-0 truncate text-2xs text-muted-foreground/55">
                 {folder ? `~/${folder}` : "This session only"}
               </span>
               <div className="ml-auto flex shrink-0 items-center gap-1">
@@ -205,7 +205,7 @@ export const ApprovalCard: React.FC<Props> = ({
                   variant="ghost"
                   disabled={submitting}
                   onClick={() => handleResolve(false)}
-                  className="h-6 rounded-md px-2 text-[11px] text-muted-foreground hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
+                  className="h-6 rounded-md px-2 text-2xs text-muted-foreground hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
                 >
                   {isDangerous ? "Keep it" : "Reject"}
                 </Button>
@@ -214,7 +214,7 @@ export const ApprovalCard: React.FC<Props> = ({
                   disabled={submitting}
                   onClick={() => handleResolve(true)}
                   className={cn(
-                    "h-6 rounded-md px-2 text-[11px]",
+                    "h-6 rounded-md px-2 text-2xs",
                     isDangerous && "bg-red-600 text-white hover:bg-red-600/90",
                   )}
                 >
@@ -248,7 +248,7 @@ export const ApprovalCard: React.FC<Props> = ({
   );
 
   const intentClassName = cn(
-    "px-2.5 pt-1.5 text-[12.5px] leading-snug text-foreground/90",
+    "px-2.5 pt-1.5 text-xs leading-snug text-foreground/90",
   );
 
   const evidenceClassName = cn("px-2.5");
@@ -271,12 +271,12 @@ export const ApprovalCard: React.FC<Props> = ({
           <Kicker status={status} />
           <span className="ml-auto flex min-w-0 shrink-0 items-center gap-2">
             {time ? (
-              <span className="hidden shrink-0 font-mono text-[9.5px] text-muted-foreground/50 @min-[18rem]:inline">
+              <span className="hidden shrink-0 font-mono text-3xs text-muted-foreground/50 @min-[18rem]:inline">
                 {time}
               </span>
             ) : null}
             {isPending && !expanded ? (
-              <span className="shrink-0 text-[10.5px] font-medium text-amber-600 dark:text-amber-400">
+              <span className="shrink-0 text-2xs font-medium text-amber-600 dark:text-amber-400">
                 Review
               </span>
             ) : null}
@@ -304,7 +304,7 @@ export const ApprovalCard: React.FC<Props> = ({
                   output={resolved.output}
                 />
               ) : !showRequest ? (
-                <p className="text-[11.5px] text-muted-foreground/60">
+                <p className="text-xs text-muted-foreground/60">
                   This request has no preview.
                 </p>
               ) : null}
@@ -312,13 +312,13 @@ export const ApprovalCard: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setShowRequest((value) => !value)}
-                className="mt-1 ml-auto block text-[10.5px] font-medium text-muted-foreground/55 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="mt-1 ml-auto block text-2xs font-medium text-muted-foreground/55 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 {showRequest ? "Hide request" : "Show full request"}
               </button>
 
               {showRequest ? (
-                <pre className="mt-1.5 max-h-48 overflow-auto rounded-md bg-foreground/[0.03] p-2 font-mono text-[10px] leading-relaxed break-words whitespace-pre-wrap text-foreground/60">
+                <pre className="mt-1.5 max-h-48 overflow-auto rounded-md bg-foreground/[0.03] p-2 font-mono text-2xs leading-relaxed break-words whitespace-pre-wrap text-foreground/60">
                   {formatInput(input)}
                 </pre>
               ) : null}
@@ -328,12 +328,12 @@ export const ApprovalCard: React.FC<Props> = ({
           {showActions ? (
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-2.5">
               {folder ? (
-                <span className="flex min-w-0 items-center gap-1.5 font-mono text-[10px] text-muted-foreground/50">
+                <span className="flex min-w-0 items-center gap-1.5 font-mono text-2xs text-muted-foreground/50">
                   <FolderClosed className="size-3 shrink-0" />
                   <span className="truncate">~/{folder}</span>
                 </span>
               ) : (
-                <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground/50">
+                <span className="flex items-center gap-1.5 text-2xs text-muted-foreground/50">
                   <ShieldCheck className="size-3 shrink-0" />
                   This session only
                 </span>
@@ -345,10 +345,10 @@ export const ApprovalCard: React.FC<Props> = ({
                   variant="ghost"
                   disabled={submitting}
                   onClick={() => handleResolve(false)}
-                  className="h-6 rounded-md px-2.5 text-[11.5px] text-muted-foreground hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
+                  className="h-6 rounded-md px-2.5 text-xs text-muted-foreground hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
                 >
                   {isDangerous ? "Keep it" : "Reject"}
-                  <kbd className="ml-1 hidden font-mono text-[9px] opacity-50 @min-[24rem]:inline">
+                  <kbd className="ml-1 hidden font-mono text-3xs opacity-50 @min-[24rem]:inline">
                     Ctrl+Backspace
                   </kbd>
                 </Button>
@@ -357,12 +357,12 @@ export const ApprovalCard: React.FC<Props> = ({
                   disabled={submitting}
                   onClick={() => handleResolve(true)}
                   className={cn(
-                    "h-6 rounded-md px-2.5 text-[11.5px]",
+                    "h-6 rounded-md px-2.5 text-xs",
                     isDangerous && "bg-red-600 text-white hover:bg-red-600/90",
                   )}
                 >
                   {isDangerous ? "Delete" : "Approve"}
-                  <kbd className="ml-1 hidden font-mono text-[9px] opacity-70 @max-[24rem]:hidden @min-[24rem]:inline">
+                  <kbd className="ml-1 hidden font-mono text-3xs opacity-70 @max-[24rem]:hidden @min-[24rem]:inline">
                     Ctrl+Enter
                   </kbd>
                 </Button>

@@ -35,7 +35,7 @@ export const UsedInSection: React.FC<{ pageId: string }> = ({ pageId }) => {
             <Row key={item.id} onClick={() => navigate(`/session/${item.id}`)}>
               <MessageSquare className="size-3 shrink-0 text-muted-foreground/50" />
               <span className="truncate">{item.title}</span>
-              <span className="ml-auto shrink-0 font-mono text-[9.5px] text-muted-foreground/40">
+              <span className="ml-auto shrink-0 font-mono text-3xs text-muted-foreground/40">
                 {formatDateAsAgo(item.updatedAt)}
               </span>
             </Row>
@@ -47,7 +47,7 @@ export const UsedInSection: React.FC<{ pageId: string }> = ({ pageId }) => {
           <button
             type="button"
             onClick={refresh}
-            className="ml-auto shrink-0 pb-1 text-[10.5px] text-muted-foreground/50 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="ml-auto shrink-0 pb-1 text-2xs text-muted-foreground/50 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             Refresh
           </button>
@@ -138,7 +138,7 @@ export const TagsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
                 aria-pressed={active}
                 className={cn(
                   "inline-flex items-center gap-1 rounded-full py-0.5 pl-2 pr-1.5",
-                  "text-[11px] outline-none transition-colors",
+                  "text-2xs outline-none transition-colors",
                   "focus-visible:ring-2 focus-visible:ring-ring/50",
                   active
                     ? "bg-primary/10 text-primary ring-1 ring-primary/30"
@@ -155,7 +155,7 @@ export const TagsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
       <button
         type="button"
         onClick={() => setJournalState({ sidebarOpen: true })}
-        className="mt-0.5 px-2 text-[10.5px] text-muted-foreground/50 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="mt-0.5 px-2 text-2xs text-muted-foreground/50 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         Filter the page list
       </button>
@@ -189,10 +189,10 @@ export const DetailsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
             key={row.label}
             className="flex items-baseline justify-between gap-3 py-0.5"
           >
-            <dt className="text-[11px] text-muted-foreground/60">
+            <dt className="text-2xs text-muted-foreground/60">
               {row.label}
             </dt>
-            <dd className="font-mono text-[10.5px] text-foreground/70">
+            <dd className="font-mono text-2xs text-foreground/70">
               {row.value}
             </dd>
           </div>

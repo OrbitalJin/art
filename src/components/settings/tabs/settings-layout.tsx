@@ -6,9 +6,9 @@ export const CARD_CLASSES = cn(
   "divide-y divide-border/50",
 );
 
-export const SELECT_TRIGGER_CLASSES = "h-8 w-52 text-[13px] shadow-none";
-export const INPUT_CLASSES = "h-8 text-[13px] shadow-none";
-export const TEXTAREA_CLASSES = "resize-y text-[13px] shadow-none";
+export const SELECT_TRIGGER_CLASSES = "h-8 w-52 text-sm shadow-none";
+export const INPUT_CLASSES = "h-8 text-sm shadow-none";
+export const TEXTAREA_CLASSES = "resize-y text-sm shadow-none";
 
 export const SettingsPage: React.FC<{
   title: string;
@@ -55,7 +55,7 @@ export const SettingRow: React.FC<{
 }> = ({ title, description, children }) => (
   <div className="flex items-center justify-between gap-6 px-4 py-3.5">
     <div className="flex min-w-0 flex-col gap-0.5">
-      <p className="text-[13px] font-medium text-foreground">{title}</p>
+      <p className="text-sm font-medium text-foreground">{title}</p>
       <p className="text-xs text-muted-foreground">{description}</p>
     </div>
     <div className="shrink-0">{children}</div>

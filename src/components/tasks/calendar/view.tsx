@@ -49,7 +49,7 @@ const MonthCell: React.FC<{
     >
       <span
         className={cn(
-          "font-mono text-[9.5px] tabular-nums text-muted-foreground/75",
+          "font-mono text-3xs tabular-nums text-muted-foreground/75",
           today && "text-amber-500",
         )}
       >
@@ -61,7 +61,7 @@ const MonthCell: React.FC<{
           <span
             key={task.id}
             className={cn(
-              "truncate rounded-[4px] px-1 text-[10px] leading-[15px] text-foreground/75",
+              "truncate rounded-[4px] px-1 text-2xs leading-[0.9375rem] text-foreground/75",
               task.status === "completed" &&
                 "text-muted-foreground/50 line-through",
             )}
@@ -70,7 +70,7 @@ const MonthCell: React.FC<{
           </span>
         ))}
         {overflow > 0 ? (
-          <span className="px-1 font-mono text-[8px] text-muted-foreground/45">
+          <span className="px-1 font-mono text-3xs text-muted-foreground/45">
             +{overflow}
           </span>
         ) : null}
@@ -124,7 +124,7 @@ export const CalendarView: React.FC<Props> = ({
           {WEEKDAYS.map((label) => (
             <div
               key={label}
-              className="flex h-6 items-center justify-center font-mono text-[8.5px] text-muted-foreground/45"
+              className="flex h-6 items-center justify-center font-mono text-3xs text-muted-foreground/45"
             >
               {label}
             </div>
@@ -174,13 +174,13 @@ export const CalendarView: React.FC<Props> = ({
           )}
         >
           <div className="flex h-7 shrink-0 items-baseline gap-2 pb-1">
-            <span className="text-[12px] font-medium text-foreground/85">
+            <span className="text-xs font-medium text-foreground/85">
               {format(selected, "EEEE")}
             </span>
-            <span className="font-mono text-[9.5px] text-muted-foreground/50">
+            <span className="font-mono text-3xs text-muted-foreground/50">
               {format(selected, "d MMM").toLowerCase()}
             </span>
-            <span className="font-mono text-[9px] text-muted-foreground/45">
+            <span className="font-mono text-3xs text-muted-foreground/45">
               {selectedTasks.length}
             </span>
           </div>
@@ -198,7 +198,7 @@ export const CalendarView: React.FC<Props> = ({
                 />
               ))
             ) : (
-              <p className="pt-1 text-[11px] text-muted-foreground/50">
+              <p className="pt-1 text-2xs text-muted-foreground/50">
                 Nothing due this day.
               </p>
             )}
@@ -207,7 +207,7 @@ export const CalendarView: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => onDayClick?.(selected)}
-            className="mt-1 flex h-7 shrink-0 items-center gap-1.5 rounded-[6px] px-1 text-[10.5px] text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="mt-1 flex h-7 shrink-0 items-center gap-1.5 rounded-[6px] px-1 text-2xs text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             <Plus strokeWidth={1.75} className="size-3" />
             Add to {format(selected, "EEEE")}

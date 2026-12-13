@@ -18,17 +18,17 @@ export const ScopeMarker: React.FC<{ event: ScopeEvent }> = ({ event }) => {
   });
 
   return (
-    <div className="mx-auto flex h-[30px] w-full max-w-3xl items-center gap-2 border-y border-border/40 px-0.5 text-[11px] text-muted-foreground/50">
+    <div className="mx-auto flex h-[30px] w-full max-w-3xl items-center gap-2 border-y border-border/40 px-0.5 text-2xs text-muted-foreground/50">
       <EventIcon kind={event.kind} />
       <span className="min-w-0 truncate font-medium text-foreground/65">
         {event.title}
       </span>
       {event.detail ? (
-        <span className="shrink-0 font-mono text-[10px]">{event.detail}</span>
+        <span className="shrink-0 font-mono text-2xs">{event.detail}</span>
       ) : null}
       <time
         dateTime={new Date(event.at).toISOString()}
-        className="ml-auto shrink-0 font-mono text-[10px]"
+        className="ml-auto shrink-0 font-mono text-2xs"
       >
         {time}
       </time>

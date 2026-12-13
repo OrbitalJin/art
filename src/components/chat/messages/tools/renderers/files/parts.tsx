@@ -30,7 +30,7 @@ export const FilePath: FC<{ folder: string | null; path: string | null }> = ({
   if (!folder && !path) return null;
 
   return (
-    <p className="min-w-0 font-mono text-[11px] break-all text-muted-foreground/60">
+    <p className="min-w-0 font-mono text-2xs break-all text-muted-foreground/60">
       {folder ? <span>{folder}</span> : null}
       {folder && path ? (
         <span className="mx-1 text-muted-foreground/30">/</span>
@@ -100,13 +100,13 @@ export const FileContent: FC<{ text: string }> = ({ text }) => {
 
   return (
     <CodeBlock size="sm">
-      <CodeBlockContent lineNumbers wrap className="max-h-72 text-[11px]">
+      <CodeBlockContent lineNumbers wrap className="max-h-72 text-2xs">
         {shown.join("\n")}
       </CodeBlockContent>
 
       {hidden > 0 ? (
         <CodeBlockFooter className="pt-0">
-          <span className="text-[11px] text-muted-foreground/50">
+          <span className="text-2xs text-muted-foreground/50">
             +{formatCount(hidden, "more line")}
           </span>
         </CodeBlockFooter>
@@ -122,13 +122,13 @@ export const FolderEntryRow: FC<{ entry: FolderEntry }> = ({ entry }) => {
   );
 
   return (
-    <li className="flex items-baseline justify-between gap-3 py-0.5 font-mono text-[11px]">
+    <li className="flex items-baseline justify-between gap-3 py-0.5 font-mono text-2xs">
       <span className={nameClasses}>
         {entry.name}
         {entry.isDirectory ? "/" : ""}
       </span>
       {entry.isSymlink ? (
-        <span className="shrink-0 font-sans text-[10px] text-muted-foreground/50">
+        <span className="shrink-0 font-sans text-2xs text-muted-foreground/50">
           link
         </span>
       ) : null}

@@ -70,7 +70,7 @@ export const TaskCalendarNav: React.FC = () => {
               aria-label={`Choose month, ${format(month, "MMMM yyyy")}`}
               className={cn(
                 "flex h-full min-w-0 flex-1 items-center justify-center gap-1 rounded-[6px] px-1",
-                "text-[11.5px] font-medium text-foreground/85 outline-none",
+                "text-xs font-medium text-foreground/85 outline-none",
                 "transition-colors hover:bg-accent hover:text-foreground",
                 "focus-visible:ring-2 focus-visible:ring-ring/50",
                 pickerOpen && "bg-accent text-foreground",
@@ -96,7 +96,7 @@ export const TaskCalendarNav: React.FC = () => {
               <ChevronLeft strokeWidth={1.75} className="size-3.5" />
             </button>
 
-            <span className="font-mono text-[11px] tabular-nums text-foreground/70">
+            <span className="font-mono text-2xs tabular-nums text-foreground/70">
               {pickerYear}
             </span>
 
@@ -122,7 +122,7 @@ export const TaskCalendarNav: React.FC = () => {
                   onClick={() => selectMonth(index)}
                   aria-current={active ? "true" : undefined}
                   className={cn(
-                    "h-7 rounded-[6px] text-[11px] outline-none transition-colors",
+                    "h-7 rounded-[6px] text-2xs outline-none transition-colors",
                     "focus-visible:ring-2 focus-visible:ring-ring/50",
                     active
                       ? "bg-accent font-medium text-foreground"
@@ -150,7 +150,7 @@ export const TaskCalendarNav: React.FC = () => {
         type="button"
         onClick={() => setMonth(new Date())}
         className={cn(
-          "h-7 shrink-0 rounded-[6px] px-1.5 text-[10px] text-muted-foreground/70",
+          "h-7 shrink-0 rounded-[6px] px-1.5 text-2xs text-muted-foreground/70",
           "outline-none transition-colors hover:bg-accent hover:text-foreground",
           "focus-visible:ring-2 focus-visible:ring-ring/50",
         )}
@@ -166,7 +166,7 @@ export const TaskCalendarNav: React.FC = () => {
             setFilter("nodate");
           }}
           className={cn(
-            "h-7 shrink-0 rounded-[6px] px-1.5 font-mono text-[9px] text-muted-foreground/50",
+            "h-7 shrink-0 rounded-[6px] px-1.5 font-mono text-3xs text-muted-foreground/50",
             "outline-none transition-colors hover:bg-accent hover:text-foreground",
             "focus-visible:ring-2 focus-visible:ring-ring/50",
           )}

@@ -66,7 +66,7 @@ const ThemeCardImpl = ({
           {theme.name}
         </span>
         {theme.builtin ? null : (
-          <span className="shrink-0 rounded bg-muted px-1 py-0.5 text-[8px] font-semibold tracking-wide text-muted-foreground uppercase">
+          <span className="shrink-0 rounded bg-muted px-1 py-0.5 text-3xs font-semibold tracking-wide text-muted-foreground uppercase">
             Custom
           </span>
         )}

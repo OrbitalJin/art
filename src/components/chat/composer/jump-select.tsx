@@ -116,7 +116,7 @@ const ContentTypeIcon = ({ msg }: { msg: Message }) => {
 const CurrentPill = () => {
   const pillClassName = cn(
     "shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5",
-    "text-[10px] font-medium text-primary",
+    "text-2xs font-medium text-primary",
   );
 
   return <span className={pillClassName}>current</span>;
@@ -155,7 +155,7 @@ const MessageResultItem = ({
   );
 
   const indexClassName = cn(
-    "ml-1 w-5 shrink-0 text-right text-[10px] tabular-nums",
+    "ml-1 w-5 shrink-0 text-right text-2xs tabular-nums",
     "text-muted-foreground/40",
   );
 
@@ -193,7 +193,7 @@ const EmptyState = ({ hasMessages }: { hasMessages: boolean }) => {
 const Hint = ({ keys, label }: { keys: string; label: string }) => {
   const keysClassName = cn(
     "rounded-md border border-border/50 bg-background/40 px-1.5 py-0.5",
-    "text-[10px] font-medium text-muted-foreground/70",
+    "text-2xs font-medium text-muted-foreground/70",
   );
 
   return (
@@ -207,7 +207,7 @@ const Hint = ({ keys, label }: { keys: string; label: string }) => {
 const ResultsFooter = ({ count }: { count: number }) => {
   const footerClassName = cn(
     "flex items-center justify-between border-t border-border/40",
-    "px-3 py-2 text-[10px] text-muted-foreground/60",
+    "px-3 py-2 text-2xs text-muted-foreground/60",
   );
 
   const label = count === 1 ? "1 message" : `${count} messages`;

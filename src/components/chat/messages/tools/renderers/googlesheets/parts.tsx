@@ -9,7 +9,7 @@ import {
 } from "./helpers";
 
 const headerCellClasses =
-  "sticky border-b border-border/40 bg-muted px-3 py-1.5 text-[10px] font-normal select-none text-muted-foreground/60";
+  "sticky border-b border-border/40 bg-muted px-3 py-1.5 text-2xs font-normal select-none text-muted-foreground/60";
 
 const GridCell: FC<{ value: unknown }> = ({ value }) => {
   const { text, numeric } = describeCell(value);

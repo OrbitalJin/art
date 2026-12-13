@@ -29,7 +29,7 @@ const ProfileField: React.FC<ProfileFieldSpec> = ({
   minHeight,
 }) => (
   <div className="flex flex-col gap-2 px-4 py-4">
-    <label htmlFor={id} className="text-[13px] font-medium text-foreground">
+    <label htmlFor={id} className="text-sm font-medium text-foreground">
       {label}
     </label>
     {minHeight ? (

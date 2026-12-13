@@ -108,7 +108,7 @@ export const SourcesSection: React.FC<{ session: SessionMeta }> = ({
       summary={sources.length > 0 ? String(sources.length) : "none"}
     >
       {sources.length === 0 ? (
-        <p className="px-2 text-[10.5px] leading-snug text-muted-foreground/60">
+        <p className="px-2 text-2xs leading-snug text-muted-foreground/60">
           Files, links, and notes the assistant touches will appear here.
         </p>
       ) : (
@@ -118,11 +118,11 @@ export const SourcesSection: React.FC<{ session: SessionMeta }> = ({
             return (
               <div
                 key={source.key}
-                className="flex h-[30px] items-center gap-2 px-1.5 text-[11.5px] text-foreground/75"
+                className="flex h-[30px] items-center gap-2 px-1.5 text-xs text-foreground/75"
               >
                 <Icon className="size-3 shrink-0 text-muted-foreground/60" />
                 <span className="truncate">{source.label}</span>
-                <span className="ml-auto shrink-0 font-mono text-[9.5px] text-muted-foreground/50">
+                <span className="ml-auto shrink-0 font-mono text-3xs text-muted-foreground/50">
                   {source.meta}
                 </span>
               </div>
@@ -157,23 +157,23 @@ export const BudgetSection: React.FC<{ session: SessionMeta }> = ({
         <div className="flex items-baseline justify-between">
           <span
             className={cn(
-              "font-mono text-[13px] tabular-nums",
+              "font-mono text-sm tabular-nums",
               warn ? "text-amber-500" : "text-foreground/85",
             )}
           >
             {pct}%
           </span>
-          <span className="font-mono text-[9.5px] text-muted-foreground/50">
+          <span className="font-mono text-3xs text-muted-foreground/50">
             {formatTokens(usage.context)} of {formatTokens(usage.limit)}
           </span>
         </div>
         <Progress value={usage.pct} className={cn("mt-1.5", progressClassName)} />
-        <div className="mt-1.5 flex justify-between font-mono text-[9.5px] text-muted-foreground/50">
+        <div className="mt-1.5 flex justify-between font-mono text-3xs text-muted-foreground/50">
           <span>in {formatTokens(usage.input)}</span>
           <span>out {formatTokens(usage.output)}</span>
         </div>
         {warn && (
-          <p className="mt-1.5 text-[10.5px] leading-snug text-amber-500/80">
+          <p className="mt-1.5 text-2xs leading-snug text-amber-500/80">
             Long sessions get slower and less accurate. Consider starting a new
             one.
           </p>

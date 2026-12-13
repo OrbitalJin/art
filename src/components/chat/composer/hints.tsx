@@ -6,7 +6,7 @@ const HintKey: React.FC<{ keys: string; label: string }> = ({
 }) => {
   const keysClassName = cn(
     "rounded-[3px] border border-border/60 px-1 py-px",
-    "font-mono text-[9px] leading-[13px] text-muted-foreground/55",
+    "font-mono text-3xs leading-[0.8125rem] text-muted-foreground/55",
   );
 
   return (
@@ -26,7 +26,7 @@ export const ComposerHints: React.FC = () => (
     aria-hidden
     className={cn(
       "pointer-events-none absolute right-4 top-[15px] hidden items-center gap-3 sm:flex",
-      "text-[10px] leading-4 text-muted-foreground/45",
+      "text-2xs leading-4 text-muted-foreground/45",
     )}
   >
     <HintKey keys="?" label="quick" />

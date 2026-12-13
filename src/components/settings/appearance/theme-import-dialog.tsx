@@ -94,12 +94,12 @@ export const ThemeImportDialog = ({ open, onOpenChange, onImport }: Props) => {
               )}
             </span>
             <span className="text-xs font-medium">Import a theme file</span>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-2xs text-muted-foreground">
               Art JSON or tweakcn CSS
             </span>
           </button>
 
-          <div className="flex items-center gap-2 text-[10px] tracking-wide text-muted-foreground uppercase">
+          <div className="flex items-center gap-2 text-2xs tracking-wide text-muted-foreground uppercase">
             <span className="h-px flex-1 bg-border/70" />
             or paste
             <span className="h-px flex-1 bg-border/70" />
@@ -115,7 +115,7 @@ export const ThemeImportDialog = ({ open, onOpenChange, onImport }: Props) => {
             placeholder={
               ":root {\n  --background: oklch(0.98 0.01 220);\n  --primary: oklch(0.62 0.13 218);\n}\n.dark {\n  ...\n}"
             }
-            className="min-h-28 resize-y font-mono text-[11px]"
+            className="min-h-28 resize-y font-mono text-2xs"
           />
 
           {error ? (

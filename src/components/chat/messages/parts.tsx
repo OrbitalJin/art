@@ -56,7 +56,7 @@ export const MessageParts: React.FC<Props> = ({ parts, streaming }) => {
   if (parts.length === 0) {
     if (!streaming) return null;
     return (
-      <div className="mb-2 flex items-center gap-2 text-[12px] font-medium text-muted-foreground/60">
+      <div className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground/60">
         <span className="size-1.5 animate-pulse rounded-full bg-emerald-500 motion-reduce:animate-none" />
         Thinking
       </div>

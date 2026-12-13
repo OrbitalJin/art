@@ -123,7 +123,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
               aria-label="Theme name"
               className="h-8 w-56 text-sm font-semibold"
             />
-            <p className="mt-1 text-[11px] text-muted-foreground">
+            <p className="mt-1 text-2xs text-muted-foreground">
               Custom theme · saved on this device
             </p>
           </div>
@@ -149,7 +149,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex flex-col gap-1.5">
-              <span className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
+              <span className="text-2xs font-semibold tracking-wide text-muted-foreground uppercase">
                 Editing
               </span>
               <div className="inline-flex items-center rounded-lg border border-border/70 bg-muted/50 p-0.5">
@@ -185,10 +185,10 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
 
           <section className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-2">
-              <h3 className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
+              <h3 className="text-2xs font-semibold tracking-wide text-muted-foreground uppercase">
                 Core colors
               </h3>
-              <span className="text-[10px] text-muted-foreground/70">
+              <span className="text-2xs text-muted-foreground/70">
                 background, text, accent
               </span>
             </div>
@@ -216,7 +216,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                     <span className="min-w-0 flex-1 truncate text-xs">
                       {THEME_TOKEN_LABELS[token]}
                     </span>
-                    <span className="w-16 shrink-0 text-right font-mono text-[10px] text-muted-foreground">
+                    <span className="w-16 shrink-0 text-right font-mono text-2xs text-muted-foreground">
                       {hex ?? value}
                     </span>
                   </div>
@@ -228,10 +228,10 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
           {GROUPS.map((group) => (
             <section key={group.title} className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
+                <h3 className="text-2xs font-semibold tracking-wide text-muted-foreground uppercase">
                   {group.title}
                 </h3>
-                <span className="text-[10px] text-muted-foreground/70">
+                <span className="text-2xs text-muted-foreground/70">
                   {group.hint}
                 </span>
               </div>
@@ -248,7 +248,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                         className="size-3.5 shrink-0 rounded-[3px] border border-border"
                         style={{ background: value }}
                       />
-                      <span className="truncate text-[10px] text-muted-foreground">
+                      <span className="truncate text-2xs text-muted-foreground">
                         {THEME_TOKEN_LABELS[token]}
                       </span>
                       <input
@@ -275,7 +275,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                 <span
                   key={check.label}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-medium",
+                    "inline-flex items-center gap-1 rounded-md px-2 py-1 text-2xs font-medium",
                     ok
                       ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                       : "bg-amber-500/10 text-amber-600 dark:text-amber-400",

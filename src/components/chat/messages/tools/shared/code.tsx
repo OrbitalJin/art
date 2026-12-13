@@ -27,7 +27,7 @@ export const DiffPanel: FC<{
   const addedLines = added ? splitLines(added) : [];
 
   return (
-    <CodeBlock className="text-[11px]">
+    <CodeBlock className="text-2xs">
       <CodeBlockContent wrap className="max-h-60">
         {removedLines.map((line, index) => (
           <CodeBlockLine
@@ -65,7 +65,7 @@ export const CodePanel: FC<{
     <CodeBlockContent
       wrap
       className={cn(
-        "text-[11px]",
+        "text-2xs",
         maxHeightClass,
         tone === "default" && "text-foreground/70",
         tone === "added" && "text-emerald-700/90 dark:text-emerald-400/90",

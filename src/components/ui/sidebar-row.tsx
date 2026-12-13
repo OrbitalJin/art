@@ -73,7 +73,7 @@ export const SidebarRowTrailing: React.FC<{
     <span
       className={cn(
         "pointer-events-none col-start-1 row-start-1",
-        "font-mono text-[10.5px] tabular-nums text-muted-foreground/50",
+        "font-mono text-2xs tabular-nums text-muted-foreground/50",
         "transition-opacity duration-150",
         swapWithMenu && "group-hover:opacity-0 group-focus-within:opacity-0",
         hidden && "opacity-0",
