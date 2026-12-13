@@ -1,14 +1,10 @@
 import { Extension } from "@tiptap/core";
 import { PluginKey } from "@tiptap/pm/state";
-import { ReactRenderer } from "@tiptap/react";
-import Suggestion, {
-  type SuggestionOptions,
-  type SuggestionProps,
-} from "@tiptap/suggestion";
+import { createSuggestionRenderer } from "../suggestion-renderer";
+import Suggestion, { type SuggestionOptions } from "@tiptap/suggestion";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import {
   JournalSuggestionList,
-  type JournalSuggestionListHandle,
   type JournalSuggestionListProps,
 } from "./journal-suggestion-list";
 import type { Workspace } from "@/lib/store/journal/types";
@@ -33,7 +29,6 @@ export interface JournalPickerState {
 
 type PickerStateRef = { current: JournalPickerState };
 type Item = JournalSuggestionItem;
-type Props = SuggestionProps<Item, Item>;
 
 export const JOURNAL_SUGGESTION_CHAR = "#";
 
@@ -80,48 +75,12 @@ const activate: NonNullable<SuggestionOptions<Item, Item>["command"]> = ({
     .run();
 };
 
-const renderSuggestion =
-  (
-    stateRef: PickerStateRef,
-  ): NonNullable<SuggestionOptions<Item, Item>["render"]> =>
-  () => {
-    let component: ReactRenderer<
-      JournalSuggestionListHandle,
-      JournalSuggestionListProps
-    > | null = null;
-    let unmount: (() => void) | null = null;
-
-    const listProps = (props: Props): JournalSuggestionListProps => ({
-      items: props.items,
-      command: props.command,
-    });
-
-    return {
-      onStart: (props) => {
-        stateRef.current = { active: true, count: props.items.length };
-        component = new ReactRenderer<
-          JournalSuggestionListHandle,
-          JournalSuggestionListProps
-        >(JournalSuggestionList, {
-          props: listProps(props),
-          editor: props.editor,
-        });
-        unmount = props.mount(component.element);
-      },
-      onUpdate: (props) => {
-        stateRef.current = { active: true, count: props.items.length };
-        component?.updateProps(listProps(props));
-      },
-      onExit: () => {
-        stateRef.current = { active: false, count: 0 };
-        unmount?.();
-        unmount = null;
-        component?.destroy();
-        component = null;
-      },
-      onKeyDown: (props) => component?.ref?.onKeyDown(props) ?? false,
-    };
-  };
+const renderSuggestion = (stateRef: PickerStateRef) =>
+  createSuggestionRenderer<Item, JournalSuggestionListProps>(
+    JournalSuggestionList,
+    (props) => ({ items: props.items, command: props.command }),
+    stateRef,
+  );
 
 /**
  * Inline "#" journal picker for the composer: typing "#" suggests journal

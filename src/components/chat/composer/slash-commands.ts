@@ -1,15 +1,8 @@
 import { Extension } from "@tiptap/core";
 import { PluginKey } from "@tiptap/pm/state";
-import { ReactRenderer } from "@tiptap/react";
-import Suggestion, {
-  type SuggestionOptions,
-  type SuggestionProps,
-} from "@tiptap/suggestion";
-import {
-  SlashCommandList,
-  type SlashCommandListHandle,
-  type SlashCommandListProps,
-} from "./slash-command-list";
+import { createSuggestionRenderer } from "./suggestion-renderer";
+import Suggestion from "@tiptap/suggestion";
+import { SlashCommandList, type SlashCommandListProps } from "./slash-command-list";
 
 /**
  * Built-in actions offered by the composer's inline "/" picker. Each entry is
@@ -51,7 +44,6 @@ export interface SlashPickerState {
 }
 
 type Item = SlashCommand;
-type Props = SuggestionProps<Item, Item>;
 type PickerStateRef = { current: SlashPickerState };
 type RunRef = { current: (id: SlashCommandId) => void };
 
@@ -71,48 +63,12 @@ const getItems = (query: string): Item[] => {
   );
 };
 
-const renderSuggestion =
-  (
-    stateRef: PickerStateRef,
-  ): NonNullable<SuggestionOptions<Item, Item>["render"]> =>
-  () => {
-    let component: ReactRenderer<
-      SlashCommandListHandle,
-      SlashCommandListProps
-    > | null = null;
-    let unmount: (() => void) | null = null;
-
-    const listProps = (props: Props): SlashCommandListProps => ({
-      items: props.items,
-      command: props.command,
-    });
-
-    return {
-      onStart: (props) => {
-        stateRef.current = { active: true, count: props.items.length };
-        component = new ReactRenderer<
-          SlashCommandListHandle,
-          SlashCommandListProps
-        >(SlashCommandList, {
-          props: listProps(props),
-          editor: props.editor,
-        });
-        unmount = props.mount(component.element);
-      },
-      onUpdate: (props) => {
-        stateRef.current = { active: true, count: props.items.length };
-        component?.updateProps(listProps(props));
-      },
-      onExit: () => {
-        stateRef.current = { active: false, count: 0 };
-        unmount?.();
-        unmount = null;
-        component?.destroy();
-        component = null;
-      },
-      onKeyDown: (props) => component?.ref?.onKeyDown(props) ?? false,
-    };
-  };
+const renderSuggestion = (stateRef: PickerStateRef) =>
+  createSuggestionRenderer<Item, SlashCommandListProps>(
+    SlashCommandList,
+    (props) => ({ items: props.items, command: props.command }),
+    stateRef,
+  );
 
 /**
  * Inline "/" command picker for the composer. It only fires at the start of a
