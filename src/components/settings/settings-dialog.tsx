@@ -82,8 +82,8 @@ export const SettingsDialog = () => {
   return (
     <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
       <DialogContent className={cn(
-        "flex h-[85vh] max-h-[85vh] flex-col gap-0 overflow-hidden p-0",
-        tab === "appearance" && "sm:max-w-2xl",
+        "flex flex-col gap-0 overflow-hidden p-0",
+        tab === "appearance" ? "h-[85vh] sm:max-w-2xl" : "max-h-[85vh]",
       )}>
         <DialogHeader className="border-b px-6 py-4">
           <DialogTitle className="text-xl">Settings</DialogTitle>
