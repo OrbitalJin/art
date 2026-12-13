@@ -84,7 +84,7 @@ export const ThemeImportDialog = ({ open, onOpenChange, onImport }: Props) => {
             type="button"
             onClick={importFile}
             disabled={busy}
-            className="flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border border-dashed border-border bg-card/30 px-4 py-6 text-center transition-colors hover:border-ring hover:bg-card/60 disabled:pointer-events-none disabled:opacity-60"
+            className="flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border border-dashed border-border bg-card px-4 py-6 text-center transition-colors hover:border-ring hover:bg-accent disabled:pointer-events-none disabled:opacity-60"
           >
             <span className="flex size-8 items-center justify-center rounded-lg bg-muted text-foreground">
               {busy ? (

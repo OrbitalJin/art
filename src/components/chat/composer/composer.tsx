@@ -210,10 +210,10 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
     // A closed desk, not a continuation of the transcript: bordered card, lifted
     // off the sheet, with the live bar and the field inside the same shell.
     "relative flex flex-col overflow-hidden rounded-md",
-    "border border-border/70 bg-[color-mix(in_oklab,var(--card)_74%,var(--background))]",
+    "border border-border/70 bg-card",
     "shadow-sm shadow-black/10 transition-colors duration-200",
     "focus-within:border-border",
-    dragging && "border-primary/40 bg-accent/10",
+    dragging && "border-primary/40 bg-accent",
   );
 
   return (

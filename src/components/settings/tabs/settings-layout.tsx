@@ -2,7 +2,7 @@
 import { cn } from "@/lib/utils";
 
 export const CARD_CLASSES = cn(
-  "overflow-hidden rounded-xl border border-border/60",
+  "overflow-hidden rounded-xl border border-border/60 bg-card",
   "divide-y divide-border/50",
 );
 

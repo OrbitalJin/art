@@ -36,7 +36,7 @@ const DependencyOption = ({
     className={cn(
       "flex w-full items-center gap-3 rounded-md px-2 py-2 text-left transition-colors",
       "hover:bg-accent focus-visible:bg-accent focus-visible:outline-none",
-      selected && "bg-accent/50",
+      selected && "bg-accent",
     )}
   >
     <span

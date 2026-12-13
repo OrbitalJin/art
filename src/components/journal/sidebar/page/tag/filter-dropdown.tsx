@@ -64,9 +64,9 @@ const TagRow: React.FC<TagRowProps> = ({ tag, count, selected, onToggle }) => {
 
   const rowClassName = cn(
     "flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none",
-    "transition-colors duration-150 hover:bg-accent/40",
+    "transition-colors duration-150 hover:bg-accent",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
-    selected ? "bg-accent/50 text-foreground" : "text-foreground/80",
+    selected ? "bg-accent text-foreground" : "text-foreground/80",
   );
 
   const checkClassName = cn(
@@ -177,7 +177,7 @@ export const TagFilterDropdown = ({
   const triggerClassName = cn(
     "flex size-5 shrink-0 cursor-pointer select-none items-center justify-center",
     "rounded-[4px] outline-none transition-colors duration-150",
-    "hover:bg-accent/60 hover:text-foreground active:bg-accent",
+    "hover:bg-accent hover:text-foreground active:bg-accent",
     "data-popup-open:bg-accent data-popup-open:text-foreground",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
     hasSelection ? "text-primary" : "text-muted-foreground/60",

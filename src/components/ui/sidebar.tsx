@@ -90,9 +90,9 @@ export const SidebarSwitcher: React.FC<SwitcherProps> = ({
             className={cn(
               "-ml-2 flex h-7 min-w-0 max-w-[200px] items-center gap-1.5 rounded-full pl-2 pr-1.5",
               "outline-none transition-colors",
-              "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+              "text-muted-foreground hover:bg-accent hover:text-foreground",
               "focus-visible:ring-2 focus-visible:ring-ring/50",
-              open && "bg-accent/60 text-foreground",
+              open && "bg-accent text-foreground",
             )}
           />
         }
@@ -173,7 +173,7 @@ export const SidebarSearch: React.FC<SearchProps> = ({
         aria-label={addLabel}
         title={addLabel}
         onClick={onAdd}
-        className="flex size-5 shrink-0 items-center justify-center rounded-[4px] text-muted-foreground/60 outline-none transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="flex size-5 shrink-0 items-center justify-center rounded-[4px] text-muted-foreground/60 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         <Plus className="size-3" strokeWidth={1.75} />
       </button>

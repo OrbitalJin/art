@@ -37,7 +37,7 @@ export const RailDisclosure: React.FC<Props> = ({
   const rowClassName = cn(
     "group/row flex h-[34px] w-full items-center gap-2 rounded-[5px] px-1.5",
     "text-left text-foreground/70 outline-none transition-colors",
-    "hover:bg-accent/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+    "hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
     open && "text-foreground",
   );
 

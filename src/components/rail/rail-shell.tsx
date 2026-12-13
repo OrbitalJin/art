@@ -88,11 +88,11 @@ export const RailShell: React.FC<Props> = ({
 
   const stripClassName = cn(
     "absolute right-2 top-1/2 z-40 flex w-10 -translate-y-1/2 flex-col items-center gap-1",
-    "rounded-xl border border-border/60 bg-card/40 py-1.5 shadow-lg shadow-black/25 backdrop-blur-xl",
+    "rounded-xl border border-border/60 bg-card py-1.5 shadow-lg backdrop-blur-xl",
   );
 
   const iconClassName =
-    "relative flex size-[30px] items-center justify-center rounded-[6px] text-muted-foreground/60 outline-none transition-colors hover:bg-accent/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
+    "relative flex size-[30px] items-center justify-center rounded-[6px] text-muted-foreground/60 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
 
   const strip = (
     <aside className={stripClassName}>
@@ -128,7 +128,7 @@ export const RailShell: React.FC<Props> = ({
             }
             className={cn(
               iconClassName,
-              active && "bg-accent/40",
+              active && "bg-accent",
               !target.tone && active && "text-foreground",
               target.tone,
             )}
@@ -148,7 +148,7 @@ export const RailShell: React.FC<Props> = ({
   const panelClassName = cn(
     // Beside the strip, centered on the same axis, sized to its content.
     "absolute right-[3.5rem] top-1/2 z-40 flex max-h-[calc(100%-8rem)] -translate-y-1/2 flex-col overflow-hidden rounded-xl",
-    "border border-border/60 bg-[color-mix(in_oklab,var(--card)_74%,var(--background))] shadow-2xl shadow-black/30 backdrop-blur-xl",
+    "border border-border/60 bg-card shadow-2xl backdrop-blur-xl",
     "animate-in fade-in duration-150",
   );
 

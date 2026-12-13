@@ -58,7 +58,7 @@ export const TaskDock: React.FC<Props> = ({
       <div
         className={cn(
           "flex flex-col gap-2 overflow-hidden rounded-[10px] border border-border/70",
-          "bg-[color-mix(in_oklab,var(--card)_74%,var(--background))]",
+          "bg-card",
           "shadow-sm shadow-black/10 transition-colors focus-within:border-border",
         )}
       >

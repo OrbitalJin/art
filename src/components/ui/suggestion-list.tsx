@@ -117,7 +117,7 @@ export const SuggestionTab: React.FC<{
     "rounded-md px-2 py-0.5 text-[11px] font-medium",
     "transition-colors duration-150",
     selected
-      ? "bg-accent/60 text-foreground"
+      ? "bg-accent text-foreground"
       : "text-muted-foreground/70 hover:text-foreground",
   );
 
@@ -166,7 +166,7 @@ export const SuggestionRow: React.FC<SuggestionRowProps> = ({
   const rowClassName = cn(
     "group/row flex w-full cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5",
     "text-left text-sm outline-none transition-colors duration-150",
-    selected ? "bg-accent/60 text-foreground" : "text-foreground/80",
+    selected ? "bg-accent text-foreground" : "text-foreground/80",
     className,
   );
 

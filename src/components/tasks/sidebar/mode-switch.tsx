@@ -13,7 +13,7 @@ const MODES: Array<{ id: View; label: string; icon: LucideIcon }> = [
 ];
 
 const menuItemClassName =
-  "data-[highlighted]:bg-accent/60 data-[highlighted]:text-foreground";
+  "data-[highlighted]:bg-accent data-[highlighted]:text-foreground";
 
 /** The task view, in the header: Stream / Board / Calendar. */
 export const TaskViewMenu: React.FC = () => {

@@ -132,7 +132,7 @@ export const SidebarHeader: React.FC<Props> = ({
                           {workspaceCounts[workspace] ?? 0}
                         </span>
                       }
-                      className="data-[highlighted]:bg-accent/60 data-[highlighted]:text-foreground"
+                      className="data-[highlighted]:bg-accent data-[highlighted]:text-foreground"
                     />
                   }
                 />

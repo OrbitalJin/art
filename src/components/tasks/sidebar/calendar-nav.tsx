@@ -12,7 +12,7 @@ import {
 
 const navButtonClassName = cn(
   "flex size-7 shrink-0 items-center justify-center rounded-[6px] text-muted-foreground/60",
-  "outline-none transition-colors hover:bg-accent/50 hover:text-foreground",
+  "outline-none transition-colors hover:bg-accent hover:text-foreground",
   "focus-visible:ring-2 focus-visible:ring-ring/50",
 );
 
@@ -71,9 +71,9 @@ export const TaskCalendarNav: React.FC = () => {
               className={cn(
                 "flex h-full min-w-0 flex-1 items-center justify-center gap-1 rounded-[6px] px-1",
                 "text-[11.5px] font-medium text-foreground/85 outline-none",
-                "transition-colors hover:bg-accent/50 hover:text-foreground",
+                "transition-colors hover:bg-accent hover:text-foreground",
                 "focus-visible:ring-2 focus-visible:ring-ring/50",
-                pickerOpen && "bg-accent/50 text-foreground",
+                pickerOpen && "bg-accent text-foreground",
               )}
             />
           }
@@ -125,8 +125,8 @@ export const TaskCalendarNav: React.FC = () => {
                     "h-7 rounded-[6px] text-[11px] outline-none transition-colors",
                     "focus-visible:ring-2 focus-visible:ring-ring/50",
                     active
-                      ? "bg-accent/70 font-medium text-foreground"
-                      : "text-foreground/70 hover:bg-accent/40 hover:text-foreground",
+                      ? "bg-accent font-medium text-foreground"
+                      : "text-foreground/70 hover:bg-accent hover:text-foreground",
                   )}
                 >
                   {label}
@@ -151,7 +151,7 @@ export const TaskCalendarNav: React.FC = () => {
         onClick={() => setMonth(new Date())}
         className={cn(
           "h-7 shrink-0 rounded-[6px] px-1.5 text-[10px] text-muted-foreground/70",
-          "outline-none transition-colors hover:bg-accent/40 hover:text-foreground",
+          "outline-none transition-colors hover:bg-accent hover:text-foreground",
           "focus-visible:ring-2 focus-visible:ring-ring/50",
         )}
       >
@@ -167,7 +167,7 @@ export const TaskCalendarNav: React.FC = () => {
           }}
           className={cn(
             "h-7 shrink-0 rounded-[6px] px-1.5 font-mono text-[9px] text-muted-foreground/50",
-            "outline-none transition-colors hover:bg-accent/40 hover:text-foreground",
+            "outline-none transition-colors hover:bg-accent hover:text-foreground",
             "focus-visible:ring-2 focus-visible:ring-ring/50",
           )}
         >

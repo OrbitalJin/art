@@ -41,9 +41,9 @@ const MonthCell: React.FC<{
       className={cn(
         "flex min-h-16 flex-col gap-1 border-b border-r border-border/40 p-2 text-left",
         "[&:nth-child(7n)]:border-r-0 [&:nth-last-child(-n+7)]:border-b-0",
-        "outline-none transition-colors hover:bg-accent/25 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
+        "outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
         !inMonth && "opacity-40",
-        selected && "bg-accent/30",
+        selected && "bg-accent",
         today && "bg-amber-500/5",
       )}
     >

@@ -69,7 +69,7 @@ const ChoiceRow: React.FC<ChoiceRowProps> = ({
     className={cn(
       "group flex w-full items-center gap-1.5 rounded-[5px] px-1.5 py-1 text-left",
       "outline-none transition-colors",
-      "hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring/50",
+      "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
       "disabled:pointer-events-none disabled:opacity-50",
       selected && "bg-primary/[0.06]",
     )}
@@ -307,7 +307,7 @@ export const FoldersSection: React.FC<{ session: SessionMeta }> = ({
       <button
         type="button"
         onClick={tools.onAddFolder}
-        className="mt-1 flex items-center gap-1.5 rounded-[5px] px-1.5 py-1 text-[10.5px] text-foreground/70 outline-none transition-colors hover:bg-accent/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="mt-1 flex items-center gap-1.5 rounded-[5px] px-1.5 py-1 text-[10.5px] text-foreground/70 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         <Plus className="size-3" />
         Add folder

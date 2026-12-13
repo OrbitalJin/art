@@ -88,7 +88,7 @@ const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
   const rowClassName = cn(
     "group/row relative flex h-7 w-full items-center gap-2 rounded-[5px] pr-1.5 text-left",
     "outline-none transition-colors",
-    hasDetail && "hover:bg-accent/30 focus-visible:bg-accent/30",
+    hasDetail && "hover:bg-accent focus-visible:bg-accent",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
   );
 

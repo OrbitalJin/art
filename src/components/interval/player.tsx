@@ -48,7 +48,7 @@ const ControlButton: React.FC<ControlButtonProps> = ({
 }) => {
   const buttonClassName = cn(
     "size-8 shrink-0 rounded-full text-muted-foreground transition-colors duration-150",
-    "hover:bg-accent/60 hover:text-foreground",
+    "hover:bg-accent hover:text-foreground",
     active &&
       "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary",
   );

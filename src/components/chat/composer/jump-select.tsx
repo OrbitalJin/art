@@ -141,7 +141,7 @@ const MessageResultItem = ({
 
   const itemClassName = cn(
     "relative flex items-center gap-3 rounded-lg py-2 pl-3 pr-3",
-    isActive && "bg-accent/40",
+    isActive && "bg-accent",
   );
 
   const indicatorClassName = cn(

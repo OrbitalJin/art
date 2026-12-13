@@ -98,8 +98,8 @@ export const FeatureSidebar: React.FC<FeatureSidebarProps> = ({
                   "absolute top-2 left-2 z-30 hidden lg:flex",
                   "border-border/70 shadow-sm backdrop-blur-xl",
                   "transition-opacity duration-200 ease-out",
-                  "bg-[color-mix(in_oklab,var(--card)_74%,var(--background))]",
-                  "hover:bg-[color-mix(in_oklab,var(--card)_88%,var(--background))]",
+                  "bg-card",
+                  "hover:bg-accent",
                   desktopToggleClassName,
                 )}
               />
@@ -157,7 +157,7 @@ export const FeatureSidebar: React.FC<FeatureSidebarProps> = ({
           "group/sidebar relative z-50 flex flex-col",
           // drawer (narrow screens)
           "absolute top-2 bottom-2 left-2 w-[85%] max-w-[288px]",
-          "rounded-xl border bg-background shadow-lg",
+          "rounded-xl border bg-card shadow-lg",
           "transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
           isOpen
             ? "translate-x-0 opacity-100 scale-100"
@@ -166,7 +166,7 @@ export const FeatureSidebar: React.FC<FeatureSidebarProps> = ({
           "lg:static lg:left-auto lg:top-auto lg:right-auto lg:bottom-auto",
           "lg:m-2 lg:w-[288px] lg:min-w-[288px] lg:max-w-none",
           "lg:rounded-xl lg:border-border/70 lg:shadow-none",
-          "lg:bg-[color-mix(in_oklab,var(--card)_74%,var(--background))]",
+          "lg:bg-card",
           "lg:translate-x-0 lg:opacity-100 lg:scale-100 lg:pointer-events-auto",
           isOpen ? "lg:flex" : "lg:hidden",
         )}

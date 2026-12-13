@@ -50,8 +50,8 @@ export const TaskRow: React.FC<Props> = ({
         "rounded-[5px] px-1.5 text-[11.5px] outline-none transition-colors",
         "focus-visible:ring-2 focus-visible:ring-ring/50",
         active
-          ? "bg-accent/50 text-foreground"
-          : "text-foreground/70 hover:bg-accent/30 hover:text-foreground",
+          ? "bg-accent text-foreground"
+          : "text-foreground/70 hover:bg-accent hover:text-accent-foreground",
       )}
     >
       <span className="flex size-4 shrink-0 items-center justify-center">

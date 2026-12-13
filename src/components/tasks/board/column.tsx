@@ -112,7 +112,7 @@ export const BoardColumn: React.FC<Props> = ({
       <button
         type="button"
         onClick={() => handleSort(sortConfig.field)}
-        className="flex h-6 items-center gap-1 rounded-[5px] px-1.5 text-[10px] text-foreground/70 outline-none transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="flex h-6 items-center gap-1 rounded-[5px] px-1.5 text-[10px] text-foreground/70 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         {ActiveSortIcon ? <ActiveSortIcon className="size-3" /> : null}
         {activeSort?.label}
@@ -122,7 +122,7 @@ export const BoardColumn: React.FC<Props> = ({
         type="button"
         aria-label="Clear sort"
         onClick={() => setSortConfig(null)}
-        className="flex size-6 items-center justify-center rounded-[5px] text-muted-foreground/50 outline-none transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="flex size-6 items-center justify-center rounded-[5px] text-muted-foreground/50 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         <X className="size-3" />
       </button>
@@ -134,7 +134,7 @@ export const BoardColumn: React.FC<Props> = ({
         render={
           <button
             type="button"
-            className="flex h-6 items-center gap-1 rounded-[5px] px-1.5 text-[10px] text-muted-foreground/50 outline-none transition-colors hover:bg-accent/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="flex h-6 items-center gap-1 rounded-[5px] px-1.5 text-[10px] text-muted-foreground/50 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           />
         }
       >
@@ -172,7 +172,7 @@ export const BoardColumn: React.FC<Props> = ({
       className={cn(
         "flex h-full min-h-0 min-w-0 flex-1 flex-col px-3",
         "lg:border-l lg:border-border/50 lg:first:border-l-0",
-        isOverColumn && "bg-accent/10",
+        isOverColumn && "bg-accent",
         className,
       )}
     >

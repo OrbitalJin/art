@@ -39,7 +39,7 @@ const PillButton: React.FC<{
 }> = ({ label, onClick, disabled = false, className, children }) => {
   const buttonClassName = cn(
     "h-6 rounded-full text-muted-foreground transition-colors duration-150",
-    "hover:bg-accent/60 hover:text-foreground",
+    "hover:bg-accent hover:text-foreground",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
     "disabled:pointer-events-none disabled:opacity-40",
     className,

@@ -95,7 +95,7 @@ export const ModePicker = ({
             "flex cursor-pointer flex-col gap-1.5 rounded-lg border p-1.5 text-center transition-colors",
             selected
               ? "border-ring bg-card ring-2 ring-ring/20"
-              : "border-border/60 bg-card/40 hover:border-border hover:bg-card/70",
+              : "border-border/60 bg-card hover:border-border",
           )}
         >
           <div className="flex h-16 overflow-hidden rounded-md border border-border/60">

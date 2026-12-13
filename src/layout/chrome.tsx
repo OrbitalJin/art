@@ -28,7 +28,7 @@ import { useFloatingControlsGhost } from "@/hooks/use-floating-controls-ghost";
 const iconButtonClassName = cn(
   "flex items-center justify-center rounded-full",
   "text-muted-foreground transition-colors",
-  "hover:bg-accent/60 hover:text-foreground",
+  "hover:bg-accent hover:text-foreground",
 );
 
 const MusicMenu = ({ className }: { className?: string }) => {
@@ -221,7 +221,7 @@ const Cluster = ({ items, isSelected, revealed }: ClusterProps) => {
   const triggerClassName = cn(
     "flex h-6 items-center gap-1.5 rounded-3xl pl-2 pr-1.5 outline-none",
     "text-muted-foreground transition-colors",
-    "hover:bg-accent/60 hover:text-foreground",
+    "hover:bg-accent hover:text-foreground",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
   );
 

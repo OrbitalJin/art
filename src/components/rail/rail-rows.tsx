@@ -23,9 +23,9 @@ export const Row: React.FC<{
     className={cn(
       "flex min-h-7 w-full items-center gap-2 rounded-md py-1 pr-2 text-left",
       "text-[11.5px] text-foreground/70 outline-none transition-colors",
-      "hover:bg-accent/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+      "hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
       "disabled:pointer-events-none",
-      active && "bg-accent/25 text-foreground",
+      active && "bg-accent text-foreground",
       className,
     )}
   >

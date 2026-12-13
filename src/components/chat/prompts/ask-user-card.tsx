@@ -71,9 +71,9 @@ const OptionRow: React.FC<{
       className={cn(
         "flex min-h-10 w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left",
         "outline-none transition-colors",
-        "hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring/50",
+        "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
         "disabled:pointer-events-none",
-        selected && "bg-accent/25",
+        selected && "bg-accent",
         blocked && "opacity-40",
       )}
     >
@@ -228,7 +228,7 @@ const QuestionBody: React.FC<{
           className={cn(
             "mx-1 flex min-h-9 items-center gap-2.5 rounded-md px-2 text-left",
             "text-[12px] text-muted-foreground/60 outline-none transition-colors",
-            "hover:bg-accent/30 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+            "hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
             "disabled:pointer-events-none",
           )}
         >
@@ -340,7 +340,7 @@ export const AskUserCard: React.FC<Props> = ({
 
   const headerClassName = cn(
     "flex w-full items-center gap-2 px-2.5 text-left transition-colors outline-none",
-    "hover:bg-accent/25 focus-visible:ring-2 focus-visible:ring-ring/50",
+    "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
     expanded ? "pt-2 pb-1" : "h-8",
   );
 

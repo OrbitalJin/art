@@ -24,7 +24,7 @@ export const SidebarMenu: React.FC<{
     "size-6 rounded-md text-muted-foreground/70 opacity-0 transition-opacity duration-150",
     "group-hover:opacity-100 group-focus-within:opacity-100",
     "focus-visible:opacity-100 data-popup-open:opacity-100",
-    "hover:bg-accent/60 hover:text-foreground",
+    "hover:bg-accent hover:text-foreground",
   );
 
   return (
@@ -145,8 +145,8 @@ export const SidebarRowFrame: React.FC<{
         "focus-visible:ring-2 focus-visible:ring-ring/50",
         canOpen ? "cursor-pointer" : "cursor-default",
         active
-          ? "bg-accent/50 text-foreground"
-          : "text-foreground/70 hover:bg-accent/30 hover:text-foreground",
+          ? "bg-accent text-foreground"
+          : "text-foreground/70 hover:bg-accent hover:text-foreground",
         className,
       )}
     >

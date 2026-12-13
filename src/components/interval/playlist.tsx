@@ -80,7 +80,7 @@ const AddTrackBar: React.FC<{ hasTracks: boolean }> = ({ hasTracks }) => {
 
   const addClassName = cn(
     "size-8 shrink-0 rounded-full border-border/40 bg-background/40",
-    "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+    "text-muted-foreground hover:bg-accent hover:text-foreground",
   );
 
   return (
@@ -199,7 +199,7 @@ const ItemAction: React.FC<{
   const actionClassName = cn(
     "size-7 rounded-full text-muted-foreground opacity-0 transition-opacity duration-150",
     "group-hover:opacity-100 group-focus-within:opacity-100",
-    "hover:bg-accent/60",
+    "hover:bg-accent",
     destructive
       ? "hover:bg-destructive/10 hover:text-destructive"
       : "hover:text-foreground",
@@ -233,8 +233,8 @@ const PlaylistItem = memo<PlaylistItemProps>(
 
     const rowClassName = cn(
       "group relative flex items-center gap-2.5 rounded-xl p-2",
-      "transition-colors duration-150 hover:bg-accent/40",
-      isActive && "bg-accent/50",
+      "transition-colors duration-150 hover:bg-accent",
+      isActive && "bg-accent",
     );
 
     const indicatorClassName = cn(

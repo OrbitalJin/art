@@ -40,7 +40,7 @@ const RowAction: React.FC<{
     "text-muted-foreground/60 transition-colors duration-150",
     destructive
       ? "hover:bg-destructive/10 hover:text-destructive"
-      : "hover:bg-accent/60 hover:text-foreground",
+      : "hover:bg-accent hover:text-foreground",
   );
 
   return (

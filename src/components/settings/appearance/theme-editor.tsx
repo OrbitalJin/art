@@ -192,7 +192,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                 background, text, accent
               </span>
             </div>
-            <div className="flex flex-col gap-2 rounded-lg border border-border/60 bg-card/30 p-3">
+            <div className="flex flex-col gap-2 rounded-lg border border-border/60 bg-card p-3">
               {CORE.map((token) => {
                 const value = tokens[token];
                 const hex = toHex(value);
@@ -242,10 +242,10 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                   return (
                     <label
                       key={token}
-                      className="relative flex min-w-0 cursor-pointer items-center gap-2 rounded-md border border-border/70 bg-card/40 px-2 py-1.5 hover:border-border"
+                      className="relative flex min-w-0 cursor-pointer items-center gap-2 rounded-md border border-border/70 bg-card px-2 py-1.5 hover:border-border"
                     >
                       <span
-                        className="size-3.5 shrink-0 rounded-[3px] border border-black/10"
+                        className="size-3.5 shrink-0 rounded-[3px] border border-border"
                         style={{ background: value }}
                       />
                       <span className="truncate text-[10px] text-muted-foreground">

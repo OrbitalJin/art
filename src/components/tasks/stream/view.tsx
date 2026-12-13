@@ -40,7 +40,7 @@ const Group: React.FC<{
         onClick={onToggle}
         className={cn(
           "group/head flex h-7 w-full items-center gap-2 rounded-[6px] px-1.5",
-          "text-left outline-none transition-colors hover:bg-accent/30",
+          "text-left outline-none transition-colors hover:bg-accent",
           "focus-visible:ring-2 focus-visible:ring-ring/50",
         )}
       >
@@ -189,7 +189,7 @@ export const TaskStream: React.FC<Props> = ({
               className={cn(
                 "group flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-[5px] px-1.5",
                 "text-[11.5px] text-muted-foreground/60 outline-none",
-                "transition-colors hover:bg-accent/30 hover:text-foreground",
+                "transition-colors hover:bg-accent hover:text-accent-foreground",
                 "focus-visible:ring-2 focus-visible:ring-ring/50",
               )}
             >
