@@ -54,4 +54,5 @@ function Button({
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- variant helper ships with the button.
 export { Button, buttonVariants }

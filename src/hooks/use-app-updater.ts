@@ -108,6 +108,9 @@ export const useAppUpdater = (enabled: boolean) => {
 
   useEffect(() => {
     if (!enabled) return;
+    // Checking the updater is a one-time sync with an external system; the
+    // "checking" state it sets is intended, not a render cascade.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void checkForUpdates();
   }, [enabled]);
 

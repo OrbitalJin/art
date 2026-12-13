@@ -6,6 +6,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
+// eslint-disable-next-line react-refresh/only-export-components -- shared dialog class lives with its parts.
 export const stashDialogContentClassName = cn(
   "gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-[480px]",
 );

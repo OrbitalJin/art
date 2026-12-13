@@ -100,6 +100,13 @@ export function TaskDependenciesPopover({
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
 
+  // Clear the search when the popover closes, without an effect.
+  const [prevOpen, setPrevOpen] = React.useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (!open) setQuery("");
+  }
+
   const availableTasks = React.useMemo(
     () => tasks.filter((t) => t.id !== currentTaskId),
     [tasks, currentTaskId],
@@ -153,12 +160,6 @@ export function TaskDependenciesPopover({
     : selectedCount === 1
       ? "1 task linked"
       : `${selectedCount} tasks linked`;
-
-  React.useEffect(() => {
-    if (!open) {
-      setQuery("");
-    }
-  }, [open]);
 
   return (
     <TaskField label="Dependencies">

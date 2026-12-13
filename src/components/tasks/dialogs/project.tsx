@@ -1,6 +1,5 @@
 import React, {
   useState,
-  useEffect,
   type FormEvent,
   type ReactNode,
 } from "react";
@@ -112,11 +111,16 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = (props) => {
   const open = isControlled ? props.open : internalOpen;
   const onOpenChange = isControlled ? props.onOpenChange! : setInternalOpen;
 
-  useEffect(() => {
-    if (isEdit && props.project && open) {
+  // Re-seed the form when the dialog opens for a different project, without an
+  // effect. Tracking the id (not the object) avoids resetting on every render.
+  const [syncedProjectId, setSyncedProjectId] = useState<string | null>(null);
+  const openProjectId = isEdit && props.project && open ? props.project.id : null;
+  if (openProjectId !== syncedProjectId) {
+    setSyncedProjectId(openProjectId);
+    if (openProjectId) {
       setFormData(getInitialFormData("edit", props.project));
     }
-  }, [isEdit, props.project, open]);
+  }
 
   const updateField = <K extends keyof ProjectFormData>(
     field: K,

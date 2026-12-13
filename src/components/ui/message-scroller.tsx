@@ -1,5 +1,7 @@
 "use client";
 
+/* eslint-disable react-refresh/only-export-components -- this module exports the scroller's hooks next to its components. */
+
 import * as React from "react";
 import {
   MessageScroller as MessageScrollerPrimitive,

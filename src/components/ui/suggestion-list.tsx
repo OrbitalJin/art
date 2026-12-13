@@ -11,6 +11,7 @@ interface NavigationKeyProps {
   event: KeyboardEvent;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- navigation hook lives with the list it drives.
 export const useSuggestionNavigation = <T,>(
   items: readonly T[],
   onChoose: (item: T) => void,
