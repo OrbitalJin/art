@@ -1,5 +1,5 @@
 import { persist } from "zustand/middleware";
-import { createSettingsStorage } from "@/lib/store/settings/adapter";
+import { createFileStorage } from "@/lib/store/persisted-storage";
 import { create } from "zustand";
 import { MODELS, type ModelId } from "../ai/models";
 import type { AccessMode } from "./session/types";
@@ -172,7 +172,7 @@ export const useSettingsStore = create<SettingsState>()(
     {
       name: "settings-storage",
       version: 17,
-      storage: createSettingsStorage<PersistedSettings>(),
+      storage: createFileStorage<PersistedSettings>("settings.json"),
       partialize,
       migrate: (persistedState: unknown, version: number) => {
         if (version < 17) {

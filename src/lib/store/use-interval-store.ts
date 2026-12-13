@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { createIntervalsStorage } from "./interval/adapter";
+import { createFileStorage } from "@/lib/store/persisted-storage";
 import { toast } from "sonner";
 import { isYoutubeUrl } from "@/hooks/use-audio-metadata";
 
@@ -229,7 +229,7 @@ export const useIntervalStore = create<IntervalState>()(
       name: "intervals-storage",
       version: 2,
       storage:
-        createIntervalsStorage<
+        createFileStorage<
           Pick<
             IntervalState,
             | "sessionCount"
@@ -244,7 +244,7 @@ export const useIntervalStore = create<IntervalState>()(
             | "memoContent"
             | "fullscreen"
           >
-        >(),
+        >("intervals.json"),
       partialize: (state) => ({
         sessionCount: state.sessionCount,
         focusTime: state.focusTime,

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { createStashStorage } from "@/lib/store/stash/adapter";
+import { createFileStorage } from "@/lib/store/persisted-storage";
 import { hasPlaceholders } from "@/lib/stash/placeholders";
 
 export type StashKind = "snippet" | "template";
@@ -99,7 +99,7 @@ export const useStashStore = create<StashState>()(
     {
       name: "stash-storage",
       version: 1,
-      storage: createStashStorage<Pick<StashState, "entries">>(),
+      storage: createFileStorage<Pick<StashState, "entries">>("prompts.json"),
       partialize: (state) => ({ entries: state.entries }),
     },
   ),

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { createJournalIndexStorage } from "./index-adapter";
+import { createFileStorage } from "@/lib/store/persisted-storage";
 import type { PageMeta, Workspace } from "./types";
 
 export interface JournalIndexState {
@@ -116,12 +116,12 @@ export const useJournalIndex = create<JournalIndexState>()(
       name: "journal-index",
       version: 1,
       storage:
-        createJournalIndexStorage<
+        createFileStorage<
           Pick<
             JournalIndexState,
             "pages" | "activeId" | "currentWorkspace" | "migrated"
           >
-        >(),
+        >("journal/index.json"),
       skipHydration: true,
       partialize: (state) => ({
         pages: state.pages,

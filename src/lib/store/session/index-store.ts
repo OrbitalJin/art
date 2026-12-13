@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware";
 import type { ModelId } from "@/lib/ai/models";
 import type { PersonaId } from "@/lib/ai/prompts/personas";
 import type { FsRoot } from "@/lib/fs";
-import { createSessionIndexStorage } from "./adapter";
+import { createFileStorage } from "@/lib/store/persisted-storage";
 import { createMeta, defaultGroups } from "./meta";
 import { migrateSessionIndex } from "./migrations";
 import type { AccessMode, SessionMeta } from "./types";
@@ -208,9 +208,9 @@ export const useSessionIndex = create<SessionIndexState>()(
       name: "session-index",
       version: 3,
       storage:
-        createSessionIndexStorage<
-          Pick<SessionIndexState, "sessions" | "activeId">
-        >(),
+        createFileStorage<Pick<SessionIndexState, "sessions" | "activeId">>(
+          "sessions/index.json",
+        ),
       skipHydration: true,
       partialize: (state) => ({
         sessions: state.sessions,

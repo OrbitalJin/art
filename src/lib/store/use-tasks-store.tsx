@@ -9,7 +9,7 @@ import type {
   TaskStatus,
   View,
 } from "./tasks/types";
-import { createTasksStorage } from "./tasks/adapter";
+import { createFileStorage } from "@/lib/store/persisted-storage";
 
 export interface TasksState {
   tasks: Task[];
@@ -337,7 +337,7 @@ export const useTasksStore = create<TasksState>()(
     {
       name: "tasks-storage",
       version: 3,
-      storage: createTasksStorage<PersistedTasks>(),
+      storage: createFileStorage<PersistedTasks>("tasks.json"),
       partialize: (state): PersistedTasks => ({
         tasks: state.tasks,
         projects: state.projects,

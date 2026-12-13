@@ -1,5 +1,5 @@
 import { persist } from "zustand/middleware";
-import { createSettingsStorage } from "@/lib/store/settings/adapter";
+import { createFileStorage } from "@/lib/store/persisted-storage";
 import { create } from "zustand";
 
 interface ChatState {
@@ -109,7 +109,7 @@ export const useUIStateStore = create<SettingsState>()(
     {
       name: "ui-state-storage",
       version: 9,
-      storage: createSettingsStorage<PersistedUIState>(),
+      storage: createFileStorage<PersistedUIState>("settings.json"),
       partialize: (state): PersistedUIState => ({
         chatState: state.chatState,
         journalState: state.journalState,
