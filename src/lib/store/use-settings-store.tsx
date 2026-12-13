@@ -5,9 +5,6 @@ import { MODELS, type ModelId } from "../ai/models";
 import type { AccessMode } from "./session/types";
 import { DEFAULT_PERSONA, type PersonaId } from "../ai/prompts/personas";
 
-export type FontSize = "small" | "medium" | "large";
-export type CornerRadius = "none" | "small" | "medium" | "large";
-
 export type KeyType = "gateway" | "exa" | "uploads" | "usda";
 
 /** The key set resolved from a single art key via PocketBase. */
@@ -55,26 +52,20 @@ interface SettingsState {
   keys: ArtKeys | null;
   keysStatus: KeysStatus;
   keysError: string | null;
-  fontSize: FontSize;
-  cornerRadius: CornerRadius;
   defaultModel: ModelId;
   defaultPersona: PersonaId;
   defaultAccessMode: AccessMode;
   enterKeySends: boolean;
-  reducedMotion: boolean;
   userProfile: UserProfile;
   agentProfile: AgentProfile;
 
   setArtKey: (key: string) => void;
   setKeySource: (source: KeySource) => void;
   setOwnKey: (key: keyof OwnKeys, value: string) => void;
-  setFontSize: (size: FontSize) => void;
-  setCornerRadius: (radius: CornerRadius) => void;
   setDefaultModel: (model: ModelId) => void;
   setDefaultPersona: (persona: PersonaId) => void;
   setDefaultAccessMode: (mode: AccessMode) => void;
   setEnterKeySends: (value: boolean) => void;
-  setReducedMotion: (value: boolean) => void;
   setUserProfile: (profile: Partial<UserProfile>) => void;
   setAgentProfile: (profile: Partial<AgentProfile>) => void;
   resetSettings: () => void;
@@ -110,13 +101,10 @@ const initialState = {
   keys: null as ArtKeys | null,
   keysStatus: "idle" as KeysStatus,
   keysError: null as string | null,
-  fontSize: "medium" as FontSize,
-  cornerRadius: "medium" as CornerRadius,
   defaultModel: "model-1" as ModelId,
   defaultPersona: DEFAULT_PERSONA,
   defaultAccessMode: "readonly" as AccessMode,
   enterKeySends: true,
-  reducedMotion: false,
   userProfile: DEFAULT_USER_PROFILE,
   agentProfile: DEFAULT_AGENT_PROFILE,
 };
@@ -130,13 +118,10 @@ const partialize = (state: SettingsState): PersistedSettings => ({
   keySource: state.keySource,
   artKey: state.artKey,
   ownKeys: state.ownKeys,
-  fontSize: state.fontSize,
-  cornerRadius: state.cornerRadius,
   defaultModel: state.defaultModel,
   defaultPersona: state.defaultPersona,
   defaultAccessMode: state.defaultAccessMode,
   enterKeySends: state.enterKeySends,
-  reducedMotion: state.reducedMotion,
   userProfile: state.userProfile,
   agentProfile: state.agentProfile,
 });
@@ -150,15 +135,12 @@ export const useSettingsStore = create<SettingsState>()(
         set({ keySource: source, keysError: null }),
       setOwnKey: (key: keyof OwnKeys, value: string) =>
         set((state) => ({ ownKeys: { ...state.ownKeys, [key]: value } })),
-      setFontSize: (size: FontSize) => set({ fontSize: size }),
-      setCornerRadius: (radius: CornerRadius) => set({ cornerRadius: radius }),
       setDefaultModel: (model: ModelId) => set({ defaultModel: model }),
       setDefaultPersona: (persona: PersonaId) =>
         set({ defaultPersona: persona }),
       setDefaultAccessMode: (mode: AccessMode) =>
         set({ defaultAccessMode: mode }),
       setEnterKeySends: (value: boolean) => set({ enterKeySends: value }),
-      setReducedMotion: (value: boolean) => set({ reducedMotion: value }),
       setUserProfile: (profile: Partial<UserProfile>) =>
         set((state) => ({
           userProfile: { ...state.userProfile, ...profile },

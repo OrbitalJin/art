@@ -1,4 +1,4 @@
-import { useIntervalStore } from "@/lib/store/use-interval-store";
+import { useIntervalPrefsStore } from "@/lib/store/use-interval-prefs-store";
 import {
   createContext,
   useCallback,
@@ -32,10 +32,10 @@ interface Props {
 }
 
 export const IntervalContextProvider: React.FC<Props> = ({ children }) => {
-  const focusTime = useIntervalStore((state) => state.focusTime);
-  const shortBreakTime = useIntervalStore((state) => state.shortBreakTime);
-  const longBreakTime = useIntervalStore((state) => state.longBreakTime);
-  const sessionCount = useIntervalStore((state) => state.sessionCount);
+  const focusTime = useIntervalPrefsStore((state) => state.focusTime);
+  const shortBreakTime = useIntervalPrefsStore((state) => state.shortBreakTime);
+  const longBreakTime = useIntervalPrefsStore((state) => state.longBreakTime);
+  const sessionCount = useIntervalPrefsStore((state) => state.sessionCount);
 
   const [state, dispatch] = useReducer(reducer, initialState);
   const didMountRef = useRef(false);

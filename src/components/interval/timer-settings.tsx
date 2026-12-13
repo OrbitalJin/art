@@ -24,7 +24,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../ui/dialog";
-import { useIntervalStore } from "@/lib/store/use-interval-store";
+import { useIntervalPrefsStore } from "@/lib/store/use-interval-prefs-store";
 import { useMediaQuery } from "@/hooks/use-media-query";
 
 interface TimerSettingsProps {
@@ -122,15 +122,15 @@ export const TimerSettings: React.FC<TimerSettingsProps> = ({
 };
 
 const TimerSettingsContent = () => {
-  const sessionCount = useIntervalStore((s) => s.sessionCount);
-  const focusTime = useIntervalStore((s) => s.focusTime);
-  const shortBreakTime = useIntervalStore((s) => s.shortBreakTime);
-  const longBreakTime = useIntervalStore((s) => s.longBreakTime);
+  const sessionCount = useIntervalPrefsStore((s) => s.sessionCount);
+  const focusTime = useIntervalPrefsStore((s) => s.focusTime);
+  const shortBreakTime = useIntervalPrefsStore((s) => s.shortBreakTime);
+  const longBreakTime = useIntervalPrefsStore((s) => s.longBreakTime);
 
-  const setSessionCount = useIntervalStore((s) => s.setSessionCount);
-  const setFocusTime = useIntervalStore((s) => s.setFocusTime);
-  const setShortBreakTime = useIntervalStore((s) => s.setShortBreakTime);
-  const setLongBreakTime = useIntervalStore((s) => s.setLongBreakTime);
+  const setSessionCount = useIntervalPrefsStore((s) => s.setSessionCount);
+  const setFocusTime = useIntervalPrefsStore((s) => s.setFocusTime);
+  const setShortBreakTime = useIntervalPrefsStore((s) => s.setShortBreakTime);
+  const setLongBreakTime = useIntervalPrefsStore((s) => s.setLongBreakTime);
 
   return (
     <div className="space-y-1 pt-2">

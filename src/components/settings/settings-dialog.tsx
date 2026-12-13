@@ -18,7 +18,9 @@ import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
+import { useAppearanceStore } from "@/lib/store/use-appearance-store";
 import { useThemeStore } from "@/lib/store/use-theme-store";
+import { flushPersistedWrites } from "@/lib/store/persisted-storage";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -70,13 +72,14 @@ export const SettingsDialog = () => {
   const [tab, setTab] = useState("chat");
 
   const [showResetDialog, setShowResetDialog] = useState(false);
-  const handleReset = () => {
+  const handleReset = async () => {
     resetSettings();
+    useAppearanceStore.getState().reset();
     useThemeStore.getState().resetThemes();
-    localStorage.removeItem("vite-ui-theme-mode");
-    localStorage.removeItem("vite-ui-theme-color");
     setShowResetDialog(false);
     toast.success("Settings reset to defaults");
+    // The defaults must reach disk before the reload re-reads them.
+    await flushPersistedWrites();
     window.location.reload();
   };
   return (

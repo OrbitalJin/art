@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import YouTubeVideo from "youtube-video-element/react";
 import type CustomVideoElement from "youtube-video-element";
 import { useIntervalStore } from "@/lib/store/use-interval-store";
+import { useIntervalPrefsStore } from "@/lib/store/use-interval-prefs-store";
 import { useCurrentItem, usePlaylist } from "@/hooks/use-playlist";
 
 /**
@@ -14,9 +15,9 @@ export const HiddenPlayer = () => {
 
   const currentIndex = useIntervalStore((state) => state.currentIndex);
   const playing = useIntervalStore((state) => state.playing);
-  const volume = useIntervalStore((state) => state.volume);
-  const muted = useIntervalStore((state) => state.muted);
-  const loop = useIntervalStore((state) => state.loop);
+  const volume = useIntervalPrefsStore((state) => state.volume);
+  const muted = useIntervalPrefsStore((state) => state.muted);
+  const loop = useIntervalPrefsStore((state) => state.loop);
   const setPlayedSeconds = useIntervalStore((state) => state.setPlayedSeconds);
   const setDuration = useIntervalStore((state) => state.setDuration);
   const setError = useIntervalStore((state) => state.setError);

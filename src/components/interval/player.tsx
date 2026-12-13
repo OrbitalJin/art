@@ -1,5 +1,6 @@
 import type React from "react";
 import { useIntervalStore } from "@/lib/store/use-interval-store";
+import { useIntervalPrefsStore } from "@/lib/store/use-interval-prefs-store";
 import { useCurrentItem, usePlaylist, useProgress } from "@/hooks/use-playlist";
 import { Progress } from "@/components/ui/progress";
 import { Slider } from "@/components/ui/slider";
@@ -132,9 +133,9 @@ const TransportControls: React.FC = () => {
 
 const VolumeToggle: React.FC = () => {
   const item = useCurrentItem();
-  const volume = useIntervalStore((state) => state.volume);
-  const muted = useIntervalStore((state) => state.muted);
-  const toggleMute = useIntervalStore((state) => state.toggleMute);
+  const volume = useIntervalPrefsStore((state) => state.volume);
+  const muted = useIntervalPrefsStore((state) => state.muted);
+  const toggleMute = useIntervalPrefsStore((state) => state.toggleMute);
 
   const hasTrack = Boolean(item?.url);
   const silent = muted || volume === 0;
@@ -151,8 +152,8 @@ const VolumeToggle: React.FC = () => {
 };
 
 const LoopButton: React.FC = () => {
-  const loop = useIntervalStore((state) => state.loop);
-  const toggleLoop = useIntervalStore((state) => state.toggleLoop);
+  const loop = useIntervalPrefsStore((state) => state.loop);
+  const toggleLoop = useIntervalPrefsStore((state) => state.toggleLoop);
 
   return (
     <ControlButton label="Toggle loop" active={loop} onClick={toggleLoop}>
@@ -163,8 +164,8 @@ const LoopButton: React.FC = () => {
 
 const VolumeSlider: React.FC = () => {
   const item = useCurrentItem();
-  const volume = useIntervalStore((state) => state.volume);
-  const setVolume = useIntervalStore((state) => state.setVolume);
+  const volume = useIntervalPrefsStore((state) => state.volume);
+  const setVolume = useIntervalPrefsStore((state) => state.setVolume);
 
   const hasTrack = Boolean(item?.url);
 

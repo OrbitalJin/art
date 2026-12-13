@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { useIntervalStore } from "@/lib/store/use-interval-store";
+import { useIntervalPrefsStore } from "@/lib/store/use-interval-prefs-store";
 import { useIntervalTimer } from "@/contexts/interval-context";
 import { SessionDots, TimerControls, TimerFill } from "./timer-display";
 import { TimerSettings } from "./timer-settings";
@@ -19,7 +19,7 @@ export const Timer: React.FC<TimerProps> = ({
   fullscreen,
   setFullscreen,
 }) => {
-  const totalSessions = useIntervalStore((s) => s.sessionCount);
+  const totalSessions = useIntervalPrefsStore((s) => s.sessionCount);
   const session = useIntervalTimer();
 
   return (

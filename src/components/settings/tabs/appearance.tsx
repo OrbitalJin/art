@@ -9,7 +9,7 @@ import { ColorSchemeSection } from "@/components/settings/appearance/color-schem
 import { ThemeEditor } from "@/components/settings/appearance/theme-editor";
 import { ThemeGrid } from "@/components/settings/appearance/theme-grid";
 import { ThemeImportDialog } from "@/components/settings/appearance/theme-import-dialog";
-import { useSettingsStore } from "@/lib/store/use-settings-store";
+import { useAppearanceStore } from "@/lib/store/use-appearance-store";
 import { useThemeStore } from "@/lib/store/use-theme-store";
 import {
   allThemes,
@@ -85,12 +85,12 @@ export const AppearanceSettingTab = () => {
 
   const themes = useMemo(() => allThemes(userThemes), [userThemes]);
 
-  const fontSize = useSettingsStore((state) => state.fontSize);
-  const setFontSize = useSettingsStore((state) => state.setFontSize);
-  const cornerRadius = useSettingsStore((state) => state.cornerRadius);
-  const setCornerRadius = useSettingsStore((state) => state.setCornerRadius);
-  const reducedMotion = useSettingsStore((state) => state.reducedMotion);
-  const setReducedMotion = useSettingsStore((state) => state.setReducedMotion);
+  const fontSize = useAppearanceStore((state) => state.fontSize);
+  const setFontSize = useAppearanceStore((state) => state.setFontSize);
+  const cornerRadius = useAppearanceStore((state) => state.cornerRadius);
+  const setCornerRadius = useAppearanceStore((state) => state.setCornerRadius);
+  const reducedMotion = useAppearanceStore((state) => state.reducedMotion);
+  const setReducedMotion = useAppearanceStore((state) => state.setReducedMotion);
 
   const [draft, setDraft] = useState<Theme | null>(null);
   const [importOpen, setImportOpen] = useState(false);

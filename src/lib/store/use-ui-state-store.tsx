@@ -1,5 +1,4 @@
-import { persist } from "zustand/middleware";
-import { createFileStorage } from "@/lib/store/persisted-storage";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { create } from "zustand";
 import {
   normalizeIntervalState,
@@ -61,12 +60,7 @@ interface SettingsState {
 
 type PersistedUIState = Pick<
   SettingsState,
-  | "chatState"
-  | "journalState"
-  | "tasksState"
-  | "intervalState"
-  | "settingsDialogOpen"
-  | "updateDialogOpen"
+  "chatState" | "journalState" | "tasksState" | "intervalState"
 >;
 
 export const useUIStateStore = create<SettingsState>()(
@@ -121,63 +115,16 @@ export const useUIStateStore = create<SettingsState>()(
         set({ updateAvailable: available }),
     }),
     {
-      name: "ui-state-storage",
-      version: 11,
-      storage: createFileStorage<PersistedUIState>("settings.json"),
+      // View state only: a synchronous localStorage read means the first
+      // render already sees the saved layout, with no hydration pass.
+      name: "art-ui-state",
+      storage: createJSONStorage<PersistedUIState>(() => localStorage),
       partialize: (state): PersistedUIState => ({
         chatState: state.chatState,
         journalState: state.journalState,
         tasksState: state.tasksState,
         intervalState: state.intervalState,
-        settingsDialogOpen: state.settingsDialogOpen,
-        updateDialogOpen: state.updateDialogOpen,
       }),
-      // One idempotent pass: fill every field this store reads and drop keys
-      // from retired features. Ordering bugs cannot creep back in.
-      migrate: (persistedState: unknown) => {
-        const state = persistedState as Partial<SettingsState> & {
-          captureState?: unknown;
-        };
-        delete state.captureState;
-
-        const journal = (state.journalState ?? {}) as Partial<JournalState>;
-        state.journalState = {
-          sidebarOpen: journal.sidebarOpen ?? false,
-          pinnedOpen: journal.pinnedOpen ?? true,
-          todayOpen: journal.todayOpen ?? true,
-          yesterdayOpen: journal.yesterdayOpen ?? true,
-          last7DaysOpen: journal.last7DaysOpen ?? true,
-          olderOpen: journal.olderOpen ?? true,
-          archivedOpen: journal.archivedOpen ?? false,
-          zoomLevel: journal.zoomLevel ?? 100,
-          selectedTags: journal.selectedTags ?? [],
-        };
-
-        const chat = (state.chatState ?? {}) as Partial<ChatState>;
-        state.chatState = {
-          sidebarOpen: chat.sidebarOpen ?? false,
-          pinnedOpen: chat.pinnedOpen ?? true,
-          sessionsOpen: chat.sessionsOpen ?? true,
-          archivedOpen: chat.archivedOpen ?? false,
-          todayOpen: chat.todayOpen ?? true,
-          yesterdayOpen: chat.yesterdayOpen ?? true,
-          last7DaysOpen: chat.last7DaysOpen ?? true,
-          olderOpen: chat.olderOpen ?? true,
-          railOpen: chat.railOpen ?? false,
-          railPinned: chat.railPinned ?? true,
-          railSection: chat.railSection ?? null,
-        };
-
-        const tasks = (state.tasksState ?? {}) as Partial<TasksUIState>;
-        state.tasksState = {
-          sidebarOpen: tasks.sidebarOpen ?? true,
-          calendarRailOpen: tasks.calendarRailOpen ?? true,
-        };
-
-        state.intervalState = normalizeIntervalState(state.intervalState);
-
-        return state as SettingsState;
-      },
     },
   ),
 );

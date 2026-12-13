@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 import type {
   GroupImperativeHandle,
   Layout,
@@ -17,7 +17,7 @@ import {
 import { IntervalContextProvider } from "@/contexts/interval-context";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { arrange, DEFAULT_LAYOUTS } from "@/lib/interval/layout";
-import { useIntervalStore } from "@/lib/store/use-interval-store";
+import { useIntervalPrefsStore } from "@/lib/store/use-interval-prefs-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { cn } from "@/lib/utils";
 
@@ -34,8 +34,8 @@ const TILE =
 const MEMO_TILE = cn(TILE, "focus-within:border-primary/50");
 
 const IntervalContent = () => {
-  const fullscreen = useIntervalStore((state) => state.fullscreen);
-  const setFullscreen = useIntervalStore((state) => state.setFullscreen);
+  const fullscreen = useIntervalPrefsStore((state) => state.fullscreen);
+  const setFullscreen = useIntervalPrefsStore((state) => state.setFullscreen);
 
   const main = useUIStateStore((state) => state.intervalState?.main ?? "clock");
   const edge = useUIStateStore((state) => state.intervalState?.edge ?? "left");
@@ -61,21 +61,11 @@ const IntervalContent = () => {
     innerLayouts[arrangement.sideOrientation] ??
     DEFAULT_LAYOUTS.inner[arrangement.sideOrientation];
 
-  // The store hydrates asynchronously from a Tauri file, so a layout saved
-  // before mount arrives as `defaultLayout` and one that arrives later is
-  // pushed in here — no remount, which would tear down the memo editor.
-  const restored = useRef(false);
-  useEffect(() => {
-    if (!bento || restored.current) return;
-    if (!useUIStateStore.persist.hasHydrated()) return;
-    outerRef.current?.setLayout(outerLayout);
-    innerRef.current?.setLayout(innerLayout);
-    restored.current = true;
-  }, [bento, outerLayout, innerLayout]);
-
   // Flipping a group's orientation keeps its current sizes and ignores the new
   // `defaultLayout`, so a clock moved from an edge to the top would inherit the
   // other axis's split. Re-apply the layout saved for the new orientation.
+  // (The saved split is present at first render — the store reads localStorage
+  // synchronously — so `defaultLayout` alone covers a fresh mount.)
   const lastOrientation = useRef(arrangement.orientation);
   useLayoutEffect(() => {
     if (lastOrientation.current === arrangement.orientation) return;

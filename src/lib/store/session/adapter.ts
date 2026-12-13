@@ -1,11 +1,5 @@
 import { load } from "@tauri-apps/plugin-store";
-import { createPersistedStorage } from "@/lib/store/persisted-storage";
 import type { SessionData } from "./types";
-
-const sessionIndexStore = await load("sessions/index.json");
-
-export const createSessionIndexStorage = <T>() =>
-  createPersistedStorage<T>(sessionIndexStore);
 
 const sessionFile = (id: string) => `sessions/${id}.json`;
 

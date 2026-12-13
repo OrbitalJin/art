@@ -5,6 +5,7 @@ import {
   type Update,
 } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
+import { flushPersistedWrites } from "@/lib/store/persisted-storage";
 
 type UpdaterStatus =
   | "idle"
@@ -98,6 +99,8 @@ export const useAppUpdater = (enabled: boolean) => {
 
   const restartToFinish = async () => {
     try {
+      // Don't leave a queued snapshot behind for the process to drop.
+      await flushPersistedWrites();
       await relaunch();
     } catch (err) {
       console.error("Failed to relaunch app:", err);
