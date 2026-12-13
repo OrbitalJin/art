@@ -1,4 +1,4 @@
-import type { FC } from "react";
+import type { FC, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import {
   CodeBlock,
@@ -8,10 +8,14 @@ import {
 import {
   Arrow,
   DoneNote,
+  EmptyNote,
   KeyValueList,
+  ResultBadge,
+  RowList,
   SummaryRow,
   SummaryText,
   basename,
+  formatBytes,
   formatCount,
 } from "../../shared";
 import type { RendererProps } from "../../types";
@@ -42,6 +46,52 @@ export const FileName: FC<{ path: string | null }> = ({ path }) =>
       {basename(path)}
     </SummaryText>
   ) : null;
+
+/** Path plus byte count: the summary every file-reading tool shows. */
+export const FileSizeSummary: FC<{ path: string | null; size?: number }> = ({
+  path,
+  size,
+}) => (
+  <SummaryRow>
+    <FileName path={path} />
+    {size !== undefined ? <ResultBadge>{formatBytes(size)}</ResultBadge> : null}
+  </SummaryRow>
+);
+
+/** Query label plus hit count: the summary the folder search tools share. */
+export const SearchSummary: FC<{
+  label: string;
+  title?: string;
+  noun: string;
+  count: number | null;
+}> = ({ label, title, noun, count }) => (
+  <SummaryRow>
+    <SummaryText mono title={title}>
+      {label}
+    </SummaryText>
+    {count !== null ? (
+      <ResultBadge>{formatCount(count, noun)}</ResultBadge>
+    ) : null}
+  </SummaryRow>
+);
+
+/** Folder path over a scrollable list of hits, or the empty note. */
+export const FolderHits: FC<{
+  folder: string | null;
+  executing: boolean;
+  hasHits: boolean;
+  maxHeightClass: string;
+  children: ReactNode;
+}> = ({ folder, executing, hasHits, maxHeightClass, children }) => (
+  <div className="flex flex-col gap-2.5">
+    <FilePath folder={folder} path={null} />
+    {hasHits ? (
+      <RowList maxHeightClass={maxHeightClass}>{children}</RowList>
+    ) : (
+      <EmptyNote>{executing ? "Waiting…" : "No matches."}</EmptyNote>
+    )}
+  </div>
+);
 
 export const FileContent: FC<{ text: string }> = ({ text }) => {
   const lines = text.replace(/\n$/, "").split("\n");

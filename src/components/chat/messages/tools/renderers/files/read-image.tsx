@@ -2,10 +2,10 @@ import { useState, type FC } from "react";
 import { Image as ImageIcon } from "lucide-react";
 import type { z } from "zod";
 import { fileToolSchemas } from "@/lib/ai/tools/files";
-import { MetaLine, ResultBadge, SummaryRow, formatBytes } from "../../shared";
+import { MetaLine, formatBytes } from "../../shared";
 import { defineRenderer, type RendererProps } from "../../types";
 import { pathOf } from "./helpers";
-import { FileName, FilePath } from "./parts";
+import { FilePath, FileSizeSummary } from "./parts";
 
 type ReadMediaInput = z.infer<typeof fileToolSchemas.read_image.input>;
 type MediaOutput = z.infer<typeof fileToolSchemas.read_image.output>;
@@ -45,19 +45,9 @@ const ImagePreview: FC<{
   </div>
 );
 
-const Summary: FC<RendererProps<ReadMediaInput, MediaOutput>> = ({
-  input,
-  output,
-}) => {
-  const { path } = pathOf(input);
-
-  return (
-    <SummaryRow>
-      <FileName path={path} />
-      {output ? <ResultBadge>{formatBytes(output.size)}</ResultBadge> : null}
-    </SummaryRow>
-  );
-};
+const Summary: FC<RendererProps<ReadMediaInput, MediaOutput>> = ({ input, output }) => (
+  <FileSizeSummary path={pathOf(input).path} size={output?.size} />
+);
 
 const Detail: FC<RendererProps<ReadMediaInput, MediaOutput>> = ({
   input,

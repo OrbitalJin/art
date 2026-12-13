@@ -5,30 +5,18 @@ import { fileToolSchemas } from "@/lib/ai/tools/files";
 import {
   EmptyNote,
   KeyValueList,
-  ResultBadge,
-  SummaryRow,
   formatBytes,
 } from "../../shared";
 import { defineRenderer, type RendererProps } from "../../types";
 import { pathOf } from "./helpers";
-import { FileName, FilePath } from "./parts";
+import { FilePath, FileSizeSummary } from "./parts";
 
 type ReadMediaInput = z.infer<typeof fileToolSchemas.read_pdf.input>;
 type MediaOutput = z.infer<typeof fileToolSchemas.read_pdf.output>;
 
-const Summary: FC<RendererProps<ReadMediaInput, MediaOutput>> = ({
-  input,
-  output,
-}) => {
-  const { path } = pathOf(input);
-
-  return (
-    <SummaryRow>
-      <FileName path={path} />
-      {output ? <ResultBadge>{formatBytes(output.size)}</ResultBadge> : null}
-    </SummaryRow>
-  );
-};
+const Summary: FC<RendererProps<ReadMediaInput, MediaOutput>> = ({ input, output }) => (
+  <FileSizeSummary path={pathOf(input).path} size={output?.size} />
+);
 
 const Detail: FC<RendererProps<ReadMediaInput, MediaOutput>> = ({
   input,
