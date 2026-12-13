@@ -1,22 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import {
-  ArrowUp,
-  Cpu,
-  File as FileIcon,
-  FileText,
-  RefreshCw,
-  Square,
-  Wrench,
-  X,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Cpu, Wrench } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   useHasKey,
@@ -36,206 +21,23 @@ import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { modelById } from "@/lib/ai/models";
 import { formatToolName } from "@/components/chat/messages/tools/shared";
 import { enabledToolCount } from "@/components/rail/tool-scope";
-import { attachmentTypeLabel, isPdfMedia } from "@/lib/utils/images";
-import {
-  Attachment,
-  AttachmentAction,
-  AttachmentActions,
-  AttachmentContent,
-  AttachmentDescription,
-  AttachmentGroup,
-  AttachmentMedia,
-  AttachmentTitle,
-} from "@/components/ui/attachment";
 import { Attach } from "./attach";
 import { StashSaveButton } from "./stash/stash-save-button";
 import { StashDialogs } from "./stash/stash-dialogs";
 import { KeyNotice } from "./key-notice";
 import { useKeyNotice } from "./use-key-notice";
 import { filesFromDataTransfer, useUpload } from "@/hooks/use-upload";
-import { resolveAttachmentUrl } from "@/lib/upload/pocketbase";
-import type { ChatAttachment } from "@/lib/store/session/types";
 import { ComposerEditor, type ComposerHandle } from "./editor";
 import type { SlashCommandId } from "./slash-commands";
+import { ComposerAttachments } from "./attachments";
+import { ComposerHints } from "./hints";
+import { ReadoutButton } from "./readout-button";
+import { SendButton } from "./send-button";
 
 interface Props {
   composerRef: React.RefObject<ComposerHandle | null>;
   className?: string;
 }
-
-const AttachmentTypeIcon: React.FC<{ mimeType: string }> = ({ mimeType }) => {
-  if (isPdfMedia(mimeType)) return <FileText className="size-3.5" />;
-  return <FileIcon className="size-3.5" />;
-};
-
-const ComposerAttachmentItem: React.FC<{
-  attachment: ChatAttachment;
-  onRemove: () => void;
-  onRetry: () => void;
-}> = ({ attachment, onRemove, onRetry }) => {
-  const isImage = attachment.mimeType.startsWith("image/");
-  const preview = attachment.localUrl ?? resolveAttachmentUrl(attachment.url);
-  const state = attachment.status ?? "done";
-
-  const description =
-    attachment.status === "uploading"
-      ? "Uploading…"
-      : attachment.status === "error"
-        ? "Upload failed"
-        : attachmentTypeLabel(attachment.mimeType);
-
-  return (
-    <Attachment
-      state={state}
-      className="rounded-md"
-      orientation="horizontal"
-      size="xs"
-    >
-      <AttachmentMedia variant={isImage ? "image" : "icon"}>
-        {isImage && preview ? (
-          <img src={preview} alt={attachment.name} />
-        ) : (
-          <AttachmentTypeIcon mimeType={attachment.mimeType} />
-        )}
-      </AttachmentMedia>
-      <AttachmentContent>
-        <AttachmentTitle>{attachment.name}</AttachmentTitle>
-        <AttachmentDescription>{description}</AttachmentDescription>
-      </AttachmentContent>
-      <AttachmentActions>
-        {attachment.status === "error" && (
-          <AttachmentAction onClick={onRetry} aria-label="Retry upload">
-            <RefreshCw className="size-3" />
-          </AttachmentAction>
-        )}
-        <AttachmentAction onClick={onRemove} aria-label="Remove attachment">
-          <X className="size-3" />
-        </AttachmentAction>
-      </AttachmentActions>
-    </Attachment>
-  );
-};
-
-const ComposerAttachments: React.FC<{
-  attachments: ChatAttachment[];
-  onRemove: (id: string) => void;
-  onRetry: (id: string) => void;
-}> = ({ attachments, onRemove, onRetry }) => (
-  <AttachmentGroup className="gap-1 px-4 pt-3">
-    {attachments.map((attachment) => (
-      <ComposerAttachmentItem
-        key={attachment.id}
-        attachment={attachment}
-        onRemove={() => onRemove(attachment.id)}
-        onRetry={() => onRetry(attachment.id)}
-      />
-    ))}
-  </AttachmentGroup>
-);
-
-const HintKey: React.FC<{ keys: string; label: string }> = ({
-  keys,
-  label,
-}) => {
-  const keysClassName = cn(
-    "rounded-[3px] border border-border/60 px-1 py-px",
-    "font-mono text-[9px] leading-[13px] text-muted-foreground/55",
-  );
-
-  return (
-    <span className="flex items-center gap-1">
-      <kbd className={keysClassName}>{keys}</kbd>
-      <span>{label}</span>
-    </span>
-  );
-};
-
-/**
- * Sits on the same line as the placeholder, pinned to the right of the field,
- * so the empty composer still says what it can take without adding a row.
- */
-const ComposerHints: React.FC = () => (
-  <div
-    aria-hidden
-    className={cn(
-      "pointer-events-none absolute right-4 top-[15px] hidden items-center gap-3 sm:flex",
-      "text-[10px] leading-4 text-muted-foreground/45",
-    )}
-  >
-    <HintKey keys="?" label="quick" />
-    <HintKey keys="/" label="commands" />
-    <HintKey keys="@" label="stash" />
-    <HintKey keys="#" label="journal" />
-  </div>
-);
-
-interface SendButtonProps {
-  stopping: boolean;
-  disabled: boolean;
-  reason: string | null;
-  onClick: () => void;
-}
-
-const SendButton: React.FC<SendButtonProps> = ({
-  stopping,
-  disabled,
-  reason,
-  onClick,
-}) => {
-  const buttonClassName = cn(
-    "size-7 rounded-full shadow-sm transition-opacity duration-200",
-    disabled && "opacity-40",
-  );
-
-  const button = (
-    <Button
-      type="button"
-      size="icon"
-      aria-label={stopping ? "Stop generating" : "Send message"}
-      className={buttonClassName}
-      onClick={onClick}
-      disabled={disabled}
-    >
-      {stopping ? (
-        <Square className="size-3.5 animate-pulse fill-current motion-reduce:animate-none" />
-      ) : (
-        <ArrowUp className="size-4" />
-      )}
-    </Button>
-  );
-
-  if (!reason) return button;
-
-  // A disabled button swallows pointer events, so the tooltip hangs off a wrapper.
-  return (
-    <Tooltip>
-      <TooltipTrigger render={<span className="inline-flex" />}>
-        {button}
-      </TooltipTrigger>
-      <TooltipContent side="top">{reason}</TooltipContent>
-    </Tooltip>
-  );
-};
-
-const ReadoutButton: React.FC<{
-  onClick: () => void;
-  children: React.ReactNode;
-  label: string;
-}> = ({ onClick, children, label }) => (
-  <button
-    type="button"
-    aria-label={label}
-    onClick={onClick}
-    className={cn(
-      "inline-flex h-6 min-w-0 items-center gap-1 rounded-md px-1.5",
-      "font-sans text-[11.5px] text-muted-foreground/80 outline-none",
-      "transition-colors hover:bg-accent/40 hover:text-foreground",
-      "focus-visible:ring-2 focus-visible:ring-ring/50",
-    )}
-  >
-    {children}
-  </button>
-);
 
 export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const { prompt, setPrompt, attachments, sendMessage } = useChatInput();
