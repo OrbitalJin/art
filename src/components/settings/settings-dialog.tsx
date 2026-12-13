@@ -82,7 +82,7 @@ export const SettingsDialog = () => {
   return (
     <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
       <DialogContent className={cn(
-        "flex max-h-[85vh] flex-col gap-0 scrollbar-none overflow-scroll p-0",
+        "flex h-[85vh] max-h-[85vh] flex-col gap-0 overflow-hidden p-0",
         tab === "appearance" && "sm:max-w-2xl",
       )}>
         <DialogHeader className="border-b px-6 py-4">
@@ -93,7 +93,7 @@ export const SettingsDialog = () => {
         <Tabs
           value={tab}
           onValueChange={setTab}
-          className="flex h-full min-h-0 flex-col gap-0"
+          className="flex min-h-0 flex-1 flex-col gap-0"
         >
           <div className="border-b bg-muted/20 p-2">
             <TabsList className="w-full justify-start gap-6 bg-transparent p-0">
@@ -108,7 +108,7 @@ export const SettingsDialog = () => {
             </TabsList>
           </div>
 
-          <div className="overflow-y-auto bg-background">
+          <div className="min-h-0 flex-1 overflow-y-auto bg-background">
             {TABS.map((tab) => (
               <TabsContent
                 key={tab.value}

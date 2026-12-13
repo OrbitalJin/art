@@ -5,11 +5,11 @@ import {
   OctagonXIcon,
   TriangleAlertIcon,
 } from "lucide-react";
-import { useTheme } from "@/contexts/theme-context";
+import { useThemeMode } from "@/contexts/theme-context";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { mode: theme = "system" } = useTheme();
+  const theme = useThemeMode();
 
   return (
     <Sonner

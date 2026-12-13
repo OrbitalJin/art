@@ -40,6 +40,7 @@
 
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "./themes.generated.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -100,15 +101,6 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  /* Switching a palette changes every token at once; letting every
-     transition-enabled element cross-fade makes the change feel slow. */
-  .theme-switching *,
-  .theme-switching *::before,
-  .theme-switching *::after {
-    transition-duration: 0.01ms !important;
-    transition-delay: 0s !important;
   }
 }
 

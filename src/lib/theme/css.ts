@@ -1,13 +1,15 @@
-import type { Theme, ThemeMode } from "./types";
+import type { Theme } from "./types";
 import { THEME_TOKEN_KEYS } from "./types";
 
-const STYLE_PREFIX = "art-theme-css-";
 export const DARK_QUERY = "(prefers-color-scheme: dark)";
 
 /**
  * Render a theme as the two CSS blocks the app needs: one for the light
  * palette, one for the dark palette. Mode switching stays pure CSS because
  * the `.dark` class on <html> does the choosing.
+ *
+ * Built-ins are rendered to `styles/themes.generated.css` at build time, so
+ * only user themes pass through here at runtime.
  */
 export function themeToCss(theme: Theme): string {
   const id = theme.id.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
@@ -25,15 +27,14 @@ export function themeToCss(theme: Theme): string {
   };
 
   return [
-    block(theme.light, `:root[data-theme="${id}"]`, "light"),
-    block(theme.dark, `.dark:root[data-theme="${id}"]`, "dark"),
+    block(theme.light, `[data-theme="${id}"]`, "light"),
+    block(theme.dark, `.dark [data-theme="${id}"]`, "dark"),
   ].join("\n\n");
 }
 
-// A theme's CSS is generated once. Switching between built-ins then costs one
-// attribute change instead of re-parsing a stylesheet mid-interaction.
+const USER_STYLE_ID = "art-user-themes";
 const cssByTheme = new WeakMap<Theme, string>();
-const cssById = new Map<string, string>();
+const userCss = new Map<string, string>();
 
 function cssFor(theme: Theme): string {
   const cached = cssByTheme.get(theme);
@@ -44,70 +45,49 @@ function cssFor(theme: Theme): string {
   return css;
 }
 
-let switchingFrame = 0;
+/**
+ * User themes are the only palettes not in the static stylesheet. They all go
+ * into one style element, so switching among activated user themes is still an
+ * attribute flip rather than a stylesheet swap.
+ */
+function ensureUserThemeCss(theme: Theme): void {
+  if (theme.builtin) return;
 
-function ensureThemeStyle(theme: Theme): void {
-  const styleId = `${STYLE_PREFIX}${theme.id}`;
   const css = cssFor(theme);
+  if (userCss.get(theme.id) === css) return;
 
-  let style = document.getElementById(styleId) as HTMLStyleElement | null;
+  userCss.set(theme.id, css);
+
+  let style = document.getElementById(USER_STYLE_ID) as HTMLStyleElement | null;
   if (!style) {
     style = document.createElement("style");
-    style.id = styleId;
-    style.dataset.themeCss = theme.id;
-    style.textContent = css;
+    style.id = USER_STYLE_ID;
     document.head.append(style);
-  } else if (cssById.get(theme.id) !== css) {
-    // The same theme was edited; refresh its rules in place.
-    style.textContent = css;
   }
 
-  cssById.set(theme.id, css);
+  style.textContent = [...userCss.values()].join("\n\n");
 }
 
 /**
- * Parse every built-in palette once at startup so the first click on any of
- * them is an attribute flip rather than a stylesheet parse.
- */
-export function preloadThemeStyles(themes: Theme[]): void {
-  for (const theme of themes) ensureThemeStyle(theme);
-}
-
-/**
- * Activate a theme. Each theme owns a style element so the browser can keep
- * the parsed rules; only `data-theme` changes on the common path. Transitions
- * are muted for one paint so the whole UI snaps to the new palette instead of
- * cross-fading every token-bearing element.
+ * Activate a theme. The tokens are scoped to the app shell, so a palette
+ * change never invalidates dialogs, menus, or toasts portaled to <body>.
+ * Built-ins are already in the bundled CSS; only `data-theme` changes.
  */
 export function applyTheme(theme: Theme): void {
-  const root = document.documentElement;
-  const cssChanged = cssById.get(theme.id) !== cssFor(theme);
-  const alreadyActive = root.dataset.theme === theme.id;
+  ensureUserThemeCss(theme);
 
-  ensureThemeStyle(theme);
-
-  if (alreadyActive && !cssChanged) return;
-
-  root.classList.add("theme-switching");
-  root.dataset.theme = theme.id;
-
-  if (switchingFrame) cancelAnimationFrame(switchingFrame);
-  switchingFrame = requestAnimationFrame(() => {
-    switchingFrame = requestAnimationFrame(() => {
-      switchingFrame = 0;
-      root.classList.remove("theme-switching");
-    });
-  });
+  const shell = document.querySelector<HTMLElement>("[data-app-shell]");
+  if (shell) shell.dataset.theme = theme.id;
 }
 
-export function resolveIsDark(mode: ThemeMode): boolean {
+export function resolveIsDark(mode: "light" | "dark" | "system"): boolean {
   if (mode === "dark") return true;
   if (mode === "light") return false;
   return window.matchMedia(DARK_QUERY).matches;
 }
 
 /** Apply the light/dark class and native control scheme for a mode setting. */
-export function applyMode(mode: ThemeMode): void {
+export function applyMode(mode: "light" | "dark" | "system"): void {
   const root = document.documentElement;
   const dark = resolveIsDark(mode);
   root.classList.toggle("dark", dark);

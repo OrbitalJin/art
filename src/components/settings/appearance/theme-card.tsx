@@ -45,8 +45,8 @@ const ThemeCardImpl = ({
     className={cn(
       "group relative rounded-xl border transition-colors",
       selected
-        ? "border-ring bg-card ring-2 ring-ring/20"
-        : "border-border/60 bg-card/40 hover:border-border hover:bg-card/70",
+        ? "border-ring bg-black/[0.035] ring-2 ring-ring/20 dark:bg-white/[0.05]"
+        : "border-black/10 bg-black/[0.02] hover:border-black/20 hover:bg-black/[0.04] dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/20 dark:hover:bg-white/[0.06]",
     )}
   >
     <button
@@ -54,7 +54,7 @@ const ThemeCardImpl = ({
       aria-pressed={selected}
       aria-label={`Use the ${theme.name} theme`}
       onClick={() => onSelect(theme.id)}
-      className="flex w-full cursor-pointer flex-col rounded-[inherit] p-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+      className="flex w-full cursor-pointer flex-col rounded-[inherit] p-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-black/20 dark:focus-visible:ring-white/30"
     >
       <div className="flex justify-center gap-2.5 py-0.5">
         <ThemeGlobe tokens={theme.light} />
@@ -62,9 +62,11 @@ const ThemeCardImpl = ({
       </div>
 
       <div className="mt-2 flex min-w-0 items-center gap-1.5 pr-8 pl-0.5">
-        <span className="truncate text-xs font-medium">{theme.name}</span>
+        <span className="truncate text-xs font-medium text-black/80 dark:text-white/80">
+          {theme.name}
+        </span>
         {theme.builtin ? null : (
-          <span className="shrink-0 rounded bg-primary/15 px-1 py-0.5 text-[8px] font-semibold tracking-wide text-primary uppercase">
+          <span className="shrink-0 rounded bg-black/5 px-1 py-0.5 text-[8px] font-semibold tracking-wide text-black/60 uppercase dark:bg-white/10 dark:text-white/60">
             Custom
           </span>
         )}
@@ -87,7 +89,7 @@ const ThemeCardImpl = ({
               size="icon-xs"
               title="Theme actions"
               aria-label={`Actions for ${theme.name}`}
-              className="size-6 text-muted-foreground hover:text-foreground"
+              className="size-6 text-black/40 hover:bg-black/5 hover:text-black/80 dark:text-white/40 dark:hover:bg-white/10 dark:hover:text-white/80"
             />
           }
         >

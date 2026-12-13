@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { ThemePreview } from "./theme-visuals";
 import { cn } from "@/lib/utils";
 import { contrastRatio, deriveTokens, toHex } from "@/lib/theme/color";
+import { resolveIsDark } from "@/lib/theme/css";
+import { useThemeStore } from "@/lib/store/use-theme-store";
 import {
   THEME_TOKEN_LABELS,
   type PaletteMode,
@@ -46,19 +48,15 @@ const GROUPS: ReadonlyArray<{
 
 interface Props {
   initial: Theme;
-  defaultMode?: PaletteMode;
   onSave: (theme: Theme) => void;
   onCancel: () => void;
 }
 
-export const ThemeEditor = ({
-  initial,
-  defaultMode = "dark",
-  onSave,
-  onCancel,
-}: Props) => {
+export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
   const [draft, setDraft] = useState<Theme>(initial);
-  const [mode, setMode] = useState<PaletteMode>(defaultMode);
+  const [mode, setMode] = useState<PaletteMode>(() =>
+    resolveIsDark(useThemeStore.getState().mode) ? "dark" : "light",
+  );
   const [error, setError] = useState<string | null>(null);
 
   const tokens = draft[mode];

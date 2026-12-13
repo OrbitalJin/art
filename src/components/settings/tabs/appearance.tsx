@@ -1,18 +1,22 @@
 // appearance-setting-tab.tsx
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Plus, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Switch } from "@/components/ui/switch";
-import { ThemeCard } from "@/components/settings/appearance/theme-card";
+import { ColorSchemeSection } from "@/components/settings/appearance/color-scheme-section";
 import { ThemeEditor } from "@/components/settings/appearance/theme-editor";
+import { ThemeGrid } from "@/components/settings/appearance/theme-grid";
 import { ThemeImportDialog } from "@/components/settings/appearance/theme-import-dialog";
-import { ModePicker } from "@/components/settings/appearance/theme-visuals";
-import { useTheme } from "@/contexts/theme-context";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
-import { resolveIsDark } from "@/lib/theme/css";
-import { duplicateTheme, newThemeDraft } from "@/lib/theme/catalog";
+import { useThemeStore } from "@/lib/store/use-theme-store";
+import {
+  allThemes,
+  duplicateTheme,
+  newThemeDraft,
+  resolveTheme,
+} from "@/lib/theme/catalog";
 import { exportThemeFile } from "@/lib/theme/files";
 import type { Theme } from "@/lib/theme/types";
 import { cn } from "@/lib/utils";
@@ -74,17 +78,12 @@ const RADIUS_OPTIONS = [
 ];
 
 export const AppearanceSettingTab = () => {
-  const {
-    mode,
-    setMode,
-    themeId,
-    setThemeId,
-    activeTheme,
-    themes,
-    saveTheme,
-    importTheme,
-    deleteTheme,
-  } = useTheme();
+  const userThemes = useThemeStore((state) => state.userThemes);
+  const saveTheme = useThemeStore((state) => state.saveTheme);
+  const importTheme = useThemeStore((state) => state.importTheme);
+  const deleteTheme = useThemeStore((state) => state.deleteTheme);
+
+  const themes = useMemo(() => allThemes(userThemes), [userThemes]);
 
   const fontSize = useSettingsStore((state) => state.fontSize);
   const setFontSize = useSettingsStore((state) => state.setFontSize);
@@ -97,7 +96,11 @@ export const AppearanceSettingTab = () => {
   const [importOpen, setImportOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Theme | null>(null);
 
-  const openCreate = () => setDraft(newThemeDraft(activeTheme, themes));
+  const openCreate = () => {
+    const { activeId, userThemes: stored } = useThemeStore.getState();
+    const all = allThemes(stored);
+    setDraft(newThemeDraft(resolveTheme(activeId, stored), all));
+  };
 
   const openDuplicate = useCallback(
     (theme: Theme) => setDraft(duplicateTheme(theme, themes)),
@@ -155,7 +158,6 @@ export const AppearanceSettingTab = () => {
     return (
       <ThemeEditor
         initial={draft}
-        defaultMode={resolveIsDark(mode) ? "dark" : "light"}
         onSave={handleSave}
         onCancel={() => setDraft(null)}
       />
@@ -206,12 +208,7 @@ export const AppearanceSettingTab = () => {
         </SettingsCard>
       </SettingsSection>
 
-      <SettingsSection
-        title="Color scheme"
-        description="Use light, dark, or follow your system."
-      >
-        <ModePicker mode={mode} theme={activeTheme} onChange={setMode} />
-      </SettingsSection>
+      <ColorSchemeSection />
 
       <SettingsSection
         title="Themes"
@@ -233,20 +230,13 @@ export const AppearanceSettingTab = () => {
           </div>
         }
       >
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-          {themes.map((theme) => (
-            <ThemeCard
-              key={theme.id}
-              theme={theme}
-              selected={theme.id === themeId}
-              onSelect={setThemeId}
-              onDuplicate={openDuplicate}
-              onEdit={theme.builtin ? undefined : openEdit}
-              onExport={handleExport}
-              onDelete={theme.builtin ? undefined : handleDelete}
-            />
-          ))}
-        </div>
+        <ThemeGrid
+          themes={themes}
+          onDuplicate={openDuplicate}
+          onEdit={openEdit}
+          onExport={handleExport}
+          onDelete={handleDelete}
+        />
       </SettingsSection>
 
       <ThemeImportDialog

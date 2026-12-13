@@ -6,9 +6,10 @@
   "scripts": {
     "generate:changelog": "bun run scripts/generate-changelog.ts",
     "generate:release-notes": "bun run scripts/generate-release-notes.ts",
+    "generate:themes": "bun run scripts/generate-themes.ts",
     "release": "bun run scripts/release.ts",
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "bun run generate:themes && tsc -b && vite build",
     "build:analyze": "tsc -b && ANALYZE=1 vite build",
     "lint": "eslint .",
     "preview": "vite preview"
