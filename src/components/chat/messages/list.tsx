@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -70,6 +70,70 @@ const buildTimeline = (
   return items;
 };
 
+/** How close to the end still counts as "following the stream". */
+const STICK_THRESHOLD = 48;
+
+const getViewport = () =>
+  document.querySelector<HTMLElement>(
+    '[data-slot="message-scroller-viewport"]',
+  );
+
+/**
+ * Keep the view pinned to the end while content streams in, but only while the
+ * reader is already there.
+ *
+ * The scroller's built-in auto-scroll measures `scrollHeight` inside its
+ * ResizeObserver callback, where WebKit still reports the pre-growth value. It
+ * therefore scrolls to the *previous* bottom, the reader ends up short of the
+ * stream, and the view silently stops following. Following from the commit
+ * that changed the messages — measured after paint — keeps it honest.
+ */
+const StickToEnd: React.FC<{ signature: unknown }> = ({ signature }) => {
+  const stickRef = useRef(true);
+
+  const follow = useCallback(() => {
+    if (!stickRef.current) return;
+    const viewport = getViewport();
+    if (viewport) viewport.scrollTop = viewport.scrollHeight;
+  }, []);
+
+  // The reader is "following" while the end is in view. Only the reader's own
+  // scrolling changes this; our programmatic scrolls land at the end.
+  useEffect(() => {
+    const viewport = getViewport();
+    if (!viewport) return;
+
+    const sync = () => {
+      stickRef.current =
+        viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <=
+        STICK_THRESHOLD;
+    };
+
+    viewport.addEventListener("scroll", sync, { passive: true });
+    return () => viewport.removeEventListener("scroll", sync);
+  }, []);
+
+  // A message or part landed: follow it when the reader is at the end. Passive
+  // effects run after paint, so the scroller reports its freshly laid-out
+  // height rather than the pre-growth value its own observers see.
+  useEffect(() => {
+    follow();
+  }, [signature, follow]);
+
+  // The viewport itself can resize — the composer grows a status bar while
+  // streaming — which moves the end without changing the messages.
+  useEffect(() => {
+    const viewport = getViewport();
+    if (!viewport || typeof ResizeObserver === "undefined") return;
+
+    const observer = new ResizeObserver(follow);
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, [follow]);
+
+  return null;
+};
+
 const SessionScrollSync: React.FC = () => {
   const activeId = useSessionIndex((s) => s.activeId);
   const { scrollToEnd } = useMessageScroller();
@@ -107,6 +171,7 @@ export const MessageList: React.FC<Props> = ({ messages }) => {
   return (
     <div className="relative flex flex-1 flex-col min-w-0 overflow-x-hidden select-none @container">
       <SessionScrollSync />
+      <StickToEnd signature={messages} />
       <MessageScroller className="flex-1">
         <MessageScrollerViewport>
           <MessageScrollerContent

@@ -86,7 +86,7 @@ export const Chat = () => {
         className="relative flex-1 flex flex-col selection:bg-primary/50 min-w-0 overflow-x-hidden pt-0 px-2"
       >
         <MessageScrollerProvider
-          autoScroll
+          autoScroll={false}
           defaultScrollPosition="last-anchor"
           scrollPreviousItemPeek={64}
         >
