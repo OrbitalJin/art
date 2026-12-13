@@ -1,17 +1,18 @@
 import type React from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Check, Link2, Pencil, Trash2, Undo2, Zap } from "lucide-react";
+import { Check, Link2, Pencil, Trash2, Undo2 } from "lucide-react";
 import { format } from "date-fns";
-import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { useTasksStore } from "@/lib/store/use-tasks-store";
-import type { Task, Urgency } from "@/lib/store/tasks/types";
 import {
-  getUnmetDependencies,
-  hasUnmetDependencies,
-} from "@/lib/tasks/dependency-utils";
+  EnergyLevel,
+  UrgencyMeter,
+  taskActionClassName,
+} from "@/components/tasks/task-badges";
+import { useTasksStore } from "@/lib/store/use-tasks-store";
+import type { Task } from "@/lib/store/tasks/types";
 import { isDueToday, isOverdue } from "@/lib/tasks/filters";
+import { useTaskCompletion } from "@/hooks/use-task-completion";
 
 interface Props {
   item: Task;
@@ -21,48 +22,6 @@ interface Props {
   disabled?: boolean;
 }
 
-const URGENCY_LEVEL: Record<Urgency, number> = { low: 1, medium: 2, high: 3 };
-
-const UrgencyMeter: React.FC<{ urgency?: Urgency }> = ({ urgency }) => {
-  const level = urgency ? URGENCY_LEVEL[urgency] : 0;
-  if (!level) return null;
-
-  return (
-    <span aria-hidden className="flex items-end gap-[1.5px]" style={{ height: 8 }}>
-      {[0, 1, 2].map((index) => (
-        <span
-          key={index}
-          className={cn(
-            "w-[2.5px] rounded-[1px]",
-            index < level ? "bg-muted-foreground/70" : "bg-muted-foreground/20",
-          )}
-          style={{ height: 3 + index * 2.5 }}
-        />
-      ))}
-    </span>
-  );
-};
-
-const EnergyLevel: React.FC<{ energy?: number }> = ({ energy }) => {
-  if (!energy) return null;
-
-  return (
-    <span
-      className="flex items-center gap-0.5 text-amber-500/90"
-      title={`Energy: ${energy} of 5`}
-    >
-      <Zap strokeWidth={2.25} className="size-2.5" />
-      <span className="font-mono text-[9px] tabular-nums">{energy}/5</span>
-    </span>
-  );
-};
-
-const actionButtonClassName = cn(
-  "flex size-6 items-center justify-center rounded-[5px] text-muted-foreground/60",
-  "outline-none transition-colors hover:bg-accent hover:text-accent-foreground",
-  "focus-visible:ring-2 focus-visible:ring-ring/50",
-);
-
 /** A sortable card in a lane: the stream's record, compacted. */
 export const BoardItem: React.FC<Props> = ({
   item,
@@ -71,7 +30,6 @@ export const BoardItem: React.FC<Props> = ({
   isOverlay = false,
   disabled = false,
 }) => {
-  const moveTask = useTasksStore((state) => state.moveTask);
   const tasks = useTasksStore((state) => state.tasks);
 
   const {
@@ -88,9 +46,10 @@ export const BoardItem: React.FC<Props> = ({
     data: { type: "task", task: item, status: item.status },
   });
 
-  const completed = item.status === "completed";
-  const blocked = !completed && hasUnmetDependencies(item, tasks);
-  const unmet = blocked ? getUnmetDependencies(item, tasks).length : 0;
+  const { completed, blocked, unmet, toggle } = useTaskCompletion(
+    item,
+    tasks,
+  );
 
   const today = isDueToday(item);
   const overdue = isOverdue(item);
@@ -113,26 +72,6 @@ export const BoardItem: React.FC<Props> = ({
 
   const stop = (event: React.SyntheticEvent) => event.stopPropagation();
 
-  const handleToggle = (event: React.MouseEvent) => {
-    event.stopPropagation();
-
-    if (completed) {
-      moveTask(item.id, "inProgress");
-      return;
-    }
-
-    const unmetDependencies = getUnmetDependencies(item, tasks);
-    if (unmetDependencies.length > 0) {
-      toast.error("Cannot complete task", {
-        description: `Unmet dependencies: ${unmetDependencies
-          .map((dependency) => dependency.title)
-          .join(", ")}`,
-      });
-      return;
-    }
-
-    moveTask(item.id, "completed");
-  };
 
   return (
     <div
@@ -205,8 +144,11 @@ export const BoardItem: React.FC<Props> = ({
         <button
           type="button"
           aria-label={completed ? "Mark as not done" : "Mark as done"}
-          onClick={handleToggle}
-          className={actionButtonClassName}
+          onClick={(event) => {
+            event.stopPropagation();
+            toggle();
+          }}
+          className={taskActionClassName}
         >
           {completed ? (
             <Undo2 strokeWidth={1.75} className="size-3" />
@@ -218,7 +160,7 @@ export const BoardItem: React.FC<Props> = ({
           type="button"
           aria-label="Edit task"
           onClick={() => onEdit?.(item)}
-          className={actionButtonClassName}
+          className={taskActionClassName}
         >
           <Pencil strokeWidth={1.75} className="size-3" />
         </button>
@@ -227,7 +169,7 @@ export const BoardItem: React.FC<Props> = ({
           aria-label="Delete task"
           onClick={() => onDelete?.(item.id)}
           className={cn(
-            actionButtonClassName,
+            taskActionClassName,
             "hover:bg-destructive/10 hover:text-destructive",
           )}
         >
