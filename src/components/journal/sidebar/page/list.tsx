@@ -5,22 +5,11 @@ import { PageListItem } from "@/components/journal/sidebar/page/item";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { SidebarSection } from "@/components/ui/sidebar";
-
-const getTimeGroup = (createdAt: number) => {
-  const todayStart = new Date();
-  todayStart.setHours(0, 0, 0, 0);
-  const todayStartMs = todayStart.getTime();
-
-  if (createdAt >= todayStartMs) return "today";
-
-  const yesterdayStartMs = todayStartMs - 86400000;
-  if (createdAt >= yesterdayStartMs) return "yesterday";
-
-  const sevenDaysAgoMs = todayStartMs - 7 * 86400000;
-  if (createdAt >= sevenDaysAgoMs) return "last7Days";
-
-  return "older";
-};
+import {
+  GROUP_TITLES,
+  getTimeGroup,
+  type SidebarGroupKey,
+} from "@/lib/sidebar-groups";
 
 interface Props {
   query: string;
@@ -33,24 +22,6 @@ export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
   const pages = useJournalIndex((state) => state.pages);
   const journalState = useUIStateStore((s) => s.journalState);
   const setJournalState = useUIStateStore((s) => s.setJournalState);
-
-  const isPinnedOpen = journalState.pinnedOpen;
-  const isTodayOpen = journalState.todayOpen;
-  const isYesterdayOpen = journalState.yesterdayOpen;
-  const isLast7DaysOpen = journalState.last7DaysOpen;
-  const isOlderOpen = journalState.olderOpen;
-  const isArchivedOpen = journalState.archivedOpen;
-
-  const setIsPinnedOpen = (open: boolean) =>
-    setJournalState({ pinnedOpen: open });
-  const setIsTodayOpen = (open: boolean) => setJournalState({ todayOpen: open });
-  const setIsYesterdayOpen = (open: boolean) =>
-    setJournalState({ yesterdayOpen: open });
-  const setIsLast7DaysOpen = (open: boolean) =>
-    setJournalState({ last7DaysOpen: open });
-  const setIsOlderOpen = (open: boolean) => setJournalState({ olderOpen: open });
-  const setIsArchivedOpen = (open: boolean) =>
-    setJournalState({ archivedOpen: open });
 
   const { pinned, regular, archived } = useMemo(() => {
     const matchesQuery = (page: {
@@ -82,22 +53,41 @@ export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
     };
   }, [pages, query, selectedTags, currentTab]);
 
-  const today = useMemo(
-    () => regular.filter((page) => getTimeGroup(page.createdAt) === "today"),
-    [regular],
-  );
-  const yesterday = useMemo(
-    () => regular.filter((page) => getTimeGroup(page.createdAt) === "yesterday"),
-    [regular],
-  );
-  const last7Days = useMemo(
-    () => regular.filter((page) => getTimeGroup(page.createdAt) === "last7Days"),
-    [regular],
-  );
-  const older = useMemo(
-    () => regular.filter((page) => getTimeGroup(page.createdAt) === "older"),
-    [regular],
-  );
+  const byGroup = useMemo(() => {
+    const groups = {
+      today: [],
+      yesterday: [],
+      last7Days: [],
+      older: [],
+    } as Record<SidebarGroupKey, typeof regular>;
+    for (const page of regular) {
+      groups[getTimeGroup(page.createdAt)].push(page);
+    }
+    return groups;
+  }, [regular]);
+
+  const folds = {
+    pinned: { open: journalState.pinnedOpen, set: (open: boolean) => setJournalState({ pinnedOpen: open }) },
+    today: { open: journalState.todayOpen, set: (open: boolean) => setJournalState({ todayOpen: open }) },
+    yesterday: { open: journalState.yesterdayOpen, set: (open: boolean) => setJournalState({ yesterdayOpen: open }) },
+    last7Days: { open: journalState.last7DaysOpen, set: (open: boolean) => setJournalState({ last7DaysOpen: open }) },
+    older: { open: journalState.olderOpen, set: (open: boolean) => setJournalState({ olderOpen: open }) },
+    archived: { open: journalState.archivedOpen, set: (open: boolean) => setJournalState({ archivedOpen: open }) },
+  } as const;
+
+  const sections = [
+    { key: "pinned", title: "Pinned", items: pinned, icon: Pin },
+    ...(["today", "yesterday", "last7Days", "older"] as const).map((key) => ({
+      key,
+      title: GROUP_TITLES[key],
+      items: byGroup[key],
+      icon: undefined,
+    })),
+    { key: "archived", title: "Archived", items: archived, icon: Archive },
+  ].map((section) => ({
+    ...section,
+    ...folds[section.key as keyof typeof folds],
+  }));
 
   const isEmpty =
     pinned.length === 0 && regular.length === 0 && archived.length === 0;
@@ -122,72 +112,19 @@ export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
     <div className="min-w-0 flex-1 overflow-hidden">
       <ScrollArea className="h-full scroll-fade-y [&>[data-slot=scroll-area-viewport]>div]:block!">
         <div className="flex min-w-0 flex-col pb-2">
-          {pinned.length > 0 && (
-            <SidebarSection
-              title="Pinned"
-              count={pinned.length}
-              icon={Pin}
-              open={isPinnedOpen}
-              setOpen={setIsPinnedOpen}
-            >
-              {rows(pinned)}
-            </SidebarSection>
-          )}
-
-          {today.length > 0 && (
-            <SidebarSection
-              title="Today"
-              count={today.length}
-              open={isTodayOpen}
-              setOpen={setIsTodayOpen}
-            >
-              {rows(today)}
-            </SidebarSection>
-          )}
-
-          {yesterday.length > 0 && (
-            <SidebarSection
-              title="Yesterday"
-              count={yesterday.length}
-              open={isYesterdayOpen}
-              setOpen={setIsYesterdayOpen}
-            >
-              {rows(yesterday)}
-            </SidebarSection>
-          )}
-
-          {last7Days.length > 0 && (
-            <SidebarSection
-              title="Last 7 days"
-              count={last7Days.length}
-              open={isLast7DaysOpen}
-              setOpen={setIsLast7DaysOpen}
-            >
-              {rows(last7Days)}
-            </SidebarSection>
-          )}
-
-          {older.length > 0 && (
-            <SidebarSection
-              title="Older"
-              count={older.length}
-              open={isOlderOpen}
-              setOpen={setIsOlderOpen}
-            >
-              {rows(older)}
-            </SidebarSection>
-          )}
-
-          {archived.length > 0 && (
-            <SidebarSection
-              title="Archived"
-              count={archived.length}
-              open={isArchivedOpen}
-              icon={Archive}
-              setOpen={setIsArchivedOpen}
-            >
-              {rows(archived)}
-            </SidebarSection>
+          {sections.map((section) =>
+            section.items.length === 0 ? null : (
+              <SidebarSection
+                key={section.key}
+                title={section.title}
+                count={section.items.length}
+                icon={section.icon}
+                open={section.open}
+                setOpen={section.set}
+              >
+                {rows(section.items)}
+              </SidebarSection>
+            ),
           )}
 
           {isEmpty && (
