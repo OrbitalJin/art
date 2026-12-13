@@ -1,6 +1,15 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Palettes swap every colour token at once, so any element with a colour
+   transition starts a 150ms cross-fade on every theme switch and the switch
+   feels like a morph instead of a repaint. Keep motion transitions (knobs,
+   drawers, tab indicators) and drop colour ones so a switch lands in one
+   frame. Cards whose own background needs to animate opt back in explicitly. */
+html :where(*, *::before, *::after) {
+  transition-property: transform, translate, scale, rotate, opacity !important;
+}
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);
