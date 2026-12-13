@@ -166,6 +166,8 @@ export interface SessionMeta {
   persona: PersonaId;
   branchOf?: string;
   archived?: boolean;
+  /** When the thread was settled: done, not filed away. */
+  settledAt?: number;
   pinned?: boolean;
   createdAt: number;
   updatedAt: number;

@@ -184,9 +184,11 @@ export const SidebarSearch: React.FC<SearchProps> = ({
 interface SectionProps {
   title: string;
   count: number;
-  open: boolean;
-  setOpen: (open: boolean) => void;
+  open?: boolean;
+  setOpen?: (open: boolean) => void;
   icon?: LucideIcon;
+  /** A header for a list that cannot fold: filtered results, pinned blocks. */
+  static?: boolean;
   children: ReactNode;
 }
 
@@ -235,47 +237,67 @@ export const SidebarRail: React.FC<RailProps> = ({
 export const SidebarSection: React.FC<SectionProps> = ({
   title,
   count,
-  open,
+  open = true,
   setOpen,
   icon: Icon,
+  static: isStatic = false,
   children,
-}) => (
-  <section className="pb-2.5">
-    {/* Full-bleed: the line is the panel's own rule, not a row's, so it runs
-        edge to edge like the head's border. */}
-    <div aria-hidden className="border-t border-border/70" />
-    <div className="px-2.5 pt-2">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-label={`${title}, ${count}`}
-        onClick={() => setOpen(!open)}
-        className={cn(
-          "group/head flex h-8 w-full items-center gap-2 rounded-[6px] px-2 text-left outline-none",
-          "text-foreground/70 transition-colors hover:text-foreground",
-          "focus-visible:ring-2 focus-visible:ring-ring/50",
-        )}
-      >
-        {Icon ? (
-          <Icon
-            strokeWidth={1.75}
-            className="size-3.5 shrink-0 text-muted-foreground/70"
-          />
-        ) : null}
-        <span className="text-xs font-medium">{title}</span>
-        <span className="ml-auto font-mono text-2xs tabular-nums text-muted-foreground/50">
-          {count}
-        </span>
-        <ChevronRight
+}) => {
+  const headClassName = cn(
+    "flex h-8 w-full items-center gap-2 rounded-[6px] px-2 text-left",
+    "text-foreground/70",
+  );
+
+  const head = (
+    <>
+      {Icon ? (
+        <Icon
           strokeWidth={1.75}
-          className={cn(
-            "size-3 shrink-0 text-muted-foreground/40 transition-transform duration-200",
-            "group-hover/head:text-foreground",
-            open && "rotate-90",
-          )}
+          className="size-3.5 shrink-0 text-muted-foreground/70"
         />
-      </button>
-      {open ? <div className="flex flex-col gap-[2px] pt-1">{children}</div> : null}
-    </div>
-  </section>
-);
+      ) : null}
+      <span className="text-xs font-medium">{title}</span>
+      <span className="ml-auto font-mono text-2xs tabular-nums text-muted-foreground/50">
+        {count}
+      </span>
+    </>
+  );
+
+  return (
+    <section className="pb-2.5">
+      {/* Full-bleed: the line is the panel's own rule, not a row's, so it runs
+          edge to edge like the head's border. */}
+      <div aria-hidden className="border-t border-border/70" />
+      <div className="px-2.5 pt-2">
+        {isStatic ? (
+          <div className={headClassName}>{head}</div>
+        ) : (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={`${title}, ${count}`}
+            onClick={() => setOpen?.(!open)}
+            className={cn(
+              "group/head outline-none transition-colors hover:text-foreground",
+              "focus-visible:ring-2 focus-visible:ring-ring/50",
+              headClassName,
+            )}
+          >
+            {head}
+            <ChevronRight
+              strokeWidth={1.75}
+              className={cn(
+                "size-3 shrink-0 text-muted-foreground/40 transition-transform duration-200",
+                "group-hover/head:text-foreground",
+                open && "rotate-90",
+              )}
+            />
+          </button>
+        )}
+        {isStatic || open ? (
+          <div className="flex flex-col gap-[2px] pt-1">{children}</div>
+        ) : null}
+      </div>
+    </section>
+  );
+};

@@ -4,6 +4,7 @@ import {
   normalizeIntervalState,
   type IntervalState,
 } from "@/lib/interval/layout";
+import type { SessionFilter } from "@/lib/session-filter";
 
 interface ChatState {
   sidebarOpen: boolean;
@@ -14,10 +15,13 @@ interface ChatState {
   pinnedOpen: boolean;
   sessionsOpen: boolean;
   archivedOpen: boolean;
+  settledOpen: boolean;
   todayOpen: boolean;
   yesterdayOpen: boolean;
   last7DaysOpen: boolean;
   olderOpen: boolean;
+  /** Which slice of the list the sidebar head shows. */
+  sessionFilter: SessionFilter;
 }
 
 interface JournalState {
@@ -74,10 +78,12 @@ export const useUIStateStore = create<SettingsState>()(
         pinnedOpen: true,
         sessionsOpen: true,
         archivedOpen: false,
+        settledOpen: true,
         todayOpen: true,
         yesterdayOpen: true,
         last7DaysOpen: true,
         olderOpen: true,
+        sessionFilter: "all",
       },
       journalState: {
         sidebarOpen: false,
