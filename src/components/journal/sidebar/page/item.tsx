@@ -28,7 +28,7 @@ import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { deletePage } from "@/lib/store/journal/commands";
 import { WORKSPACES } from "@/lib/store/journal/types";
 import { useGeneratePageTitle } from "@/hooks/use-generate-page-title";
-import { useTradeJournal } from "@/hooks/use-trade-journal";
+import { exportPageFile } from "@/lib/transfer/page";
 
 interface Props {
   id: string;
@@ -55,9 +55,19 @@ const PageMenu: React.FC<{
   const toggleArchived = useJournalIndex((state) => state.toggleArchived);
   const changeWorkspace = useJournalIndex((state) => state.changeWorkspace);
   const page = useJournalIndex((state) => state.getPage(id));
-  const { exportPage } = useTradeJournal();
 
   const navigate = useNavigate();
+
+  const handleExport = async () => {
+    try {
+      await exportPageFile(id);
+    } catch (error) {
+      toast.error("Page export failed", {
+        description:
+          error instanceof Error ? error.message : "Could not write the file.",
+      });
+    }
+  };
 
   const handleDelete = () => {
     menu.setConfirmOpen(false);
@@ -132,7 +142,7 @@ const PageMenu: React.FC<{
         <DropdownMenuGroup>
           <DropdownMenuItem
             className={sidebarMenuItemClassName}
-            onClick={() => exportPage(id)}
+            onClick={() => void handleExport()}
           >
             Export
           </DropdownMenuItem>

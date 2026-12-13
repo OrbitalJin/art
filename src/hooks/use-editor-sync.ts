@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { Editor } from "@tiptap/react";
 import { savePageMarkdown } from "@/lib/store/journal/commands";
 import { collectTags } from "@/lib/editor/extensions/tag";
+import { registerPageFlush } from "@/lib/editor/page-saves";
 
 const SAVE_DEBOUNCE_MS = 1500;
 
@@ -34,7 +35,16 @@ export const useEditorSync = (editor: Editor | null, pageId: string): void => {
     };
 
     editor.on("update", onUpdate);
+
+    const unregister = registerPageFlush(() => {
+      if (!dirty) return;
+      if (timer) clearTimeout(timer);
+      timer = null;
+      save();
+    });
+
     return () => {
+      unregister();
       editor.off("update", onUpdate);
       if (timer) clearTimeout(timer);
       if (dirty) save();

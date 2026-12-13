@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,10 @@ import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { exportBackup } from "@/lib/backup/export";
 import { purgeSessions } from "@/lib/store/session/commands";
+import { useUIStateStore } from "@/lib/store/use-ui-state-store";
+import { pickJsonFile } from "@/lib/transfer/file";
+import { importPageFile } from "@/lib/transfer/page";
+import { importSessionFile } from "@/lib/transfer/session";
 import {
   SettingRow,
   SettingsCard,
@@ -22,10 +27,56 @@ const formatBytes = (bytes: number): string => {
 export const DataSettingsTab = () => {
   const [includeKeys, setIncludeKeys] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [importing, setImporting] = useState<"session" | "page" | null>(null);
+  const setSettingsOpen = useUIStateStore(
+    (state) => state.setSettingsDialogOpen,
+  );
+  const navigate = useNavigate();
 
   const handleClearHistory = () => {
     purgeSessions();
     toast.success("Chat history cleared");
+  };
+
+  const importFailed = (error: unknown) => {
+    toast.error("Import failed", {
+      description:
+        error instanceof Error ? error.message : "Could not read that file.",
+    });
+  };
+
+  const handleImportSession = async () => {
+    setImporting("session");
+    try {
+      const picked = await pickJsonFile();
+      if (!picked) return;
+
+      const { id, title } = await importSessionFile(picked.text);
+      toast.success("Session imported", { description: title });
+      setSettingsOpen(false);
+      navigate(`/session/${id}`);
+    } catch (error) {
+      importFailed(error);
+    } finally {
+      setImporting(null);
+    }
+  };
+
+  const handleImportPage = async () => {
+    setImporting("page");
+    try {
+      const picked = await pickJsonFile();
+      if (!picked) return;
+
+      const { id, title } = await importPageFile(picked.text);
+      toast.success("Page imported", { description: title });
+      setSettingsOpen(false);
+      navigate(`/journal/${id}`);
+    } catch (error) {
+      importFailed(error);
+    } finally {
+      setImporting(null);
+    }
   };
 
   const handleExport = async () => {
@@ -56,7 +107,7 @@ export const DataSettingsTab = () => {
   return (
     <SettingsPage
       title="Data"
-      description="Back up or clear what Art stores on this machine."
+      description="Back up, import or clear what Art stores on this machine."
     >
       <SettingsSection
         title="Backup"
@@ -87,6 +138,45 @@ export const DataSettingsTab = () => {
               onCheckedChange={setIncludeKeys}
               aria-label="Include API keys"
             />
+          </SettingRow>
+        </SettingsCard>
+      </SettingsSection>
+
+      <SettingsSection
+        title="Import"
+        description="Bring in a file exported from Art on this or another machine."
+      >
+        <SettingsCard>
+          <SettingRow
+            title="Import session"
+            description="Adds the conversation and opens it."
+          >
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={importing !== null}
+              onClick={() => void handleImportSession()}
+            >
+              {importing === "session" ? <Spinner /> : null}
+              {importing === "session" ? "Importing…" : "Choose file"}
+            </Button>
+          </SettingRow>
+
+          <SettingRow
+            title="Import page"
+            description="Adds the page to the current workspace and opens it."
+          >
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={importing !== null}
+              onClick={() => void handleImportPage()}
+            >
+              {importing === "page" ? <Spinner /> : null}
+              {importing === "page" ? "Importing…" : "Choose file"}
+            </Button>
           </SettingRow>
         </SettingsCard>
       </SettingsSection>

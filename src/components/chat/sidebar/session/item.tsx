@@ -35,6 +35,7 @@ import {
 } from "@/lib/store/session/commands";
 import { useIsStreaming } from "@/lib/store/use-stream-store";
 import { useSessionAttention } from "@/hooks/use-session-attention";
+import { exportSessionFile } from "@/lib/transfer/session";
 import type { SessionMeta } from "@/lib/store/session/types";
 
 interface Props {
@@ -174,6 +175,17 @@ const SessionMenu: React.FC<{
     toast.success("Session deleted successfully.");
   };
 
+  const handleExport = async () => {
+    try {
+      await exportSessionFile(item.id);
+    } catch (error) {
+      toast.error("Session export failed", {
+        description:
+          error instanceof Error ? error.message : "Could not write the file.",
+      });
+    }
+  };
+
   return (
     <>
       <SidebarMenu
@@ -227,6 +239,12 @@ const SessionMenu: React.FC<{
             onClick={handleBranch}
           >
             Branch
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className={sidebarMenuItemClassName}
+            onClick={() => void handleExport()}
+          >
+            Export
           </DropdownMenuItem>
           <DropdownMenuItem
             className={sidebarMenuItemClassName}
