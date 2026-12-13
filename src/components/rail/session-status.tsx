@@ -14,12 +14,7 @@ export const NeedsYouSection: React.FC<{ sessionId: string }> = ({
   if (items.length === 0) return null;
 
   return (
-    <RailSection
-      label="Needs you"
-      count={items.length}
-      led="ochre"
-      className="bg-amber-500/[0.035]"
-    >
+    <RailSection label="Needs you" count={items.length} led="ochre">
       <div className="flex flex-col gap-1">
         {items.map((item) =>
           item.kind === "approval" ? (
@@ -76,7 +71,7 @@ export const PlanSection: React.FC<{ sessionId: string }> = ({
     cn(
       "flex items-start gap-2 rounded-r px-1.5 py-[5px] text-[11.5px] leading-[1.35]",
       status === "completed" && "text-muted-foreground/60",
-      status === "in_progress" && "bg-accent/35 text-foreground",
+      status === "in_progress" && "font-medium text-foreground",
       status === "pending" && "text-foreground/70",
     );
 

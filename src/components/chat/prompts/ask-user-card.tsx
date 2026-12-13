@@ -107,16 +107,11 @@ const QuestionBody: React.FC<{
 
   return (
     <div className="flex flex-col gap-1.5 pb-2.5">
-      <div className="px-2.5">
-        <p className="text-[12.5px] font-medium leading-snug text-foreground/90">
-          {question.question}
+      {headerOf(question) ? (
+        <p className="px-2.5 text-[10.5px] text-muted-foreground/50">
+          {headerOf(question)}
         </p>
-        {headerOf(question) ? (
-          <p className="mt-0.5 text-[10.5px] text-muted-foreground/50">
-            {headerOf(question)}
-          </p>
-        ) : null}
-      </div>
+      ) : null}
 
       {options.length > 0 ? (
         <div
@@ -228,14 +223,16 @@ export const AskUserCard: React.FC<Props> = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selected, setSelected] = useState<Record<number, string[]>>({});
   const [custom, setCustom] = useState<Record<number, string>>({});
-  const [expanded, setExpanded] = useState(status === "pending");
+  // A question is a row you open, not a wall of options. The prompt waits in
+  // the rail and the thread until you click it.
+  const [expanded, setExpanded] = useState(false);
 
   if (prevToolCallId !== toolCallId) {
     setPrevToolCallId(toolCallId);
     setCurrentIndex(0);
     setSelected({});
     setCustom({});
-    setExpanded(status === "pending");
+    setExpanded(false);
   }
 
   const isPending = status === "pending";
@@ -283,20 +280,22 @@ export const AskUserCard: React.FC<Props> = ({
     : null;
 
   const headerClassName = cn(
-    "flex w-full items-center gap-2 px-2.5 text-left",
-    expanded ? "pt-2" : "h-8",
+    "flex w-full items-center gap-2 px-2.5 text-left transition-colors outline-none",
+    "hover:bg-accent/25 focus-visible:ring-2 focus-visible:ring-ring/50",
+    expanded ? "pt-2 pb-1" : "h-8",
   );
-
-  const kicker = isPending ? "Needs your answer" : "Asked you";
 
   return (
     <div
       role="group"
       aria-label="Question from the assistant"
       className={cn(
-        "overflow-hidden rounded-md border border-border/60 bg-muted/15",
-        isPending && "border-primary/25",
-        variant === "inline" && "my-1.5",
+        "overflow-hidden rounded-md",
+        // Inline in the thread this is still a card; in the rail the section is
+        // the only surface, so the card drops its border and fill.
+        variant === "inline" && "my-1.5 border border-border/60 bg-muted/15",
+        variant === "inline" && isPending && "border-primary/25",
+        variant === "rail" && "-mx-1.5",
       )}
     >
       <div className="flex items-center gap-1">
@@ -317,19 +316,22 @@ export const AskUserCard: React.FC<Props> = ({
           />
           <span
             className={cn(
-              "text-[12px] font-semibold",
-              isPending ? "text-primary" : "text-foreground/70",
+              "min-w-0 flex-1 text-left text-[12px] leading-snug",
+              isPending
+                ? "font-medium text-foreground/90"
+                : "text-foreground/70",
+              !expanded && "truncate",
             )}
           >
-            {kicker}
+            {activeQuestion.question}
           </span>
           {total > 1 ? (
-            <span className="font-mono text-[10px] text-muted-foreground/50">
+            <span className="shrink-0 font-mono text-[10px] text-muted-foreground/50">
               {activeIndex + 1} / {total}
             </span>
           ) : null}
           {time ? (
-            <span className="ml-auto shrink-0 font-mono text-[9.5px] text-muted-foreground/50">
+            <span className="shrink-0 font-mono text-[9.5px] text-muted-foreground/50">
               {time}
             </span>
           ) : null}

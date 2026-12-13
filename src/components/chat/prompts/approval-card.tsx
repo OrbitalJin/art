@@ -164,7 +164,7 @@ export const ApprovalCard: React.FC<Props> = ({
 
   if (variant === "rail") {
     return (
-      <div className="rounded-md border border-amber-500/30 bg-amber-500/[0.035] px-2 py-[7px]">
+      <div className="-mx-1.5 rounded-md px-2 py-[7px]">
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
@@ -189,7 +189,7 @@ export const ApprovalCard: React.FC<Props> = ({
         </button>
 
         {expanded ? (
-          <div className="mt-2 border-t border-amber-500/20 pt-2">
+          <div className="mt-2 border-t border-border/70 pt-2">
             {intent ? (
               <p className="px-0.5 text-[11.5px] leading-snug text-foreground/80">
                 {intent}
