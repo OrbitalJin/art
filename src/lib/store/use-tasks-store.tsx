@@ -7,14 +7,12 @@ import type {
   Task,
   TaskFilter,
   TaskStatus,
-  View,
 } from "./tasks/types";
 import { createFileStorage } from "@/lib/store/persisted-storage";
 
 export interface TasksState {
   tasks: Task[];
   projects: Project[];
-  currentView: View;
   activeProjectId: ProjectScope;
   inboxName: string;
   filter: TaskFilter;
@@ -22,7 +20,6 @@ export interface TasksState {
   calendarMonth: Date;
   calendarDay: Date;
 
-  setView: (view: View) => void;
   setCalendarMonth: (month: Date) => void;
   setCalendarDay: (day: Date) => void;
   setFilter: (filter: TaskFilter) => void;
@@ -100,7 +97,7 @@ const normalizeColumnPositions = (
 
 type PersistedTasks = Pick<
   TasksState,
-  "tasks" | "projects" | "currentView" | "activeProjectId" | "inboxName"
+  "tasks" | "projects" | "activeProjectId" | "inboxName"
 >;
 
 export const useTasksStore = create<TasksState>()(
@@ -108,14 +105,12 @@ export const useTasksStore = create<TasksState>()(
     (set, get) => ({
       tasks: [],
       projects: [],
-      currentView: "stream",
       activeProjectId: "all",
       inboxName: "Inbox",
       filter: "none",
       calendarMonth: new Date(),
       calendarDay: new Date(),
 
-      setView: (view) => set({ currentView: view }),
       setCalendarMonth: (month) => set({ calendarMonth: month }),
       setCalendarDay: (day) => set({ calendarDay: day }),
       setFilter: (filter) => set({ filter }),
@@ -341,7 +336,6 @@ export const useTasksStore = create<TasksState>()(
       partialize: (state): PersistedTasks => ({
         tasks: state.tasks,
         projects: state.projects,
-        currentView: state.currentView,
         activeProjectId: state.activeProjectId,
         inboxName: state.inboxName,
       }),

@@ -1,5 +1,5 @@
 import { useLocation } from "react-router-dom";
-import { useTasksStore } from "@/lib/store/use-tasks-store";
+import { useTasksView } from "@/hooks/use-tasks-view";
 
 /** The route whose board and calendar views run into the floating controls' corners. */
 const TASKS_ROUTE = "/tasks";
@@ -17,8 +17,8 @@ const isWithin = (pathname: string, base: string) =>
  */
 export const useFloatingControlsGhost = (): boolean => {
   const { pathname } = useLocation();
-  const currentView = useTasksStore((state) => state.currentView);
+  const { view } = useTasksView();
 
   if (!isWithin(pathname, TASKS_ROUTE)) return false;
-  return currentView !== "stream";
+  return view !== "stream";
 };

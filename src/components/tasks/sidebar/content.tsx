@@ -17,6 +17,7 @@ import {
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
 import { useTaskCounts } from "@/hooks/use-task-counts";
+import { useTasksView } from "@/hooks/use-tasks-view";
 import type { Project, TaskFilter } from "@/lib/store/tasks/types";
 import { cn } from "@/lib/utils";
 import { ProjectFormDialog } from "../dialogs/project";
@@ -55,7 +56,7 @@ export const TasksSidebarContent: React.FC<Props> = ({
   const projects = useTasksStore((state) => state.projects);
   const inboxName = useTasksStore((state) => state.inboxName);
   const activeProjectId = useTasksStore((state) => state.activeProjectId);
-  const currentView = useTasksStore((state) => state.currentView);
+  const { view: currentView } = useTasksView();
   const filter = useTasksStore((state) => state.filter);
   const setActiveProject = useTasksStore((state) => state.setActiveProject);
   const setFilter = useTasksStore((state) => state.setFilter);

@@ -5,6 +5,7 @@ import { useTasksStore } from "@/lib/store/use-tasks-store";
 import { type Task, type View } from "@/lib/store/tasks/types";
 import { matchesFilter, matchesQuery, matchesScope } from "@/lib/tasks/filters";
 import { shortcutKeys } from "@/lib/shortcuts";
+import { useTasksView } from "@/hooks/use-tasks-view";
 
 const NEXT_VIEW: Record<View, View> = {
   stream: "board",
@@ -18,11 +19,10 @@ export const useTaskManager = () => {
   const activeProjectId = useTasksStore((state) => state.activeProjectId);
   const inboxName = useTasksStore((state) => state.inboxName);
   const filter = useTasksStore((state) => state.filter);
-  const currentView = useTasksStore((state) => state.currentView);
+  const { view: currentView, setView } = useTasksView();
   const createTask = useTasksStore((state) => state.createTask);
   const updateTask = useTasksStore((state) => state.updateTask);
   const deleteTask = useTasksStore((state) => state.deleteTask);
-  const setView = useTasksStore((state) => state.setView);
 
   const [query, setQuery] = useState("");
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -55,7 +55,17 @@ export const useTaskManager = () => {
     if (open) return;
 
     setCreateTaskDate(null);
-    if (searchParams.has("create")) setSearchParams({}, { replace: true });
+    if (searchParams.has("create")) {
+      // Keep the view param; only drop the flag that opened the dialog.
+      setSearchParams(
+        (prev) => {
+          const params = new URLSearchParams(prev);
+          params.delete("create");
+          return params;
+        },
+        { replace: true },
+      );
+    }
   };
 
   const handleCreateTaskForDay = (day: Date) => {

@@ -3,8 +3,8 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { PanelRow } from "@/components/ui/panel-row";
 import { SidebarSwitcher } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
-import { useTasksStore } from "@/lib/store/use-tasks-store";
 import type { View } from "@/lib/store/tasks/types";
+import { useTasksView } from "@/hooks/use-tasks-view";
 
 const MODES: Array<{ id: View; label: string; icon: LucideIcon }> = [
   { id: "stream", label: "Stream", icon: List },
@@ -17,8 +17,7 @@ const menuItemClassName =
 
 /** The task view, in the header: Stream / Board / Calendar. */
 export const TaskViewMenu: React.FC = () => {
-  const currentView = useTasksStore((state) => state.currentView);
-  const setView = useTasksStore((state) => state.setView);
+  const { view: currentView, setView } = useTasksView();
 
   const current = MODES.find((mode) => mode.id === currentView) ?? MODES[0];
   const CurrentIcon = current.icon;
