@@ -13,6 +13,7 @@ const TYPE_ORDER = [
   "added",
   "fix",
   "fixed",
+  "perf",
   "updated",
   "refactor",
   "tweaks",
@@ -53,6 +54,8 @@ const getTypeDot = (type: string): string => {
     case "fix":
     case "fixed":
       return "bg-rose-500/70";
+    case "perf":
+      return "bg-teal-500/70";
     case "updated":
       return "bg-sky-500/70";
     case "refactor":
@@ -81,6 +84,8 @@ const getTypeLabel = (type: string): string => {
     case "fix":
     case "fixed":
       return "Fixes";
+    case "perf":
+      return "Performance";
     case "updated":
       return "Updated";
     case "refactor":
@@ -130,6 +135,11 @@ const StateMessage: React.FC<{
 
 const EntryRow: React.FC<{ entry: ChangelogEntry }> = ({ entry }) => (
   <li className="text-[13px] leading-6 break-words text-foreground/80">
+    {entry.scope && (
+      <span className="mr-1.5 font-mono text-[11px] text-muted-foreground/60">
+        {entry.scope}
+      </span>
+    )}
     {entry.message}
     <span className="ml-2 font-mono text-[10px] text-muted-foreground/40">
       {entry.hash}

@@ -5,6 +5,7 @@ import { join } from "path";
 interface ChangelogEntry {
   hash: string;
   type: string;
+  scope: string | null;
   message: string;
   date: string;
 }
@@ -20,25 +21,43 @@ interface GitCommit {
   shortHash: string;
   date: string;
   subject: string;
-  body: string;
 }
 
+export interface ParsedSubject {
+  type: string;
+  scope: string | null;
+  message: string;
+}
+
+// Curated by hand: each type here becomes a section in the changelog. Add new
+// commit types here, and to the type lists in the changelog tab.
 const CHANGELOG_TYPES = new Set([
   "feat",
   "fix",
-  "fixed",
+  "perf",
+  "refactor",
   "chore",
   "ci/cd",
+]);
+
+// Synonyms from before the `<type>(<scope>): <message>` convention. They exist
+// only so older tags keep their entries; do not use them for new commits.
+const LEGACY_CHANGELOG_TYPES = new Set([
+  "fixed",
   "updated",
   "added",
-  "refactor",
   "tweaks",
   "semantics",
   "patch",
 ]);
 
-const CHANGELOG_REGEX =
-  /^(feat|fix|fixed|updated|added|refactor|tweaks|semantics|patch|chore|ci\/cd):\s*(.*)$/i;
+const KNOWN_TYPES = new Set([...CHANGELOG_TYPES, ...LEGACY_CHANGELOG_TYPES]);
+
+// `<type>(<scope>): <message>` and the older `<type>: <message>`, both with an
+// optional `!` breaking marker.
+const SUBJECT_REGEX = /^([a-z][a-z/]*?)\s*(?:\(([^()]*)\))?!?\s*:\s*(.+)$/i;
+
+const skippedSubjects = new Map<string, string[]>();
 
 function run(command: string): string {
   return execSync(command, {
@@ -58,6 +77,49 @@ function safeRun(command: string): string | null {
 
 function escapeArg(value: string): string {
   return `"${value.replace(/(["\\$`])/g, "\\$1")}"`;
+}
+
+export function parseCommitSubject(subject: string): ParsedSubject | null {
+  const match = subject.trim().match(SUBJECT_REGEX);
+  if (!match) return null;
+
+  const type = match[1].toLowerCase();
+  const scope = match[2]?.trim().toLowerCase() || null;
+  const message = match[3].trim();
+
+  if (!message) return null;
+
+  return { type, scope, message };
+}
+
+export function isKnownType(type: string): boolean {
+  return KNOWN_TYPES.has(type);
+}
+
+function recordSkipped({ type, scope, message }: ParsedSubject): void {
+  // Unscoped subjects are leftovers from the old style, not new drift.
+  if (!scope) return;
+
+  const subjects = skippedSubjects.get(type) ?? [];
+  subjects.push(`${type}(${scope}): ${message}`);
+  skippedSubjects.set(type, subjects);
+}
+
+function printSkippedTypes(): void {
+  if (skippedSubjects.size === 0) return;
+
+  const lines = [...skippedSubjects].map(
+    ([type, subjects]) =>
+      `  ${type}: ${subjects.length} skipped, e.g. "${subjects[0]}"`,
+  );
+
+  console.warn(
+    [
+      "Commit types missing from the changelog.",
+      "Add them to CHANGELOG_TYPES in scripts/generate-changelog.ts:",
+      ...lines,
+    ].join("\n"),
+  );
 }
 
 function parseSemver(tag: string): [number, number, number] | null {
@@ -98,7 +160,7 @@ function getTagDate(tag: string): string {
 }
 
 function getCommitsInRange(range: string): GitCommit[] {
-  const format = ["%H", "%h", "%cs", "%s", "%b"].join("%x1f") + "%x1e";
+  const format = ["%H", "%h", "%cs", "%s"].join("%x1f") + "%x1e";
   const raw = safeRun(
     `git log --reverse --pretty=format:${escapeArg(format)} ${range}`,
   );
@@ -110,61 +172,39 @@ function getCommitsInRange(range: string): GitCommit[] {
     .map((chunk) => chunk.trim())
     .filter(Boolean)
     .map((chunk) => {
-      const [hash, shortHash, date, subject, body] = chunk.split("\x1f");
+      const [hash, shortHash, date, subject] = chunk.split("\x1f");
 
       return {
         hash: hash?.trim() ?? "",
         shortHash: shortHash?.trim() ?? "",
         date: date?.trim() ?? "",
         subject: subject?.trim() ?? "",
-        body: body?.trim() ?? "",
       };
     });
 }
 
-function parseCommitMessageLines(
-  subject: string,
-  body: string,
+function commitsToEntries(
+  commits: GitCommit[],
+  reportSkipped = false,
 ): ChangelogEntry[] {
-  const lines = [subject, ...body.split("\n")]
-    .map((line) => line.trim())
-    .filter(Boolean);
-
-  const entries: ChangelogEntry[] = [];
-
-  for (const line of lines) {
-    const match = line.match(CHANGELOG_REGEX);
-    if (!match) continue;
-
-    const type = match[1].toLowerCase();
-    const message = match[2].trim();
-
-    if (!CHANGELOG_TYPES.has(type) || !message) continue;
-
-    entries.push({
-      hash: "",
-      type,
-      message,
-      date: "",
-    });
-  }
-
-  return entries;
-}
-
-function commitsToEntries(commits: GitCommit[]): ChangelogEntry[] {
   const entries: ChangelogEntry[] = [];
 
   for (const commit of commits) {
-    const parsedEntries = parseCommitMessageLines(commit.subject, commit.body);
+    const parsed = parseCommitSubject(commit.subject);
+    if (!parsed) continue;
 
-    for (const entry of parsedEntries) {
-      entries.push({
-        ...entry,
-        hash: commit.shortHash,
-        date: commit.date,
-      });
+    if (!isKnownType(parsed.type)) {
+      if (reportSkipped) recordSkipped(parsed);
+      continue;
     }
+
+    entries.push({
+      hash: commit.shortHash,
+      type: parsed.type,
+      scope: parsed.scope,
+      message: parsed.message,
+      date: commit.date,
+    });
   }
 
   return entries.reverse();
@@ -176,7 +216,7 @@ function main() {
 
   if (tags.length === 0) {
     const commits = getCommitsInRange("HEAD");
-    const entries = commitsToEntries(commits);
+    const entries = commitsToEntries(commits, true);
 
     output.push({
       version: "Pre-release",
@@ -193,6 +233,7 @@ function main() {
     const latestTag = tags[tags.length - 1];
     const unreleasedEntries = commitsToEntries(
       getCommitsInRange(`${latestTag}..HEAD`),
+      true,
     );
 
     if (unreleasedEntries.length > 0) {
@@ -231,6 +272,8 @@ function main() {
     }
   }
 
+  printSkippedTypes();
+
   const publicDir = join(process.cwd(), "public");
   const changelogPath = join(publicDir, "changelog.json");
 
@@ -240,4 +283,6 @@ function main() {
   console.log(`Changelog written to ${changelogPath}`);
 }
 
-main();
+if (import.meta.main) {
+  main();
+}

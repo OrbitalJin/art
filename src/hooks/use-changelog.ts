@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 export interface ChangelogEntry {
   hash: string;
   type: string;
+  scope: string | null;
   message: string;
   date: string;
 }

@@ -8,6 +8,7 @@
     "generate:release-notes": "bun run scripts/generate-release-notes.ts",
     "generate:themes": "bun run scripts/generate-themes.ts",
     "release": "bun run scripts/release.ts",
+    "test": "bun test scripts",
     "dev": "vite",
     "build": "bun run generate:themes && tsc -b && vite build",
     "build:analyze": "tsc -b && ANALYZE=1 vite build",
