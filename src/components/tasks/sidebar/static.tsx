@@ -1,6 +1,7 @@
 import React from "react";
 import { StaticSidebar as SharedStaticSidebar } from "@/components/ui/static-sidebar";
 import { TasksSidebarContent } from "./content";
+import { useFloatingControlsGhost } from "@/hooks/use-floating-controls-ghost";
 
 interface Props {
   isOpen: boolean;
@@ -16,13 +17,17 @@ export const TasksStaticSidebar: React.FC<Props> = ({
   query,
   setQuery,
   onCreateTask,
-}) => (
-  <SharedStaticSidebar isOpen={isOpen} onOpenChange={setIsOpen}>
-    <TasksSidebarContent
-      onClose={() => setIsOpen(false)}
-      query={query}
-      setQuery={setQuery}
-      onCreateTask={onCreateTask}
-    />
-  </SharedStaticSidebar>
-);
+}) => {
+  const ghost = useFloatingControlsGhost();
+
+  return (
+    <SharedStaticSidebar isOpen={isOpen} onOpenChange={setIsOpen} ghost={ghost}>
+      <TasksSidebarContent
+        onClose={() => setIsOpen(false)}
+        query={query}
+        setQuery={setQuery}
+        onCreateTask={onCreateTask}
+      />
+    </SharedStaticSidebar>
+  );
+};

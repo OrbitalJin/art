@@ -23,6 +23,7 @@ import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { PanelRow } from "@/components/ui/panel-row";
 import { sectionShortcut } from "@/lib/shortcuts";
 import { usePointerNearCorner } from "@/hooks/use-pointer-near-corner";
+import { useFloatingControlsGhost } from "@/hooks/use-floating-controls-ghost";
 
 const iconButtonClassName = cn(
   "flex items-center justify-center rounded-full",
@@ -302,12 +303,17 @@ const REVEAL_SIZE = { width: 420, height: 96 };
 
 export const Chrome = () => {
   const { items, isSelected } = useNavigation();
-  // The pill floats over the page, so it stays invisible until you reach for
-  // the corner — and the window controls come back with it.
-  const revealed = usePointerNearCorner({
+  // The pill floats over the page, so where it ghosts it stays invisible until
+  // you reach for the corner — and the window controls come back with it.
+  const nearCorner = usePointerNearCorner({
     corner: "top-right",
     ...REVEAL_SIZE,
   });
+
+  // On most pages the pill stays visible so the page never looks empty; only
+  // where the content runs into the corner does it ghost until reached for.
+  const ghost = useFloatingControlsGhost();
+  const revealed = ghost ? nearCorner : true;
 
   return (
     <>

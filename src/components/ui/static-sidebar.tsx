@@ -20,21 +20,35 @@ const sidebarHint = SHORTCUTS.sidebar.tokens.join("+");
 interface StaticSidebarProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  /**
+   * Fade the toggle out until the pointer reaches the corner instead of
+   * leaving it on screen. Used on pages whose own content occupies that
+   * corner; everywhere else the toggle stays visible so the page never looks
+   * empty.
+   */
+  ghost?: boolean;
   children: React.ReactNode;
 }
 
 export const StaticSidebar: React.FC<StaticSidebarProps> = ({
   isOpen,
   onOpenChange,
+  ghost = false,
   children,
 }) => {
   // Closed, the toggle floats over the page content in the corner the panel
-  // would occupy. It stays invisible until the pointer comes near, so it never
-  // covers the lane header or the first card.
+  // would occupy. Ghosted, it stays invisible until the pointer comes near, so
+  // it never covers the lane header or the first card.
   const nearCorner = usePointerNearCorner({
     corner: "top-left",
     ...REVEAL_SIZE,
   });
+
+  const toggleVisibilityClassName = ghost
+    ? nearCorner
+      ? "opacity-70 hover:opacity-100"
+      : "pointer-events-none opacity-0 focus-visible:pointer-events-auto focus-visible:opacity-100"
+    : "opacity-70 hover:opacity-100";
 
   if (!isOpen) {
     return (
@@ -66,9 +80,7 @@ export const StaticSidebar: React.FC<StaticSidebarProps> = ({
                   "transition-opacity duration-200 ease-out",
                   "bg-[color-mix(in_oklab,var(--card)_74%,var(--background))]",
                   "hover:bg-[color-mix(in_oklab,var(--card)_88%,var(--background))]",
-                  nearCorner
-                    ? "opacity-70 hover:opacity-100"
-                    : "pointer-events-none opacity-0 focus-visible:pointer-events-auto focus-visible:opacity-100",
+                  toggleVisibilityClassName,
                 )}
               />
             }
