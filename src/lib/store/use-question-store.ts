@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { PendingRequestQueue } from "@/lib/store/pending-request-queue";
 
 export interface AskUserOption {
   label: string;
@@ -44,110 +45,67 @@ interface QuestionState {
   clear: (sessionId?: string) => void;
 }
 
-const resolvers = new Map<string, (answers: AskUserAnswer[] | null) => void>();
-const detachAbort = new Map<string, () => void>();
-export const useQuestionStore = create<QuestionState>()((set, get) => ({
-  pending: {},
+const queue = new PendingRequestQueue<AskUserAnswer[] | null>();
 
-  requestAnswers: ({ toolCallId, questions, sessionId, abortSignal }) => {
-    if (abortSignal?.aborted) return Promise.resolve(null);
-
-    set((state) => ({
-      pending: {
-        ...state.pending,
-        [toolCallId]: {
-          status: "pending",
-          questions,
-          sessionId,
-          requestedAt: Date.now(),
-        },
-      },
-    }));
-
-    return new Promise<AskUserAnswer[] | null>((resolvePromise) => {
-      const settle = (answers: AskUserAnswer[] | null) => {
-        detachAbort.get(toolCallId)?.();
-        detachAbort.delete(toolCallId);
-        resolvers.delete(toolCallId);
-        resolvePromise(answers);
+export const useQuestionStore = create<QuestionState>()((set, get) => {
+  const setStatus = (toolCallId: string, status: QuestionStatus) =>
+    set((state) => {
+      const current = state.pending[toolCallId];
+      if (!current) return state;
+      return {
+        pending: { ...state.pending, [toolCallId]: { ...current, status } },
       };
+    });
 
-      resolvers.set(toolCallId, settle);
+  return {
+    pending: {},
 
-      if (abortSignal) {
-        const onAbort = () => {
-          set((state) => {
-            if (!(toolCallId in state.pending)) return state;
-            return {
-              pending: {
-                ...state.pending,
-                [toolCallId]: {
-                  ...state.pending[toolCallId],
-                  status: "skipped",
-                },
-              },
-            };
-          });
-          settle(null);
-        };
-        abortSignal.addEventListener("abort", onAbort, { once: true });
-        detachAbort.set(toolCallId, () =>
-          abortSignal.removeEventListener("abort", onAbort),
-        );
+    requestAnswers: ({ toolCallId, questions, sessionId, abortSignal }) => {
+      if (abortSignal?.aborted) return Promise.resolve(null);
+
+      set((state) => ({
+        pending: {
+          ...state.pending,
+          [toolCallId]: {
+            status: "pending",
+            questions,
+            sessionId,
+            requestedAt: Date.now(),
+          },
+        },
+      }));
+
+      return queue.wait(toolCallId, {
+        abortSignal,
+        onAbort: () => setStatus(toolCallId, "skipped"),
+        abortValue: null,
+      });
+    },
+
+    answer: (toolCallId, answers) => {
+      setStatus(toolCallId, "answered");
+      queue.settle(toolCallId, answers);
+    },
+
+    skip: (toolCallId) => {
+      setStatus(toolCallId, "skipped");
+      queue.settle(toolCallId, null);
+    },
+
+    clear: (sessionId) => {
+      for (const [toolCallId, entry] of Object.entries(get().pending)) {
+        if (sessionId && entry.sessionId !== sessionId) continue;
+        queue.cancel(toolCallId, null);
       }
-    });
-  },
-
-  answer: (toolCallId, answers) => {
-    set((state) => {
-      if (!(toolCallId in state.pending)) return state;
-      return {
-        pending: {
-          ...state.pending,
-          [toolCallId]: {
-            ...state.pending[toolCallId],
-            status: "answered" as const,
-          },
-        },
-      };
-    });
-    resolvers.get(toolCallId)?.(answers);
-  },
-
-  skip: (toolCallId) => {
-    set((state) => {
-      if (!(toolCallId in state.pending)) return state;
-      return {
-        pending: {
-          ...state.pending,
-          [toolCallId]: {
-            ...state.pending[toolCallId],
-            status: "skipped" as const,
-          },
-        },
-      };
-    });
-    resolvers.get(toolCallId)?.(null);
-  },
-
-  clear: (sessionId) => {
-    const pending = get().pending;
-    for (const [toolCallId, entry] of Object.entries(pending)) {
-      if (sessionId && entry.sessionId !== sessionId) continue;
-      const resolver = resolvers.get(toolCallId);
-      detachAbort.get(toolCallId)?.();
-      detachAbort.delete(toolCallId);
-      resolvers.delete(toolCallId);
-      resolver?.(null);
-    }
-    set((state) => ({
-      pending: sessionId
-        ? Object.fromEntries(
-            Object.entries(state.pending).filter(
-              ([, entry]) => entry.sessionId !== sessionId,
-            ),
-          )
-        : {},
-    }));
-  },
-}));
+      set((state) => ({
+        pending: sessionId
+          ? Object.fromEntries(
+              Object.entries(state.pending).filter(
+                ([, entry]) => entry.sessionId !== sessionId,
+              ),
+            )
+          : {},
+      }));
+    },
+  };
+});
