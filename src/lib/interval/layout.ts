@@ -99,6 +99,25 @@ export interface IntervalState extends IntervalLayouts {
 
 const EDGES: readonly Edge[] = ["left", "right", "top", "bottom"];
 
+/** Keeps a layout only when every panel in it has a finite percentage. */
+function readLayout(value: unknown, panelIds: readonly string[]): Layout | undefined {
+  if (!value || typeof value !== "object") return undefined;
+
+  const source = value as Record<string, unknown>;
+  const layout: Layout = {};
+
+  for (const id of panelIds) {
+    const size = source[id];
+    if (typeof size !== "number" || !Number.isFinite(size)) return undefined;
+    layout[id] = size;
+  }
+
+  return layout;
+}
+
+const OUTER_PANELS = ["main", "side"] as const;
+const INNER_PANELS = ["player", "other"] as const;
+
 /**
  * Coerces anything read from disk into the current shape.
  *
@@ -114,13 +133,19 @@ export function normalizeIntervalState(value: unknown): IntervalState {
     edge: EDGES.includes(state.edge as Edge) ? (state.edge as Edge) : "left",
     outer: {
       horizontal:
-        state.outer?.horizontal ?? { ...DEFAULT_LAYOUTS.outer.horizontal },
-      vertical: state.outer?.vertical ?? { ...DEFAULT_LAYOUTS.outer.vertical },
+        readLayout(state.outer?.horizontal, OUTER_PANELS) ??
+        { ...DEFAULT_LAYOUTS.outer.horizontal },
+      vertical:
+        readLayout(state.outer?.vertical, OUTER_PANELS) ??
+        { ...DEFAULT_LAYOUTS.outer.vertical },
     },
     inner: {
       horizontal:
-        state.inner?.horizontal ?? { ...DEFAULT_LAYOUTS.inner.horizontal },
-      vertical: state.inner?.vertical ?? { ...DEFAULT_LAYOUTS.inner.vertical },
+        readLayout(state.inner?.horizontal, INNER_PANELS) ??
+        { ...DEFAULT_LAYOUTS.inner.horizontal },
+      vertical:
+        readLayout(state.inner?.vertical, INNER_PANELS) ??
+        { ...DEFAULT_LAYOUTS.inner.vertical },
     },
   };
 }

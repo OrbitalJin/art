@@ -125,7 +125,7 @@ const IntervalContent = () => {
   );
 
   const bigPanel = (
-    <ResizablePanel key={arrangement.big} id="main" minSize={arrangement.minSize.main}>
+    <ResizablePanel key="main" id="main" minSize={arrangement.minSize.main}>
       {arrangement.big === "clock" ? clockPanel : memoPanel}
     </ResizablePanel>
   );
@@ -157,6 +157,12 @@ const IntervalContent = () => {
     </ResizablePanel>
   );
 
+  // Keyed array so React moves the panels when the big tile changes sides
+  // instead of rebuilding them (which would remount the memo editor).
+  const panels = arrangement.bigFirst
+    ? [bigPanel, <ResizableHandle key="divider" className={HANDLE} />, sideGroup]
+    : [sideGroup, <ResizableHandle key="divider" className={HANDLE} />, bigPanel];
+
   return (
     <div className="group/page relative flex h-full flex-1 flex-col">
       {fullscreen ? (
@@ -170,9 +176,7 @@ const IntervalContent = () => {
           groupRef={outerRef}
           className="bg-secondary/20 p-1"
         >
-          {arrangement.bigFirst ? bigPanel : sideGroup}
-          <ResizableHandle key="divider" className={HANDLE} />
-          {arrangement.bigFirst ? sideGroup : bigPanel}
+          {panels}
         </ResizablePanelGroup>
       ) : (
         <div className="grid h-full flex-1 grid-cols-1 grid-rows-2 gap-2 p-1">
