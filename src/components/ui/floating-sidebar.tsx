@@ -9,7 +9,11 @@ import {
 } from "@/components/ui/tooltip";
 import { ShortcutHint } from "@/components/ui/kbd";
 import { useSidebarToggle } from "@/hooks/use-sidebar-toggle";
+import { usePointerNearCorner } from "@/hooks/use-pointer-near-corner";
 import { SHORTCUTS, shortcutTokens } from "@/lib/shortcuts";
+
+/** How close to the top-left corner the pointer has to come to show the toggle. */
+const REVEAL_SIZE = { width: 96, height: 96 };
 
 interface FloatingSidebarProps {
   isOpen: boolean;
@@ -58,29 +62,44 @@ const SidebarToggle: React.FC<{
 }> = ({ open, onOpenChange }) => {
   useSidebarToggle(() => onOpenChange(!open));
 
+  // Below lg the drawer has no edge rail, so the floating button is the only
+  // affordance. Keep it out of the thread's way: closed, it stays invisible
+  // until the pointer reaches the corner (the sidebar shortcut still works).
+  const nearCorner = usePointerNearCorner({
+    corner: "top-left",
+    ...REVEAL_SIZE,
+  });
+
+  const visibilityClassName = open
+    ? "opacity-0 pointer-events-none scale-90"
+    : nearCorner
+      ? "opacity-70 hover:opacity-100"
+      : "pointer-events-none opacity-0 focus-visible:pointer-events-auto focus-visible:opacity-100";
+
   return (
-    <div className="lg:hidden absolute top-2 left-2 z-50">
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => onOpenChange(true)}
-              className={cn(
-                "bg-background shadow-sm transition-[transform,opacity] duration-300 opacity-70",
-                open && "opacity-0 pointer-events-none scale-90",
-              )}
-            />
-          }
-        >
-          <PanelLeftOpen className="h-5 w-5" />
-          <span className="sr-only">Open Sidebar ({SHORTCUTS.sidebar.tokens.join("+")})</span>
-        </TooltipTrigger>
-        <TooltipContent side="right">
-          <ShortcutHint tokens={shortcutTokens("sidebar")} />
-        </TooltipContent>
-      </Tooltip>
-    </div>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => onOpenChange(true)}
+            className={cn(
+              "lg:hidden absolute top-2 left-2 z-50",
+              "bg-background shadow-sm transition-[transform,opacity] duration-300 backdrop-blur-2xl",
+              visibilityClassName,
+            )}
+          />
+        }
+      >
+        <PanelLeftOpen className="h-5 w-5" />
+        <span className="sr-only">
+          Open Sidebar ({SHORTCUTS.sidebar.tokens.join("+")})
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="right">
+        <ShortcutHint tokens={shortcutTokens("sidebar")} />
+      </TooltipContent>
+    </Tooltip>
   );
 };
