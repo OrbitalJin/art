@@ -27,14 +27,18 @@ export const SettingsPage: React.FC<{
 export const SettingsSection: React.FC<{
   title: string;
   description?: string;
+  action?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ title, description, children }) => (
+}> = ({ title, description, action, children }) => (
   <section className="flex flex-col gap-3">
-    <div className="flex flex-col gap-0.5 px-1">
-      <h3 className="text-sm font-medium text-foreground">{title}</h3>
-      {description && (
-        <p className="text-xs text-muted-foreground">{description}</p>
-      )}
+    <div className="flex items-end justify-between gap-3 px-1">
+      <div className="flex flex-col gap-0.5">
+        <h3 className="text-sm font-medium text-foreground">{title}</h3>
+        {description && (
+          <p className="text-xs text-muted-foreground">{description}</p>
+        )}
+      </div>
+      {action}
     </div>
     {children}
   </section>

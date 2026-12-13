@@ -18,30 +18,26 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
+  --tracking-normal: 0em;
+  --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.05);
+  --shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.05);
+  --shadow-sm:
+    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 1px 2px -1px hsl(0 0% 0% / 0.1);
+  --shadow:
+    0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 1px 2px -1px hsl(0 0% 0% / 0.1);
+  --shadow-md:
+    0px 4px 6px -1px hsl(0 0% 0% / 0.1), 0px 2px 4px -2px hsl(0 0% 0% / 0.1);
+  --shadow-lg:
+    0px 10px 15px -3px hsl(0 0% 0% / 0.1), 0px 4px 6px -4px hsl(0 0% 0% / 0.1);
+  --shadow-xl:
+    0px 20px 25px -5px hsl(0 0% 0% / 0.1), 0px 8px 10px -6px hsl(0 0% 0% / 0.1);
+  --shadow-2xl: 0px 25px 50px -12px hsl(0 0% 0% / 0.25);
 }
 
-@import "./themes/cosmic-night.css";
-@import "./themes/amethyst-haze.css";
-@import "./themes/midnight-bloom.css";
-@import "./themes/pastel-dreams.css";
-@import "./themes/violet-bloom.css";
-@import "./themes/quantum-rose.css";
-@import "./themes/flutter-shy.css";
-@import "./themes/claude-plus.css";
-@import "./themes/sunny-sprout.css";
-@import "./themes/mocha-mousse.css";
-@import "./themes/dark-matter.css";
-@import "./themes/t3-chat.css";
-@import "./themes/terminal.css";
-@import "./themes/notebook.css";
-@import "./themes/claude.css";
-@import "./themes/vercel.css";
-@import "./themes/aero.css";
-@import "./themes/pony.css";
-@import "./themes/zen.css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
@@ -104,6 +100,15 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* Switching a palette changes every token at once; letting every
+     transition-enabled element cross-fade makes the change feel slow. */
+  .theme-switching *,
+  .theme-switching *::before,
+  .theme-switching *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }
 
@@ -168,6 +173,7 @@ body {
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(1 0 0);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);

@@ -1,108 +1,96 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  type ReactNode,
+} from "react";
+import { applyMode, applyTheme, DARK_QUERY, preloadThemeStyles } from "@/lib/theme/css";
+import { BUILTIN_THEMES } from "@/lib/theme/builtin";
+import { allThemes, resolveTheme } from "@/lib/theme/catalog";
+import type { Theme } from "@/lib/theme/types";
+import { useThemeStore } from "@/lib/store/use-theme-store";
 
-/** Every theme shipped in src/styles/themes. Order drives the settings list. */
-export const THEME_COLORS = [
-  "mocha mousse",
-  "amethyst haze",
-  "cosmic night",
-  "midnight bloom",
-  "pastel dreams",
-  "violet bloom",
-  "quantum rose",
-  "flutter shy",
-  "sunny sprout",
-  "dark matter",
-  "claude plus",
-  "notebook",
-  "terminal",
-  "t3 chat",
-  "vercel",
-  "claude",
-  "aero",
-  "pony",
-  "zen",
-] as const;
+/**
+ * The active palette and mode are applied to <html> as a side effect. Keeping
+ * the store outside React means the app can paint the right theme before the
+ * first render (see `initializeTheme` in main.tsx).
+ */
+export const ThemeProvider = ({ children }: { children: ReactNode }) => {
+  const activeTheme = useActiveTheme();
+  const mode = useThemeStore((state) => state.mode);
 
-export type ThemeMode = "dark" | "light" | "system";
-export type ThemeColor = (typeof THEME_COLORS)[number];
+  useLayoutEffect(() => {
+    applyTheme(activeTheme);
+  }, [activeTheme]);
 
-type ThemeProviderProps = {
-  children: React.ReactNode;
-};
-
-const MODE_STORAGE_KEY = "vite-ui-theme-mode";
-const COLOR_STORAGE_KEY = "vite-ui-theme-color";
-
-type ThemeProviderState = {
-  mode: ThemeMode;
-  setMode: (mode: ThemeMode) => void;
-  color: ThemeColor;
-  setColor: (color: ThemeColor) => void;
-};
-
-const initialState: ThemeProviderState = {
-  mode: "system",
-  setMode: () => null,
-  color: "zen",
-  setColor: () => null,
-};
-
-const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
-
-export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
-  // State for Light/Dark Mode
-  const [mode, setMode] = useState<ThemeMode>(
-    () => (localStorage.getItem(MODE_STORAGE_KEY) as ThemeMode) || "system",
-  );
-
-  // State for Color Theme
-  const [color, setColor] = useState<ThemeColor>(
-    () => (localStorage.getItem(COLOR_STORAGE_KEY) as ThemeColor) || "zen",
-  );
-
-  // Effect 1: Handle Light/Dark Class
-  useEffect(() => {
-    const root = window.document.documentElement;
-    root.classList.remove("light", "dark");
-
-    if (mode === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
-        ? "dark"
-        : "light";
-      root.classList.add(systemTheme);
-      return;
-    }
-
-    root.classList.add(mode);
+  useLayoutEffect(() => {
+    applyMode(mode);
   }, [mode]);
 
-  // Effect 2: Handle Data-Theme Attribute
+  // System mode has to react to the OS switching, not just the initial query.
   useEffect(() => {
-    const root = window.document.documentElement;
-    root.setAttribute("data-theme", color);
-  }, [color]);
+    if (mode !== "system") return;
 
-  const value = {
-    mode,
-    setMode: (mode: ThemeMode) => {
-      localStorage.setItem(MODE_STORAGE_KEY, mode);
-      setMode(mode);
-    },
-    color,
-    setColor: (color: ThemeColor) => {
-      localStorage.setItem(COLOR_STORAGE_KEY, color);
-      setColor(color);
-    },
-  };
+    const query = window.matchMedia(DARK_QUERY);
+    const onChange = () => applyMode("system");
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, [mode]);
 
-  return (
-    <ThemeProviderContext.Provider value={value}>
-      {children}
-    </ThemeProviderContext.Provider>
+  return <>{children}</>;
+};
+
+export const useActiveTheme = (): Theme => {
+  const activeId = useThemeStore((state) => state.activeId);
+  const userThemes = useThemeStore((state) => state.userThemes);
+
+  return useMemo(
+    () => resolveTheme(activeId, userThemes),
+    [activeId, userThemes],
   );
 };
 
 export const useTheme = () => {
-  return useContext(ThemeProviderContext);
+  const mode = useThemeStore((state) => state.mode);
+  const activeId = useThemeStore((state) => state.activeId);
+  const userThemes = useThemeStore((state) => state.userThemes);
+  const setMode = useThemeStore((state) => state.setMode);
+  const setActiveTheme = useThemeStore((state) => state.setActiveTheme);
+  const saveTheme = useThemeStore((state) => state.saveTheme);
+  const importTheme = useThemeStore((state) => state.importTheme);
+  const deleteTheme = useThemeStore((state) => state.deleteTheme);
+  const resetThemes = useThemeStore((state) => state.resetThemes);
+
+  const themes = useMemo(() => allThemes(userThemes), [userThemes]);
+  const activeTheme = useMemo(
+    () => resolveTheme(activeId, userThemes),
+    [activeId, userThemes],
+  );
+
+  return {
+    mode,
+    setMode,
+    themeId: activeId,
+    setThemeId: setActiveTheme,
+    activeTheme,
+    themes,
+    userThemes,
+    saveTheme,
+    importTheme,
+    deleteTheme,
+    resetThemes,
+  };
 };
+
+/** Paint the persisted theme synchronously before React's first render. */
+export function initializeTheme(): void {
+  // Drop the single-style element from the pre-data theme system if HMR left
+  // one behind; production reloads never create it.
+  document.getElementById("art-theme")?.remove();
+
+  preloadThemeStyles(BUILTIN_THEMES);
+
+  const { activeId, userThemes, mode } = useThemeStore.getState();
+  applyTheme(resolveTheme(activeId, userThemes));
+  applyMode(mode);
+}

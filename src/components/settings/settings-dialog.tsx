@@ -18,6 +18,8 @@ import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
+import { useThemeStore } from "@/lib/store/use-theme-store";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 function AppVersion() {
@@ -70,6 +72,7 @@ export const SettingsDialog = () => {
   const [showResetDialog, setShowResetDialog] = useState(false);
   const handleReset = () => {
     resetSettings();
+    useThemeStore.getState().resetThemes();
     localStorage.removeItem("vite-ui-theme-mode");
     localStorage.removeItem("vite-ui-theme-color");
     setShowResetDialog(false);
@@ -78,7 +81,10 @@ export const SettingsDialog = () => {
   };
   return (
     <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
-      <DialogContent className="flex max-h-[85vh] flex-col gap-0 scrollbar-none overflow-scroll p-0">
+      <DialogContent className={cn(
+        "flex max-h-[85vh] flex-col gap-0 scrollbar-none overflow-scroll p-0",
+        tab === "appearance" && "sm:max-w-2xl",
+      )}>
         <DialogHeader className="border-b px-6 py-4">
           <DialogTitle className="text-xl">Settings</DialogTitle>
           <DialogDescription>Manage your preferences.</DialogDescription>

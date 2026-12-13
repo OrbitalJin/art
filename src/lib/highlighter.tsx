@@ -47,14 +47,53 @@ const aliases: Record<string, keyof typeof languages> = {
   zsh: "bash",
 }
 
+/**
+ * GitHub Dark's fixed palette mapped onto theme tokens. Shiki still tokenizes
+ * with that theme (tokenization is grammar work, not color), but the rendered
+ * colors come from the active palette so code blocks follow custom themes.
+ */
+const SHIKI_COLOR_TOKENS: Record<string, string> = {
+  "#6a737d": "var(--muted-foreground)", // comments
+  "#f97583":
+    "color-mix(in oklab, var(--primary) 78%, var(--foreground))", // keywords, operators
+  "#79b8ff":
+    "color-mix(in oklab, var(--accent-foreground) 72%, var(--foreground))", // numbers, constants
+  "#9ecbff":
+    "color-mix(in oklab, var(--accent-foreground) 85%, var(--foreground))", // strings
+  "#85e89d":
+    "color-mix(in oklab, var(--ring) 72%, var(--foreground))", // strings (other grammars)
+  "#b392f0":
+    "color-mix(in oklab, var(--ring) 76%, var(--foreground))", // functions, tags
+  "#ffab70":
+    "color-mix(in oklab, var(--secondary-foreground) 86%, var(--foreground))", // parameters
+  "#f8f8f2": "var(--foreground)", // constants
+  "#e1e4e8": "var(--foreground)", // plain text
+}
+
+interface ColoredToken {
+  color?: string
+  fontStyle?: number
+}
+
+/** Color from the active theme plus the grammar's italic/bold/underline. */
+function syntaxStyle(token: ColoredToken): React.CSSProperties {
+  const style: React.CSSProperties = {
+    color:
+      SHIKI_COLOR_TOKENS[(token.color ?? "").toLowerCase()] ??
+      "var(--foreground)",
+  }
+  const fontStyle = token.fontStyle ?? 0
+  if (fontStyle & 1) style.fontStyle = "italic"
+  if (fontStyle & 2) style.fontWeight = 600
+  if (fontStyle & 4) style.textDecoration = "underline"
+  return style
+}
+
 let highlighter: Promise<HighlighterCore> | undefined
 
 function getHighlighter() {
   highlighter ??= createHighlighterCore({
-    themes: [
-      import("shiki/themes/github-light.mjs"),
-      import("shiki/themes/github-dark.mjs"),
-    ],
+    themes: [import("shiki/themes/github-dark.mjs")],
     langs: [],
     engine: createJavaScriptRegexEngine({ forgiving: true }),
   })
@@ -98,8 +137,7 @@ export async function loadHighlighter(language: string) {
       const tokenize = (text: string) =>
         shiki.codeToTokens(text, {
           lang,
-          themes: { light: "github-light", dark: "github-dark" },
-          defaultColor: false,
+          theme: "github-dark",
           grammarState: state,
         }).tokens
 
@@ -115,8 +153,7 @@ export async function loadHighlighter(language: string) {
           line.map((token, index) => (
             <span
               key={index}
-              style={token.htmlStyle as React.CSSProperties}
-              className="text-(--shiki-light) dark:text-(--shiki-dark)"
+              style={syntaxStyle(token)}
             >
               {token.content}
             </span>
