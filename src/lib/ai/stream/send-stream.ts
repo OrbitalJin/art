@@ -11,6 +11,7 @@ import { format } from "@/lib/ai/prompts/format";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { journalContentStore } from "@/lib/store/journal/content-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
+import { sessionActs } from "@/lib/store/session/scope";
 import { sessionDataStore } from "@/lib/store/session/data-store";
 import { appendMessage } from "@/lib/store/session/commands";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
@@ -101,6 +102,7 @@ export async function sendToSession(
   text: string,
   attachments?: ChatAttachment[],
   refs?: JournalRef[],
+  quick?: boolean,
 ): Promise<void> {
   const apiKey = useSettingsStore.getState().keys?.gateway;
   if (!apiKey) {
@@ -113,9 +115,13 @@ export async function sendToSession(
 
   const { userProfile, agentProfile } = useSettingsStore.getState();
   const profiles = { user: userProfile, agent: agentProfile };
+  const quickTurn = quick === true || !sessionActs(session);
+  const web = Boolean(useSettingsStore.getState().keys?.exa?.trim());
 
   const messageId = crypto.randomUUID();
-  const controller = useStreamStore.getState().begin(sessionId, messageId);
+  const controller = useStreamStore
+    .getState()
+    .begin(sessionId, messageId, quickTurn);
   usePlanStore.getState().clear(sessionId);
 
   let acc = initialAccumulator;
@@ -189,10 +195,7 @@ export async function sendToSession(
         delayInMs: 5,
         chunking: "word",
       }),
-      ...(await presetFor({
-        session,
-        profiles,
-      })),
+      ...(await presetFor({ session, profiles, web }, quickTurn)),
     });
 
     for await (const event of stream.fullStream) {

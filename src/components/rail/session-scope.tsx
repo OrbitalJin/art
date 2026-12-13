@@ -16,7 +16,6 @@ import { PERSONAS } from "@/lib/ai/prompts/personas";
 import { TOOL_GROUPS } from "@/lib/ai/tool-groups";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { recordScopeEvent } from "@/lib/store/session/commands";
-import { useHasKey, useKeysLoading } from "@/lib/store/use-settings-store";
 import {
   ACCESS_MODE_TONES,
   accessModeLabel,
@@ -26,8 +25,6 @@ import {
 } from "@/lib/store/session/types";
 import { useChatStream } from "@/hooks/use-chat-stream";
 import { useAgentTools } from "@/components/chat/composer/agent/use-agent-tools";
-import { KeyNotice } from "@/components/chat/composer/key-notice";
-import { useKeyNotice } from "@/components/chat/composer/use-key-notice";
 import { RailDisclosure } from "./disclosure";
 import { enabledToolCount } from "./tool-scope";
 
@@ -187,9 +184,6 @@ export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
   session,
 }) => {
   const tools = useAgentTools(session, NO_CALLS);
-  const hasExa = useHasKey("exa");
-  const keysLoading = useKeysLoading();
-  const keyNotice = useKeyNotice();
   const count = enabledToolCount(session);
   const hasFolders = (session.folders?.length ?? 0) > 0;
 
@@ -209,8 +203,7 @@ export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
             group.source === "files"
               ? Boolean(session.groups?.files && hasFolders)
               : session.groups?.[group.key] === true;
-          const needsKey = group.requiresKey === "exa" && !hasExa;
-          const disabled = needsKey || (group.source === "files" && fileGroupDisabled);
+          const disabled = group.source === "files" && fileGroupDisabled;
 
           return (
             <div
@@ -248,12 +241,6 @@ export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
         <p className="px-2 pt-1 text-[10px] text-muted-foreground/45">
           Add a folder to use file tools.
         </p>
-      )}
-
-      {!hasExa && !keysLoading && (
-        <KeyNotice className="mt-1 rounded-md border border-amber-500/20 bg-amber-500/5 px-2 py-1.5 text-[10px] leading-snug">
-          {keyNotice} to use web tools.
-        </KeyNotice>
       )}
 
       {count > 0 && (

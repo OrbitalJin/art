@@ -7,6 +7,8 @@ export interface ChatStreamValues {
   streamingSessionId: string | null;
   streamingMessageId: string | null;
   isSending: boolean;
+  /** The live turn is a quick answer. */
+  quick: boolean;
   toolCalls: ToolCallBlock[];
   abortStream: (sessionId?: string) => void;
 }
@@ -30,6 +32,10 @@ export const useChatStream = (sessionId?: string): ChatStreamValues => {
       id ? state.streams[id]?.snapshot.toolCalls : undefined,
     ) ?? EMPTY_TOOL_CALLS;
 
+  const quick = useStreamStore((state) =>
+    id ? (state.streams[id]?.quick ?? false) : false,
+  );
+
   const abortStream = useCallback(
     (target?: string) => {
       const session = target ?? id;
@@ -43,9 +49,10 @@ export const useChatStream = (sessionId?: string): ChatStreamValues => {
       streamingSessionId: streamingId,
       streamingMessageId,
       isSending: !!streamingId,
+      quick,
       toolCalls,
       abortStream,
     }),
-    [streamingId, streamingMessageId, toolCalls, abortStream],
+    [streamingId, streamingMessageId, quick, toolCalls, abortStream],
   );
 };

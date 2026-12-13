@@ -32,6 +32,10 @@ interface Opts {
   /** Whether anything is in scope that lets the assistant act on the world. */
   acts: boolean;
   accessMode?: AccessMode;
+  /** A one-off quick answer: no planning, questions, or writes. */
+  quick?: boolean;
+  /** Whether a search key resolved for this turn. */
+  web?: boolean;
 }
 
 const list = (entries: [string, string | undefined][]): string =>
@@ -61,7 +65,21 @@ const ROLE_RULES = {
     "You can converse, search the web, and render nutrition cards. If a task " +
     "requires other actions you cannot take, say so and offer what you can do " +
     "instead.",
+  quick:
+    "You answer directly. You can search and read what is in scope, but you " +
+    "do not plan, ask clarifying questions, or change anything.",
 };
+
+const QUICK_RULES: string = [
+  "- Lead with the answer. No preamble and no step-by-step plan.",
+  "- Do not ask clarifying questions. If the request is ambiguous, answer the " +
+    "most likely reading and state the assumption in one line.",
+  "- Do not create, edit, or delete anything.",
+  "- Use at most one round of read or search tools, then answer.",
+  "- If the task needs more than that, say what is left in one line and offer " +
+    "to take it further.",
+  "- These rules override the persona's protocol.",
+].join("\n");
 
 const ACCESS_MODE_RULES: Record<AccessMode, string> = {
   readonly:
@@ -92,6 +110,8 @@ export const system = ({
   profiles,
   acts,
   accessMode,
+  quick,
+  web,
 }: Opts): string => {
   const { user, agent } = profiles;
   const personaDef = PERSONAS[persona ?? DEFAULT_PERSONA];
@@ -102,7 +122,7 @@ export const system = ({
       "ROLE",
       `You are ${AGENT.name}, an adaptive assistant and companion for ` +
         `${userName}, developed by ${AGENT.developer}.\n` +
-        (acts ? ROLE_RULES.acts : ROLE_RULES.answers),
+        (quick ? ROLE_RULES.quick : acts ? ROLE_RULES.acts : ROLE_RULES.answers),
     ),
     section(
       "PERSONA",
@@ -131,6 +151,14 @@ export const system = ({
     section(
       "BEHAVIOR",
       personaDef?.prompt ?? "Provide standard, helpful assistance.",
+    ),
+    section("QUICK", quick ? QUICK_RULES : ""),
+    section(
+      "WEB",
+      web === false
+        ? "No search key is configured for this session. You cannot search " +
+          "the web; say so if an answer needs current information."
+        : "",
     ),
     section(
       "THINKING",

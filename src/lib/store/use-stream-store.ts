@@ -15,11 +15,17 @@ export interface SessionStream {
    * shrinking the content and yanking a scrolled-up reader to the bottom.
    */
   messageId: string;
+  /** A quick turn, so the composer hides plan and step chrome. */
+  quick: boolean;
 }
 
 interface StreamState {
   streams: Record<string, SessionStream>;
-  begin: (sessionId: string, messageId: string) => AbortController;
+  begin: (
+    sessionId: string,
+    messageId: string,
+    quick: boolean,
+  ) => AbortController;
   setSnapshot: (sessionId: string, snapshot: StreamAccumulator) => void;
   end: (sessionId: string) => void;
   abort: (sessionId?: string) => void;
@@ -31,7 +37,7 @@ const controllers = new Map<string, AbortController>();
 export const useStreamStore = create<StreamState>()((set) => ({
   streams: {},
 
-  begin: (sessionId, messageId) => {
+  begin: (sessionId, messageId, quick) => {
     const controller = new AbortController();
     controllers.set(sessionId, controller);
     set((state) => ({
@@ -41,6 +47,7 @@ export const useStreamStore = create<StreamState>()((set) => ({
           snapshot: initialAccumulator,
           status: "streaming",
           messageId,
+          quick,
         },
       },
     }));

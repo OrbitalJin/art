@@ -1,16 +1,11 @@
 import type { LucideIcon } from "lucide-react";
 import {
   FolderClosed,
-  Globe,
-  Link,
   MessageCircleQuestion,
-  Newspaper,
   Route,
   Table,
 } from "lucide-react";
-import { ExaTools } from "@/lib/ai/tools/exa";
 import { READ_SHEET_TOOL_NAME } from "@/lib/ai/tools/sheets";
-import type { KeyType } from "@/lib/store/use-settings-store";
 import { TbBrandYoutube } from "react-icons/tb";
 import type { IconType } from "react-icons";
 
@@ -22,39 +17,9 @@ export interface ToolGroup {
   description: string;
   source: Source;
   icon: LucideIcon | IconType;
-  /** Setting key required for this group's tools to work. */
-  requiresKey?: KeyType;
 }
 
-const SEARCH_GROUPS: ToolGroup[] = [
-  {
-    key: ExaTools.web,
-    label: "Web Search",
-    description: "Search the web for current information",
-    source: "local",
-    icon: Globe,
-    requiresKey: "exa",
-  },
-  {
-    key: ExaTools.fetch,
-    label: "Fetch URL",
-    description: "Read the contents of a URL",
-    source: "local",
-    icon: Link,
-    requiresKey: "exa",
-  },
-  {
-    key: ExaTools.news,
-    label: "News",
-    description: "Search recent news articles",
-    source: "local",
-    icon: Newspaper,
-    requiresKey: "exa",
-  },
-];
-
 export const TOOL_GROUPS: ToolGroup[] = [
-  ...SEARCH_GROUPS,
   {
     key: "plan",
     label: "Plan",

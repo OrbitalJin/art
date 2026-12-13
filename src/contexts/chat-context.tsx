@@ -50,6 +50,14 @@ const resolveRefs = (text: string): JournalRef[] => {
   });
 };
 
+/** A leading `?` asks for a quick answer: no planning and no tool loop. */
+const QUICK_PREFIX = /^\s*\?\s*/;
+
+const takeQuick = (text: string) =>
+  QUICK_PREFIX.test(text)
+    ? { text: text.replace(QUICK_PREFIX, ""), quick: true }
+    : { text, quick: false };
+
 export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
@@ -95,7 +103,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
         toast.info("This session is already generating");
         return;
       }
-      if (!text.trim() && !(sendAttachments && sendAttachments.length)) {
+      const { text: body, quick } = takeQuick(stripJournalRefs(text));
+      if (!body.trim() && !(sendAttachments && sendAttachments.length)) {
         toast.warning("Please enter a message");
         return;
       }
@@ -106,7 +115,6 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
         ? messageAttachments
         : undefined;
       const refs = resolveRefs(text);
-      const body = stripJournalRefs(text);
       await appendMessage(activeId, {
         id: crypto.randomUUID(),
         role: "user",
@@ -118,7 +126,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
       });
       useDraftStore.getState().clear(activeId);
       const { sendToSession } = await loadSendToSession();
-      await sendToSession(activeId, body, persistedAttachments, refs);
+      await sendToSession(activeId, body, persistedAttachments, refs, quick);
     },
     [activeId],
   );
@@ -127,7 +135,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
     async (messageId: string, text: string) => {
       if (!activeId) return;
 
-      if (!text.trim()) {
+      const { text: body, quick } = takeQuick(text);
+      if (!body.trim()) {
         toast.warning("Please enter a message");
         return;
       }
@@ -142,7 +151,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
       await appendMessage(activeId, {
         id: crypto.randomUUID(),
         role: "user",
-        parts: [{ type: "text", text }],
+        parts: [{ type: "text", text: body }],
         attachments: existingAttachments,
         refs: existingRefs,
         tokenUsage: { input: 0, output: 0 },
@@ -150,7 +159,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
       });
       useDraftStore.getState().clear(activeId);
       const { sendToSession } = await loadSendToSession();
-      await sendToSession(activeId, text, existingAttachments, existingRefs);
+      await sendToSession(activeId, body, existingAttachments, existingRefs, quick);
     },
     [activeId],
   );

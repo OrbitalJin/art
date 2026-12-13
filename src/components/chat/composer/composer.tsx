@@ -161,6 +161,7 @@ const ComposerHints: React.FC = () => (
       "text-[10px] leading-4 text-muted-foreground/45",
     )}
   >
+    <HintKey keys="?" label="quick" />
     <HintKey keys="/" label="commands" />
     <HintKey keys="@" label="stash" />
     <HintKey keys="#" label="journal" />
@@ -238,7 +239,7 @@ const ReadoutButton: React.FC<{
 export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const { prompt, setPrompt, attachments, sendMessage } = useChatInput();
   const { ingest, remove, retry, ingestClipboardImage } = useUpload();
-  const { abortStream, isSending, toolCalls } = useChatStream();
+  const { abortStream, isSending, quick, toolCalls } = useChatStream();
   const navigate = useNavigate();
   const setSettingsDialogOpen = useUIStateStore(
     (state) => state.setSettingsDialogOpen,
@@ -269,7 +270,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const model = session ? modelById(session.modelId) : null;
   const toolCount = session ? enabledToolCount(session) : 0;
   const lastTool = toolCalls[toolCalls.length - 1];
-  const showLive = Boolean(session) && (isSending || waiting);
+  const showLive = Boolean(session) && !quick && (isSending || waiting);
   const finishedTools = toolCalls.filter(
     (call) => call.state === "result" || call.state === "error",
   ).length;
@@ -431,13 +432,15 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
                   {formatToolName(lastTool.toolName)}
                 </span>
               )}
-              <button
-                type="button"
-                onClick={() => openRail(waiting ? null : "plan")}
-                className="ml-auto shrink-0 text-[11px] font-medium text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-              >
-                {waiting ? "Review" : "Plan"}
-              </button>
+              {!quick && (
+                <button
+                  type="button"
+                  onClick={() => openRail(waiting ? null : "plan")}
+                  className="ml-auto shrink-0 text-[11px] font-medium text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                >
+                  {waiting ? "Review" : "Plan"}
+                </button>
+              )}
             </div>
           )}
 
