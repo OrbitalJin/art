@@ -46,6 +46,7 @@ This file tracks shipped work, in-progress items, and planned improvements.
 - [x] Concurrent streaming sessions with per-session drafts
 - [x] Separate Chat and Agent workspaces with `Ctrl+Tab` switching
 - [x] Agent tool calling for journal, tasks, and local files
+- [x] Agent tools for tasks: list, read, create, update, delete
 - [x] Tool access policy: read-only, confirm, or autonomous
 - [x] Destructive-tool approval gating
 - [x] Per-session approval and question queues

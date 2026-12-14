@@ -15,6 +15,7 @@ export const defaultGroups = (): SessionGroups => ({
   askUser: false,
   youtube: false,
   files: false,
+  tasks: false,
   [READ_SHEET_TOOL_NAME]: false,
 });
 

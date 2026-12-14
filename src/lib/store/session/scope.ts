@@ -13,6 +13,7 @@ const ACT_GROUP_KEYS = [
   "plan",
   "askUser",
   "youtube",
+  "tasks",
   READ_SHEET_TOOL_NAME,
 ] as const;
 

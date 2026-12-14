@@ -132,7 +132,7 @@ export const youtubeTools = () => {
         "This is the only tool for transcripts: always pass the video URL or " +
         "ID here and never try to fetch a transcript URL with the URL-fetch " +
         "tool. When the user asks for takeaways or action items, turn the " +
-        "relevant points into concrete tasks with the tasks tools, and keep " +
+        "relevant points into concrete tasks with `create_tasks`, and keep " +
         "each task's `[m:ss]` timestamp as a reference.",
       inputSchema: youtubeTranscriptInput,
       outputSchema: youtubeTranscriptOutput,

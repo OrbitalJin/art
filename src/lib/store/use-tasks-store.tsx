@@ -9,6 +9,11 @@ import type {
 } from "./tasks/types";
 import { createFileStorage } from "@/lib/store/persisted-storage";
 
+export interface TaskMutationOptions {
+  /** Skip the success toast; agent tools use the tool card as feedback. */
+  silent?: boolean;
+}
+
 export interface TasksState {
   tasks: Task[];
   projects: Project[];
@@ -23,8 +28,13 @@ export interface TasksState {
 
   createTask: (
     task: Omit<Task, "id" | "createdAt" | "updatedAt" | "position">,
+    options?: TaskMutationOptions,
   ) => string;
-  updateTask: (id: string, updates: Partial<Task>) => void;
+  updateTask: (
+    id: string,
+    updates: Partial<Task>,
+    options?: TaskMutationOptions,
+  ) => void;
   moveTask: (id: string, newStatus: TaskStatus) => void;
   moveTaskToPosition: (
     taskId: string,
@@ -32,7 +42,7 @@ export interface TasksState {
     toIndex: number,
   ) => void;
   reorderColumnTasks: (status: TaskStatus, orderedTaskIds: string[]) => void;
-  deleteTask: (id: string) => void;
+  deleteTask: (id: string, options?: TaskMutationOptions) => void;
 
   createProject: (name: string, color?: string) => string;
   updateProject: (id: string, updates: Partial<Project>) => void;
@@ -69,6 +79,18 @@ const createNewProject = (name: string, color?: string): Project => {
 
 const sortByPosition = (tasks: Task[]) => {
   return [...tasks].sort((a, b) => a.position - b.position);
+};
+
+/** Drop a deleted task's id from a task's dependency list. */
+const withoutDependency = (task: Task, removedId: string): Task => {
+  if (!task.dependencies?.includes(removedId)) return task;
+
+  const dependencies = task.dependencies.filter((id) => id !== removedId);
+  return {
+    ...task,
+    dependencies: dependencies.length > 0 ? dependencies : undefined,
+    updatedAt: Date.now(),
+  };
 };
 
 const normalizeColumnPositions = (
@@ -110,7 +132,7 @@ export const useTasksStore = create<TasksState>()(
       setCalendarMonth: (month) => set({ calendarMonth: month }),
       setCalendarDay: (day) => set({ calendarDay: day }),
 
-      createTask: (task) => {
+      createTask: (task, options) => {
         const state = get();
         const sameColumnTasks = state.tasks.filter(
           (t) => t.status === task.status,
@@ -126,11 +148,11 @@ export const useTasksStore = create<TasksState>()(
           tasks: [...state.tasks, newTask],
         }));
 
-        toast.success("Task created successfully");
+        if (!options?.silent) toast.success("Task created successfully");
         return newTask.id;
       },
 
-      updateTask: (id, updates) => {
+      updateTask: (id, updates, options) => {
         set((state) => ({
           tasks: state.tasks.map((task) =>
             task.id === id
@@ -139,7 +161,7 @@ export const useTasksStore = create<TasksState>()(
           ),
         }));
 
-        toast.success("Task updated successfully");
+        if (!options?.silent) toast.success("Task updated successfully");
       },
 
       moveTask: (id, newStatus) => {
@@ -269,20 +291,23 @@ export const useTasksStore = create<TasksState>()(
         });
       },
 
-      deleteTask: (id) => {
+      deleteTask: (id, options) => {
         set((state) => {
           const task = state.tasks.find((t) => t.id === id);
           if (!task) return state;
 
-          const nextTasks = state.tasks.filter((t) => t.id !== id);
+          const nextTasks = normalizeColumnPositions(
+            state.tasks.filter((t) => t.id !== id),
+            task.status,
+          ).map((t) => withoutDependency(t, id));
 
           return {
             ...state,
-            tasks: normalizeColumnPositions(nextTasks, task.status),
+            tasks: nextTasks,
           };
         });
 
-        toast.success("Task deleted successfully");
+        if (!options?.silent) toast.success("Task deleted successfully");
       },
 
       createProject: (name, color) => {
@@ -310,12 +335,30 @@ export const useTasksStore = create<TasksState>()(
       },
 
       deleteProject: (id) => {
-        set((state) => ({
-          projects: state.projects.filter((project) => project.id !== id),
-          tasks: state.tasks.filter((task) => task.projectId !== id),
-          activeProjectId:
-            state.activeProjectId === id ? "inbox" : state.activeProjectId,
-        }));
+        set((state) => {
+          const removed = new Set(
+            state.tasks
+              .filter((task) => task.projectId === id)
+              .map((task) => task.id),
+          );
+
+          const tasks = state.tasks
+            .filter((task) => task.projectId !== id)
+            .map((task) => {
+              let next = task;
+              for (const removedId of removed) {
+                next = withoutDependency(next, removedId);
+              }
+              return next;
+            });
+
+          return {
+            projects: state.projects.filter((project) => project.id !== id),
+            tasks,
+            activeProjectId:
+              state.activeProjectId === id ? "inbox" : state.activeProjectId,
+          };
+        });
 
         toast.success("Project deleted successfully");
       },
@@ -364,3 +407,14 @@ export const useTasksStore = create<TasksState>()(
     },
   ),
 );
+
+/**
+ * The store hydrates from disk asynchronously the first time it is imported.
+ * Agent tools can run in the same tick as that import, so they await this
+ * before reading or writing.
+ */
+export const ensureTasksReady = async (): Promise<void> => {
+  if (!useTasksStore.persist.hasHydrated()) {
+    await useTasksStore.persist.rehydrate();
+  }
+};

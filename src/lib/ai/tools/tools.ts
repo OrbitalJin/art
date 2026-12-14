@@ -9,6 +9,7 @@ import { planTools } from "./plan";
 import { youtubeTools } from "./youtube";
 import { fetchMacrosTools, nutritionTools } from "./nutrition";
 import { journalTools } from "./journal";
+import { tasksTools } from "./tasks";
 import { applyPolicy } from "./policy";
 import { isMutating } from "./define";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
@@ -28,6 +29,7 @@ export const toolsFor = async (
     ...nutritionTools(),
     ...(useSettingsStore.getState().keys?.usda ? fetchMacrosTools() : {}),
     ...journalTools(),
+    ...(on.tasks ? tasksTools() : {}),
     ...(quick
       ? {}
       : {

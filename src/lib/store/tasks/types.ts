@@ -1,3 +1,6 @@
+export const TASK_TITLE_MAX = 200;
+export const TASK_DESCRIPTION_MAX = 2000;
+
 export type Urgency = "low" | "medium" | "high";
 export type Energy = 1 | 2 | 3 | 4 | 5;
 export type TaskStatus = "backlog" | "inProgress" | "completed";

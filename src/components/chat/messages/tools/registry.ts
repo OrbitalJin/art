@@ -13,6 +13,14 @@ import { READ_SHEET_TOOL_NAME } from "@/lib/ai/tools/sheets";
 import { JOURNAL_READ_TOOL_NAME } from "@/lib/ai/tools/journal";
 import type { JournalToolName } from "@/lib/ai/tools/journal";
 import {
+  CREATE_TASKS_TOOL_NAME,
+  DELETE_TASKS_TOOL_NAME,
+  GET_TASK_TOOL_NAME,
+  LIST_TASKS_TOOL_NAME,
+  UPDATE_TASK_TOOL_NAME,
+} from "@/lib/ai/tools/tasks";
+import type { TaskToolName } from "@/lib/ai/tools/tasks";
+import {
   SHOW_NUTRITION_TOOL_NAME,
   FETCH_FOOD_MACROS_TOOL_NAME,
 } from "@/lib/ai/tools/nutrition";
@@ -42,6 +50,11 @@ import { renderer as transcript } from "./renderers/youtube/transcript";
 import { renderer as nutrition } from "./renderers/nutrition/nutrition";
 import { renderer as fetchMacros } from "./renderers/nutrition/fetch-macros";
 import { readRenderer as journalRead } from "./renderers/journal/journal";
+import { renderer as listTasks } from "./renderers/tasks/list-tasks";
+import { renderer as getTask } from "./renderers/tasks/get-task";
+import { renderer as createTasks } from "./renderers/tasks/create-tasks";
+import { renderer as updateTask } from "./renderers/tasks/update-task";
+import { renderer as deleteTasks } from "./renderers/tasks/delete-tasks";
 import { genericRenderer } from "./renderers/generic";
 
 const fileRenderers = {
@@ -100,6 +113,14 @@ const journalRenderers = {
   [JOURNAL_READ_TOOL_NAME]: journalRead,
 } satisfies Record<JournalToolName, ToolRendererEntry>;
 
+const taskRenderers = {
+  [LIST_TASKS_TOOL_NAME]: listTasks,
+  [GET_TASK_TOOL_NAME]: getTask,
+  [CREATE_TASKS_TOOL_NAME]: createTasks,
+  [UPDATE_TASK_TOOL_NAME]: updateTask,
+  [DELETE_TASKS_TOOL_NAME]: deleteTasks,
+} satisfies Record<TaskToolName, ToolRendererEntry>;
+
 /**
  * The single tool-name → renderer map. `satisfies Record<string, …>` checks
  * every value is a renderer entry.
@@ -111,6 +132,7 @@ const TOOL_RENDERERS = {
   ...planRenderers,
   ...googlesheetsRenderers,
   ...journalRenderers,
+  ...taskRenderers,
   ...youtubeRenderers,
   ...nutritionRenderers,
   ...fetchMacrosRenderers,

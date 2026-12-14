@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   FolderClosed,
+  ListTodo,
   MessageCircleQuestion,
   Route,
   Table,
@@ -33,6 +34,13 @@ export const TOOL_GROUPS: ToolGroup[] = [
     description: "Read & write local folders",
     source: "files",
     icon: FolderClosed,
+  },
+  {
+    key: "tasks",
+    label: "Tasks",
+    description: "Read & edit the task board",
+    source: "local",
+    icon: ListTodo,
   },
   {
     key: "askUser",

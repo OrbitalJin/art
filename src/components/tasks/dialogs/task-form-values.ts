@@ -1,10 +1,20 @@
 import { addDays, parseISO } from "date-fns";
 import * as z from "zod";
-import type { Task } from "@/lib/store/tasks/types";
+import {
+  TASK_DESCRIPTION_MAX,
+  TASK_TITLE_MAX,
+  type Task,
+} from "@/lib/store/tasks/types";
 
 export const taskFormSchema = z.object({
-  title: z.string().min(1, "Title is required.").max(200, "Title is too long."),
-  description: z.string().max(2000, "Description is too long.").optional(),
+  title: z
+    .string()
+    .min(1, "Title is required.")
+    .max(TASK_TITLE_MAX, "Title is too long."),
+  description: z
+    .string()
+    .max(TASK_DESCRIPTION_MAX, "Description is too long.")
+    .optional(),
   urgency: z.enum(["low", "medium", "high"]),
   energy: z.union([
     z.literal(1),
