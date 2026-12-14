@@ -14,17 +14,17 @@ import {
 } from "../../shared";
 import { defineRenderer, type RendererProps } from "../../types";
 import { wordCountOf } from "./helpers";
-import { fetchUrlInput, fetchUrlOutputSchema } from "./schema";
-import type { FetchUrlInput, FetchUrlOutput } from "./schema";
+import { exaFetchInputSchema, exaFetchOutputSchema } from "@/lib/ai/tools/exa";
+import type { ExaFetchInput, ExaFetchOutput } from "@/lib/ai/tools/exa";
 
-const Summary: FC<RendererProps<FetchUrlInput, FetchUrlOutput>> = ({
+const Summary: FC<RendererProps<ExaFetchInput, ExaFetchOutput>> = ({
   block,
   input,
   output,
 }) => {
   const url = input?.urls?.[0] ?? null;
   const page = output?.results[0];
-  const body = page?.text ?? page?.snippet ?? null;
+  const body = page?.text ?? null;
   const words = body ? formatCount(wordCountOf(body), "word") : null;
 
   return (
@@ -37,13 +37,13 @@ const Summary: FC<RendererProps<FetchUrlInput, FetchUrlOutput>> = ({
   );
 };
 
-const FetchBody: FC<{ output: FetchUrlOutput | null }> = ({ output }) => {
+const FetchBody: FC<{ output: ExaFetchOutput | null }> = ({ output }) => {
   const page = output?.results[0];
   if (!page) return <EmptyNote>No content returned.</EmptyNote>;
 
   const source = page.url ? hostnameOf(page.url) : null;
   const title = page.title ?? source ?? "Untitled page";
-  const body = page.text ?? page.snippet;
+  const body = page.text;
   const words = body ? formatCount(wordCountOf(body), "word") : null;
 
   const link = page.url ? (
@@ -67,7 +67,7 @@ const FetchBody: FC<{ output: FetchUrlOutput | null }> = ({ output }) => {
   );
 };
 
-const Detail: FC<RendererProps<FetchUrlInput, FetchUrlOutput>> = ({
+const Detail: FC<RendererProps<ExaFetchInput, ExaFetchOutput>> = ({
   block,
   output,
 }) => (
@@ -76,14 +76,14 @@ const Detail: FC<RendererProps<FetchUrlInput, FetchUrlOutput>> = ({
   </DetailGate>
 );
 
-export const renderer = defineRenderer<FetchUrlInput, FetchUrlOutput>({
+export const renderer = defineRenderer<ExaFetchInput, ExaFetchOutput>({
   icon: Globe,
   title: "Fetched page",
   consequence: "read",
   verb: "Fetch",
   executingTitle: "Fetching page",
-  inputSchema: fetchUrlInput,
-  outputSchema: fetchUrlOutputSchema,
+  inputSchema: exaFetchInputSchema,
+  outputSchema: exaFetchOutputSchema,
   Summary,
   Detail,
 });

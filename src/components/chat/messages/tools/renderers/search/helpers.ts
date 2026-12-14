@@ -1,6 +1,6 @@
 import { formatDate } from "../../shared";
 
-export type { SearchResult as WebResult } from "./schema";
+export type { ExaResult as WebResult } from "@/lib/ai/tools/exa";
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 

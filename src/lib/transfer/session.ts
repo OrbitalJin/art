@@ -46,7 +46,7 @@ const validPersona = (value: unknown): PersonaId | null => {
 const readGroups = (value: unknown): SessionMeta["groups"] => {
   const groups = defaultGroups();
   const raw = isRecord(value) ? value : {};
-  for (const key of Object.keys(groups)) {
+  for (const key of Object.keys(groups) as (keyof typeof groups)[]) {
     groups[key] = asBoolean(raw[key]);
   }
   return groups;
@@ -122,6 +122,7 @@ const readMessages = (value: unknown): Message[] => {
     if (role !== "user" && role !== "assistant") continue;
 
     const attachments = readAttachments(entry.attachments);
+    const hasParts = Array.isArray(entry.parts);
     const parts = asArray(entry.parts)
       .map(readPart)
       .filter((part): part is MessagePart => part !== null);
@@ -130,7 +131,9 @@ const readMessages = (value: unknown): Message[] => {
       id: asString(entry.id) ?? crypto.randomUUID(),
       role,
       parts,
-      toolCalls: readToolCalls(entry.toolCalls),
+      // Parts are the single source of tool calls; only an old export that has
+      // no `parts` at all falls back to its stored `toolCalls`.
+      toolCalls: hasParts ? undefined : readToolCalls(entry.toolCalls),
       status:
         asString(entry.status) === "aborted" ||
         asString(entry.status) === "error"

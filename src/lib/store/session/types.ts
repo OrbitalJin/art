@@ -2,6 +2,7 @@ import type { ModelId } from "@/lib/ai/models";
 import type { PersonaId } from "@/lib/ai/prompts/personas";
 import type { FsRoot } from "@/lib/fs";
 import type { JournalRef } from "@/lib/journal/ref";
+import type { ToolGroupKey } from "@/lib/ai/tool-groups";
 
 export type AccessMode = "readonly" | "confirm" | "autonomous";
 
@@ -48,7 +49,7 @@ export const accessModeRule = (mode: AccessMode): string =>
       ? "writes run freely"
       : "writes ask first";
 
-export type SessionGroups = Record<string, boolean>;
+export type SessionGroups = Partial<Record<ToolGroupKey, boolean>>;
 
 export type MessageStatus =
   "thinking" | "streaming" | "complete" | "aborted" | "error";
@@ -119,6 +120,10 @@ export interface Message {
   id: string;
   role: MessageRole;
   parts: MessagePart[];
+  /**
+   * @deprecated Tool calls are derived from `parts` with `toolCallsOf`. Kept
+   * only so very old exports that had no `parts` still load; nothing writes it.
+   */
   toolCalls?: ToolCallBlock[];
   status?: MessageStatus;
   modelId?: ModelId;

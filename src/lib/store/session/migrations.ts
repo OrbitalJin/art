@@ -1,4 +1,4 @@
-import type { SessionGroups, SessionMeta } from "./types";
+import type { SessionMeta } from "./types";
 
 export interface PersistedSessionIndex {
   sessions?: SessionMeta[];
@@ -30,7 +30,7 @@ export const migrateSessionIndex = (
 
     state.sessions = state.sessions.map((meta) => {
       if (!meta || typeof meta !== "object") return meta;
-      const groups: SessionGroups = {};
+      const groups: Record<string, boolean> = {};
       for (const [key, value] of Object.entries(meta.groups ?? {})) {
         const next = remap[key];
         if (next) {

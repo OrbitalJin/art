@@ -1,5 +1,6 @@
 import type { FC } from "react";
 import type { ToolCallBlock } from "@/lib/store/session/types";
+import type { ExaSearchOutput } from "@/lib/ai/tools/exa";
 import { cn } from "@/lib/utils";
 import {
   DateStamp,
@@ -44,9 +45,9 @@ const Headline: FC<{ href: string | null; title: string }> = ({
 };
 
 export const ResultItem: FC<{ result: WebResult }> = ({ result }) => {
-  const title = result.title ?? "Untitled";
+  const title = result.title ?? result.url ?? "Untitled";
   const source = result.url ? hostnameOf(result.url) : null;
-  const date = formatResultDate(result.date);
+  const date = formatResultDate(result.publishedDate);
 
   return (
     <ListRow>
@@ -59,9 +60,9 @@ export const ResultItem: FC<{ result: WebResult }> = ({ result }) => {
 
       <Headline href={result.url} title={title} />
 
-      {result.snippet ? (
+      {result.text ? (
         <p className="line-clamp-2 text-2xs leading-snug text-muted-foreground/70">
-          {result.snippet}
+          {result.text}
         </p>
       ) : null}
     </ListRow>
@@ -70,7 +71,7 @@ export const ResultItem: FC<{ result: WebResult }> = ({ result }) => {
 
 export const ResultsDetail: FC<{
   block: ToolCallBlock;
-  output: { results: WebResult[] } | null;
+  output: ExaSearchOutput | null;
   emptyLabel: string;
   executingLabel?: string;
 }> = ({ block, output, emptyLabel, executingLabel = "Searching…" }) => {

@@ -3,10 +3,10 @@ import { Search } from "lucide-react";
 import { CountSummary } from "../../shared";
 import { defineRenderer, type RendererProps } from "../../types";
 import { ResultsDetail } from "./parts";
-import { webSearchInput, webSearchOutputSchema } from "./schema";
-import type { WebSearchInput, WebSearchOutput } from "./schema";
+import { exaSearchInputSchema, exaSearchOutputSchema } from "@/lib/ai/tools/exa";
+import type { ExaSearchInput, ExaSearchOutput } from "@/lib/ai/tools/exa";
 
-const Summary: FC<RendererProps<WebSearchInput, WebSearchOutput>> = ({
+const Summary: FC<RendererProps<ExaSearchInput, ExaSearchOutput>> = ({
   block,
   input,
   output,
@@ -19,7 +19,7 @@ const Summary: FC<RendererProps<WebSearchInput, WebSearchOutput>> = ({
   />
 );
 
-const Detail: FC<RendererProps<WebSearchInput, WebSearchOutput>> = ({
+const Detail: FC<RendererProps<ExaSearchInput, ExaSearchOutput>> = ({
   block,
   output,
 }) => (
@@ -32,14 +32,14 @@ const Detail: FC<RendererProps<WebSearchInput, WebSearchOutput>> = ({
   </div>
 );
 
-export const renderer = defineRenderer<WebSearchInput, WebSearchOutput>({
+export const renderer = defineRenderer<ExaSearchInput, ExaSearchOutput>({
   icon: Search,
   title: "Searched the web",
   consequence: "read",
   verb: "Search",
   executingTitle: "Searching the web",
-  inputSchema: webSearchInput,
-  outputSchema: webSearchOutputSchema,
+  inputSchema: exaSearchInputSchema,
+  outputSchema: exaSearchOutputSchema,
   Summary,
   Detail,
 });

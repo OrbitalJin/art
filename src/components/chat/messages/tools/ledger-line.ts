@@ -135,8 +135,6 @@ const outcomeOf = (
       return "created";
     case "stat":
       return record?.isDirectory ? "folder" : "file";
-    case "exa_search":
-    case "exa_news":
     case "web_search":
     case "news_search": {
       const results = record?.results;
@@ -144,7 +142,6 @@ const outcomeOf = (
         ? plural(results.length, "result")
         : undefined;
     }
-    case "exa_fetch":
     case "fetch_page": {
       const results = record?.results;
       return Array.isArray(results) ? plural(results.length, "page") : undefined;

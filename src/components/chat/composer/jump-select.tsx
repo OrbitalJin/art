@@ -22,7 +22,7 @@ import { useSessionIndex } from "@/lib/store/session/index-store";
 import { useSession } from "@/lib/store/session/data-store";
 import type { Message } from "@/lib/store/session/types";
 import { shortcutKeys } from "@/lib/shortcuts";
-import { messageText } from "@/lib/store/session/types";
+import { messageText, toolCallsOf } from "@/lib/store/session/types";
 import { cn } from "@/lib/utils";
 
 const PREVIEW_LENGTH = 60;
@@ -31,7 +31,7 @@ const SNIPPET_LEAD = 20;
 const previewOf = (msg: Message): string => {
   const text = messageText(msg).replace(/\s+/g, " ").trim();
   if (text) return text;
-  if (msg.toolCalls?.length) return "Tool call";
+  if (toolCallsOf(msg.parts).length) return "Tool call";
   return "(empty message)";
 };
 
@@ -107,7 +107,7 @@ const ContentTypeIcon = ({ msg }: { msg: Message }) => {
 
   if (messageText(msg).trim()) return null;
 
-  if (msg.toolCalls?.length) {
+  if (toolCallsOf(msg.parts).length) {
     return <Wrench className="size-3 shrink-0 text-muted-foreground/60" />;
   }
   return null;

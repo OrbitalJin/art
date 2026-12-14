@@ -3,10 +3,10 @@ import { Newspaper } from "lucide-react";
 import { CountSummary } from "../../shared";
 import { defineRenderer, type RendererProps } from "../../types";
 import { ResultsDetail } from "./parts";
-import { newsSearchInput, newsSearchOutputSchema } from "./schema";
-import type { NewsSearchInput, NewsSearchOutput } from "./schema";
+import { exaNewsInputSchema, exaSearchOutputSchema } from "@/lib/ai/tools/exa";
+import type { ExaNewsInput, ExaSearchOutput } from "@/lib/ai/tools/exa";
 
-const Summary: FC<RendererProps<NewsSearchInput, NewsSearchOutput>> = ({
+const Summary: FC<RendererProps<ExaNewsInput, ExaSearchOutput>> = ({
   block,
   input,
   output,
@@ -19,22 +19,22 @@ const Summary: FC<RendererProps<NewsSearchInput, NewsSearchOutput>> = ({
   />
 );
 
-const Detail: FC<RendererProps<NewsSearchInput, NewsSearchOutput>> = ({
+const Detail: FC<RendererProps<ExaNewsInput, ExaSearchOutput>> = ({
   block,
   output,
 }) => (
   <ResultsDetail block={block} output={output} emptyLabel="No articles found." />
 );
 
-export const renderer = defineRenderer<NewsSearchInput, NewsSearchOutput>({
+export const renderer = defineRenderer<ExaNewsInput, ExaSearchOutput>({
   icon: Newspaper,
   title: "Searched news",
   consequence: "result",
   verb: "News",
   executingTitle: "Searching news",
   surface: "card",
-  inputSchema: newsSearchInput,
-  outputSchema: newsSearchOutputSchema,
+  inputSchema: exaNewsInputSchema,
+  outputSchema: exaSearchOutputSchema,
   Summary,
   Detail,
 });

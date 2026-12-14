@@ -6,7 +6,7 @@ import {
   useMessageScrollerVisibility,
 } from "@/components/ui/message-scroller";
 import { useActiveMessageId } from "@/hooks/use-active-message";
-import { messageText, type Message } from "@/lib/store/session/types";
+import { messageText, toolCallsOf, type Message } from "@/lib/store/session/types";
 
 interface Props {
   messages: readonly Message[];
@@ -31,7 +31,7 @@ const previewOf = (message: Message): string => {
   const text = messageText(message).replace(/\s+/g, " ").trim();
   if (text) return text;
   if (message.attachments?.length) return "Attachment";
-  if (message.toolCalls?.length) return "Tool call";
+  if (toolCallsOf(message.parts).length) return "Tool call";
   return "Empty message";
 };
 

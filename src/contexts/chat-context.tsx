@@ -182,7 +182,6 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
         role: "assistant" as const,
         modelId: activeMeta?.modelId,
         parts: streamSnapshot.parts,
-        toolCalls: streamSnapshot.toolCalls,
         status: streamSnapshot.status,
         tokenUsage: { input: 0, output: 0 },
       } satisfies Message,

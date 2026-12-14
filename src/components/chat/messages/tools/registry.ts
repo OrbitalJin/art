@@ -99,11 +99,18 @@ const searchRenderers = {
   web_search: webSearch,
   fetch_page: fetchUrl,
   news_search: newsSearch,
-  // Legacy ids: messages recorded before the tools were renamed still resolve.
-  exa_search: webSearch,
-  exa_fetch: fetchUrl,
-  exa_news: newsSearch,
 } satisfies Record<string, ToolRendererEntry>;
+
+/**
+ * The one door for tool ids recorded before the search tools were renamed.
+ * `resolveTool` canonicalises through this before lookup, so every other map
+ * only ever sees the current names.
+ */
+const LEGACY_TOOL_NAMES: Record<string, string> = {
+  exa_search: "web_search",
+  exa_fetch: "fetch_page",
+  exa_news: "news_search",
+};
 
 const googlesheetsRenderers = {
   [READ_SHEET_TOOL_NAME]: readSheet,
@@ -158,10 +165,11 @@ const parse = (
 };
 
 export const resolveTool = (block: ToolCallBlock): ResolvedTool => {
-  const entry = entries[block.toolName] ?? genericRenderer;
+  const toolName = LEGACY_TOOL_NAMES[block.toolName] ?? block.toolName;
+  const entry = entries[toolName] ?? genericRenderer;
   return {
     entry,
-    block,
+    block: { ...block, toolName },
     input: parse(entry.inputSchema, block.input),
     output: parse(entry.outputSchema, block.output),
   };

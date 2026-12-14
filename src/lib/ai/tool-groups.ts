@@ -20,7 +20,7 @@ export interface ToolGroup {
   icon: LucideIcon | IconType;
 }
 
-export const TOOL_GROUPS: ToolGroup[] = [
+export const TOOL_GROUPS = [
   {
     key: "plan",
     label: "Plan",
@@ -63,4 +63,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     source: "local",
     icon: Table,
   },
-];
+] as const satisfies readonly ToolGroup[];
+
+/** Every group a session can switch on, derived from `TOOL_GROUPS`. */
+export type ToolGroupKey = (typeof TOOL_GROUPS)[number]["key"];

@@ -245,7 +245,6 @@ export async function sendToSession(
         parts: acc.parts.length
           ? acc.parts
           : [{ type: "text" as const, text: " " }],
-        toolCalls: acc.toolCalls.length ? acc.toolCalls : undefined,
         status: status !== "streaming" ? status : "complete",
         modelId: session.modelId,
         tokenUsage: {
