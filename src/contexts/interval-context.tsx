@@ -5,7 +5,6 @@ import {
   useContext,
   useEffect,
   useReducer,
-  useRef,
   type ReactNode,
 } from "react";
 import { useTimer } from "react-timer-hook";
@@ -38,7 +37,6 @@ export const IntervalContextProvider: React.FC<Props> = ({ children }) => {
   const sessionCount = useIntervalPrefsStore((state) => state.sessionCount);
 
   const [state, dispatch] = useReducer(reducer, initialState);
-  const didMountRef = useRef(false);
 
   const getTimeForVariant = useCallback(
     (v: SessionVariant) => {
@@ -72,12 +70,10 @@ export const IntervalContextProvider: React.FC<Props> = ({ children }) => {
     },
   });
 
+  // Keep the running timer in step with the variant the reducer advanced to.
+  // Restarting on mount is a no-op (the timer was just created at focus), so
+  // there is no need for a "skip the first render" guard.
   useEffect(() => {
-    if (!didMountRef.current) {
-      didMountRef.current = true;
-      return;
-    }
-
     restart(generateExpiry(state.variant), false);
   }, [state.variant, restart, generateExpiry]);
 

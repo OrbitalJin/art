@@ -135,16 +135,18 @@ const StickToEnd: React.FC<{ signature: unknown }> = ({ signature }) => {
 };
 
 const SessionScrollSync: React.FC = () => {
-  const activeId = useSessionIndex((s) => s.activeId);
   const { scrollToEnd } = useMessageScroller();
-  const prevActiveIdRef = useRef(activeId);
 
-  useEffect(() => {
-    if (prevActiveIdRef.current !== activeId) {
-      prevActiveIdRef.current = activeId;
-      scrollToEnd();
-    }
-  }, [activeId, scrollToEnd]);
+  // Jump to the end when the active session changes. Subscribe to the store
+  // instead of diffing a previous `activeId` in a ref: the subscription fires
+  // only on actual transitions, with no extra render.
+  useEffect(
+    () =>
+      useSessionIndex.subscribe((state, prev) => {
+        if (state.activeId !== prev.activeId) scrollToEnd();
+      }),
+    [scrollToEnd],
+  );
 
   return null;
 };

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   check,
   type DownloadEvent,
@@ -17,8 +17,15 @@ type UpdaterStatus =
   | "installed"
   | "error";
 
-export const useAppUpdater = (enabled: boolean) => {
-  const [status, setStatus] = useState<UpdaterStatus>("idle");
+export const useAppUpdater = (
+  enabled: boolean,
+  onAvailable?: () => void,
+) => {
+  // An enabled check starts immediately, so reflect that from the first render
+  // instead of setting "checking" synchronously inside an effect.
+  const [status, setStatus] = useState<UpdaterStatus>(
+    enabled ? "checking" : "idle",
+  );
   const [updateInfo, setUpdateInfo] = useState<Update | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [downloaded, setDownloaded] = useState(0);
@@ -41,14 +48,16 @@ export const useAppUpdater = (enabled: boolean) => {
       .filter(Boolean);
   }, [updateInfo]);
 
-  const checkForUpdates = async () => {
+  // The result-handling half of a check. Every state write happens after the
+  // external `check()` resolves, so it is safe to call this straight from an
+  // effect on launch without cascading renders.
+  const performCheck = useCallback(async () => {
     try {
-      setStatus("checking");
+      const update = await check();
+
       setError(null);
       setDownloaded(0);
       setContentLength(0);
-
-      const update = await check();
 
       if (!update) {
         setUpdateInfo(null);
@@ -58,12 +67,20 @@ export const useAppUpdater = (enabled: boolean) => {
 
       setUpdateInfo(update);
       setStatus("available");
+      onAvailable?.();
     } catch (err) {
       console.error("Failed to check for updates:", err);
       setError(err instanceof Error ? err.message : "Unknown error");
       setStatus("error");
     }
-  };
+  }, [onAvailable]);
+
+  // Manual checks show "checking" right away; the launch check already starts
+  // in that state (see the initial `status`).
+  const checkForUpdates = useCallback(async () => {
+    setStatus("checking");
+    await performCheck();
+  }, [performCheck]);
 
   const downloadAndInstall = async () => {
     if (!updateInfo) return;
@@ -109,13 +126,15 @@ export const useAppUpdater = (enabled: boolean) => {
     }
   };
 
+  // Checking on launch is synchronization with an external system. Awaiting the
+  // check inside the effect makes the async boundary visible (all state changes
+  // land afterwards), so this does not cascade renders.
   useEffect(() => {
     if (!enabled) return;
-    // Checking the updater is a one-time sync with an external system; the
-    // "checking" state it sets is intended, not a render cascade.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void checkForUpdates();
-  }, [enabled]);
+    void (async () => {
+      await performCheck();
+    })();
+  }, [enabled, performCheck]);
 
   return {
     status,

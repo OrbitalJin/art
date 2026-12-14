@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { CloudDownload, ScrollText } from "lucide-react";
 
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
@@ -22,17 +22,16 @@ export const UpdaterDialog = () => {
     (state) => state.setUpdateAvailable,
   );
   const [tab, setTab] = useState("update");
-  const { status } = useAppUpdater(true);
 
-  const updateAvailable = status === "available";
+  // Background check at launch. When an update turns up, flag it for the menu
+  // badge and surface the dialog — driven by the check's result rather than an
+  // effect that mirrors `status` back into the store.
+  const onAvailable = useCallback(() => {
+    setUpdateAvailable(true);
+    setOpen(true);
+  }, [setUpdateAvailable, setOpen]);
 
-  useEffect(() => {
-    setUpdateAvailable(updateAvailable);
-  }, [updateAvailable, setUpdateAvailable]);
-
-  useEffect(() => {
-    if (status === "available") setOpen(true);
-  }, [status, setOpen]);
+  useAppUpdater(true, onAvailable);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
