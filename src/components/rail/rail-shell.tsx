@@ -58,8 +58,9 @@ export const RailShell: React.FC<Props> = ({
   const pin = () => setChatState({ railOpen: true, railPinned: true });
   const railHint = shortcutTokens("rail").join("+");
 
-  // Mod+. opens the full stack, pins a peek, or closes.
-  useHotkey(shortcutKeys("rail"), () => {
+  // The strip button and Mod+. share one toggle: closed opens the full stack,
+  // a peek expands to the full stack, and the pinned stack closes again.
+  const toggle = () => {
     if (!railOpen) {
       pin();
       return;
@@ -69,17 +70,19 @@ export const RailShell: React.FC<Props> = ({
       return;
     }
     pin();
-  });
+  };
 
-  // Escape dismisses a peek. Registered only while one is up.
+  useHotkey(shortcutKeys("rail"), toggle);
+
+  // Escape dismisses whatever the rail is showing, peek or pinned stack.
   useEffect(() => {
-    if (!railOpen || railPinned) return;
+    if (!railOpen) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setChatState({ railOpen: false });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [railOpen, railPinned, setChatState]);
+  }, [railOpen, setChatState]);
 
   const peekTarget = targets.find(
     (target) => sectionOf(target) === railSection,
@@ -98,9 +101,9 @@ export const RailShell: React.FC<Props> = ({
     <aside className={stripClassName}>
       <button
         type="button"
-        aria-label={`Pin the ${label.toLowerCase()} rail open (${railHint})`}
+        aria-label={`Toggle the ${label.toLowerCase()} rail (${railHint})`}
         aria-pressed={railOpen && railPinned}
-        onClick={pin}
+        onClick={toggle}
         className={cn(iconClassName, railPinned && "text-foreground")}
       >
         <PanelRightOpen className="size-3.5" strokeWidth={1.75} />
