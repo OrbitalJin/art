@@ -5,7 +5,6 @@ import type {
   Project,
   ProjectScope,
   Task,
-  TaskFilter,
   TaskStatus,
 } from "./tasks/types";
 import { createFileStorage } from "@/lib/store/persisted-storage";
@@ -15,14 +14,12 @@ export interface TasksState {
   projects: Project[];
   activeProjectId: ProjectScope;
   inboxName: string;
-  filter: TaskFilter;
   /** Calendar state lives here so the sidebar can drive the month. */
   calendarMonth: Date;
   calendarDay: Date;
 
   setCalendarMonth: (month: Date) => void;
   setCalendarDay: (day: Date) => void;
-  setFilter: (filter: TaskFilter) => void;
 
   createTask: (
     task: Omit<Task, "id" | "createdAt" | "updatedAt" | "position">,
@@ -107,13 +104,11 @@ export const useTasksStore = create<TasksState>()(
       projects: [],
       activeProjectId: "all",
       inboxName: "Inbox",
-      filter: "none",
       calendarMonth: new Date(),
       calendarDay: new Date(),
 
       setCalendarMonth: (month) => set({ calendarMonth: month }),
       setCalendarDay: (day) => set({ calendarDay: day }),
-      setFilter: (filter) => set({ filter }),
 
       createTask: (task) => {
         const state = get();

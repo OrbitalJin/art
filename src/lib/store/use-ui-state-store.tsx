@@ -5,6 +5,8 @@ import {
   type IntervalState,
 } from "@/lib/interval/layout";
 import type { SessionFilter } from "@/lib/session-filter";
+import type { TaskFilter, View } from "@/lib/store/tasks/types";
+import type { Workspace } from "@/lib/store/journal/types";
 
 interface ChatState {
   sidebarOpen: boolean;
@@ -35,12 +37,18 @@ interface JournalState {
   zoomLevel: number;
   /** Tags filtering the journal sidebar; the page rail edits the same list. */
   selectedTags: string[];
+  /** The workspace the sidebar header shows; sticky until a page opens. */
+  workspace: Workspace;
 }
 
 interface TasksUIState {
   sidebarOpen: boolean;
   /** The calendar's day panel on the right; closed gives the grid the width. */
   calendarRailOpen: boolean;
+  /** The header's view switcher, kept for visits that arrive without `?view`. */
+  view: View;
+  /** The quick view laid over the project scope: Today, Blocked, and so on. */
+  filter: TaskFilter;
 }
 
 type IntervalUIState = IntervalState;
@@ -95,10 +103,13 @@ export const useUIStateStore = create<SettingsState>()(
         archivedOpen: false,
         zoomLevel: 100,
         selectedTags: [],
+        workspace: "personal",
       },
       tasksState: {
         sidebarOpen: true,
         calendarRailOpen: true,
+        view: "stream",
+        filter: "none",
       },
       intervalState: normalizeIntervalState(null),
       settingsDialogOpen: false,
@@ -132,6 +143,22 @@ export const useUIStateStore = create<SettingsState>()(
         tasksState: state.tasksState,
         intervalState: state.intervalState,
       }),
+      // A saved slice predates fields added here, so fold each one over its
+      // defaults instead of letting a stored object replace the whole shape.
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<PersistedUIState>;
+        return {
+          ...current,
+          ...saved,
+          chatState: { ...current.chatState, ...saved.chatState },
+          journalState: { ...current.journalState, ...saved.journalState },
+          tasksState: { ...current.tasksState, ...saved.tasksState },
+          intervalState: {
+            ...current.intervalState,
+            ...saved.intervalState,
+          },
+        } as SettingsState;
+      },
       // The settled pile shipped open for a moment; close it once so people
       // meet the resting state, then respect their toggle from here on.
       migrate: (persisted) => {

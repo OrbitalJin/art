@@ -166,6 +166,9 @@ const JournalContent = () => {
     s.pages.find((entry) => entry.id === pageId),
   );
 
+  const journalState = useUIStateStore((state) => state.journalState);
+  const setJournalState = useUIStateStore((state) => state.setJournalState);
+
   // The route owns "which page is open". Once hydrated, resolve a missing id
   // to the active/first page, and bounce ids that no longer exist.
   useEffect(() => {
@@ -183,12 +186,16 @@ const JournalContent = () => {
     }
   }, [hydrated, pageId, activeId, navigate]);
 
+  // Opening a page by route adopts its workspace, so the sidebar list matches
+  // the page on screen; picking a workspace in the header stays put until then.
   useEffect(() => {
-    if (hydrated && pageId) useJournalIndex.getState().setActive(pageId);
-  }, [hydrated, pageId]);
+    if (!hydrated || !pageId) return;
+    const entry = useJournalIndex.getState().getPage(pageId);
+    if (!entry) return;
 
-  const journalState = useUIStateStore((state) => state.journalState);
-  const setJournalState = useUIStateStore((state) => state.setJournalState);
+    useJournalIndex.getState().setActive(pageId);
+    setJournalState({ workspace: entry.workspace });
+  }, [hydrated, pageId, setJournalState]);
 
   const [sidebarQuery, setSidebarQuery] = useState("");
 

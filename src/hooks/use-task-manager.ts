@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
+import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { type Task, type View } from "@/lib/store/tasks/types";
 import { matchesFilter, matchesQuery, matchesScope } from "@/lib/tasks/filters";
 import { shortcutKeys } from "@/lib/shortcuts";
@@ -18,7 +19,7 @@ export const useTaskManager = () => {
   const projects = useTasksStore((state) => state.projects);
   const activeProjectId = useTasksStore((state) => state.activeProjectId);
   const inboxName = useTasksStore((state) => state.inboxName);
-  const filter = useTasksStore((state) => state.filter);
+  const filter = useUIStateStore((state) => state.tasksState.filter);
   const { view: currentView, setView } = useTasksView();
   const createTask = useTasksStore((state) => state.createTask);
   const updateTask = useTasksStore((state) => state.updateTask);

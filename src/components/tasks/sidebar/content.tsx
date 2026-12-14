@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/sidebar";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
+import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { useTaskCounts } from "@/hooks/use-task-counts";
 import { useTasksView } from "@/hooks/use-tasks-view";
 import type { Project, TaskFilter } from "@/lib/store/tasks/types";
@@ -58,9 +59,9 @@ export const TasksSidebarContent: React.FC<Props> = ({
   const inboxName = useTasksStore((state) => state.inboxName);
   const activeProjectId = useTasksStore((state) => state.activeProjectId);
   const { view: currentView } = useTasksView();
-  const filter = useTasksStore((state) => state.filter);
+  const filter = useUIStateStore((state) => state.tasksState.filter);
+  const setTasksState = useUIStateStore((state) => state.setTasksState);
   const setActiveProject = useTasksStore((state) => state.setActiveProject);
-  const setFilter = useTasksStore((state) => state.setFilter);
   const createProject = useTasksStore((state) => state.createProject);
   const updateProject = useTasksStore((state) => state.updateProject);
   const deleteProject = useTasksStore((state) => state.deleteProject);
@@ -73,13 +74,13 @@ export const TasksSidebarContent: React.FC<Props> = ({
   const [deletingProject, setDeletingProject] = useState<Project | null>(null);
 
   const selectScope = (id: string | "inbox" | "all") => {
-    setFilter("none");
+    setTasksState({ filter: "none" });
     setActiveProject(id);
   };
 
   const selectView = (id: Exclude<TaskFilter, "none">) => {
     setActiveProject("all");
-    setFilter(id);
+    setTasksState({ filter: id });
   };
 
   return (

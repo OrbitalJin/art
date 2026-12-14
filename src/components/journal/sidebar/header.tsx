@@ -17,6 +17,7 @@ import { PanelRow } from "@/components/ui/panel-row";
 import { cn } from "@/lib/utils";
 import { WORKSPACES, type Workspace } from "@/lib/store/journal/types";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
+import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { createPage } from "@/lib/store/journal/commands";
 import { TagFilterDropdown } from "./page/tag/filter-dropdown";
 
@@ -42,9 +43,17 @@ export const SidebarHeader: React.FC<Props> = ({
   onClose,
 }) => {
   const pages = useJournalIndex((state) => state.pages);
-  const currentTab = useJournalIndex((state) => state.currentWorkspace);
-  const setCurrentTab = useJournalIndex((state) => state.setWorkspace);
+  const currentTab = useUIStateStore((state) => state.journalState.workspace);
+  const setJournalState = useUIStateStore((state) => state.setJournalState);
+  const setIndexWorkspace = useJournalIndex((state) => state.setWorkspace);
   const navigate = useNavigate();
+
+  // The header pick is sticky, but new pages still go to the same workspace,
+  // so the index keeps its own copy for the composer and transfer commands.
+  const setCurrentTab = (workspace: Workspace) => {
+    setJournalState({ workspace });
+    setIndexWorkspace(workspace);
+  };
 
   const workspacePages = useMemo(
     () => pages.filter((page) => page.workspace === currentTab),

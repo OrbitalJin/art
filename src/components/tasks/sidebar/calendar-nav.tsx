@@ -3,6 +3,7 @@ import { addMonths, format, subMonths } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
+import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { useTaskCounts } from "@/hooks/use-task-counts";
 import {
   Popover,
@@ -27,7 +28,7 @@ const MONTH_LABELS = Array.from({ length: 12 }, (_, index) =>
 export const TaskCalendarNav: React.FC = () => {
   const month = useTasksStore((state) => state.calendarMonth);
   const setMonth = useTasksStore((state) => state.setCalendarMonth);
-  const setFilter = useTasksStore((state) => state.setFilter);
+  const setTasksState = useUIStateStore((state) => state.setTasksState);
   const setActiveProject = useTasksStore((state) => state.setActiveProject);
 
   const counts = useTaskCounts();
@@ -163,7 +164,7 @@ export const TaskCalendarNav: React.FC = () => {
           type="button"
           onClick={() => {
             setActiveProject("all");
-            setFilter("nodate");
+            setTasksState({ filter: "nodate" });
           }}
           className={cn(
             "h-7 shrink-0 rounded-[6px] px-1.5 font-mono text-3xs text-muted-foreground/50",
