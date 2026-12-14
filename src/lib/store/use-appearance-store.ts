@@ -27,7 +27,7 @@ const initialState: PersistedAppearance = {
   fontSize: "medium",
   cornerRadius: "medium",
   reducedMotion: false,
-  interfaceScale: 1.2,
+  interfaceScale: 1,
 };
 
 /**
