@@ -21,11 +21,14 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogTitle,
   DialogTrigger,
 } from "../ui/dialog";
 import { useIntervalPrefsStore } from "@/lib/store/use-interval-prefs-store";
 import { useMediaQuery } from "@/hooks/use-media-query";
+
+const SAVED_HINT = "Changes apply to the next session.";
 
 interface TimerSettingsProps {
   fullscreen?: boolean;
@@ -77,13 +80,16 @@ export const TimerSettings: React.FC<TimerSettingsProps> = ({
       <Dialog open={open} onOpenChange={setOpen}>
         {fullscreenButton}
         <DialogTrigger render={settingsTrigger} />
-        <DialogContent className="gap-0 p-0 sm:max-w-sm sm:rounded-2xl">
-          <div className="flex items-center justify-between border-b px-5 py-4">
+        <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-sm">
+          <div className="border-b px-5 py-4">
             <DialogTitle className="text-base font-semibold">
               Timer settings
             </DialogTitle>
+            <DialogDescription className="mt-1 text-xs">
+              {SAVED_HINT}
+            </DialogDescription>
           </div>
-          <div className="px-5 pb-6 pt-2">
+          <div className="p-4">
             <TimerSettingsContent />
           </div>
         </DialogContent>
@@ -99,9 +105,14 @@ export const TimerSettings: React.FC<TimerSettingsProps> = ({
         <DrawerContent className="rounded-t-2xl">
           <div className="mx-auto w-full max-w-md">
             <div className="mx-auto mb-4 mt-3 h-1 w-10 rounded-full bg-muted-foreground/20" />
-            <div className="px-4 pb-8">
-              <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-base font-semibold">Timer settings</h2>
+            <div className="px-4 pb-6">
+              <div className="mb-3 flex items-start justify-between">
+                <div>
+                  <h2 className="text-base font-semibold">Timer settings</h2>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {SAVED_HINT}
+                  </p>
+                </div>
                 <DrawerClose asChild>
                   <Button
                     variant="ghost"
@@ -133,27 +144,50 @@ const TimerSettingsContent = () => {
   const setLongBreakTime = useIntervalPrefsStore((s) => s.setLongBreakTime);
 
   return (
-    <div className="space-y-1 pt-2">
-      {[
-        { Icon: TimerIcon, label: "Focus", hint: "Per session", value: focusTime, set: setFocusTime },
-        { Icon: Coffee, label: "Short break", hint: "Between sessions", value: shortBreakTime, set: setShortBreakTime },
-        { Icon: Sunset, label: "Long break", hint: "After full cycle", value: longBreakTime, set: setLongBreakTime },
-      ].map(({ Icon, label, hint, value, set }) => (
-        <SettingRow
-          key={label}
-          icon={<Icon className="h-4 w-4" />}
-          label={label}
-          hint={hint}
-          value={value}
-          suffix="min"
-          onIncrement={() => set(value + 5)}
-          onDecrement={() => set(Math.max(5, value - 5))}
-        />
-      ))}
-      <div className="pt-1">
-        <p className="mb-2 px-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-          Sessions
-        </p>
+    <div className="overflow-hidden rounded-xl border border-border/60 bg-card">
+      <div className="divide-y divide-border/50">
+        {[
+          {
+            Icon: TimerIcon,
+            label: "Focus",
+            hint: "Per session",
+            value: focusTime,
+            set: setFocusTime,
+          },
+          {
+            Icon: Coffee,
+            label: "Short break",
+            hint: "Between sessions",
+            value: shortBreakTime,
+            set: setShortBreakTime,
+          },
+          {
+            Icon: Sunset,
+            label: "Long break",
+            hint: "After a full cycle",
+            value: longBreakTime,
+            set: setLongBreakTime,
+          },
+        ].map(({ Icon, label, hint, value, set }) => (
+          <SettingRow
+            key={label}
+            icon={<Icon className="h-4 w-4" />}
+            label={label}
+            hint={hint}
+            value={value}
+            suffix="min"
+            onIncrement={() => set(value + 5)}
+            onDecrement={() => set(Math.max(5, value - 5))}
+          />
+        ))}
+      </div>
+      <div className="border-t border-border/50 px-4 py-3.5">
+        <div className="mb-2.5 flex items-baseline justify-between gap-3">
+          <p className="text-sm font-medium">Sessions</p>
+          <p className="text-xs text-muted-foreground tabular-nums">
+            {sessionCount * focusTime} min per cycle
+          </p>
+        </div>
         <SessionCountPicker value={sessionCount} onChange={setSessionCount} />
       </div>
     </div>
@@ -179,13 +213,13 @@ const SettingRow: React.FC<SettingRowProps> = ({
   onIncrement,
   onDecrement,
 }) => (
-  <div className="flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-muted/40">
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+  <div className="flex items-center gap-3 px-4 py-3.5">
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
       {icon}
     </span>
     <div className="min-w-0 flex-1">
       <p className="text-sm font-medium leading-none">{label}</p>
-      <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
     </div>
     <StepInput
       value={value}
@@ -209,28 +243,28 @@ const StepInput: React.FC<StepInputProps> = ({
   onIncrement,
   onDecrement,
 }) => (
-  <div className="flex items-center gap-1 rounded-lg border bg-background p-0.5">
+  <div className="flex shrink-0 items-center gap-0.5 rounded-lg border bg-background p-0.5">
     <Button
       variant="ghost"
-      size="icon"
-      className="h-7 w-7 rounded-md text-muted-foreground hover:text-foreground"
+      size="icon-sm"
+      className="text-muted-foreground hover:text-foreground"
       onClick={onDecrement}
     >
-      <Minus className="h-3 w-3" />
+      <Minus className="size-3" />
     </Button>
-    <span className="min-w-[3.5rem] text-center text-sm font-medium tabular-nums">
+    <span className="min-w-[3rem] text-center text-sm font-medium tabular-nums">
       {value}
-      <span className="ml-0.5 text-xs font-normal text-muted-foreground">
+      <span className="ml-0.5 text-2xs font-normal text-muted-foreground">
         {suffix}
       </span>
     </span>
     <Button
       variant="ghost"
-      size="icon"
-      className="h-7 w-7 rounded-md text-muted-foreground hover:text-foreground"
+      size="icon-sm"
+      className="text-muted-foreground hover:text-foreground"
       onClick={onIncrement}
     >
-      <Plus className="h-3 w-3" />
+      <Plus className="size-3" />
     </Button>
   </div>
 );
@@ -246,16 +280,24 @@ const SessionCountPicker: React.FC<SessionCountPickerProps> = ({
   value,
   onChange,
 }) => (
-  <div className="flex gap-2">
+  <div
+    role="radiogroup"
+    aria-label="Sessions per cycle"
+    className="flex gap-0.5 rounded-lg bg-muted/60 p-1"
+  >
     {SESSION_OPTIONS.map((n) => (
       <button
         key={n}
+        type="button"
+        role="radio"
+        aria-checked={value === n}
         onClick={() => onChange(n)}
         className={cn(
-          "flex h-9 flex-1 items-center justify-center rounded-lg border text-sm font-medium transition-colors",
+          "h-7 flex-1 rounded-md text-xs font-medium outline-none transition-colors",
+          "focus-visible:ring-2 focus-visible:ring-ring/50",
           value === n
-            ? "border-primary bg-primary text-primary-foreground"
-            : "border-transparent bg-muted text-muted-foreground hover:border-border hover:text-foreground",
+            ? "bg-primary text-primary-foreground shadow-sm"
+            : "text-muted-foreground hover:text-foreground",
         )}
       >
         {n}
