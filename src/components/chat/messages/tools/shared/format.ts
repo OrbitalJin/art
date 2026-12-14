@@ -22,6 +22,21 @@ export const formatCount = (
   plural = pluralOf(singular),
 ): string => `${value.toLocaleString()} ${value === 1 ? singular : plural}`;
 
+/** Unlocalized "1 line" / "2 lines", matching the ledger's outcome text. */
+export const plural = (count: number, one: string, many = `${one}s`): string =>
+  `${count} ${count === 1 ? one : many}`;
+
+/** Lines as the ledger counts them: every split segment, including a trailing blank. */
+export const lineCount = (text: string): number =>
+  text.length === 0 ? 0 : text.split("\n").length;
+
+/** Compact file size for a ledger outcome ("18 KB", "1.2 MB"). */
+export const sizeLabel = (size: number): string => {
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${Math.round(size / 1024)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+};
+
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -60,7 +75,11 @@ export const formatValue = (value: unknown): string => {
   }
 };
 
-export const getSummaryText = (input: unknown): string | null => {
+/**
+ * Last-resort summary for a tool that declares none: the first meaningful
+ * string in its input. Run only after `entry.summary` has returned nothing.
+ */
+export const fallbackSummaryText = (input: unknown): string | null => {
   if (!isRecord(input)) return null;
   const record = input;
 

@@ -9,6 +9,7 @@ import {
   SummaryRow,
   countLines,
   formatCount,
+  plural,
 } from "../../shared";
 import { defineRenderer, type RendererProps } from "../../types";
 import { pathOf } from "./helpers";
@@ -68,6 +69,10 @@ export const renderer = defineRenderer<ReadFileInput, ReadFileOutput>({
   consequence: "read",
   verb: "Read",
   executingTitle: "Reading file",
+  outcome: (_input, output) =>
+    typeof output?.totalLines === "number"
+      ? plural(output.totalLines, "line")
+      : undefined,
   inputSchema: fileToolSchemas.read_file.input,
   outputSchema: fileToolSchemas.read_file.output,
   Summary,

@@ -9,6 +9,7 @@ import {
   SummaryRow,
   countLines,
   formatCount,
+  plural,
 } from "../../shared";
 import { defineRenderer, type RendererProps } from "../../types";
 import { pathOf } from "./helpers";
@@ -68,6 +69,16 @@ export const renderer = defineRenderer<EditFileInput, EditFileOutput>({
   consequence: "write",
   verb: "Edit",
   executingTitle: "Editing file",
+  outcome: (_input, output) =>
+    typeof output?.replacements === "number"
+      ? plural(output.replacements, "edit")
+      : "edited",
+  intent: (input) => {
+    const path = input?.path || "the file";
+    return input?.replaceAll
+      ? `Replace every occurrence of the text in ${path}.`
+      : `Replace the text in ${path}.`;
+  },
   inputSchema: fileToolSchemas.edit_file.input,
   outputSchema: fileToolSchemas.edit_file.output,
   Summary,

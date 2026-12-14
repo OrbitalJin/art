@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import type { z } from "zod";
 import { fileToolSchemas } from "@/lib/ai/tools/files";
 import { defineRenderer, type RendererProps } from "../../types";
+import { plural } from "../../shared";
 import { FolderHits, SearchSummary } from "./parts";
 
 type GrepFilesInput = z.infer<typeof fileToolSchemas.grep_files.input>;
@@ -58,6 +59,10 @@ export const renderer = defineRenderer<GrepFilesInput, GrepFilesOutput>({
   consequence: "read",
   verb: "Search",
   executingTitle: "Searching contents",
+  outcome: (_input, output) =>
+    Array.isArray(output)
+      ? plural(output.length, "match", "matches")
+      : undefined,
   inputSchema: fileToolSchemas.grep_files.input,
   outputSchema: fileToolSchemas.grep_files.output,
   Summary,

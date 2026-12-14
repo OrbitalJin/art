@@ -13,6 +13,12 @@ export const renderer = defineRenderer<CopyInput, CopyOutput>({
   consequence: "write",
   verb: "Copy",
   executingTitle: "Copying path",
+  outcome: () => "copied",
+  intent: (input) => {
+    const from = input?.from;
+    const to = input?.to;
+    return from && to ? `Copy ${from} to ${to}.` : "Copy a path.";
+  },
   inputSchema: fileToolSchemas.copy_path.input,
   outputSchema: fileToolSchemas.copy_path.output,
   Summary: MoveSummary,

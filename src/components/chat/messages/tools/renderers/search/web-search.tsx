@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { Search } from "lucide-react";
-import { CountSummary } from "../../shared";
+import { CountSummary, plural } from "../../shared";
 import { defineRenderer, type RendererProps } from "../../types";
 import { ResultsDetail } from "./parts";
 import { exaSearchInputSchema, exaSearchOutputSchema } from "@/lib/ai/tools/exa";
@@ -38,6 +38,10 @@ export const renderer = defineRenderer<ExaSearchInput, ExaSearchOutput>({
   consequence: "read",
   verb: "Search",
   executingTitle: "Searching the web",
+  outcome: (_input, output) =>
+    Array.isArray(output?.results)
+      ? plural(output.results.length, "result")
+      : undefined,
   inputSchema: exaSearchInputSchema,
   outputSchema: exaSearchOutputSchema,
   Summary,

@@ -54,6 +54,7 @@ export const renderer = defineRenderer<StatInput, StatOutput>({
   consequence: "read",
   verb: "Check",
   executingTitle: "Inspecting path",
+  outcome: (_input, output) => (output?.isDirectory ? "folder" : "file"),
   inputSchema: fileToolSchemas.stat.input,
   outputSchema: fileToolSchemas.stat.output,
   Summary,

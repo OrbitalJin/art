@@ -8,6 +8,8 @@ import {
   ResultBadge,
   SummaryRow,
   countLines,
+  lineCount,
+  plural,
 } from "../../shared";
 import { defineRenderer, type RendererProps } from "../../types";
 import { pathOf } from "./helpers";
@@ -57,6 +59,19 @@ export const renderer = defineRenderer<WriteFileInput, WriteFileOutput>({
   consequence: "write",
   verb: "Write",
   executingTitle: "Writing file",
+  outcome: (input) => {
+    const content = input?.content;
+    if (!content) return input?.append ? "appended" : "written";
+    return `+${lineCount(content)}`;
+  },
+  intent: (input) => {
+    const path = input?.path || undefined;
+    const content = input?.content;
+    const size = content ? ` (${plural(lineCount(content), "line")})` : "";
+    return input?.append
+      ? `Append to ${path ?? "the file"}${size}.`
+      : `Write ${path ?? "a file"}${size}.`;
+  },
   inputSchema: fileToolSchemas.write_file.input,
   outputSchema: fileToolSchemas.write_file.output,
   Summary,

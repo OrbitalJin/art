@@ -6,6 +6,7 @@ import {
   EmptyNote,
   KeyValueList,
   formatBytes,
+  sizeLabel,
 } from "../../shared";
 import { defineRenderer, type RendererProps } from "../../types";
 import { pathOf } from "./helpers";
@@ -53,6 +54,8 @@ export const renderer = defineRenderer<ReadMediaInput, MediaOutput>({
   consequence: "read",
   verb: "Read",
   executingTitle: "Reading PDF",
+  outcome: (_input, output) =>
+    typeof output?.size === "number" ? sizeLabel(output.size) : undefined,
   inputSchema: fileToolSchemas.read_pdf.input,
   outputSchema: fileToolSchemas.read_pdf.output,
   Summary,

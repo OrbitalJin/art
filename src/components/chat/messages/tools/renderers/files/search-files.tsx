@@ -3,6 +3,7 @@ import { FileSearch } from "lucide-react";
 import type { z } from "zod";
 import { fileToolSchemas } from "@/lib/ai/tools/files";
 import { defineRenderer, type RendererProps } from "../../types";
+import { plural } from "../../shared";
 import { FolderHits, SearchSummary } from "./parts";
 
 type SearchFilesInput = z.infer<typeof fileToolSchemas.search_files.input>;
@@ -53,6 +54,10 @@ export const renderer = defineRenderer<SearchFilesInput, SearchFilesOutput>({
   consequence: "read",
   verb: "Find",
   executingTitle: "Searching files",
+  outcome: (_input, output) =>
+    Array.isArray(output)
+      ? plural(output.length, "match", "matches")
+      : undefined,
   inputSchema: fileToolSchemas.search_files.input,
   outputSchema: fileToolSchemas.search_files.output,
   Summary,

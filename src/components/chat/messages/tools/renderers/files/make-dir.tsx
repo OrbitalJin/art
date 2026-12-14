@@ -13,6 +13,8 @@ export const renderer = defineRenderer<MakeDirInput, MakeDirOutput>({
   consequence: "write",
   verb: "Create",
   executingTitle: "Creating directory",
+  outcome: () => "created",
+  intent: (input) => `Create the folder ${input?.path ?? ""}.`.replace(" .", "."),
   inputSchema: fileToolSchemas.make_dir.input,
   outputSchema: fileToolSchemas.make_dir.output,
   Summary: PathSummary,

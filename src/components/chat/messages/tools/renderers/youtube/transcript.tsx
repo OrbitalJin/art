@@ -11,6 +11,7 @@ import {
   SummaryStatus,
   SummaryText,
   formatCount,
+  plural,
 } from "../../shared";
 import { defineRenderer, type RendererProps } from "../../types";
 import {
@@ -165,6 +166,14 @@ export const renderer = defineRenderer<
   consequence: "read",
   verb: "Watch",
   executingTitle: "Reading transcript",
+  outcome: (_input, output) => {
+    const segments = output?.segments;
+    if (Array.isArray(segments) && segments.length > 0) {
+      return plural(segments.length, "segment");
+    }
+    const words = output?.words;
+    return typeof words === "number" ? `${words} words` : undefined;
+  },
   inputSchema: youtubeTranscriptInput,
   outputSchema: youtubeTranscriptOutput,
   Summary,

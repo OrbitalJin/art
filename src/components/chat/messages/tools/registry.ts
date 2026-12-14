@@ -24,7 +24,7 @@ import {
   SHOW_NUTRITION_TOOL_NAME,
   FETCH_FOOD_MACROS_TOOL_NAME,
 } from "@/lib/ai/tools/nutrition";
-import type { ToolRendererEntry } from "./types";
+import type { ToolRendererEntry, ToolSurface } from "./types";
 import { renderer as copyPath } from "./renderers/files/copy-path";
 import { renderer as editFile } from "./renderers/files/edit-file";
 import { renderer as grepFiles } from "./renderers/files/grep-files";
@@ -55,6 +55,7 @@ import { renderer as getTask } from "./renderers/tasks/get-task";
 import { renderer as createTasks } from "./renderers/tasks/create-tasks";
 import { renderer as updateTask } from "./renderers/tasks/update-task";
 import { renderer as deleteTasks } from "./renderers/tasks/delete-tasks";
+import { renderer as done } from "./renderers/done";
 import { genericRenderer } from "./renderers/generic";
 
 const fileRenderers = {
@@ -143,16 +144,34 @@ const TOOL_RENDERERS = {
   ...youtubeRenderers,
   ...nutritionRenderers,
   ...fetchMacrosRenderers,
+  done,
 } satisfies Record<string, ToolRendererEntry>;
 
 const entries: Record<string, ToolRendererEntry> = TOOL_RENDERERS;
 
-/** A tool call resolved once: its renderer plus schema-parsed input/output. */
+/**
+ * The surface a tool renders on, resolved once from its declared `surface` or,
+ * when absent, from its `consequence`.
+ */
+export const surfaceOf = (entry: ToolRendererEntry): ToolSurface => {
+  if (entry.surface) return entry.surface;
+  switch (entry.consequence) {
+    case "ask":
+      return "question";
+    case "result":
+      return "card";
+    default:
+      return "ledger";
+  }
+};
+
+/** A tool call resolved once: its renderer, surface, and schema-parsed input/output. */
 export interface ResolvedTool {
   entry: ToolRendererEntry;
   block: ToolCallBlock;
   input: unknown;
   output: unknown;
+  surface: ToolSurface;
 }
 
 const parse = (
@@ -172,5 +191,6 @@ export const resolveTool = (block: ToolCallBlock): ResolvedTool => {
     block: { ...block, toolName },
     input: parse(entry.inputSchema, block.input),
     output: parse(entry.outputSchema, block.output),
+    surface: surfaceOf(entry),
   };
 };

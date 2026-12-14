@@ -12,8 +12,8 @@ import {
   SummaryRow,
   SummaryText,
   blockErrorOf,
+  fallbackSummaryText,
   formatValue,
-  getSummaryText,
   isRecord,
 } from "../shared";
 import type { ToolRendererEntry } from "../types";
@@ -119,7 +119,7 @@ export const RawToolBody: FC<{ block: ToolCallBlock }> = ({ block }) => (
 );
 
 const GenericSummary: FC<{ block: ToolCallBlock }> = ({ block }) => {
-  const summary = getSummaryText(block.input);
+  const summary = fallbackSummaryText(block.input);
   const failed = block.state === "error" || blockErrorOf(block) !== null;
 
   if (!summary && !failed) return null;

@@ -2,7 +2,7 @@ import type { FC } from "react";
 import { FolderTree } from "lucide-react";
 import type { z } from "zod";
 import { fileToolSchemas } from "@/lib/ai/tools/files";
-import { EmptyNote, ListRow, RowList } from "../../shared";
+import { EmptyNote, ListRow, RowList, plural } from "../../shared";
 import { defineRenderer, type RendererProps } from "../../types";
 
 type ListFoldersInput = z.infer<typeof fileToolSchemas.list_folders.input>;
@@ -36,6 +36,8 @@ export const renderer = defineRenderer<ListFoldersInput, ListFoldersOutput>({
   consequence: "read",
   verb: "List",
   executingTitle: "Listing folders",
+  outcome: (_input, output) =>
+    Array.isArray(output) ? plural(output.length, "folder") : undefined,
   inputSchema: fileToolSchemas.list_folders.input,
   outputSchema: fileToolSchemas.list_folders.output,
   Detail,

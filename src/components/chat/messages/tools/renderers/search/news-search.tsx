@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { Newspaper } from "lucide-react";
-import { CountSummary } from "../../shared";
+import { CountSummary, plural } from "../../shared";
 import { defineRenderer, type RendererProps } from "../../types";
 import { ResultsDetail } from "./parts";
 import { exaNewsInputSchema, exaSearchOutputSchema } from "@/lib/ai/tools/exa";
@@ -33,6 +33,10 @@ export const renderer = defineRenderer<ExaNewsInput, ExaSearchOutput>({
   verb: "News",
   executingTitle: "Searching news",
   surface: "card",
+  outcome: (_input, output) =>
+    Array.isArray(output?.results)
+      ? plural(output.results.length, "result")
+      : undefined,
   inputSchema: exaNewsInputSchema,
   outputSchema: exaSearchOutputSchema,
   Summary,

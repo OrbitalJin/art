@@ -14,6 +14,8 @@ export const renderer = defineRenderer<RemovePathInput, RemovePathOutput>({
   verb: "Delete",
   danger: true,
   executingTitle: "Removing path",
+  outcome: () => "deleted",
+  intent: (input) => `Delete ${input?.path || "a path"}.`,
   inputSchema: fileToolSchemas.remove_path.input,
   outputSchema: fileToolSchemas.remove_path.output,
   Summary: PathSummary,

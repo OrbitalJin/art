@@ -11,6 +11,7 @@ import {
   SummaryText,
   formatCount,
   hostnameOf,
+  plural,
 } from "../../shared";
 import { defineRenderer, type RendererProps } from "../../types";
 import { wordCountOf } from "./helpers";
@@ -82,6 +83,10 @@ export const renderer = defineRenderer<ExaFetchInput, ExaFetchOutput>({
   consequence: "read",
   verb: "Fetch",
   executingTitle: "Fetching page",
+  outcome: (_input, output) =>
+    Array.isArray(output?.results)
+      ? plural(output.results.length, "page")
+      : undefined,
   inputSchema: exaFetchInputSchema,
   outputSchema: exaFetchOutputSchema,
   Summary,

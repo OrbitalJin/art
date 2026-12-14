@@ -3,8 +3,11 @@ import type { LucideIcon } from "lucide-react";
 import type { z } from "zod";
 import type { ToolCallBlock } from "@/lib/store/session/types";
 
-/** How a tool's result is presented in the message flow. */
-export type ToolSurface = "trace" | "card" | "bare";
+/**
+ * How a tool's result is presented in the message flow. Resolved once in
+ * `resolveTool`, so the flow branches on one value.
+ */
+export type ToolSurface = "ledger" | "card" | "bare" | "question" | "inline";
 
 /**
  * What the tool did to the world. This is the ledger's only vocabulary: a read
@@ -42,9 +45,9 @@ export interface ToolRendererEntry {
    * back to `title` when omitted.
    */
   executingTitle?: string;
-  /** Presentation surface. Defaults to `"trace"`. */
+  /** Presentation surface. Defaults from `consequence`. */
   surface?: ToolSurface;
-  /** Ledger consequence. Defaults to `"read"`. */
+  /** Ledger consequence. Defaults from `surface`. */
   consequence?: ToolConsequence;
   /** Short verb for the ledger row ("Read", "Rename"). Defaults to `title`'s first word. */
   verb?: string;
@@ -52,6 +55,10 @@ export interface ToolRendererEntry {
   danger?: boolean;
   /** One plain sentence describing what the call intends, for approval. */
   intent?: (input: unknown) => string | null;
+  /** Short outcome shown at the end of the ledger row ("+12", "3 matches"). */
+  outcome?: (input: unknown, output: unknown | null) => string | undefined;
+  /** Short text used where a plain summary is rendered (inline and generic). */
+  summary?: (input: unknown) => string | null;
   inputSchema?: z.ZodTypeAny;
   outputSchema?: z.ZodTypeAny;
   Summary?: FC<RendererProps<unknown, unknown>>;
@@ -67,6 +74,8 @@ interface RendererConfig<I, O> {
   verb?: string;
   danger?: boolean;
   intent?: (input: I) => string | null;
+  outcome?: (input: I, output: O | null) => string | undefined;
+  summary?: (input: I) => string | null;
   inputSchema: z.ZodType<I>;
   outputSchema: z.ZodType<O>;
   Summary?: FC<RendererProps<I, O>>;

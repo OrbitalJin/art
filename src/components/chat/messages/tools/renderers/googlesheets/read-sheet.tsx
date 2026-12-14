@@ -7,6 +7,7 @@ import {
   SummaryStatus,
   SummaryText,
   formatCount,
+  plural,
 } from "../../shared";
 import { defineRenderer, type RendererProps } from "../../types";
 import { ValueGrid } from "./parts";
@@ -72,6 +73,10 @@ export const renderer = defineRenderer<ReadSheetInput, ReadSheetOutput>({
   verb: "Read",
   executingTitle: "Reading sheet",
   surface: "card",
+  outcome: (_input, output) =>
+    typeof output?.rowCount === "number"
+      ? plural(output.rowCount, "row")
+      : undefined,
   inputSchema: readSheetInput,
   outputSchema: readSheetOutputSchema,
   Summary,

@@ -2,7 +2,7 @@ import { useState, type FC } from "react";
 import { Image as ImageIcon } from "lucide-react";
 import type { z } from "zod";
 import { fileToolSchemas } from "@/lib/ai/tools/files";
-import { MetaLine, formatBytes } from "../../shared";
+import { MetaLine, formatBytes, sizeLabel } from "../../shared";
 import { defineRenderer, type RendererProps } from "../../types";
 import { pathOf } from "./helpers";
 import { FilePath, FileSizeSummary } from "./parts";
@@ -97,6 +97,8 @@ export const renderer = defineRenderer<ReadMediaInput, MediaOutput>({
   verb: "View",
   executingTitle: "Reading image",
   surface: "card",
+  outcome: (_input, output) =>
+    typeof output?.size === "number" ? sizeLabel(output.size) : undefined,
   inputSchema: fileToolSchemas.read_image.input,
   outputSchema: fileToolSchemas.read_image.output,
   Summary,
