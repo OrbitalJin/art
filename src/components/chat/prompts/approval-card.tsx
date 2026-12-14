@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { ChevronDown, FolderClosed, ShieldCheck } from "lucide-react";
+import { ChevronDown, ChevronRight, FolderClosed, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatToolName } from "@/components/chat/messages/tools/shared";
 import { resolveTool } from "@/components/chat/messages/tools/registry";
 import { genericRenderer } from "@/components/chat/messages/tools/renderers/generic";
-import { intentOf } from "@/components/chat/messages/tools/ledger-line";
+import { intentOf, ledgerLineOf } from "@/components/chat/messages/tools/ledger-line";
 import type { ToolCallBlock } from "@/lib/store/session/types";
 import { useApprovalStore } from "@/lib/store/use-approval-store";
 import type { ApprovalStatus } from "@/lib/store/use-approval-store";
@@ -163,42 +163,97 @@ export const ApprovalCard: React.FC<Props> = ({
   };
 
   if (variant === "rail") {
+    const line = ledgerLineOf(resolved);
+    const title =
+      [line?.verb, line?.object].filter(Boolean).join(" ") ||
+      intent ||
+      toolLabel;
+    // The request title already carries the verb and object; only show the
+    // intent sentence when it adds something the row does not.
+    const description =
+      intent && !intent.toLowerCase().startsWith(title.toLowerCase())
+        ? intent
+        : null;
+
     return (
-      <div className="-mx-1.5 rounded-md px-2 py-[7px]">
+      <div className="-mx-1.5 min-w-0 rounded-md">
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
           aria-expanded={expanded}
-          className="flex w-full items-center gap-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          className={cn(
+            "flex w-full min-w-0 items-center gap-2 rounded-md px-1.5 py-[7px] text-left outline-none transition-colors",
+            "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
+          )}
         >
-          <span
-            aria-hidden
-            className="size-1.5 shrink-0 animate-pulse rounded-full bg-amber-500 ring-[3px] ring-amber-500/15 motion-reduce:animate-none"
+          <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground/85">
+            {title}
+          </span>
+          {waiting ?? time ? (
+            <span className="shrink-0 font-mono text-3xs text-muted-foreground/50">
+              {waiting ?? time}
+            </span>
+          ) : null}
+          <ChevronRight
+            strokeWidth={2}
+            className={cn(
+              "size-3.5 shrink-0 text-muted-foreground/40 transition-transform",
+              expanded && "rotate-90",
+            )}
           />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-xs font-medium text-foreground/85">
-              {intent ?? toolLabel}
-            </span>
-            <span className="mt-0.5 block truncate font-mono text-3xs text-muted-foreground/50">
-              {waiting ?? time ?? toolLabel}
-            </span>
-          </span>
-          <span className="shrink-0 text-2xs font-medium text-amber-600 dark:text-amber-400">
-            {expanded ? "Close" : "Review"}
-          </span>
         </button>
 
         {expanded ? (
-          <div className="mt-2 border-t border-border/70 pt-2">
-            {intent ? (
-              <p className="px-0.5 text-xs leading-snug text-foreground/80">
-                {intent}
+          <div className="min-w-0 px-1.5 pb-2">
+            {description ? (
+              <p className="text-xs leading-snug text-foreground/60">
+                {description}
               </p>
             ) : null}
-            <div className="mt-1.5 flex items-center gap-1.5">
-              <span className="min-w-0 truncate text-2xs text-muted-foreground/55">
-                {folder ? `~/${folder}` : "This session only"}
-              </span>
+
+            {input !== undefined ? (
+              <div className="mt-2">
+                {Preview ? (
+                  <Preview
+                    block={previewBlock}
+                    input={resolved.input}
+                    output={resolved.output}
+                  />
+                ) : !showRequest ? (
+                  <p className="text-xs text-muted-foreground/60">
+                    This request has no preview.
+                  </p>
+                ) : null}
+
+                <button
+                  type="button"
+                  onClick={() => setShowRequest((value) => !value)}
+                  className="mt-1 ml-auto block text-2xs font-medium text-muted-foreground/55 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                >
+                  {showRequest ? "Hide request" : "Show full request"}
+                </button>
+
+                {showRequest ? (
+                  <pre className="mt-1.5 max-h-48 overflow-auto rounded-md bg-foreground/[0.03] p-2 font-mono text-2xs leading-relaxed break-words whitespace-pre-wrap text-foreground/60">
+                    {formatInput(input)}
+                  </pre>
+                ) : null}
+              </div>
+            ) : null}
+
+            <div className="mt-2 flex items-center gap-1.5">
+              {folder ? (
+                <span className="flex min-w-0 items-center gap-1.5 font-mono text-2xs text-muted-foreground/50">
+                  <FolderClosed className="size-3 shrink-0" />
+                  <span className="truncate">~/{folder}</span>
+                </span>
+              ) : (
+                <span className="flex items-center gap-1.5 text-2xs text-muted-foreground/50">
+                  <ShieldCheck className="size-3 shrink-0" />
+                  This session only
+                </span>
+              )}
+
               <div className="ml-auto flex shrink-0 items-center gap-1">
                 <Button
                   size="sm"

@@ -14,30 +14,33 @@ export const NeedsYouSection: React.FC<{ sessionId: string }> = ({
   if (items.length === 0) return null;
 
   return (
-    <RailSection label="Needs you" count={items.length} led="ochre">
-      <div className="flex flex-col gap-1">
-        {items.map((item) =>
-          item.kind === "approval" ? (
-            <ApprovalCard
-              key={item.id}
-              variant="rail"
-              toolCallId={item.id}
-              toolName={item.approval.toolName}
-              input={item.approval.input}
-              status={item.approval.status}
-              requestedAt={item.approval.requestedAt}
-            />
-          ) : (
-            <AskUserCard
-              key={item.id}
-              variant="rail"
-              toolCallId={item.id}
-              questions={item.question.questions}
-              status={item.question.status}
-              requestedAt={item.question.requestedAt}
-            />
-          ),
-        )}
+    <RailSection label="Needs you" count={items.length} led="ochre" collapsible>
+      <div className="flex flex-col">
+        {items.map((item, index) => (
+          <div
+            key={item.id}
+            className={cn(index > 0 && "border-t border-border/55")}
+          >
+            {item.kind === "approval" ? (
+              <ApprovalCard
+                variant="rail"
+                toolCallId={item.id}
+                toolName={item.approval.toolName}
+                input={item.approval.input}
+                status={item.approval.status}
+                requestedAt={item.approval.requestedAt}
+              />
+            ) : (
+              <AskUserCard
+                variant="rail"
+                toolCallId={item.id}
+                questions={item.question.questions}
+                status={item.question.status}
+                requestedAt={item.question.requestedAt}
+              />
+            )}
+          </div>
+        ))}
       </div>
     </RailSection>
   );

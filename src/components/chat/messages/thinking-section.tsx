@@ -51,7 +51,7 @@ export const ThinkingSection: React.FC<ThinkingSectionProps> = ({
 
         <TraceCollapsibleContent>
           <div className="max-h-64 overflow-auto pr-1">
-            <p className="leading-relaxed whitespace-pre-wrap text-muted-foreground/80">
+            <p className="text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground/80">
               {reasoning}
             </p>
           </div>

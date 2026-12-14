@@ -339,8 +339,9 @@ export const AskUserCard: React.FC<Props> = ({
     : null;
 
   const headerClassName = cn(
-    "flex w-full items-center gap-2 px-2.5 text-left transition-colors outline-none",
+    "flex w-full items-center gap-2 text-left transition-colors outline-none",
     "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
+    variant === "inline" ? "px-2.5" : "px-1.5",
     expanded ? "pt-2 pb-1" : "h-8",
   );
 
@@ -364,15 +365,17 @@ export const AskUserCard: React.FC<Props> = ({
           aria-expanded={expanded}
           className={headerClassName}
         >
-          <span
-            aria-hidden
-            className={cn(
-              "size-1.5 shrink-0 rounded-full",
-              isPending
-                ? "animate-pulse bg-primary ring-[3px] ring-primary/15 motion-reduce:animate-none"
-                : "bg-muted-foreground/40",
-            )}
-          />
+          {variant === "inline" ? (
+            <span
+              aria-hidden
+              className={cn(
+                "size-1.5 shrink-0 rounded-full",
+                isPending
+                  ? "animate-pulse bg-primary ring-[3px] ring-primary/15 motion-reduce:animate-none"
+                  : "bg-muted-foreground/40",
+              )}
+            />
+          ) : null}
           <span
             className={cn(
               "min-w-0 flex-1 text-left text-xs leading-snug",
