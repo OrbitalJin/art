@@ -1,6 +1,5 @@
-// appearance-setting-tab.tsx
 import { useCallback, useMemo, useState } from "react";
-import { Plus, Sparkles } from "lucide-react";
+import { Plus, Brush } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -97,7 +96,9 @@ export const AppearanceSettingTab = () => {
   const cornerRadius = useAppearanceStore((state) => state.cornerRadius);
   const setCornerRadius = useAppearanceStore((state) => state.setCornerRadius);
   const reducedMotion = useAppearanceStore((state) => state.reducedMotion);
-  const setReducedMotion = useAppearanceStore((state) => state.setReducedMotion);
+  const setReducedMotion = useAppearanceStore(
+    (state) => state.setReducedMotion,
+  );
   const interfaceScale = useAppearanceStore((state) => state.interfaceScale);
   const setInterfaceScale = useAppearanceStore(
     (state) => state.setInterfaceScale,
@@ -188,7 +189,7 @@ export const AppearanceSettingTab = () => {
         action={
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={openCreate}>
-              <Sparkles />
+              <Brush />
               Create theme
             </Button>
             <Button
