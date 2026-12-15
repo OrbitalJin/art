@@ -87,7 +87,7 @@ export const createSession = (title?: string): string => {
 };
 
 export const deleteSession = (id: string): void => {
-  disposeChat(id);
+  void disposeChat(id);
   useDraftStore.getState().clear(id);
   useSessionIndex.getState().removeMeta(id);
   sessionDataStore.getState().remove(id);
