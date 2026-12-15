@@ -112,8 +112,8 @@ export const MessageParts: React.FC<Props> = ({ parts, streaming }) => {
         return;
       }
 
-      // Questions live in the flow while they are waiting. Once answered their
-      // content is in the tool result, so the card goes away.
+      // The interactive card for a question still awaiting its answer. An
+      // answered, skipped, or failed question resolves to `card` instead.
       case "question": {
         flush();
         const question = questions[part.id];

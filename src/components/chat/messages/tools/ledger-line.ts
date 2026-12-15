@@ -1,18 +1,15 @@
 import type { ResolvedTool } from "./registry";
-import { surfaceOf } from "./registry";
 import { formatToolName, plural } from "./shared";
 import type { LedgerLine, ToolConsequence, ToolRendererEntry } from "./types";
 
 /**
  * The consequence of a call, from the registry when declared and derived from
- * the resolved surface otherwise: cards and bare surfaces are structured
+ * the declared surface otherwise: cards and bare surfaces are structured
  * results, every other tool is a read.
  */
 export const consequenceOf = (entry: ToolRendererEntry): ToolConsequence =>
   entry.consequence ??
-  (surfaceOf(entry) === "card" || surfaceOf(entry) === "bare"
-    ? "result"
-    : "read");
+  (entry.surface === "card" || entry.surface === "bare" ? "result" : "read");
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
