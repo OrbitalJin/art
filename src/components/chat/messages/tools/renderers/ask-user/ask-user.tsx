@@ -71,6 +71,8 @@ const AnswerBadge: FC<{
 
   if (block.state === "executing") return <ResultBadge>waiting</ResultBadge>;
 
+  if (output?.skipped) return <ResultBadge>skipped</ResultBadge>;
+
   const answered = (output?.answers ?? []).filter(hasAnswer);
   if (answered.length === 0) return null;
 
@@ -161,6 +163,9 @@ const Detail: FC<RendererProps<AskUserInput, AskUserOutput>> = ({
       </Trace>
 
       {waiting ? <EmptyNote>Waiting for an answer…</EmptyNote> : null}
+      {output?.skipped ? (
+        <EmptyNote>Skipped without an answer.</EmptyNote>
+      ) : null}
     </div>
   );
 };

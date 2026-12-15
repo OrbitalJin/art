@@ -140,14 +140,29 @@ const TOOL_RENDERERS = {
 const entries: Record<string, ToolRendererEntry> = TOOL_RENDERERS;
 
 /**
- * The surface a tool renders on, resolved once from its declared `surface` or,
- * when absent, from its `consequence`.
+ * An ask call is awaiting an answer until it has a result, a denial, or an
+ * error. While it waits the user answers it; afterwards the answer is in the
+ * tool result.
  */
-export const surfaceOf = (entry: ToolRendererEntry): ToolSurface => {
+const awaitingAnswer = (block: ToolCallBlock): boolean =>
+  block.state === "executing" &&
+  block.output === undefined &&
+  block.approval?.status !== "rejected";
+
+/**
+ * The surface a call renders on, resolved once from the entry's declared
+ * `surface` or, when absent, from its `consequence`. An `ask` tool is the
+ * interactive question only while the call awaits an answer; an answered,
+ * skipped, denied, or failed ask is a result card.
+ */
+const surfaceOf = (
+  entry: ToolRendererEntry,
+  block: ToolCallBlock,
+): ToolSurface => {
   if (entry.surface) return entry.surface;
   switch (entry.consequence) {
     case "ask":
-      return "question";
+      return awaitingAnswer(block) ? "question" : "card";
     case "result":
       return "card";
     default:
@@ -181,6 +196,6 @@ export const resolveTool = (block: ToolCallBlock): ResolvedTool => {
     block: { ...block, toolName },
     input: parse(entry.inputSchema, block.input),
     output: parse(entry.outputSchema, block.output),
-    surface: surfaceOf(entry),
+    surface: surfaceOf(entry, block),
   };
 };
