@@ -2,6 +2,7 @@ import type { UIMessage } from "ai";
 import type { ModelId } from "@/lib/ai/models";
 import { canonicalToolName } from "@/lib/ai/tools/names";
 import { DONE_TOOL_NAME } from "@/lib/ai/tools/done";
+import type { JournalRef } from "@/lib/journal/ref";
 import { resolveAttachmentUrl } from "@/lib/upload/url";
 import type {
   ChatAttachment,
@@ -20,6 +21,10 @@ export interface ChatMetadata {
   usage?: { input: number; output: number };
   /** The transcript copy when the model-facing text was augmented. */
   displayText?: string;
+  /** Journal entries the user referenced when sending this message. */
+  refs?: JournalRef[];
+  /** The rich attachment records; file parts carry the model-facing URLs. */
+  attachments?: ChatAttachment[];
 }
 
 export type ChatUIMessage = UIMessage<ChatMetadata>;
@@ -100,6 +105,18 @@ const fileParts = (attachments?: ChatAttachment[]): AnyPart[] =>
       : { filename: attachment.name }),
   }));
 
+/** Only the durable fields belong in a session file. */
+const persistedAttachments = (
+  attachments?: ChatAttachment[],
+): ChatAttachment[] | undefined =>
+  attachments?.map((attachment) => ({
+    id: attachment.id,
+    name: attachment.name,
+    mimeType: attachment.mimeType,
+    size: attachment.size,
+    url: attachment.url,
+  }));
+
 const toolPart = (part: Extract<MessagePart, { type: "tool-call" }>): AnyPart => {
   const type = `tool-${canonicalToolName(part.toolName)}` as const;
   const base = { type, toolCallId: part.id, input: part.input };
@@ -164,8 +181,12 @@ export const legacyToUI = (
       modelId: message.modelId,
       status: message.status,
       usage: message.tokenUsage,
-      ...(message.role === "user" && options.text !== undefined
-        ? { displayText: messageText(message) }
+      ...(message.role === "user"
+        ? {
+            displayText: messageText(message),
+            refs: message.refs,
+            attachments: persistedAttachments(message.attachments),
+          }
         : {}),
     },
   };
@@ -195,6 +216,50 @@ const partsOf = (message: ChatUIMessage): MessagePart[] => {
     if (block) parts.push({ type: "tool-call", ...block });
   }
   return parts;
+};
+
+const TERMINAL_TOOL_STATES = new Set([
+  "output-available",
+  "output-error",
+  "output-denied",
+]);
+
+/**
+ * Drop tool parts that never reached a result. They are the debris of an
+ * interrupted turn and must not be replayed to the model or shown as stuck.
+ */
+export const sanitizeUIMessage = (
+  message: ChatUIMessage,
+): ChatUIMessage => {
+  const parts = message.parts.filter((part) => {
+    if (toolNameOfPart(part) === null) return true;
+    const state = (part as unknown as ToolPartShape).state;
+    return TERMINAL_TOOL_STATES.has(state);
+  });
+  return parts.length === message.parts.length ? message : { ...message, parts };
+};
+
+const attachmentsOf = (
+  message: ChatUIMessage,
+): ChatAttachment[] | undefined => {
+  if (message.metadata?.attachments?.length) {
+    return message.metadata.attachments;
+  }
+
+  const files = message.parts.filter((part) => part.type === "file") as Array<{
+    url: string;
+    mediaType: string;
+    filename?: string;
+  }>;
+  if (files.length === 0) return undefined;
+
+  return files.map((file, index) => ({
+    id: `${message.id}-file-${index}`,
+    name: file.filename ?? "attachment",
+    mimeType: file.mediaType,
+    size: 0,
+    url: file.url,
+  }));
 };
 
 /** The SDK's UI message to the renderer's persisted message shape. */
@@ -227,7 +292,7 @@ export const uiToLegacy = (
     modelId: message.metadata?.modelId ?? options.modelId,
     tokenUsage: message.metadata?.usage ?? { input: 0, output: 0 },
     createdAt: message.metadata?.createdAt ?? options.now ?? Date.now(),
-    attachments: options.fallback?.attachments,
-    refs: options.fallback?.refs,
+    attachments: options.fallback?.attachments ?? attachmentsOf(message),
+    refs: options.fallback?.refs ?? message.metadata?.refs,
   };
 };

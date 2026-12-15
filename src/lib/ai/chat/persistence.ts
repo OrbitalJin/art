@@ -5,16 +5,13 @@ import { generateSessionTitle } from "@/lib/ai/generate-session-title";
 import { useApprovalStore } from "@/lib/store/use-approval-store";
 import { usePlanStore } from "@/lib/store/use-plan-store";
 import { useQuestionStore } from "@/lib/store/use-question-store";
+import { readStoredMessages } from "@/lib/store/session/adapter";
 import { sessionDataStore } from "@/lib/store/session/data-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { appendMessage } from "@/lib/store/session/commands";
 import type { Message, MessageStatus } from "@/lib/store/session/types";
 import { messageText } from "@/lib/store/session/types";
-import {
-  legacyToUI,
-  uiToLegacy,
-  type ChatUIMessage,
-} from "./message-adapter";
+import { uiToLegacy, type ChatUIMessage } from "./message-adapter";
 
 /**
  * The model-facing copy of a user message. Journal bodies are appended here so
@@ -30,16 +27,40 @@ export const modelTextOf = (
   );
 };
 
+/** Append journal context to a hydrated user message, keeping the display copy. */
+const withJournalText = (
+  message: ChatUIMessage,
+  bodies: Map<string, string>,
+): ChatUIMessage => {
+  const refs = message.metadata?.refs;
+  if (message.role !== "user" || !refs?.length) return message;
+
+  const index = message.parts.findIndex((part) => part.type === "text");
+  const display =
+    message.metadata?.displayText ??
+    (index >= 0 ? (message.parts[index] as { text: string }).text : "");
+  const text = display + format.journalRefs(journalEntries(refs, bodies));
+  const parts = [...message.parts];
+  const textPart = { type: "text" as const, text, state: "done" as const };
+  if (index >= 0) parts[index] = textPart;
+  else parts.unshift(textPart);
+
+  return {
+    ...message,
+    parts,
+    metadata: { ...message.metadata, displayText: display },
+  };
+};
+
 /** Read a session's persisted transcript in the SDK's message shape. */
 export const readChatMessages = async (
   sessionId: string,
 ): Promise<ChatUIMessage[]> => {
   await sessionDataStore.getState().ensure(sessionId);
-  const stored = sessionDataStore.getState().cache[sessionId]?.messages ?? [];
-  const bodies = await loadRefBodies(stored.flatMap((m) => m.refs ?? []));
-  return stored.map((message) =>
-    legacyToUI(message, { text: modelTextOf(message, bodies) }),
-  );
+  const stored = await readStoredMessages(sessionId);
+  const refs = stored.flatMap((message) => message.metadata?.refs ?? []);
+  const bodies = await loadRefBodies(refs);
+  return stored.map((message) => withJournalText(message, bodies));
 };
 
 /** Write the assistant turn the chat just finished, then settle the side channels. */

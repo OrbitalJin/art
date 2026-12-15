@@ -36,8 +36,10 @@ export const usePageUsage = (pageId: string) => {
         const found = await Promise.all(
           batch.map(async (meta): Promise<Usage | null> => {
             const cached = sessionDataStore.getState().cache[meta.id];
-            const data = cached ?? (await readSessionData(meta.id));
-            const used = data?.messages.some((message) =>
+            const read = cached
+              ? { data: cached }
+              : await readSessionData(meta.id);
+            const used = read?.data.messages.some((message) =>
               message.refs?.some((ref) => ref.id === pageId),
             );
             return used
