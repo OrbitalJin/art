@@ -166,12 +166,12 @@ const SessionMenu: React.FC<{
     }
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     menu.setConfirmOpen(false);
     if (item.id === useSessionIndex.getState().activeId) {
       navigate(`/session`, { replace: true });
     }
-    deleteSession(item.id);
+    await deleteSession(item.id);
     toast.success("Session deleted successfully.");
   };
 

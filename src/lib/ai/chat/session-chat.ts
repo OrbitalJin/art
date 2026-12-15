@@ -21,7 +21,7 @@ import {
   type ChatUIMessage,
 } from "./message-adapter";
 import { readChatMessages, saveFinishedTurn } from "./persistence";
-import { SessionChatTransport, type TurnBody } from "./transport";
+import { SessionChatTransport, turnBody, type TurnOptions } from "./transport";
 
 export interface SessionChatState {
   /** The result of the last finished turn, for the transcript's marker. */
@@ -38,15 +38,18 @@ export interface SessionChat {
   state: SessionChatState;
 }
 
-const lastOfRole = (
-  chat: Chat<ChatUIMessage>,
-  role: ChatUIMessage["role"],
-): ChatUIMessage | undefined =>
-  [...chat.messages].reverse().find((message) => message.role === role);
+/**
+ * The mode of the turn in flight: the user message that started it carries it.
+ * Every other reader of the mode (the runtime mirror, a resumed approval) goes
+ * through here, so there is one derivation.
+ */
+const quickOf = (messages: ChatUIMessage[]): boolean =>
+  [...messages].reverse().find((message) => message.role === "user")?.metadata
+    ?.quick ?? false;
 
-/** The message model the next send will use. */
-export const modelIdFor = (sessionId: string, meta: SessionMeta): ModelId =>
-  useSessionIndex.getState().getMeta(sessionId)?.modelId ?? meta.modelId;
+/** The message model the next send will use: the session's live model. */
+export const liveModelId = (sessionId: string, fallback: ModelId): ModelId =>
+  useSessionIndex.getState().getMeta(sessionId)?.modelId ?? fallback;
 
 const sessions = new Map<string, SessionChat>();
 
@@ -81,8 +84,7 @@ const syncStream = (
 
   if (!current || (messageId && current.messageId !== messageId)) {
     if (current) store.end(sessionId);
-    const quick = lastOfRole(chat, "user")?.metadata?.quick ?? false;
-    store.begin(sessionId, messageId, quick);
+    store.begin(sessionId, messageId, quickOf(chat.messages));
   }
   store.update(sessionId, {
     toolCalls: toolCallsOf(legacy?.parts ?? []),
@@ -218,22 +220,27 @@ export const resyncSessionChat = async (sessionId: string): Promise<void> => {
 };
 
 /**
- * The body a resumed turn carries. The chat re-passes the previous body on an
- * automatic continuation, but a user-approved approval starts from the
- * transcript: the paused message's creation time and the mode of the turn that
- * asked. A reload has no mode to recover, so it continues unquick.
+ * The options a resumed turn carries. The SDK re-passes the previous request
+ * body on an automatic continuation, but answering a pending approval starts
+ * from the transcript, so the paused turn is read back from its own messages:
+ * the creation time from the message waiting on the approval, the mode from the
+ * user message that started it. A quick turn cannot request an approval at all
+ * — it drops every mutating tool and carries no approval policy — so a paused
+ * approval is always a confirm-mode turn and resumes with the mode it paused
+ * with, reloaded or not.
  */
-const continuationBody = (
-  sessionId: string,
-  session: SessionChat,
-): TurnBody => ({
-  turn: {
-    quick: lastOfRole(session.chat, "user")?.metadata?.quick ?? false,
-    startedAt:
-      lastOfRole(session.chat, "assistant")?.metadata?.createdAt ?? Date.now(),
-  },
-  modelId: modelIdFor(sessionId, session.meta),
-});
+export const resumedTurn = (messages: ChatUIMessage[]): TurnOptions => {
+  const paused = [...messages]
+    .reverse()
+    .find(
+      (message) => message.role === "assistant" && hasPendingApproval(message),
+    );
+
+  return {
+    quick: quickOf(messages),
+    startedAt: paused?.metadata?.createdAt ?? Date.now(),
+  };
+};
 
 /** Answer a native approval request; the SDK continues the tool loop. */
 export const respondToApproval = (
@@ -245,11 +252,15 @@ export const respondToApproval = (
   if (!session) return;
 
   useSessionIndex.getState().updateMeta(sessionId, { pendingApproval: false });
+  const body = turnBody(
+    resumedTurn(session.chat.messages),
+    liveModelId(sessionId, session.meta.modelId),
+  );
   void Promise.resolve(
     session.chat.addToolApprovalResponse({
       id: approvalId,
       approved,
-      options: { body: continuationBody(sessionId, session) },
+      options: { body },
     }),
   ).catch((error: unknown) =>
     console.error("Approval response failed", error),
@@ -278,6 +289,8 @@ export const disposeChat = async (sessionId: string): Promise<void> => {
   });
 };
 
-export const clearChats = (): void => {
-  for (const sessionId of [...sessions.keys()]) void disposeChat(sessionId);
+export const clearChats = async (): Promise<void> => {
+  await Promise.all(
+    [...sessions.keys()].map((sessionId) => disposeChat(sessionId)),
+  );
 };

@@ -7,16 +7,14 @@ import { toolsFor } from "../tools/tools";
 import { CHAT_TOOLS } from "./chat-tools";
 
 /**
- * A session with every group on, a connected folder, and a normal (non-quick)
- * turn, so the per-turn map holds every tool the broad map knows. The folder
- * name is a parameter because the file tools name their connected folders in
- * their descriptions.
+ * A session with every group on, one connected folder, and a normal (non-quick)
+ * turn, so the per-turn map holds every tool the broad map knows.
  */
-const fullyEnabled = (id: string, folder: string): SessionMeta => ({
+const fullyEnabled = (id: string): SessionMeta => ({
   id,
   title: "Everything on",
   accessMode: "autonomous",
-  folders: [{ id: `${id}-root`, name: folder, path: `/home/${folder}` }],
+  folders: [{ id: `${id}-root`, name: "alpha", path: "/home/alpha" }],
   groups: {
     plan: true,
     files: true,
@@ -31,9 +29,15 @@ const fullyEnabled = (id: string, folder: string): SessionMeta => ({
   updatedAt: 0,
 });
 
+/** The same session with its one folder renamed, nothing else moved. */
+const renamedFolder = (session: SessionMeta, name: string): SessionMeta => ({
+  ...session,
+  folders: (session.folders ?? []).map((folder) => ({ ...folder, name })),
+});
+
 /** The per-turn map with the USDA key configured, so macros are in it too. */
-const turnMap = (id: string, folder: string): Promise<ToolSet> =>
-  toolsFor(fullyEnabled(id, folder), false, true);
+const turnFingerprints = (session: SessionMeta) =>
+  toolsFor(session, false, true).then(fingerprintTools);
 
 /** Everything the SDK reads when it validates and converts history: no text. */
 const withoutDescriptions = (tools: ToolSet): ToolSet =>
@@ -59,8 +63,26 @@ const report = ({ added, removed, changed }: Drift): string =>
     .filter(Boolean)
     .join("\n");
 
-beforeAll(() => {
+/**
+ * The tools whose descriptions interpolate the connected folder list, derived
+ * rather than listed: renaming the one folder moves exactly those descriptions
+ * and nothing else, because every other input to the map is held fixed.
+ */
+const folderScoped = async (): Promise<string[]> => {
+  const session = fullyEnabled("drift-scope");
+  const [alpha, beta] = await Promise.all([
+    turnFingerprints(session),
+    turnFingerprints(renamedFolder(session, "beta")),
+  ]);
+
+  return Object.keys(alpha).filter((name) => alpha[name] !== beta[name]);
+};
+
+let scoped: string[] = [];
+
+beforeAll(async () => {
   useSettingsStore.setState({ keys: { gateway: "t", exa: "t", usda: "t" } });
+  scoped = await folderScoped();
 });
 
 afterAll(() => {
@@ -71,33 +93,34 @@ describe("CHAT_TOOLS", () => {
   test("names, schemas, and titles match the fully-enabled per-turn map", async () => {
     const broad = await fingerprintTools(withoutDescriptions(CHAT_TOOLS));
     const enabled = await fingerprintTools(
-      withoutDescriptions(await turnMap("drift-shape", "alpha")),
+      withoutDescriptions(
+        await toolsFor(fullyEnabled("drift-shape"), false, true),
+      ),
     );
 
     expect(report(detectToolDrift(broad, enabled))).toBe("");
   });
 
-  test("descriptions match the fully-enabled per-turn map", async () => {
-    const [broad, enabled, other] = await Promise.all([
-      fingerprintTools(CHAT_TOOLS),
-      turnMap("drift-a", "alpha").then(fingerprintTools),
-      turnMap("drift-b", "beta").then(fingerprintTools),
-    ]);
+  test("the folder-list tolerance is not empty", () => {
+    // A tolerance nobody needs is a hole: an empty set would mean the check
+    // below compares nothing.
+    expect(scoped).not.toEqual([]);
+  });
 
-    // The file tools interpolate the connected folder list into their
-    // descriptions, so a broad map built from placeholder roots can never match
-    // a real turn on those. Tools whose definition moves with the session are
-    // exactly the ones to leave out of a text comparison.
-    const sessionScoped = new Set(
-      Object.keys(enabled).filter((name) => enabled[name] !== other[name]),
-    );
+  test("descriptions match the per-turn map, folder list aside", async () => {
+    const [broad, enabled] = await Promise.all([
+      fingerprintTools(CHAT_TOOLS),
+      turnFingerprints(fullyEnabled("drift-desc")),
+    ]);
     const drift = detectToolDrift(broad, enabled);
 
-    expect(
-      report({
-        ...drift,
-        changed: drift.changed.filter((name) => !sessionScoped.has(name)),
-      }),
-    ).toBe("");
+    // Names and schemas are compared above; here only descriptions can differ.
+    expect(report({ ...drift, changed: [] })).toBe("");
+    // Every differing description belongs to a tool that a folder rename moves,
+    // and a folder rename moves nothing else, so the tolerance is exactly that
+    // set. A tool whose description depends on any other part of the session
+    // therefore fails, and so does a description that diverges between the two
+    // maps on a tool the tolerance cannot explain.
+    expect([...drift.changed].sort()).toEqual([...scoped].sort());
   });
 });
