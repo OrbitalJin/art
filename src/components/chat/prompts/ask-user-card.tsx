@@ -69,27 +69,32 @@ const OptionRow: React.FC<{
       disabled={disabled || blocked}
       onClick={onSelect}
       className={cn(
-        "flex min-h-10 w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left",
+        "group flex min-h-10 w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left",
         "outline-none transition-colors",
-        "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
-        "disabled:pointer-events-none disabled:opacity-60",
-        selected && "bg-accent",
+        "hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+        "disabled:pointer-events-none disabled:opacity-50",
+        selected && "bg-accent text-accent-foreground",
       )}
     >
       <Glyph
         className={cn(
           "size-3.5 shrink-0",
-          selected ? "text-primary" : "text-muted-foreground",
+          selected
+            ? "text-primary"
+            : "text-muted-foreground group-hover:text-accent-foreground",
         )}
       />
       <span className="flex min-w-0 flex-col gap-0.5">
         <span
-          className={cn("text-xs text-foreground", selected && "font-medium")}
+          className={cn(
+            "text-xs text-foreground group-hover:text-accent-foreground",
+            selected && "font-medium",
+          )}
         >
           {label}
         </span>
         {description ? (
-          <span className="text-2xs leading-snug text-muted-foreground">
+          <span className="text-2xs leading-snug text-muted-foreground group-hover:text-accent-foreground">
             {description}
           </span>
         ) : null}
@@ -100,7 +105,7 @@ const OptionRow: React.FC<{
             "ml-auto shrink-0 font-mono text-2xs",
             quotaFull
               ? "font-semibold text-primary"
-              : "text-muted-foreground",
+              : "text-muted-foreground group-hover:text-accent-foreground",
           )}
         >
           {quota}
@@ -351,8 +356,8 @@ export const AskUserCard: React.FC<Props> = ({
     : null;
 
   const headerClassName = cn(
-    "flex w-full items-center gap-2 text-left transition-colors outline-none",
-    "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
+    "group flex w-full items-center gap-2 text-left transition-colors outline-none",
+    "hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
     variant === "inline" ? "px-2.5" : "px-1.5",
     expanded ? "pt-2 pb-1" : "h-8",
   );
@@ -391,26 +396,29 @@ export const AskUserCard: React.FC<Props> = ({
           <span
             className={cn(
               "min-w-0 flex-1 text-left text-xs leading-snug",
-              isPending ? "font-medium text-foreground" : "text-muted-foreground",
+              isPending
+                ? "font-medium text-foreground"
+                : "text-muted-foreground",
+              "group-hover:text-accent-foreground",
               !expanded && "truncate",
             )}
           >
             {activeQuestion.question}
           </span>
           {total > 1 ? (
-            <span className="shrink-0 font-mono text-2xs text-muted-foreground">
+            <span className="shrink-0 font-mono text-2xs text-muted-foreground group-hover:text-accent-foreground">
               {activeIndex + 1} / {total}
             </span>
           ) : null}
           {time ? (
-            <span className="shrink-0 font-mono text-3xs text-muted-foreground">
+            <span className="shrink-0 font-mono text-3xs text-muted-foreground group-hover:text-accent-foreground">
               {time}
             </span>
           ) : null}
           <ChevronDown
             strokeWidth={2}
             className={cn(
-              "size-3.5 shrink-0 text-muted-foreground transition-transform",
+              "size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:text-accent-foreground",
               !expanded && "-rotate-90",
             )}
           />
