@@ -108,13 +108,17 @@ const Summary: FC<RendererProps<AskUserInput, AskUserOutput>> = ({
   );
 };
 
+/** The failure the call reported; an error block carries it as its output. */
+const failureOf = (output: unknown): string =>
+  typeof output === "string" && output.trim() ? output : "Tool call failed";
+
 const Detail: FC<RendererProps<AskUserInput, AskUserOutput>> = ({
   block,
   input,
   output,
 }) => {
   if (block.state === "error") {
-    return <ErrorNote>Couldn't get an answer.</ErrorNote>;
+    return <ErrorNote>{failureOf(block.output)}</ErrorNote>;
   }
 
   const questions = input?.questions ?? [];
