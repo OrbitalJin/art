@@ -1,15 +1,16 @@
-import React, { createContext, useCallback, useContext, useMemo } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+} from "react";
+import { useChat } from "@ai-sdk/react";
 import { toast } from "sonner";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { useSession, sessionDataStore } from "@/lib/store/session/data-store";
-import {
-  appendMessage,
-  revertMessage,
-} from "@/lib/store/session/commands";
-import type {
-  ChatAttachment,
-  Message,
-} from "@/lib/store/session/types";
+import { appendMessage, revertMessage } from "@/lib/store/session/commands";
+import type { ChatAttachment, Message } from "@/lib/store/session/types";
 import { toPersistedAttachment } from "@/lib/upload/pocketbase";
 import {
   parseJournalRefIds,
@@ -17,9 +18,16 @@ import {
   type JournalRef,
 } from "@/lib/journal/ref";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
-const loadSendToSession = () => import("@/lib/ai/stream/send-stream");
-import { useStreamStore } from "@/lib/store/use-stream-store";
+import { sessionActs } from "@/lib/store/session/scope";
 import { useDraft, useDraftStore } from "@/lib/store/use-draft-store";
+import {
+  IDLE_CHAT,
+  chatFor,
+  ensureSessionChat,
+  lastStatusFor,
+} from "@/lib/ai/chat/session-chat";
+import { sendToChat } from "@/lib/ai/chat/send";
+import { uiToLegacy } from "@/lib/ai/chat/message-adapter";
 
 interface ChatInputValues {
   prompt: string;
@@ -71,12 +79,14 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
   const prompt = draft.prompt;
   const attachments = draft.attachments;
 
-  const streamSnapshot = useStreamStore((state) =>
-    activeId ? state.streams[activeId]?.snapshot : undefined,
-  );
-  const streamingMessageId = useStreamStore((state) =>
-    activeId ? (state.streams[activeId]?.messageId ?? null) : null,
-  );
+  const chat =
+    activeId && activeMeta ? chatFor(activeId, activeMeta) : IDLE_CHAT;
+  const { messages: uiMessages, status: chatStatus } = useChat({ chat });
+
+  useEffect(() => {
+    if (!activeId || !activeMeta) return;
+    void ensureSessionChat(activeId, activeMeta);
+  }, [activeId, activeMeta]);
 
   const setPrompt = useCallback(
     (value: string) => {
@@ -98,16 +108,14 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const sendMessage = useCallback(
     async (text: string, sendAttachments?: ChatAttachment[]) => {
-      if (!activeId) return;
-      if (useStreamStore.getState().streams[activeId]) {
-        toast.info("This session is already generating");
-        return;
-      }
+      if (!activeId || !activeMeta) return;
       const { text: body, quick } = takeQuick(stripJournalRefs(text));
       if (!body.trim() && !(sendAttachments && sendAttachments.length)) {
         toast.warning("Please enter a message");
         return;
       }
+      // A session with nothing in scope has no tools to act with.
+      const quickTurn = quick || !sessionActs(activeMeta);
       const messageAttachments = sendAttachments
         ?.filter((a) => a.status === undefined || a.status === "done")
         .map(toPersistedAttachment);
@@ -115,41 +123,48 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
         ? messageAttachments
         : undefined;
       const refs = resolveRefs(text);
-      await appendMessage(activeId, {
-        id: crypto.randomUUID(),
-        role: "user",
-        parts: [{ type: "text", text: body }],
+      useDraftStore.getState().clear(activeId);
+      await sendToChat(activeId, activeMeta, {
+        text: body,
+        quick: quickTurn,
         attachments: persistedAttachments,
         refs: refs.length ? refs : undefined,
-        tokenUsage: { input: 0, output: 0 },
-        createdAt: Date.now(),
       });
-      useDraftStore.getState().clear(activeId);
-      const { sendToSession } = await loadSendToSession();
-      await sendToSession(activeId, body, persistedAttachments, refs, quick);
     },
-    [activeId],
+    [activeId, activeMeta],
   );
 
   const editMessage = useCallback(
     async (messageId: string, text: string) => {
-      if (!activeId) return;
+      if (!activeId || !activeMeta) return;
+
+      const status = chatFor(activeId, activeMeta).status;
+      if (status === "submitted" || status === "streaming") {
+        toast.info("This session is already generating");
+        return;
+      }
 
       const { text: body, quick } = takeQuick(text);
       if (!body.trim()) {
         toast.warning("Please enter a message");
         return;
       }
+      const quickTurn = quick || !sessionActs(activeMeta);
 
-      const data = sessionDataStore.getState().cache[activeId];
-      const existing = data?.messages.find((m) => m.id === messageId);
+      const existing = sessionDataStore
+        .getState()
+        .cache[activeId]?.messages.find((m) => m.id === messageId);
       const existingAttachments = existing?.attachments;
       const existingRefs = existing?.refs;
 
       await revertMessage(activeId, messageId);
+      // Reverting resyncs an existing chat; make sure one exists before the
+      // new user message is appended, or hydration would add it twice.
+      await ensureSessionChat(activeId, activeMeta);
 
+      const id = crypto.randomUUID();
       await appendMessage(activeId, {
-        id: crypto.randomUUID(),
+        id,
         role: "user",
         parts: [{ type: "text", text: body }],
         attachments: existingAttachments,
@@ -158,35 +173,47 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
         createdAt: Date.now(),
       });
       useDraftStore.getState().clear(activeId);
-      const { sendToSession } = await loadSendToSession();
-      await sendToSession(activeId, body, existingAttachments, existingRefs, quick);
+      await sendToChat(activeId, activeMeta, {
+        id,
+        text: body,
+        quick: quickTurn,
+        attachments: existingAttachments,
+        refs: existingRefs,
+      });
     },
-    [activeId],
+    [activeId, activeMeta],
   );
 
   const messages = useMemo(() => {
-    const base = sessionData?.messages ?? [];
+    if (!activeId) return [];
+    const stored = sessionData?.messages ?? [];
 
-    if (!streamSnapshot || !streamingMessageId) return base;
+    // The chat hydrates asynchronously; the persisted transcript is the truth
+    // until it has messages.
+    if (uiMessages.length === 0) return stored;
 
-    // The persisted message reuses the stream's id. Once it lands in the store,
-    // prefer it and drop the live entry so the list item keeps the same React
-    // key instead of unmounting — which is what lets the scroller yank a
-    // scrolled-up reader to the bottom when streaming finishes.
-    if (base.some((message) => message.id === streamingMessageId)) return base;
+    const byId = new Map(stored.map((message) => [message.id, message]));
+    const live = chatStatus === "submitted" || chatStatus === "streaming";
+    const lastStatus = lastStatusFor(activeId);
 
-    return [
-      ...base,
-      {
-        id: streamingMessageId,
-        role: "assistant" as const,
-        modelId: activeMeta?.modelId,
-        parts: streamSnapshot.parts,
-        status: streamSnapshot.status,
-        tokenUsage: { input: 0, output: 0 },
-      } satisfies Message,
-    ];
-  }, [sessionData, activeMeta, streamSnapshot, streamingMessageId]);
+    return uiMessages.flatMap((message, index) => {
+      if (message.role === "system") return [];
+      const isLast = index === uiMessages.length - 1;
+      const status =
+        isLast && message.role === "assistant"
+          ? live
+            ? ("streaming" as const)
+            : (lastStatus ?? undefined)
+          : undefined;
+      return [
+        uiToLegacy(message, {
+          fallback: byId.get(message.id),
+          status,
+          modelId: activeMeta?.modelId,
+        }),
+      ];
+    });
+  }, [activeId, uiMessages, sessionData, chatStatus, activeMeta]);
 
   const inputValue = useMemo(
     () => ({

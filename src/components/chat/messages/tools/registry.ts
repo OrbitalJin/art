@@ -25,6 +25,7 @@ import {
   FETCH_FOOD_MACROS_TOOL_NAME,
 } from "@/lib/ai/tools/nutrition";
 import type { ToolRendererEntry, ToolSurface } from "./types";
+import { canonicalToolName } from "@/lib/ai/tools/names";
 import { renderer as copyPath } from "./renderers/files/copy-path";
 import { renderer as editFile } from "./renderers/files/edit-file";
 import { renderer as grepFiles } from "./renderers/files/grep-files";
@@ -102,17 +103,6 @@ const searchRenderers = {
   news_search: newsSearch,
 } satisfies Record<string, ToolRendererEntry>;
 
-/**
- * The one door for tool ids recorded before the search tools were renamed.
- * `resolveTool` canonicalises through this before lookup, so every other map
- * only ever sees the current names.
- */
-const LEGACY_TOOL_NAMES: Record<string, string> = {
-  exa_search: "web_search",
-  exa_fetch: "fetch_page",
-  exa_news: "news_search",
-};
-
 const googlesheetsRenderers = {
   [READ_SHEET_TOOL_NAME]: readSheet,
 } satisfies Record<string, ToolRendererEntry>;
@@ -184,7 +174,7 @@ const parse = (
 };
 
 export const resolveTool = (block: ToolCallBlock): ResolvedTool => {
-  const toolName = LEGACY_TOOL_NAMES[block.toolName] ?? block.toolName;
+  const toolName = canonicalToolName(block.toolName);
   const entry = entries[toolName] ?? genericRenderer;
   return {
     entry,

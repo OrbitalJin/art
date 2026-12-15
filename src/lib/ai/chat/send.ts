@@ -1,0 +1,96 @@
+import { toast } from "sonner";
+import { loadRefBodies } from "@/lib/ai/prompts/journal-refs";
+import type { JournalRef } from "@/lib/journal/ref";
+import { resolveAttachmentUrl } from "@/lib/upload/url";
+import { sessionDataStore } from "@/lib/store/session/data-store";
+import { useSettingsStore } from "@/lib/store/use-settings-store";
+import { appendMessage } from "@/lib/store/session/commands";
+import type { ChatAttachment, SessionMeta } from "@/lib/store/session/types";
+import type { ChatUIMessage } from "./message-adapter";
+import { modelTextOf } from "./persistence";
+import { ensureSessionChat, isBusy } from "./session-chat";
+
+export interface SendTurnInput {
+  /** Display text, without journal context. */
+  text: string;
+  quick: boolean;
+  attachments?: ChatAttachment[];
+  refs?: JournalRef[];
+  /** The user message id when it was already persisted (edit/regenerate). */
+  id?: string;
+}
+
+const userParts = (
+  text: string,
+  attachments?: ChatAttachment[],
+): ChatUIMessage["parts"] => [
+  { type: "text", text, state: "done" },
+  ...(attachments ?? []).map((attachment) => ({
+    type: "file" as const,
+    mediaType: attachment.mimeType,
+    url: resolveAttachmentUrl(attachment.url),
+    ...(attachment.mimeType.startsWith("image/")
+      ? {}
+      : { filename: attachment.name }),
+  })),
+];
+
+/**
+ * Persist the user turn, then hand it to the session's chat. The model-facing
+ * text carries journal context; the stored message keeps only the typed text.
+ */
+export const sendToChat = async (
+  sessionId: string,
+  meta: SessionMeta,
+  input: SendTurnInput,
+): Promise<void> => {
+  const session = await ensureSessionChat(sessionId, meta);
+  const { chat, state } = session;
+
+  if (isBusy(chat)) {
+    toast.info("This session is already generating");
+    return;
+  }
+
+  if (!useSettingsStore.getState().keys?.gateway) {
+    toast.error("Add a gateway key in Settings to send messages.");
+    return;
+  }
+
+  const id = input.id ?? crypto.randomUUID();
+
+  if (!input.id) {
+    await appendMessage(sessionId, {
+      id,
+      role: "user",
+      parts: [{ type: "text", text: input.text }],
+      attachments: input.attachments,
+      refs: input.refs,
+      tokenUsage: { input: 0, output: 0 },
+      createdAt: Date.now(),
+    });
+  }
+
+  const stored = sessionDataStore
+    .getState()
+    .cache[sessionId]?.messages.find((message) => message.id === id);
+  if (!stored) return;
+
+  const bodies = await loadRefBodies(stored.refs ?? []);
+  const modelText = modelTextOf(stored, bodies) ?? input.text;
+
+  state.turn.quick = input.quick;
+  state.turn.startedAt = Date.now();
+  state.lastStatus = null;
+
+  try {
+    await chat.sendMessage({
+      id,
+      role: "user",
+      parts: userParts(modelText, input.attachments),
+      metadata: { displayText: input.text, createdAt: Date.now() },
+    });
+  } catch (error) {
+    console.error("Chat send failed", error);
+  }
+};

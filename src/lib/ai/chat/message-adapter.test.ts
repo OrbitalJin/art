@@ -1,0 +1,324 @@
+import { describe, expect, test } from "bun:test";
+import type { Message } from "@/lib/store/session/types";
+import {
+  legacyToUI,
+  toolBlockOfPart,
+  uiToLegacy,
+  type ChatUIMessage,
+} from "./message-adapter";
+
+const message = (overrides: Partial<Message> = {}): Message => ({
+  id: "m1",
+  role: "assistant",
+  parts: [{ type: "text", text: "hi" }],
+  tokenUsage: { input: 3, output: 2 },
+  createdAt: 100,
+  modelId: "model-2",
+  ...overrides,
+});
+
+const part = (value: Record<string, unknown>): ChatUIMessage["parts"][number] =>
+  value as ChatUIMessage["parts"][number];
+
+describe("toolBlockOfPart", () => {
+  test("executing input-available", () => {
+    const block = toolBlockOfPart(
+      part({
+        type: "tool-read_file",
+        toolCallId: "c1",
+        state: "input-available",
+        input: { path: "a.txt" },
+      }),
+    );
+    expect(block).toEqual({
+      id: "c1",
+      toolName: "read_file",
+      input: { path: "a.txt" },
+      state: "executing",
+    });
+  });
+
+  test("streaming input keeps the partial input", () => {
+    const block = toolBlockOfPart(
+      part({
+        type: "tool-read_file",
+        toolCallId: "c1",
+        state: "input-streaming",
+        input: { path: "a" },
+      }),
+    );
+    expect(block?.state).toBe("executing");
+    expect(block?.input).toEqual({ path: "a" });
+  });
+
+  test("result", () => {
+    const block = toolBlockOfPart(
+      part({
+        type: "tool-read_file",
+        toolCallId: "c1",
+        state: "output-available",
+        input: { path: "a.txt" },
+        output: { content: "ok" },
+      }),
+    );
+    expect(block?.state).toBe("result");
+    expect(block?.output).toEqual({ content: "ok" });
+  });
+
+  test("error", () => {
+    const block = toolBlockOfPart(
+      part({
+        type: "tool-read_file",
+        toolCallId: "c1",
+        state: "output-error",
+        input: { path: "a.txt" },
+        errorText: "nope",
+      }),
+    );
+    expect(block?.state).toBe("error");
+    expect(block?.output).toBe("nope");
+  });
+
+  test("denied", () => {
+    const block = toolBlockOfPart(
+      part({
+        type: "tool-write_file",
+        toolCallId: "c1",
+        state: "output-denied",
+        input: { path: "a.txt" },
+      }),
+    );
+    expect(block?.state).toBe("error");
+    expect(block?.output).toBe("Tool call denied");
+  });
+
+  test("approval-requested stays executing", () => {
+    const block = toolBlockOfPart(
+      part({
+        type: "tool-write_file",
+        toolCallId: "c1",
+        state: "approval-requested",
+        input: { path: "a.txt" },
+        approval: { id: "a1" },
+      }),
+    );
+    expect(block).toEqual({
+      id: "c1",
+      toolName: "write_file",
+      input: { path: "a.txt" },
+      state: "executing",
+    });
+  });
+
+  test("dynamic tool parts resolve their name", () => {
+    const block = toolBlockOfPart(
+      part({
+        type: "dynamic-tool",
+        toolName: "mcp_thing",
+        toolCallId: "c2",
+        state: "input-available",
+        input: { x: 1 },
+      }),
+    );
+    expect(block?.toolName).toBe("mcp_thing");
+  });
+
+  test("unknown parts are ignored", () => {
+    expect(toolBlockOfPart(part({ type: "text", text: "hi" }))).toBeNull();
+    expect(toolBlockOfPart(part({ type: "step-start" }))).toBeNull();
+  });
+
+  test("done is finished as soon as it arrives", () => {
+    const block = toolBlockOfPart(
+      part({
+        type: "tool-done",
+        toolCallId: "c3",
+        state: "input-available",
+        input: { summary: "done" },
+      }),
+    );
+    expect(block?.state).toBe("result");
+  });
+});
+
+describe("legacyToUI", () => {
+  test("keeps ids, text, reasoning, and metadata", () => {
+    const ui = legacyToUI(
+      message({
+        parts: [
+          { type: "text", text: "a" },
+          { type: "reasoning", text: "b" },
+        ],
+      }),
+    );
+    expect(ui.id).toBe("m1");
+    expect(ui.role).toBe("assistant");
+    expect(ui.parts.map((p) => p.type)).toEqual(["text", "reasoning"]);
+    expect(ui.metadata).toEqual({
+      createdAt: 100,
+      modelId: "model-2",
+      status: undefined,
+      usage: { input: 3, output: 2 },
+    });
+  });
+
+  test("canonicalises renamed tool names", () => {
+    const ui = legacyToUI(
+      message({
+        parts: [
+          {
+            type: "tool-call",
+            id: "c1",
+            toolName: "exa_search",
+            input: { query: "x" },
+            state: "result",
+            output: { results: [] },
+          },
+        ],
+      }),
+    );
+    expect(ui.parts[0]).toMatchObject({
+      type: "tool-web_search",
+      toolCallId: "c1",
+      state: "output-available",
+    });
+  });
+
+  test("strips a stuck executing tool part", () => {
+    const ui = legacyToUI(
+      message({
+        parts: [
+          { type: "text", text: "before" },
+          {
+            type: "tool-call",
+            id: "c1",
+            toolName: "read_file",
+            input: { path: "a.txt" },
+            state: "executing",
+          },
+        ],
+      }),
+    );
+    expect(ui.parts.map((p) => p.type)).toEqual(["text"]);
+  });
+
+  test("gives the done signal a valid result", () => {
+    const ui = legacyToUI(
+      message({
+        parts: [
+          {
+            type: "tool-call",
+            id: "c1",
+            toolName: "done",
+            input: { summary: "finished" },
+            state: "result",
+          },
+        ],
+      }),
+    );
+    expect(ui.parts[0]).toMatchObject({
+      type: "tool-done",
+      state: "output-available",
+      output: null,
+    });
+  });
+
+  test("turns attachments into file parts and keeps the display text", () => {
+    const ui = legacyToUI(
+      message({
+        role: "user",
+        parts: [{ type: "text", text: "what is this" }],
+        attachments: [
+          {
+            id: "a1",
+            name: "pic.png",
+            mimeType: "image/png",
+            size: 10,
+            url: "/files/pic.png",
+          },
+        ],
+      }),
+      { text: "what is this\n\n[refs]" },
+    );
+    expect(ui.metadata?.displayText).toBe("what is this");
+    expect(ui.parts).toEqual([
+      { type: "text", text: "what is this\n\n[refs]", state: "done" },
+      {
+        type: "file",
+        mediaType: "image/png",
+        url: "https://pb.art.x1c.dev/files/pic.png",
+      },
+    ]);
+  });
+});
+
+describe("uiToLegacy", () => {
+  test("round-trips a completed tool call", () => {
+    const ui = legacyToUI(
+      message({
+        parts: [
+          {
+            type: "tool-call",
+            id: "c1",
+            toolName: "read_file",
+            input: { path: "a.txt" },
+            state: "result",
+            output: { content: "ok" },
+          },
+        ],
+      }),
+    );
+    const back = uiToLegacy(ui);
+    expect(back.parts[0]).toEqual({
+      type: "tool-call",
+      id: "c1",
+      toolName: "read_file",
+      input: { path: "a.txt" },
+      state: "result",
+      output: { content: "ok" },
+    });
+    expect(back.tokenUsage).toEqual({ input: 3, output: 2 });
+  });
+
+  test("restores the transcript copy from displayText", () => {
+    const ui = legacyToUI(
+      message({
+        role: "user",
+        parts: [{ type: "text", text: "body" }],
+      }),
+      { text: "body + journal context" },
+    );
+    const back = uiToLegacy(ui);
+    expect(back.parts).toEqual([{ type: "text", text: "body" }]);
+  });
+
+  test("keeps attachments and refs from the persisted fallback", () => {
+    const fallback = message({
+      role: "user",
+      attachments: [
+        {
+          id: "a1",
+          name: "pic.png",
+          mimeType: "image/png",
+          size: 10,
+          url: "/files/pic.png",
+        },
+      ],
+      refs: [{ id: "r1", title: "Ref" }],
+    });
+    const back = uiToLegacy(legacyToUI(fallback), { fallback });
+    expect(back.attachments).toEqual(fallback.attachments);
+    expect(back.refs).toEqual(fallback.refs);
+  });
+
+  test("an empty message still has a text part", () => {
+    const back = uiToLegacy({
+      id: "x",
+      role: "assistant",
+      parts: [],
+      metadata: { status: "error" },
+    });
+    expect(back.parts).toEqual([{ type: "text", text: " " }]);
+    expect(back.status).toBe("error");
+  });
+});

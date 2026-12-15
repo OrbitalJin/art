@@ -13,8 +13,10 @@ import type {
 import { messageText } from "@/lib/store/session/types";
 import type { JournalRef } from "@/lib/journal/ref";
 import { format } from "@/lib/ai/prompts/format";
-import { useJournalIndex } from "@/lib/store/journal/index-store";
-import { journalContentStore } from "@/lib/store/journal/content-store";
+import {
+  journalEntries,
+  loadRefBodies,
+} from "@/lib/ai/prompts/journal-refs";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { sessionActs } from "@/lib/store/session/scope";
 import { sessionDataStore } from "@/lib/store/session/data-store";
@@ -49,29 +51,6 @@ function attachmentToPart(attachment: ChatAttachment) {
   };
 }
 
-const journalEntries = (refs: JournalRef[], bodies: Map<string, string>) =>
-  refs.map((ref) => {
-    const page = useJournalIndex.getState().getPage(ref.id);
-    return {
-      id: ref.id,
-      title: page?.title ?? ref.title,
-      content: bodies.get(ref.id) ?? "",
-    };
-  });
-
-/** Read every referenced page's body, keyed by id, for prompt assembly. */
-const loadRefBodies = async (
-  refs: JournalRef[],
-): Promise<Map<string, string>> => {
-  const ids = new Set(refs.map((ref) => ref.id));
-  const bodies = new Map<string, string>();
-  await Promise.all(
-    [...ids].map(async (id) => {
-      bodies.set(id, await journalContentStore.getState().ensure(id));
-    }),
-  );
-  return bodies;
-};
 
 function toSDKMessages(messages: Message[], bodies: Map<string, string>) {
   return messages

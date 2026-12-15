@@ -1,4 +1,9 @@
 import { toast } from "sonner";
+import {
+  clearChats,
+  disposeChat,
+  resyncSessionChat,
+} from "@/lib/ai/chat/session-chat";
 import { useApprovalStore } from "@/lib/store/use-approval-store";
 import { useDraftStore } from "@/lib/store/use-draft-store";
 import { useQuestionStore } from "@/lib/store/use-question-store";
@@ -44,7 +49,10 @@ export const revertMessage = async (
 ): Promise<boolean> => {
   await sessionDataStore.getState().ensure(sessionId);
   const ok = sessionDataStore.getState().revert(sessionId, messageId);
-  if (ok) useSessionIndex.getState().touch(sessionId, Date.now());
+  if (ok) {
+    useSessionIndex.getState().touch(sessionId, Date.now());
+    await resyncSessionChat(sessionId);
+  }
   return ok;
 };
 
@@ -73,6 +81,7 @@ export const createSession = (title?: string): string => {
 };
 
 export const deleteSession = (id: string): void => {
+  disposeChat(id);
   useStreamStore.getState().abort(id);
   useDraftStore.getState().clear(id);
   useSessionIndex.getState().removeMeta(id);
@@ -132,6 +141,7 @@ export const toggleSessionSettled = (id: string): void => {
 };
 
 export const purgeSessions = (): void => {
+  clearChats();
   useStreamStore.getState().clearAll();
   useDraftStore.getState().clearAll();
 

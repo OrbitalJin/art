@@ -2,8 +2,9 @@ import PocketBase from "pocketbase";
 import { fetch as nativeFetch } from "@tauri-apps/plugin-http";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import type { ChatAttachment } from "@/lib/store/session/types";
+import { PB_URL, resolveAttachmentUrl } from "./url";
 
-export const PB_URL = "https://pb.art.x1c.dev";
+export { PB_URL, resolveAttachmentUrl };
 export const PB_COLLECTION = "attachments";
 
 /**
@@ -13,14 +14,6 @@ export const PB_COLLECTION = "attachments";
  */
 const toStoredRef = (url: string): string =>
   url.startsWith(PB_URL) ? url.slice(PB_URL.length) : url;
-
-/**
- * Re-attach the current domain to a stored reference. Absolute URLs (written
- * before references became root-relative) pass through untouched, so existing
- * sessions keep resolving without a migration.
- */
-export const resolveAttachmentUrl = (url: string): string =>
-  /^https?:\/\//.test(url) ? url : `${PB_URL}${url}`;
 
 export const pb = new PocketBase(PB_URL);
 

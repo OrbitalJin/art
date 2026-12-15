@@ -28,11 +28,15 @@ interface StreamState {
   ) => AbortController;
   setSnapshot: (sessionId: string, snapshot: StreamAccumulator) => void;
   end: (sessionId: string) => void;
+  /** Let a stream owner (the SDK chat) supply its own stop. */
+  bindAbort: (sessionId: string, stop: () => void) => void;
+  unbindAbort: (sessionId: string) => void;
   abort: (sessionId?: string) => void;
   clearAll: () => void;
 }
 
 const controllers = new Map<string, AbortController>();
+const aborters = new Map<string, () => void>();
 
 export const useStreamStore = create<StreamState>()((set) => ({
   streams: {},
@@ -77,13 +81,26 @@ export const useStreamStore = create<StreamState>()((set) => ({
     });
   },
 
+  bindAbort: (sessionId, stop) => {
+    aborters.set(sessionId, stop);
+  },
+
+  unbindAbort: (sessionId) => {
+    aborters.delete(sessionId);
+  },
+
   abort: (sessionId) => {
-    if (sessionId) controllers.get(sessionId)?.abort();
+    if (sessionId) {
+      controllers.get(sessionId)?.abort();
+      aborters.get(sessionId)?.();
+    }
   },
 
   clearAll: () => {
     for (const controller of controllers.values()) controller.abort();
+    for (const stop of aborters.values()) stop();
     controllers.clear();
+    aborters.clear();
     set({ streams: {} });
   },
 }));
