@@ -183,6 +183,45 @@ describe("legacyToUI", () => {
     });
   });
 
+  test("normalizes a cut-off in-flight status", () => {
+    expect(legacyToUI(message({ status: "streaming" })).metadata?.status).toBe(
+      "complete",
+    );
+    expect(legacyToUI(message({ status: "thinking" })).metadata?.status).toBe(
+      "complete",
+    );
+  });
+
+  test("migrates the legacy reasoning string into a part", () => {    const ui = legacyToUI(
+      message({
+        parts: [{ type: "text", text: "answer" }],
+        reasoning: "because",
+      }),
+    );
+    expect(ui.parts.map((part) => part.type)).toEqual(["reasoning", "text"]);
+  });
+
+  test("falls back to the legacy toolCalls field when there are no parts", () => {
+    const ui = legacyToUI(
+      message({
+        parts: [],
+        toolCalls: [
+          {
+            id: "c1",
+            toolName: "read_file",
+            input: { path: "a.txt" },
+            state: "result",
+            output: { content: "ok" },
+          },
+        ],
+      }),
+    );
+    expect(ui.parts[0]).toMatchObject({
+      type: "tool-read_file",
+      state: "output-available",
+    });
+  });
+
   test("canonicalises renamed tool names", () => {
     const ui = legacyToUI(
       message({
@@ -279,6 +318,14 @@ describe("legacyToUI", () => {
       ],
     };
     expect(sanitizeUIMessage(responded).parts).toEqual([]);
+
+    const staleStatus = {
+      id: "a1",
+      role: "assistant" as const,
+      parts: [{ type: "text" as const, text: "partial" }],
+      metadata: { status: "streaming" as const },
+    };
+    expect(sanitizeUIMessage(staleStatus).metadata?.status).toBe("complete");
   });
 
   test("gives the done signal a valid result", () => {
@@ -300,6 +347,35 @@ describe("legacyToUI", () => {
       state: "output-available",
       output: null,
     });
+  });
+
+  test("preserves a legacy inline attachment as a data URL", () => {
+    const ui = legacyToUI(
+      message({
+        role: "user",
+        attachments: [
+          {
+            id: "a1",
+            name: "pic.png",
+            mimeType: "image/png",
+            size: 3,
+            url: "",
+            base64: "abc",
+          } as never,
+        ],
+      }),
+    );
+
+    expect(ui.parts).toContainEqual({
+      type: "file",
+      mediaType: "image/png",
+      filename: "pic.png",
+      url: "data:image/png;base64,abc",
+    });
+    expect(ui.metadata?.attachments).toBeUndefined();
+    expect(uiToLegacy(ui).attachments?.[0].url).toBe(
+      "data:image/png;base64,abc",
+    );
   });
 
   test("turns attachments into file parts and keeps the display text", () => {

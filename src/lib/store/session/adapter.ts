@@ -1,10 +1,16 @@
+import { appDataDir, join } from "@tauri-apps/api/path";
+import { readDir } from "@tauri-apps/plugin-fs";
 import { load } from "@tauri-apps/plugin-store";
 import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
 import type { SessionData } from "./types";
 import {
   fromSessionFile,
+  migrateSessionFiles,
+  needsMigration,
   toStoredSession,
   uiMessagesOf,
+  SESSION_FILE_VERSION,
+  type MigrationResult,
   type SessionFile,
 } from "./stored";
 
@@ -34,7 +40,13 @@ export const readSessionData = async (
 ): Promise<ReadSessionResult | null> => {
   await settle(id);
   const file = await (await load(sessionFile(id))).get<SessionFile>("data");
-  return file ? fromSessionFile(file) : null;
+  if (!file) return null;
+  if (needsMigration(file)) {
+    throw new Error(
+      `Session ${id} is still in the old format; run the boot migration first.`,
+    );
+  }
+  return fromSessionFile(file);
 };
 
 /** The session's on-disk messages in the SDK shape, for chat hydration. */
@@ -43,7 +55,13 @@ export const readStoredMessages = async (
 ): Promise<ChatUIMessage[]> => {
   await settle(id);
   const file = await (await load(sessionFile(id))).get<SessionFile>("data");
-  return file ? uiMessagesOf(file) : [];
+  if (!file) return [];
+  if (needsMigration(file)) {
+    throw new Error(
+      `Session ${id} is still in the old format; run the boot migration first.`,
+    );
+  }
+  return uiMessagesOf(file);
 };
 
 export const writeSessionData = (
@@ -70,4 +88,71 @@ export const clearSessionData = async (id: string): Promise<void> => {
   const store = await load(sessionFile(id));
   await store.clear();
   await store.save();
+};
+
+/**
+ * Every session file the store directory contains, including files that are
+ * no longer in the index, so a restored index still finds upgraded data.
+ * Falls back to the indexed ids if the directory cannot be listed.
+ */
+export const storedSessionIds = async (
+  fallback: string[],
+): Promise<string[]> => {
+  try {
+    const dir = await join(await appDataDir(), "sessions");
+    const entries = await readDir(dir);
+    return entries.flatMap((entry) => {
+      if (
+        !entry.isFile ||
+        !entry.name?.endsWith(".json") ||
+        entry.name === "index.json"
+      ) {
+        return [];
+      }
+      return [entry.name.slice(0, -".json".length)];
+    });
+  } catch (error) {
+    console.error(
+      "Could not list session files; using the session index.",
+      error,
+    );
+    return fallback;
+  }
+};
+
+/**
+ * Upgrade every stored session once. Runs before the app renders on the first
+ * boot after an update; the caller records completion when `failed` is 0.
+ */
+export const migrateStoredSessions = async (
+  ids: string[],
+  onProgress?: (done: number, total: number) => void,
+): Promise<MigrationResult> => {
+  const result = await migrateSessionFiles(
+    ids,
+    {
+      read: async (id) => {
+        await settle(id);
+        return (
+          (await (await load(sessionFile(id))).get<SessionFile>("data")) ??
+          null
+        );
+      },
+      write: (id, data) => writeSessionData(id, data),
+    },
+    onProgress,
+  );
+
+  if (result.migrated > 0) {
+    console.info(
+      `Migrated ${result.migrated} session file(s) to v${SESSION_FILE_VERSION}.`,
+    );
+  }
+  if (result.failed > 0) {
+    console.error(
+      `${result.failed} session file(s) could not be migrated; will retry next boot.`,
+    );
+  }
+
+  return result;
 };

@@ -118,27 +118,57 @@ export const toolBlockOfPart = (part: AnyPart): ToolCallBlock | null => {
   }
 };
 
+interface LegacyAttachment extends ChatAttachment {
+  /** Pre-remote-upload sessions embedded the bytes inline. */
+  base64?: string;
+}
+
+/** A URL the renderer and provider can use, including old inline images. */
+const attachmentUrl = (attachment: ChatAttachment): string => {
+  if (attachment.url) return attachment.url;
+  const base64 = (attachment as LegacyAttachment).base64;
+  return base64 ? `data:${attachment.mimeType};base64,${base64}` : "";
+};
+
 const fileParts = (attachments?: ChatAttachment[]): AnyPart[] =>
-  (attachments ?? []).map((attachment) => ({
-    type: "file" as const,
-    mediaType: attachment.mimeType,
-    url: resolveAttachmentUrl(attachment.url),
-    ...(attachment.mimeType.startsWith("image/")
-      ? {}
-      : { filename: attachment.name }),
-  }));
+  (attachments ?? []).flatMap((attachment) => {
+    const url = attachmentUrl(attachment);
+    if (!url) return [];
+    // Inline data is represented once, as the file part; keep its filename so
+    // the renderer can rebuild the attachment without duplicating the bytes.
+    const inline = url.startsWith("data:");
+    return [
+      {
+        type: "file" as const,
+        mediaType: attachment.mimeType,
+        url: resolveAttachmentUrl(url),
+        ...(attachment.mimeType.startsWith("image/") && !inline
+          ? {}
+          : { filename: attachment.name }),
+      },
+    ];
+  });
 
 /** Only the durable fields belong in a session file. */
 const persistedAttachments = (
   attachments?: ChatAttachment[],
-): ChatAttachment[] | undefined =>
-  attachments?.map((attachment) => ({
-    id: attachment.id,
-    name: attachment.name,
-    mimeType: attachment.mimeType,
-    size: attachment.size,
-    url: attachment.url,
-  }));
+): ChatAttachment[] | undefined => {
+  const persisted = (attachments ?? []).flatMap((attachment) => {
+    const url = attachmentUrl(attachment);
+    // Inline bytes live in the file part, not twice in metadata.
+    if (!url || url.startsWith("data:")) return [];
+    return [
+      {
+        id: attachment.id,
+        name: attachment.name,
+        mimeType: attachment.mimeType,
+        size: attachment.size,
+        url,
+      },
+    ];
+  });
+  return persisted.length ? persisted : undefined;
+};
 
 const toolPart = (part: Extract<MessagePart, { type: "tool-call" }>): AnyPart => {
   const type = `tool-${canonicalToolName(part.toolName)}` as const;
@@ -196,6 +226,14 @@ export const legacyToUI = (
 ): ChatUIMessage => {
   const parts: AnyPart[] = [];
 
+  // Older sessions stored reasoning beside the parts; newer ones use a part.
+  if (
+    message.reasoning?.trim() &&
+    !message.parts.some((part) => part.type === "reasoning")
+  ) {
+    parts.push({ type: "reasoning", text: message.reasoning, state: "done" });
+  }
+
   for (const part of message.parts) {
     if (part.type === "text") {
       if (part.text) parts.push({ type: "text", text: part.text, state: "done" });
@@ -215,6 +253,18 @@ export const legacyToUI = (
     parts.push(toolPart(part));
   }
 
+  // Very old exports kept tool calls beside the parts; only use them when the
+  // message has no tool part of its own.
+  if (
+    !message.parts.some((part) => part.type === "tool-call") &&
+    message.toolCalls?.length
+  ) {
+    for (const call of message.toolCalls) {
+      if (call.state === "executing") continue;
+      parts.push(toolPart({ type: "tool-call", ...call }));
+    }
+  }
+
   if (message.role === "user" && options.text !== undefined) {
     const index = parts.findIndex((part) => part.type === "text");
     const textPart = { type: "text" as const, text: options.text, state: "done" as const };
@@ -224,6 +274,13 @@ export const legacyToUI = (
 
   if (message.role === "user") parts.push(...fileParts(message.attachments));
 
+  // A persisted in-flight status came from a turn that was cut off. Never let
+  // it look like the message is still streaming after a reload.
+  const status =
+    message.status === "streaming" || message.status === "thinking"
+      ? "complete"
+      : message.status;
+
   return {
     id: message.id,
     role: message.role,
@@ -231,7 +288,7 @@ export const legacyToUI = (
     metadata: {
       createdAt: message.createdAt,
       modelId: message.modelId,
-      status: message.status,
+      status,
       usage: message.tokenUsage,
       ...(message.role === "user"
         ? {
@@ -324,7 +381,19 @@ export const sanitizeUIMessage = (
     const state = (part as unknown as ToolPartShape).state;
     return KEPT_TOOL_STATES.has(state);
   });
-  return parts.length === message.parts.length ? message : { ...message, parts };
+  const staleStatus =
+    message.metadata?.status === "streaming" ||
+    message.metadata?.status === "thinking";
+
+  if (!staleStatus && parts.length === message.parts.length) return message;
+
+  return {
+    ...message,
+    parts,
+    ...(staleStatus
+      ? { metadata: { ...message.metadata, status: "complete" as const } }
+      : {}),
+  };
 };
 
 const attachmentsOf = (

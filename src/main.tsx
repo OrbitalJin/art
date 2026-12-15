@@ -2,6 +2,7 @@ import "./styles/index.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
+import { BootGate } from "./components/boot-gate.tsx";
 import { ThemeProvider, initializeTheme } from "@/contexts/theme-context.tsx";
 import { ChatProvider } from "./contexts/chat-context.tsx";
 import { hydrateSessions } from "@/lib/store/session/commands";
@@ -21,9 +22,11 @@ const bootstrap = () => {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <ThemeProvider>
-        <ChatProvider>
-          <App />
-        </ChatProvider>
+        <BootGate>
+          <ChatProvider>
+            <App />
+          </ChatProvider>
+        </BootGate>
       </ThemeProvider>
     </StrictMode>,
   );

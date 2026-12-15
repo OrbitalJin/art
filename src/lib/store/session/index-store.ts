@@ -8,13 +8,24 @@ import { createMeta, defaultGroups } from "./meta";
 import { migrateSessionIndex } from "./migrations";
 import type { AccessMode, SessionMeta } from "./types";
 
+export interface SessionMigrationState {
+  status: "idle" | "running" | "done" | "error";
+  done: number;
+  total: number;
+  error?: string;
+}
+
 export interface SessionIndexState {
   sessions: SessionMeta[];
   activeId: string | null;
   hydrated: boolean;
   titleGeneratingIds: string[];
+  /** Session-file schema version all files have been upgraded to. */
+  dataVersion: number;
+  migration: SessionMigrationState;
 
   setActive: (id: string) => void;
+  setMigration: (patch: Partial<SessionMigrationState>) => void;
   addMeta: (meta: SessionMeta) => void;
   removeMeta: (id: string) => void;
   replaceAll: (sessions: SessionMeta[], activeId: string | null) => void;
@@ -53,11 +64,16 @@ export const useSessionIndex = create<SessionIndexState>()(
       activeId: null,
       hydrated: false,
       titleGeneratingIds: [],
+      dataVersion: 0,
+      migration: { status: "idle", done: 0, total: 0 },
 
       setActive: (id) => {
         if (!get().sessions.some((s) => s.id === id)) return;
         set({ activeId: id });
       },
+
+      setMigration: (patch) =>
+        set((state) => ({ migration: { ...state.migration, ...patch } })),
 
       addMeta: (meta) =>
         set((state) => ({
@@ -225,7 +241,7 @@ export const useSessionIndex = create<SessionIndexState>()(
     }),
     {
       name: "session-index",
-      version: 3,
+      version: 4,
       storage:
         createFileStorage<Pick<SessionIndexState, "sessions" | "activeId">>(
           "sessions/index.json",
@@ -234,11 +250,12 @@ export const useSessionIndex = create<SessionIndexState>()(
       partialize: (state) => ({
         sessions: state.sessions,
         activeId: state.activeId,
+        dataVersion: state.dataVersion,
       }),
       migrate: (persisted, version) =>
         migrateSessionIndex(persisted, version) as Pick<
           SessionIndexState,
-          "sessions" | "activeId"
+          "sessions" | "activeId" | "dataVersion"
         >,
     },
   ),

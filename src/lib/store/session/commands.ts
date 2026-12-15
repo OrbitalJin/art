@@ -13,9 +13,12 @@ import { useDraftStore } from "@/lib/store/use-draft-store";
 import { useQuestionStore } from "@/lib/store/use-question-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
+import { flushPersistedWrites } from "@/lib/store/persisted-storage";
+import { migrateStoredSessions, storedSessionIds } from "./adapter";
 import { sessionDataStore } from "./data-store";
 import { useSessionIndex } from "./index-store";
 import { createMeta } from "./meta";
+import { SESSION_FILE_VERSION } from "./stored";
 import type { Message, ScopeEvent, SessionMeta } from "./types";
 
 /** A reopen takes the row out of the Settled view, so show where it went. */
@@ -222,6 +225,10 @@ export const hydrateSessions = async (): Promise<void> => {
     console.error(
       "Session index failed to hydrate; leaving stored data untouched.",
     );
+    useSessionIndex.getState().setMigration({
+      status: "error",
+      error: "Sessions could not be loaded. Your data was left untouched.",
+    });
     return;
   }
 
@@ -236,6 +243,37 @@ export const hydrateSessions = async (): Promise<void> => {
       ? state.activeId
       : (state.sessions[0]?.id ?? null);
 
+  // One-shot session-file upgrade. The marker advances only when every file
+  // succeeds, so an interrupted run resumes on the next boot.
+  if ((state.dataVersion ?? 0) < SESSION_FILE_VERSION) {
+    const ids = await storedSessionIds(state.sessions.map((s) => s.id));
+    const setMigration = useSessionIndex.getState().setMigration;
+    setMigration({
+      status: "running",
+      done: 0,
+      total: ids.length,
+      error: undefined,
+    });
+
+    const result = await migrateStoredSessions(ids, (done, total) => {
+      setMigration({ status: "running", done, total });
+    });
+
+    if (result.failed === 0) {
+      useSessionIndex.setState({ dataVersion: SESSION_FILE_VERSION });
+      await flushPersistedWrites();
+      setMigration({ status: "done", done: ids.length, total: ids.length });
+    } else {
+      setMigration({
+        status: "error",
+        done: ids.length,
+        total: ids.length,
+        error: `${result.failed} session(s) could not be updated. Art will retry on the next launch.`,
+      });
+    }
+  }
+
+  // Render only after the migration, so no read can race an old file.
   useSessionIndex.setState({ activeId, hydrated: true });
   if (activeId) await sessionDataStore.getState().ensure(activeId);
 };

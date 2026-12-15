@@ -91,6 +91,13 @@ const syncApprovals = (
   useApprovalStore
     .getState()
     .sync(sessionId, requests.map((request) => ({ ...request, sessionId })));
+
+  // Heal the persisted attention flag from the messages themselves.
+  const pending = requests.length > 0;
+  const meta = useSessionIndex.getState().getMeta(sessionId);
+  if (meta && Boolean(meta.pendingApproval) !== pending) {
+    useSessionIndex.getState().updateMeta(sessionId, { pendingApproval: pending });
+  }
 };
 
 const syncSession = (

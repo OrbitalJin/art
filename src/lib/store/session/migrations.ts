@@ -3,6 +3,7 @@ import type { SessionMeta } from "./types";
 export interface PersistedSessionIndex {
   sessions?: SessionMeta[];
   activeId?: string | null;
+  dataVersion?: number;
 }
 
 /**
@@ -14,6 +15,8 @@ export interface PersistedSessionIndex {
  * v2 → v3: chat and agent merged into one session type; `type` is dropped
  *          because scope (groups + folders) already describes what a session
  *          can do.
+ * v3 → v4: native approvals added `pendingApproval`; keep only an explicit
+ *          true so a stray value cannot raise the attention dot.
  */
 export const migrateSessionIndex = (
   persisted: unknown,
@@ -51,6 +54,18 @@ export const migrateSessionIndex = (
     for (const meta of state.sessions) {
       if (meta && typeof meta === "object") {
         delete (meta as { type?: unknown }).type;
+      }
+    }
+  }
+
+  if (version < 4 && Array.isArray(state?.sessions)) {
+    for (const meta of state.sessions) {
+      if (
+        meta &&
+        typeof meta === "object" &&
+        (meta as { pendingApproval?: unknown }).pendingApproval !== true
+      ) {
+        delete (meta as { pendingApproval?: unknown }).pendingApproval;
       }
     }
   }

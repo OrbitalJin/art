@@ -6,4 +6,4 @@ export const PB_URL = "https://pb.art.x1c.dev";
  * sessions keep resolving without a migration.
  */
 export const resolveAttachmentUrl = (url: string): string =>
-  /^https?:\/\//.test(url) ? url : `${PB_URL}${url}`;
+  /^(https?:\/\/|data:|blob:)/.test(url) ? url : `${PB_URL}${url}`;

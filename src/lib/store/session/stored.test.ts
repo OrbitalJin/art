@@ -3,6 +3,8 @@ import type { Message, SessionData } from "./types";
 import {
   SESSION_FILE_VERSION,
   fromSessionFile,
+  migrateSessionFiles,
+  needsMigration,
   toStoredSession,
   type SessionFile,
 } from "./stored";
@@ -36,6 +38,16 @@ const reload = (data: SessionData) => {
 };
 
 describe("stored session", () => {
+  test("asks for a rewrite only for older files", () => {
+    expect(needsMigration({ messages: [] })).toBe(true);
+    expect(
+      needsMigration({ version: SESSION_FILE_VERSION, messages: [] }),
+    ).toBe(false);
+    expect(
+      needsMigration({ version: SESSION_FILE_VERSION + 1, messages: [] }),
+    ).toBe(false);
+  });
+
   test("writes the UI message shape with ids intact", () => {
     const file = toStoredSession(
       session([
@@ -203,5 +215,64 @@ describe("stored session", () => {
     const second = toStoredSession(fromSessionFile(first).data);
 
     expect(second).toEqual(first);
+  });
+
+  test("the bulk pass migrates old files and leaves current ones", async () => {
+    const files = new Map<string, SessionFile>([
+      ["old", { messages: [user(), assistant()] }],
+      ["new", toStoredSession(session([user()]))],
+    ]);
+    const writes: string[] = [];
+    const progress: Array<[number, number]> = [];
+
+    const result = await migrateSessionFiles(
+      [...files.keys()],
+      {
+        read: async (id) => files.get(id) ?? null,
+        write: async (id, data) => {
+          writes.push(id);
+          files.set(id, toStoredSession(data));
+        },
+      },
+      (done, total) => progress.push([done, total]),
+    );
+
+    expect(result).toEqual({ migrated: 1, failed: 0 });
+    expect(writes).toEqual(["old"]);
+    expect(progress).toEqual([
+      [1, 2],
+      [2, 2],
+    ]);
+    expect(files.get("old")?.messages.map((message) => message.id)).toEqual([
+      "u1",
+      "a1",
+    ]);
+  });
+
+  test("one bad file does not stop the bulk pass", async () => {
+    const files = new Map<string, SessionFile>([
+      ["old", { messages: [user()] }],
+    ]);
+    const writes: string[] = [];
+    const originalError = console.error;
+    console.error = () => undefined;
+
+    try {
+      const result = await migrateSessionFiles(["bad", "old"], {
+        read: async (id) => {
+          if (id === "bad") throw new Error("unreadable");
+          return files.get(id) ?? null;
+        },
+        write: async (id, data) => {
+          writes.push(id);
+          files.set(id, toStoredSession(data));
+        },
+      });
+
+      expect(result).toEqual({ migrated: 1, failed: 1 });
+      expect(writes).toEqual(["old"]);
+    } finally {
+      console.error = originalError;
+    }
   });
 });
