@@ -1,0 +1,116 @@
+import {
+  convertToModelMessages,
+  toUIMessageStream,
+  validateUIMessages,
+  type Agent,
+  type ChatTransport,
+  type StreamTextTransform,
+  type TextStreamPart,
+  type ToolSet,
+  type UIMessageChunk,
+} from "ai";
+import { z } from "zod";
+import { MODELS, type ModelId } from "@/lib/ai/models";
+import type { ChatMetadata, ChatUIMessage } from "./message-adapter";
+
+/** Per-turn inputs the transport hands to the agent's `prepareCall`. */
+export const turnOptionsSchema = z.object({
+  quick: z.boolean(),
+  startedAt: z.number(),
+});
+
+export type TurnOptions = z.infer<typeof turnOptionsSchema>;
+
+const modelIds = MODELS.map((model) => model.id) as [ModelId, ...ModelId[]];
+
+/**
+ * Everything a send needs that the SDK's transport has no slot for. The chat
+ * re-passes this body on an automatic approval continuation, so a resumed turn
+ * keeps its mode and its creation time.
+ */
+export const turnBodySchema = z.object({
+  turn: turnOptionsSchema,
+  /** The model that will run this turn, stamped into the message. */
+  modelId: z.enum(modelIds),
+});
+
+export type TurnBody = z.infer<typeof turnBodySchema>;
+
+/** The agent surface this transport uses: tools to convert, stream to run. */
+export type SessionAgent = Pick<Agent<TurnOptions, ToolSet>, "tools" | "stream">;
+
+export interface SessionChatTransportOptions {
+  agent: SessionAgent;
+  /** The pacing transform the agent applies to its output stream. */
+  transform: StreamTextTransform<ToolSet>;
+}
+
+const metadataOf = (
+  { turn, modelId }: TurnBody,
+  part: TextStreamPart<ToolSet>,
+): ChatMetadata | undefined => {
+  if (part.type === "start") {
+    return { createdAt: turn.startedAt, modelId };
+  }
+  if (part.type === "finish") {
+    return {
+      createdAt: turn.startedAt,
+      modelId,
+      usage: {
+        input: part.totalUsage.inputTokens ?? 0,
+        output: part.totalUsage.outputTokens ?? 0,
+      },
+    };
+  }
+  return undefined;
+};
+
+/**
+ * The SDK's direct transport, with two deviations: it forwards the stream
+ * transform to the agent call, and it reads the per-request turn options and
+ * turn metadata from the chat request body instead of constructor options.
+ */
+export class SessionChatTransport implements ChatTransport<ChatUIMessage> {
+  private readonly agent: SessionAgent;
+  private readonly transform: StreamTextTransform<ToolSet>;
+
+  constructor({ agent, transform }: SessionChatTransportOptions) {
+    this.agent = agent;
+    this.transform = transform;
+  }
+
+  async sendMessages({
+    messages,
+    abortSignal,
+    body,
+  }: Parameters<ChatTransport<ChatUIMessage>["sendMessages"]>[0]): Promise<
+    ReadableStream<UIMessageChunk>
+  > {
+    const request = turnBodySchema.parse(body);
+    const validated = await validateUIMessages<ChatUIMessage>({
+      messages,
+      tools: this.agent.tools,
+    });
+    const modelMessages = await convertToModelMessages(validated, {
+      tools: this.agent.tools,
+    });
+    const result = await this.agent.stream({
+      prompt: modelMessages,
+      abortSignal,
+      options: request.turn,
+      experimental_transform: this.transform,
+    });
+
+    return toUIMessageStream({
+      originalMessages: validated,
+      stream: result.stream,
+      tools: this.agent.tools,
+      messageMetadata: ({ part }) => metadataOf(request, part),
+    });
+  }
+
+  /** There is no server-side stream to reconnect to. */
+  async reconnectToStream(): Promise<null> {
+    return null;
+  }
+}

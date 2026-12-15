@@ -1,8 +1,7 @@
 import { Chat } from "@ai-sdk/react";
 import {
-  DirectChatTransport,
   lastAssistantMessageIsCompleteWithApprovalResponses,
-  type ChatTransport,
+  smoothStream,
 } from "ai";
 import { useApprovalStore } from "@/lib/store/use-approval-store";
 import {
@@ -11,9 +10,10 @@ import {
   useChatRuntimeStore,
 } from "@/lib/store/use-chat-runtime-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
+import type { ModelId } from "@/lib/ai/models";
 import type { MessageStatus, SessionMeta } from "@/lib/store/session/types";
 import { toolCallsOf } from "@/lib/store/session/types";
-import { createSessionAgent, type TurnOptions } from "./agent";
+import { createSessionAgent } from "./agent";
 import {
   approvalRequestsOf,
   hasPendingApproval,
@@ -21,22 +21,32 @@ import {
   type ChatUIMessage,
 } from "./message-adapter";
 import { readChatMessages, saveFinishedTurn } from "./persistence";
+import { SessionChatTransport, type TurnBody } from "./transport";
 
 export interface SessionChatState {
-  /** Per-turn inputs the transport hands to `prepareCall`. */
-  turn: TurnOptions;
   /** The result of the last finished turn, for the transcript's marker. */
   lastStatus: MessageStatus | null;
   hydrated: boolean;
   hydrating: Promise<void> | null;
-  unsubscribes: Array<() => void>;
 }
 
 /** One chat instance plus the mutable state its callbacks close over. */
 export interface SessionChat {
   chat: Chat<ChatUIMessage>;
+  /** The session this chat was built for; its live model is read from it. */
+  meta: SessionMeta;
   state: SessionChatState;
 }
+
+const lastOfRole = (
+  chat: Chat<ChatUIMessage>,
+  role: ChatUIMessage["role"],
+): ChatUIMessage | undefined =>
+  [...chat.messages].reverse().find((message) => message.role === role);
+
+/** The message model the next send will use. */
+export const modelIdFor = (sessionId: string, meta: SessionMeta): ModelId =>
+  useSessionIndex.getState().getMeta(sessionId)?.modelId ?? meta.modelId;
 
 const sessions = new Map<string, SessionChat>();
 
@@ -53,7 +63,6 @@ export const isBusy = (chat: Chat<ChatUIMessage>): boolean =>
 const syncStream = (
   sessionId: string,
   chat: Chat<ChatUIMessage>,
-  state: SessionChatState,
 ): void => {
   const store = useChatRuntimeStore.getState();
 
@@ -72,7 +81,8 @@ const syncStream = (
 
   if (!current || (messageId && current.messageId !== messageId)) {
     if (current) store.end(sessionId);
-    store.begin(sessionId, messageId, state.turn.quick);
+    const quick = lastOfRole(chat, "user")?.metadata?.quick ?? false;
+    store.begin(sessionId, messageId, quick);
   }
   store.update(sessionId, {
     toolCalls: toolCallsOf(legacy?.parts ?? []),
@@ -100,13 +110,9 @@ const syncApprovals = (
   }
 };
 
-const syncSession = (
-  sessionId: string,
-  chat: Chat<ChatUIMessage>,
-  state: SessionChatState,
-): void => {
+const syncSession = (sessionId: string, chat: Chat<ChatUIMessage>): void => {
   syncApprovals(sessionId, chat);
-  syncStream(sessionId, chat, state);
+  syncStream(sessionId, chat);
 };
 
 const createSessionChat = (
@@ -114,36 +120,16 @@ const createSessionChat = (
   meta: SessionMeta,
 ): SessionChat => {
   const state: SessionChatState = {
-    turn: { quick: false, startedAt: Date.now() },
     lastStatus: null,
     hydrated: false,
     hydrating: null,
-    unsubscribes: [],
   };
 
-  const agent = createSessionAgent(sessionId, meta);
-  const transport = new DirectChatTransport({
-    agent,
-    options: state.turn,
-    messageMetadata: ({ part }) => {
-      const modelId =
-        useSessionIndex.getState().getMeta(sessionId)?.modelId ?? meta.modelId;
-      if (part.type === "start") {
-        return { createdAt: state.turn.startedAt, modelId };
-      }
-      if (part.type === "finish") {
-        return {
-          createdAt: state.turn.startedAt,
-          modelId,
-          usage: {
-            input: part.totalUsage.inputTokens ?? 0,
-            output: part.totalUsage.outputTokens ?? 0,
-          },
-        };
-      }
-      return undefined;
-    },
-  }) as ChatTransport<ChatUIMessage>;
+  const transport = new SessionChatTransport({
+    agent: createSessionAgent(sessionId, meta),
+    // The old word-by-word pacing; the transport is the only owner of it.
+    transform: smoothStream({ delayInMs: 5, chunking: "word" }),
+  });
 
   const chat = new Chat<ChatUIMessage>({
     id: sessionId,
@@ -167,17 +153,14 @@ const createSessionChat = (
   });
 
   bindAbort(sessionId, () => chat.stop());
-  state.unsubscribes.push(
-    chat["~registerMessagesCallback"](
-      () => syncSession(sessionId, chat, state),
-      32,
-    ),
-    chat["~registerStatusCallback"](() =>
-      syncSession(sessionId, chat, state),
-    ),
+  // Display mirrors; they die with the chat, which dispose removes from here.
+  void chat["~registerMessagesCallback"](
+    () => syncSession(sessionId, chat),
+    32,
   );
+  void chat["~registerStatusCallback"](() => syncSession(sessionId, chat));
 
-  return { chat, state };
+  return { chat, meta, state };
 };
 
 /** The chat for a session, created and bound on first use. */
@@ -234,6 +217,24 @@ export const resyncSessionChat = async (sessionId: string): Promise<void> => {
   session.state.hydrated = true;
 };
 
+/**
+ * The body a resumed turn carries. The chat re-passes the previous body on an
+ * automatic continuation, but a user-approved approval starts from the
+ * transcript: the paused message's creation time and the mode of the turn that
+ * asked. A reload has no mode to recover, so it continues unquick.
+ */
+const continuationBody = (
+  sessionId: string,
+  session: SessionChat,
+): TurnBody => ({
+  turn: {
+    quick: lastOfRole(session.chat, "user")?.metadata?.quick ?? false,
+    startedAt:
+      lastOfRole(session.chat, "assistant")?.metadata?.createdAt ?? Date.now(),
+  },
+  modelId: modelIdFor(sessionId, session.meta),
+});
+
 /** Answer a native approval request; the SDK continues the tool loop. */
 export const respondToApproval = (
   sessionId: string,
@@ -245,7 +246,11 @@ export const respondToApproval = (
 
   useSessionIndex.getState().updateMeta(sessionId, { pendingApproval: false });
   void Promise.resolve(
-    session.chat.addToolApprovalResponse({ id: approvalId, approved }),
+    session.chat.addToolApprovalResponse({
+      id: approvalId,
+      approved,
+      options: { body: continuationBody(sessionId, session) },
+    }),
   ).catch((error: unknown) =>
     console.error("Approval response failed", error),
   );
@@ -260,17 +265,19 @@ export const isAwaitingApproval = (sessionId: string): boolean => {
   return session ? session.chat.messages.some(hasPendingApproval) : false;
 };
 
-export const disposeChat = (sessionId: string): void => {
+export const disposeChat = async (sessionId: string): Promise<void> => {
   const session = sessions.get(sessionId);
   if (!session) return;
-  session.chat.stop();
-  session.state.unsubscribes.forEach((unsubscribe) => unsubscribe());
   unbindAbort(sessionId);
   useChatRuntimeStore.getState().end(sessionId);
   useApprovalStore.getState().clear(sessionId);
   sessions.delete(sessionId);
+  // Teardown is best effort: a failed stop must not break the caller.
+  await session.chat.dispose().catch((error: unknown) => {
+    console.error("Chat dispose failed", error);
+  });
 };
 
 export const clearChats = (): void => {
-  for (const sessionId of [...sessions.keys()]) disposeChat(sessionId);
+  for (const sessionId of [...sessions.keys()]) void disposeChat(sessionId);
 };
