@@ -25,6 +25,8 @@ export const NeedsYouSection: React.FC<{ sessionId: string }> = ({
               <ApprovalCard
                 variant="rail"
                 toolCallId={item.id}
+                sessionId={item.approval.sessionId}
+                approvalId={item.approval.approvalId}
                 toolName={item.approval.toolName}
                 input={item.approval.input}
                 status={item.approval.status}

@@ -54,12 +54,21 @@ export type SessionGroups = Partial<Record<ToolGroupKey, boolean>>;
 export type MessageStatus =
   "thinking" | "streaming" | "complete" | "aborted" | "error";
 
+export interface ToolApproval {
+  /** The SDK approval id, passed to `addToolApprovalResponse`. */
+  id: string;
+  status: "pending" | "approved" | "rejected";
+  reason?: string;
+}
+
 export interface ToolCallBlock {
   id: string;
   toolName: string;
   input: unknown;
   state: "executing" | "result" | "error";
   output?: unknown;
+  /** Present when the call went through a native approval. */
+  approval?: ToolApproval;
 }
 
 export interface TextPart {
@@ -159,6 +168,7 @@ export const toolCallsOf = (parts: MessagePart[]): ToolCallBlock[] =>
     input: part.input,
     state: part.state,
     output: part.output,
+    approval: part.approval,
   }));
 
 export interface SessionMeta {
@@ -177,6 +187,8 @@ export interface SessionMeta {
   createdAt: number;
   updatedAt: number;
   titleGenerated?: boolean;
+  /** A native tool approval is waiting in this session. */
+  pendingApproval?: boolean;
   readOnly?: boolean;
   legacyMedia?: boolean;
 }

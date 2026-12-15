@@ -3,10 +3,11 @@ import { loadRefBodies } from "@/lib/ai/prompts/journal-refs";
 import type { JournalRef } from "@/lib/journal/ref";
 import { resolveAttachmentUrl } from "@/lib/upload/url";
 import { sessionDataStore } from "@/lib/store/session/data-store";
+import { usePlanStore } from "@/lib/store/use-plan-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { appendMessage } from "@/lib/store/session/commands";
 import type { ChatAttachment, SessionMeta } from "@/lib/store/session/types";
-import type { ChatUIMessage } from "./message-adapter";
+import { hasPendingApproval, type ChatUIMessage } from "./message-adapter";
 import { modelTextOf } from "./persistence";
 import { ensureSessionChat, isBusy } from "./session-chat";
 
@@ -52,6 +53,11 @@ export const sendToChat = async (
     return;
   }
 
+  if (chat.messages.some(hasPendingApproval)) {
+    toast.info("Resolve the pending approval first");
+    return;
+  }
+
   if (!useSettingsStore.getState().keys?.gateway) {
     toast.error("Add a gateway key in Settings to send messages.");
     return;
@@ -82,6 +88,7 @@ export const sendToChat = async (
   state.turn.quick = input.quick;
   state.turn.startedAt = Date.now();
   state.lastStatus = null;
+  usePlanStore.getState().clear(sessionId);
 
   try {
     await chat.sendMessage({

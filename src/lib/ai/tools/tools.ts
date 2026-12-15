@@ -44,7 +44,7 @@ export const toolsFor = async (
       : {}),
   };
 
-  if (!quick) return applyPolicy(tools, session.accessMode, session.id);
+  if (!quick) return applyPolicy(tools, session.accessMode);
 
   const reads: ToolSet = {};
   for (const [name, entry] of Object.entries(tools)) {

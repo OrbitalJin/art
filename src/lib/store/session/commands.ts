@@ -5,10 +5,13 @@ import {
   resyncSessionChat,
 } from "@/lib/ai/chat/session-chat";
 import { useApprovalStore } from "@/lib/store/use-approval-store";
+import {
+  isChatRunning,
+  useChatRuntimeStore,
+} from "@/lib/store/use-chat-runtime-store";
 import { useDraftStore } from "@/lib/store/use-draft-store";
 import { useQuestionStore } from "@/lib/store/use-question-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
-import { useStreamStore } from "@/lib/store/use-stream-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { sessionDataStore } from "./data-store";
 import { useSessionIndex } from "./index-store";
@@ -82,13 +85,13 @@ export const createSession = (title?: string): string => {
 
 export const deleteSession = (id: string): void => {
   disposeChat(id);
-  useStreamStore.getState().abort(id);
   useDraftStore.getState().clear(id);
   useSessionIndex.getState().removeMeta(id);
   sessionDataStore.getState().remove(id);
 };
 
 const hasPendingAttention = (sessionId: string): boolean =>
+  Boolean(useSessionIndex.getState().getMeta(sessionId)?.pendingApproval) ||
   [
     ...Object.values(useApprovalStore.getState().pending),
     ...Object.values(useQuestionStore.getState().pending),
@@ -117,7 +120,7 @@ export const toggleSessionSettled = (id: string): void => {
     return;
   }
 
-  if (useStreamStore.getState().streams[id]) {
+  if (isChatRunning(id)) {
     toast.info("This session is still running.");
     return;
   }
@@ -142,7 +145,7 @@ export const toggleSessionSettled = (id: string): void => {
 
 export const purgeSessions = (): void => {
   clearChats();
-  useStreamStore.getState().clearAll();
+  useChatRuntimeStore.getState().clearAll();
   useDraftStore.getState().clearAll();
 
   for (const meta of useSessionIndex.getState().sessions) {

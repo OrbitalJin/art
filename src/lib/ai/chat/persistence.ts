@@ -2,7 +2,6 @@ import { toast } from "sonner";
 import { format } from "@/lib/ai/prompts/format";
 import { journalEntries, loadRefBodies } from "@/lib/ai/prompts/journal-refs";
 import { generateSessionTitle } from "@/lib/ai/generate-session-title";
-import { useApprovalStore } from "@/lib/store/use-approval-store";
 import { usePlanStore } from "@/lib/store/use-plan-store";
 import { useQuestionStore } from "@/lib/store/use-question-store";
 import { readStoredMessages } from "@/lib/store/session/adapter";
@@ -11,7 +10,11 @@ import { useSessionIndex } from "@/lib/store/session/index-store";
 import { appendMessage } from "@/lib/store/session/commands";
 import type { Message, MessageStatus } from "@/lib/store/session/types";
 import { messageText } from "@/lib/store/session/types";
-import { uiToLegacy, type ChatUIMessage } from "./message-adapter";
+import {
+  hasPendingApproval,
+  uiToLegacy,
+  type ChatUIMessage,
+} from "./message-adapter";
 
 /**
  * The model-facing copy of a user message. Journal bodies are appended here so
@@ -83,9 +86,18 @@ export const saveFinishedTurn = async (
   if (exists) store.updateMessage(sessionId, legacy.id, legacy);
   else await appendMessage(sessionId, legacy);
 
-  useApprovalStore.getState().clear(sessionId);
-  useQuestionStore.getState().clear(sessionId);
-  usePlanStore.getState().clear(sessionId);
+  if (session) {
+    useSessionIndex
+      .getState()
+      .updateMeta(sessionId, { pendingApproval: hasPendingApproval(message) });
+  }
+
+  // A paused approval is not the end of the turn: keep the plan and question
+  // state the agent is still working with.
+  if (!hasPendingApproval(message)) {
+    useQuestionStore.getState().clear(sessionId);
+    usePlanStore.getState().clear(sessionId);
+  }
 
   if (!session) return;
 

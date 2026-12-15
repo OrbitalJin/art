@@ -24,6 +24,7 @@ import {
   IDLE_CHAT,
   chatFor,
   ensureSessionChat,
+  isAwaitingApproval,
   lastStatusFor,
 } from "@/lib/ai/chat/session-chat";
 import { sendToChat } from "@/lib/ai/chat/send";
@@ -109,6 +110,10 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
   const sendMessage = useCallback(
     async (text: string, sendAttachments?: ChatAttachment[]) => {
       if (!activeId || !activeMeta) return;
+      if (activeMeta.pendingApproval || isAwaitingApproval(activeId)) {
+        toast.info("Resolve the pending approval first");
+        return;
+      }
       const { text: body, quick } = takeQuick(stripJournalRefs(text));
       if (!body.trim() && !(sendAttachments && sendAttachments.length)) {
         toast.warning("Please enter a message");
@@ -141,6 +146,10 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
       const status = chatFor(activeId, activeMeta).status;
       if (status === "submitted" || status === "streaming") {
         toast.info("This session is already generating");
+        return;
+      }
+      if (activeMeta.pendingApproval || isAwaitingApproval(activeId)) {
+        toast.info("Resolve the pending approval first");
         return;
       }
 

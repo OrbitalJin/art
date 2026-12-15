@@ -1,90 +1,71 @@
 import { create } from "zustand";
-import { PendingRequestQueue } from "@/lib/store/pending-request-queue";
 
 export type ApprovalStatus = "pending" | "approved" | "rejected";
 
 export interface PendingApproval {
-  status: ApprovalStatus;
+  status: "pending";
   toolName: string;
   input: unknown;
   sessionId: string;
   requestedAt: number;
+  /** The SDK approval id, passed to `addToolApprovalResponse`. */
+  approvalId: string;
 }
 
-interface RequestApprovalArgs {
+export interface ApprovalRequest {
   toolCallId: string;
+  approvalId: string;
   toolName: string;
   input: unknown;
   sessionId: string;
-  abortSignal?: AbortSignal;
 }
 
 interface ApprovalState {
+  /**
+   * Pending requests mirrored from live chat messages, keyed by tool call id.
+   * The messages own the truth; this exists so the rail and attention hooks can
+   * see every session without subscribing to each chat.
+   */
   pending: Record<string, PendingApproval>;
-  requestApproval: (args: RequestApprovalArgs) => Promise<boolean>;
-  resolve: (toolCallId: string, approved: boolean) => void;
+  sync: (sessionId: string, requests: ApprovalRequest[]) => void;
   clear: (sessionId?: string) => void;
 }
 
-const queue = new PendingRequestQueue<boolean>();
+export const useApprovalStore = create<ApprovalState>()((set) => ({
+  pending: {},
 
-export const useApprovalStore = create<ApprovalState>()((set, get) => {
-  const setStatus = (toolCallId: string, status: ApprovalStatus) =>
+  sync: (sessionId, requests) =>
     set((state) => {
-      const current = state.pending[toolCallId];
-      if (!current) return state;
-      return {
-        pending: { ...state.pending, [toolCallId]: { ...current, status } },
-      };
-    });
+      const pending = Object.fromEntries(
+        Object.entries(state.pending).filter(
+          ([, entry]) => entry.sessionId !== sessionId,
+        ),
+      );
+      const now = Date.now();
 
-  return {
-    pending: {},
-
-    requestApproval: ({ toolCallId, toolName, input, sessionId, abortSignal }) => {
-      if (abortSignal?.aborted) return Promise.resolve(false);
-
-      set((state) => ({
-        pending: {
-          ...state.pending,
-          [toolCallId]: {
-            status: "pending",
-            toolName,
-            input,
-            sessionId,
-            requestedAt: Date.now(),
-          },
-        },
-      }));
-
-      return queue.wait(toolCallId, {
-        abortSignal,
-        onAbort: () => setStatus(toolCallId, "rejected"),
-        abortValue: false,
-      });
-    },
-
-    resolve: (toolCallId, approved) => {
-      const current = get().pending[toolCallId];
-      if (!current || current.status !== "pending") return;
-      setStatus(toolCallId, approved ? "approved" : "rejected");
-      queue.settle(toolCallId, approved);
-    },
-
-    clear: (sessionId) => {
-      for (const [toolCallId, entry] of Object.entries(get().pending)) {
-        if (sessionId && entry.sessionId !== sessionId) continue;
-        queue.cancel(toolCallId, false);
+      for (const request of requests) {
+        pending[request.toolCallId] = {
+          status: "pending",
+          toolName: request.toolName,
+          input: request.input,
+          sessionId,
+          requestedAt:
+            state.pending[request.toolCallId]?.requestedAt ?? now,
+          approvalId: request.approvalId,
+        };
       }
-      set((state) => ({
-        pending: sessionId
-          ? Object.fromEntries(
-              Object.entries(state.pending).filter(
-                ([, entry]) => entry.sessionId !== sessionId,
-              ),
-            )
-          : {},
-      }));
-    },
-  };
-});
+
+      return { pending };
+    }),
+
+  clear: (sessionId) =>
+    set((state) => ({
+      pending: sessionId
+        ? Object.fromEntries(
+            Object.entries(state.pending).filter(
+              ([, entry]) => entry.sessionId !== sessionId,
+            ),
+          )
+        : {},
+    })),
+}));

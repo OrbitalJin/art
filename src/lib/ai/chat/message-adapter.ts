@@ -1,14 +1,16 @@
-import type { UIMessage } from "ai";
+import type { InferUITools, UIDataTypes, UIMessage } from "ai";
 import type { ModelId } from "@/lib/ai/models";
 import { canonicalToolName } from "@/lib/ai/tools/names";
 import { DONE_TOOL_NAME } from "@/lib/ai/tools/done";
 import type { JournalRef } from "@/lib/journal/ref";
 import { resolveAttachmentUrl } from "@/lib/upload/url";
+import type { ChatTools } from "./chat-tools";
 import type {
   ChatAttachment,
   Message,
   MessagePart,
   MessageStatus,
+  ToolApproval,
   ToolCallBlock,
 } from "@/lib/store/session/types";
 import { messageText } from "@/lib/store/session/types";
@@ -27,7 +29,11 @@ export interface ChatMetadata {
   attachments?: ChatAttachment[];
 }
 
-export type ChatUIMessage = UIMessage<ChatMetadata>;
+export type ChatUIMessage = UIMessage<
+  ChatMetadata,
+  UIDataTypes,
+  InferUITools<ChatTools>
+>;
 
 type AnyPart = ChatUIMessage["parts"][number];
 
@@ -47,42 +53,59 @@ interface ToolPartShape {
   input?: unknown;
   output?: unknown;
   errorText?: string;
+  approval?: {
+    id: string;
+    approved?: boolean;
+    reason?: string;
+    requestReason?: string;
+    isAutomatic?: boolean;
+  };
 }
+
+const approvalOf = (part: ToolPartShape): ToolApproval | undefined => {
+  if (!part.approval?.id || part.approval.isAutomatic) return undefined;
+
+  const status =
+    part.state === "approval-requested"
+      ? "pending"
+      : part.state === "output-denied" || part.approval.approved === false
+        ? "rejected"
+        : "approved";
+
+  return {
+    id: part.approval.id,
+    status,
+    reason: part.approval.reason ?? part.approval.requestReason,
+  };
+};
 
 /**
  * One SDK tool part to the block the renderer already understands. Approval
- * states stay "executing"; the approval card reads the pending request itself.
+ * states carry the request so the card can act without a side store.
  */
 export const toolBlockOfPart = (part: AnyPart): ToolCallBlock | null => {
   if (!isToolPart(part)) return null;
   const toolName = canonicalToolName(toolNameOfPart(part)!);
   const p = part as unknown as ToolPartShape;
+  const approval = approvalOf(p);
+  const base = {
+    id: p.toolCallId,
+    toolName,
+    input: p.input,
+    ...(approval ? { approval } : {}),
+  };
 
   switch (p.state) {
     case "output-available":
-      return {
-        id: p.toolCallId,
-        toolName,
-        input: p.input,
-        state: "result",
-        output: p.output,
-      };
+      return { ...base, state: "result", output: p.output };
     case "output-error":
       return {
-        id: p.toolCallId,
-        toolName,
-        input: p.input,
+        ...base,
         state: "error",
         output: p.errorText ?? "Tool call failed",
       };
     case "output-denied":
-      return {
-        id: p.toolCallId,
-        toolName,
-        input: p.input,
-        state: "error",
-        output: "Tool call denied",
-      };
+      return { ...base, state: "error", output: "Tool call denied" };
     default: {
       // A signal tool (done) has no execute, so the SDK leaves it at
       // input-available; the old accumulator treated it as finished.
@@ -90,7 +113,7 @@ export const toolBlockOfPart = (part: AnyPart): ToolCallBlock | null => {
         toolName === DONE_TOOL_NAME && p.state === "input-available"
           ? "result"
           : "executing";
-      return { id: p.toolCallId, toolName, input: p.input, state };
+      return { ...base, state };
     }
   }
 };
@@ -120,10 +143,33 @@ const persistedAttachments = (
 const toolPart = (part: Extract<MessagePart, { type: "tool-call" }>): AnyPart => {
   const type = `tool-${canonicalToolName(part.toolName)}` as const;
   const base = { type, toolCallId: part.id, input: part.input };
+  const approval = part.approval;
+
+  // Native approval states are part of the persisted message, so the card can
+  // be rebuilt after a reload without a side store.
+  if (approval?.status === "pending") {
+    return {
+      ...base,
+      state: "approval-requested",
+      approval: { id: approval.id },
+    } as AnyPart;
+  }
+  if (approval?.status === "rejected") {
+    return {
+      ...base,
+      state: "output-denied",
+      approval: { id: approval.id, approved: false },
+    } as AnyPart;
+  }
+
+  const approved = approval
+    ? { approval: { id: approval.id, approved: true } }
+    : {};
+
   if (part.state === "result") {
     // A signal tool has no result, but the model history needs one.
     const output = part.toolName === DONE_TOOL_NAME ? null : part.output;
-    return { ...base, state: "output-available", output } as AnyPart;
+    return { ...base, state: "output-available", output, ...approved } as AnyPart;
   }
   if (part.state === "error") {
     const errorText =
@@ -132,7 +178,10 @@ const toolPart = (part: Extract<MessagePart, { type: "tool-call" }>): AnyPart =>
         : part.output === undefined
           ? "Tool call failed"
           : JSON.stringify(part.output);
-    return { ...base, state: "output-error", errorText } as AnyPart;
+    return { ...base, state: "output-error", errorText, ...approved } as AnyPart;
+  }
+  if (approval) {
+    return { ...base, state: "approval-responded", ...approved } as AnyPart;
   }
   return { ...base, state: "input-available" } as AnyPart;
 };
@@ -158,8 +207,11 @@ export const legacyToUI = (
       }
       continue;
     }
-    // A tool call with no result is a stuck partial from an interrupted turn.
-    if (part.state === "executing") continue;
+    // A tool call with no result is a stuck partial from an interrupted turn,
+    // unless it is waiting on a native approval.
+    if (part.state === "executing" && part.approval?.status !== "pending") {
+      continue;
+    }
     parts.push(toolPart(part));
   }
 
@@ -218,15 +270,51 @@ const partsOf = (message: ChatUIMessage): MessagePart[] => {
   return parts;
 };
 
-const TERMINAL_TOOL_STATES = new Set([
-  "output-available",
+export interface PendingApprovalRequest {
+  toolCallId: string;
+  approvalId: string;
+  toolName: string;
+  input: unknown;
+}
+
+/** The manual approvals a message is waiting on. */
+export const approvalRequestsOf = (
+  message: ChatUIMessage,
+): PendingApprovalRequest[] => {
+  const requests: PendingApprovalRequest[] = [];
+
+  for (const part of message.parts) {
+    const toolName = toolNameOfPart(part);
+    if (!toolName) continue;
+    const p = part as unknown as ToolPartShape;
+    if (p.state !== "approval-requested" || !p.approval?.id) continue;
+    if (p.approval.isAutomatic) continue;
+    requests.push({
+      toolCallId: p.toolCallId,
+      approvalId: p.approval.id,
+      toolName: canonicalToolName(toolName),
+      input: p.input,
+    });
+  }
+
+  return requests;
+};
+
+export const hasPendingApproval = (message: ChatUIMessage): boolean =>
+  approvalRequestsOf(message).length > 0;
+
+const KEPT_TOOL_STATES = new Set([  "output-available",
   "output-error",
   "output-denied",
+  // A pending approval is a resting state, not debris: it must survive reload.
+  "approval-requested",
 ]);
 
 /**
- * Drop tool parts that never reached a result. They are the debris of an
- * interrupted turn and must not be replayed to the model or shown as stuck.
+ * Drop tool parts that never reached a result or a pending approval. They are
+ * the debris of an interrupted turn and must not be replayed to the model.
+ * `approval-responded` is dropped because the continuation that would consume
+ * it is gone after a reload.
  */
 export const sanitizeUIMessage = (
   message: ChatUIMessage,
@@ -234,7 +322,7 @@ export const sanitizeUIMessage = (
   const parts = message.parts.filter((part) => {
     if (toolNameOfPart(part) === null) return true;
     const state = (part as unknown as ToolPartShape).state;
-    return TERMINAL_TOOL_STATES.has(state);
+    return KEPT_TOOL_STATES.has(state);
   });
   return parts.length === message.parts.length ? message : { ...message, parts };
 };

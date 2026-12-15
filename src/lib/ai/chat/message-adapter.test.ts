@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { Message } from "@/lib/store/session/types";
 import {
   legacyToUI,
+  sanitizeUIMessage,
   toolBlockOfPart,
   uiToLegacy,
   type ChatUIMessage,
@@ -86,20 +87,26 @@ describe("toolBlockOfPart", () => {
         toolCallId: "c1",
         state: "output-denied",
         input: { path: "a.txt" },
+        approval: { id: "a1", approved: false },
       }),
     );
     expect(block?.state).toBe("error");
     expect(block?.output).toBe("Tool call denied");
+    expect(block?.approval).toEqual({
+      id: "a1",
+      status: "rejected",
+      reason: undefined,
+    });
   });
 
-  test("approval-requested stays executing", () => {
+  test("approval-requested stays executing with the request attached", () => {
     const block = toolBlockOfPart(
       part({
         type: "tool-write_file",
         toolCallId: "c1",
         state: "approval-requested",
         input: { path: "a.txt" },
-        approval: { id: "a1" },
+        approval: { id: "a1", requestReason: "writes a file" },
       }),
     );
     expect(block).toEqual({
@@ -107,7 +114,21 @@ describe("toolBlockOfPart", () => {
       toolName: "write_file",
       input: { path: "a.txt" },
       state: "executing",
+      approval: { id: "a1", status: "pending", reason: "writes a file" },
     });
+  });
+
+  test("approval-responded reports the decision", () => {
+    const block = toolBlockOfPart(
+      part({
+        type: "tool-write_file",
+        toolCallId: "c1",
+        state: "approval-responded",
+        input: { path: "a.txt" },
+        approval: { id: "a1", approved: true },
+      }),
+    );
+    expect(block?.approval).toMatchObject({ id: "a1", status: "approved" });
   });
 
   test("dynamic tool parts resolve their name", () => {
@@ -200,6 +221,64 @@ describe("legacyToUI", () => {
       }),
     );
     expect(ui.parts.map((p) => p.type)).toEqual(["text"]);
+  });
+
+  test("keeps a pending approval through the persistence boundary", () => {
+    const ui = legacyToUI(
+      message({
+        parts: [
+          {
+            type: "tool-call",
+            id: "c1",
+            toolName: "write_file",
+            input: { path: "a.txt" },
+            state: "executing",
+            approval: { id: "a1", status: "pending" },
+          },
+        ],
+      }),
+    );
+    expect(ui.parts[0]).toMatchObject({
+      type: "tool-write_file",
+      state: "approval-requested",
+      approval: { id: "a1" },
+    });
+
+    const back = uiToLegacy(ui);
+    expect(back.parts[0]).toMatchObject({
+      type: "tool-call",
+      state: "executing",
+      approval: { id: "a1", status: "pending" },
+    });
+  });
+
+  test("sanitizing keeps a pending approval but drops a responded one", () => {
+    const pending = {
+      id: "a1",
+      role: "assistant" as const,
+      parts: [
+        {
+          type: "tool-write_file" as const,
+          toolCallId: "c1",
+          state: "approval-requested" as const,
+          input: { path: "a.txt" },
+          approval: { id: "a1" },
+        },
+      ],
+    };
+    expect(sanitizeUIMessage(pending).parts).toHaveLength(1);
+
+    const responded = {
+      ...pending,
+      parts: [
+        {
+          ...pending.parts[0],
+          state: "approval-responded" as const,
+          approval: { id: "a1", approved: true },
+        },
+      ],
+    };
+    expect(sanitizeUIMessage(responded).parts).toEqual([]);
   });
 
   test("gives the done signal a valid result", () => {

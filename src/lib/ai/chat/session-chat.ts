@@ -4,12 +4,22 @@ import {
   lastAssistantMessageIsCompleteWithApprovalResponses,
   type ChatTransport,
 } from "ai";
-import { useStreamStore } from "@/lib/store/use-stream-store";
+import { useApprovalStore } from "@/lib/store/use-approval-store";
+import {
+  bindAbort,
+  unbindAbort,
+  useChatRuntimeStore,
+} from "@/lib/store/use-chat-runtime-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import type { MessageStatus, SessionMeta } from "@/lib/store/session/types";
 import { toolCallsOf } from "@/lib/store/session/types";
 import { createSessionAgent, type TurnOptions } from "./agent";
-import { uiToLegacy, type ChatUIMessage } from "./message-adapter";
+import {
+  approvalRequestsOf,
+  hasPendingApproval,
+  uiToLegacy,
+  type ChatUIMessage,
+} from "./message-adapter";
 import { readChatMessages, saveFinishedTurn } from "./persistence";
 
 export interface SessionChatState {
@@ -37,41 +47,59 @@ export const isBusy = (chat: Chat<ChatUIMessage>): boolean =>
   chat.status === "submitted" || chat.status === "streaming";
 
 /**
- * Mirror the live turn into the stream store the composer, rail, and sidebar
- * read. The SDK chat is the source of truth; this is display state only.
+ * Mirror the live turn into the chat runtime store the composer, rail, and
+ * sidebar read. The SDK chat is the source of truth; this is display state.
  */
 const syncStream = (
   sessionId: string,
   chat: Chat<ChatUIMessage>,
   state: SessionChatState,
 ): void => {
-  const last = chat.messages[chat.messages.length - 1];
-  const lastAssistant = last?.role === "assistant" ? last : null;
+  const store = useChatRuntimeStore.getState();
 
   if (!isBusy(chat)) {
-    useStreamStore.getState().end(sessionId);
+    store.end(sessionId);
     return;
   }
 
+  const last = chat.messages[chat.messages.length - 1];
+  const lastAssistant = last?.role === "assistant" ? last : null;
   const legacy = lastAssistant
     ? uiToLegacy(lastAssistant, { status: "streaming" })
     : null;
-  const parts = legacy?.parts ?? [];
-  const streams = useStreamStore.getState().streams;
   const messageId = lastAssistant?.id ?? "";
+  const current = store.runs[sessionId];
 
-  if (
-    !streams[sessionId] ||
-    (messageId && streams[sessionId].messageId !== messageId)
-  ) {
-    if (streams[sessionId]) useStreamStore.getState().end(sessionId);
-    useStreamStore.getState().begin(sessionId, messageId, state.turn.quick);
+  if (!current || (messageId && current.messageId !== messageId)) {
+    if (current) store.end(sessionId);
+    store.begin(sessionId, messageId, state.turn.quick);
   }
-  useStreamStore.getState().setSnapshot(sessionId, {
-    parts,
-    toolCalls: toolCallsOf(parts),
-    status: "streaming",
+  store.update(sessionId, {
+    toolCalls: toolCallsOf(legacy?.parts ?? []),
   });
+};
+
+/**
+ * Mirror pending native approvals so the rail and attention hooks can see
+ * sessions that are not mounted. The messages own the truth.
+ */
+const syncApprovals = (
+  sessionId: string,
+  chat: Chat<ChatUIMessage>,
+): void => {
+  const requests = chat.messages.flatMap(approvalRequestsOf);
+  useApprovalStore
+    .getState()
+    .sync(sessionId, requests.map((request) => ({ ...request, sessionId })));
+};
+
+const syncSession = (
+  sessionId: string,
+  chat: Chat<ChatUIMessage>,
+  state: SessionChatState,
+): void => {
+  syncApprovals(sessionId, chat);
+  syncStream(sessionId, chat, state);
 };
 
 const createSessionChat = (
@@ -131,14 +159,14 @@ const createSessionChat = (
     },
   });
 
-  useStreamStore.getState().bindAbort(sessionId, () => chat.stop());
+  bindAbort(sessionId, () => chat.stop());
   state.unsubscribes.push(
     chat["~registerMessagesCallback"](
-      () => syncStream(sessionId, chat, state),
+      () => syncSession(sessionId, chat, state),
       32,
     ),
     chat["~registerStatusCallback"](() =>
-      syncStream(sessionId, chat, state),
+      syncSession(sessionId, chat, state),
     ),
   );
 
@@ -170,6 +198,7 @@ const hydrate = (sessionId: string, session: SessionChat): Promise<void> => {
       if (session.chat.messages.length === 0 && messages.length > 0) {
         session.chat.messages = messages;
       }
+      syncApprovals(sessionId, session.chat);
       session.state.hydrated = true;
     } finally {
       if (!session.state.hydrated) session.state.hydrating = null;
@@ -194,19 +223,44 @@ export const resyncSessionChat = async (sessionId: string): Promise<void> => {
   const session = sessions.get(sessionId);
   if (!session || isBusy(session.chat)) return;
   session.chat.messages = await readChatMessages(sessionId);
+  syncApprovals(sessionId, session.chat);
   session.state.hydrated = true;
+};
+
+/** Answer a native approval request; the SDK continues the tool loop. */
+export const respondToApproval = (
+  sessionId: string,
+  approvalId: string,
+  approved: boolean,
+): void => {
+  const session = sessions.get(sessionId);
+  if (!session) return;
+
+  useSessionIndex.getState().updateMeta(sessionId, { pendingApproval: false });
+  void Promise.resolve(
+    session.chat.addToolApprovalResponse({ id: approvalId, approved }),
+  ).catch((error: unknown) =>
+    console.error("Approval response failed", error),
+  );
 };
 
 export const lastStatusFor = (sessionId: string): MessageStatus | null =>
   sessions.get(sessionId)?.state.lastStatus ?? null;
+
+/** A loaded chat is paused on a native approval. */
+export const isAwaitingApproval = (sessionId: string): boolean => {
+  const session = sessions.get(sessionId);
+  return session ? session.chat.messages.some(hasPendingApproval) : false;
+};
 
 export const disposeChat = (sessionId: string): void => {
   const session = sessions.get(sessionId);
   if (!session) return;
   session.chat.stop();
   session.state.unsubscribes.forEach((unsubscribe) => unsubscribe());
-  useStreamStore.getState().unbindAbort(sessionId);
-  useStreamStore.getState().end(sessionId);
+  unbindAbort(sessionId);
+  useChatRuntimeStore.getState().end(sessionId);
+  useApprovalStore.getState().clear(sessionId);
   sessions.delete(sessionId);
 };
 

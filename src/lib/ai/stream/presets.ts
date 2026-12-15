@@ -2,6 +2,7 @@ import type { SessionMeta } from "@/lib/store/session/types";
 import { system, type Profiles } from "../prompts/system";
 import { toolsFor } from "../tools/tools";
 import { DONE_TOOL_NAME } from "../tools/done";
+import { approvalPolicy } from "../tools/policy";
 import { isStepCount, hasToolCall } from "ai";
 import { adaptiveStopCondition, BACKSTOP_STEPS } from "./stop-conditions";
 
@@ -24,6 +25,7 @@ export const presetFor = async (ctx: RequestContext, quick: boolean) => {
         accessMode: session.accessMode,
       }),
       tools,
+      toolApproval: approvalPolicy(tools, session.accessMode),
       stopWhen: [
         hasToolCall(DONE_TOOL_NAME),
         adaptiveStopCondition(),

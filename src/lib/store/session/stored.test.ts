@@ -140,8 +140,38 @@ describe("stored session", () => {
     ]);
   });
 
-  test("sanitizes a stored file with a partial tool", () => {
-    const result = fromSessionFile({
+  test("keeps a pending approval across a reload", () => {
+    const { file, read } = reload(
+      session([
+        user(),
+        assistant({
+          parts: [
+            {
+              type: "tool-call",
+              id: "t1",
+              toolName: "write_file",
+              input: { path: "a.txt" },
+              state: "executing",
+              approval: { id: "a1", status: "pending" },
+            },
+          ],
+        }),
+      ]),
+    );
+
+    expect(file.messages[1].parts[0]).toMatchObject({
+      type: "tool-write_file",
+      state: "approval-requested",
+      approval: { id: "a1" },
+    });
+    expect(read.data.messages[1].parts[0]).toMatchObject({
+      type: "tool-call",
+      state: "executing",
+      approval: { id: "a1", status: "pending" },
+    });
+  });
+
+  test("sanitizes a stored file with a partial tool", () => {    const result = fromSessionFile({
       version: SESSION_FILE_VERSION,
       messages: [
         {

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useApprovalStore } from "@/lib/store/use-approval-store";
+import { useSessionIndex } from "@/lib/store/session/index-store";
 import type { ResolvedTool } from "@/components/chat/messages/tools/registry";
 import {
   consequenceOf,
@@ -62,7 +63,9 @@ const nodeClassName = (
 
 const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
   const { entry, block, input, output } = resolved;
-  const approval = useApprovalStore((state) => state.pending[block.id]);
+  const activeId = useSessionIndex((state) => state.activeId);
+  const request = useApprovalStore((state) => state.pending[block.id]);
+  const approval = block.approval;
   const [open, setOpen] = useState(false);
 
   const line = ledgerLineOf(resolved);
@@ -132,13 +135,15 @@ const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
         </div>
       )}
 
-      {approval ? (
+      {approval?.status === "pending" ? (
         <ApprovalCard
           toolCallId={block.id}
+          sessionId={request?.sessionId ?? activeId ?? ""}
+          approvalId={approval.id}
           toolName={block.toolName}
           input={block.input}
           status={approval.status}
-          requestedAt={approval.requestedAt}
+          requestedAt={request?.requestedAt}
         />
       ) : null}
     </div>
@@ -151,15 +156,13 @@ const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
  * so a read and a rename never look alike. Approvals render at their call site.
  */
 export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
-  const approvals = useApprovalStore((state) => state.pending);
-
   const rows = useMemo(
     () => run.filter((resolved) => ledgerLineOf(resolved) !== null),
     [run],
   );
 
   const pending = rows.filter(
-    (resolved) => approvals[resolved.block.id]?.status === "pending",
+    (resolved) => resolved.block.approval?.status === "pending",
   ).length;
   const executing = rows.filter(
     (resolved) => resolved.block.state === "executing",
@@ -197,7 +200,7 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
       rows.findIndex(
         (resolved) =>
           resolved.block.state === "executing" ||
-          approvals[resolved.block.id]?.status === "pending",
+          resolved.block.approval?.status === "pending",
       ) + 1,
     ),
   );

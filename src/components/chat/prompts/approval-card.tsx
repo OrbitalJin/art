@@ -7,11 +7,13 @@ import { resolveTool } from "@/components/chat/messages/tools/registry";
 import { genericRenderer } from "@/components/chat/messages/tools/renderers/generic";
 import { intentOf, ledgerLineOf } from "@/components/chat/messages/tools/ledger-line";
 import type { ToolCallBlock } from "@/lib/store/session/types";
-import { useApprovalStore } from "@/lib/store/use-approval-store";
+import { respondToApproval } from "@/lib/ai/chat/session-chat";
 import type { ApprovalStatus } from "@/lib/store/use-approval-store";
 
 interface Props {
   toolCallId: string;
+  sessionId: string;
+  approvalId: string;
   toolName: string;
   input: unknown;
   status: ApprovalStatus;
@@ -101,14 +103,14 @@ const Kicker: React.FC<{ status: ApprovalStatus }> = ({ status }) => {
  */
 export const ApprovalCard: React.FC<Props> = ({
   toolCallId,
+  sessionId,
+  approvalId,
   toolName,
   input,
   status,
   requestedAt,
   variant = "inline",
 }) => {
-  const resolve = useApprovalStore((state) => state.resolve);
-
   const isPending = status === "pending";
   const isDangerous = toolName === "remove_path";
   // Both surfaces start compact: a pending approval is a row you open when you
@@ -146,7 +148,7 @@ export const ApprovalCard: React.FC<Props> = ({
   const handleResolve = (approved: boolean) => {
     if (!isPending || submitting) return;
     setSubmitting(true);
-    resolve(toolCallId, approved);
+    respondToApproval(sessionId, approvalId, approved);
     setExpanded(false);
   };
 

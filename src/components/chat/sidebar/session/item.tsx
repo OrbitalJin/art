@@ -33,7 +33,7 @@ import {
   deleteSession,
   toggleSessionSettled,
 } from "@/lib/store/session/commands";
-import { useIsStreaming } from "@/lib/store/use-stream-store";
+import { useIsStreaming } from "@/lib/store/use-chat-runtime-store";
 import { useSessionAttention } from "@/hooks/use-session-attention";
 import { exportSessionFile } from "@/lib/transfer/session";
 import type { SessionMeta } from "@/lib/store/session/types";
