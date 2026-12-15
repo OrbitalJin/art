@@ -9,8 +9,8 @@ import { appendMessage } from "@/lib/store/session/commands";
 import type { ChatAttachment, SessionMeta } from "@/lib/store/session/types";
 import { hasPendingApproval, type ChatUIMessage } from "./message-adapter";
 import { modelTextOf } from "./persistence";
-import { ensureSessionChat, isBusy, modelIdFor } from "./session-chat";
-import type { TurnBody } from "./transport";
+import { ensureSessionChat, isBusy, liveModelId } from "./session-chat";
+import { turnBody } from "./transport";
 
 export interface SendTurnInput {
   /** Display text, without journal context. */
@@ -103,10 +103,10 @@ export const sendToChat = async (
         },
       },
       {
-        body: {
-          turn: { quick: input.quick, startedAt },
-          modelId: modelIdFor(sessionId, meta),
-        } satisfies TurnBody,
+        body: turnBody(
+          { quick: input.quick, startedAt },
+          liveModelId(sessionId, meta.modelId),
+        ),
       },
     );
   } catch (error) {

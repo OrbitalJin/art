@@ -36,6 +36,12 @@ export const turnBodySchema = z.object({
 
 export type TurnBody = z.infer<typeof turnBodySchema>;
 
+/** The request body for one send: the turn's options and the model running it. */
+export const turnBody = (turn: TurnOptions, modelId: ModelId): TurnBody => ({
+  turn,
+  modelId,
+});
+
 /** The agent surface this transport uses: tools to convert, stream to run. */
 export type SessionAgent = Pick<Agent<TurnOptions, ToolSet>, "tools" | "stream">;
 

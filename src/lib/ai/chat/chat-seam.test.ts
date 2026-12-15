@@ -17,9 +17,11 @@ import { MockLanguageModelV4 } from "ai/test";
 import { z } from "zod";
 import { askUserTools } from "@/lib/ai/tools/ask-user";
 import { DONE_TOOL_NAME, doneTools } from "@/lib/ai/tools/done";
-import { uiToLegacy, type ChatUIMessage } from "./message-adapter";
+import { uiToLegacy, legacyToUI, type ChatUIMessage } from "./message-adapter";
+import { resumedTurn } from "./session-chat";
 import {
   SessionChatTransport,
+  turnBody,
   type SessionAgent,
   type TurnBody,
   type TurnOptions,
@@ -453,30 +455,59 @@ describe("Session transport seam", () => {
     });
   });
 
-  test("the same turn options reach the agent on approval continuation", async () => {
+  test("a resumed turn re-uses the paused turn's own options", async () => {
     const { chat, agent, nextFinish } = transportChat([
       approvalScript(),
       completionScript(),
     ]);
+    // Distinct from any default, so a fabricated value cannot pass.
+    const pausedTurn: TurnOptions = { quick: true, startedAt: 1_600_000_000_123 };
 
     const first = nextFinish();
-    await chat.sendMessage({ text: "write a" }, { body });
+    await chat.sendMessage(
+      { text: "write a", metadata: { quick: pausedTurn.quick } },
+      { body: turnBody(pausedTurn, "model-2") },
+    );
     await first;
 
     const paused = approvalPart(chat);
     expect(paused.state).toBe("approval-requested");
 
+    // The app derives the resumed body from the paused turn, not from the SDK's
+    // request replay: this is the value `respondToApproval` sends.
+    const derived = resumedTurn(chat.messages);
+    expect(derived).toEqual(pausedTurn);
+
     const resumed = nextFinish();
     await chat.addToolApprovalResponse({
       id: paused.approval!.id,
       approved: true,
-      options: { body },
+      options: { body: turnBody(derived, "model-2") },
     });
     await resumed;
 
     expect(agent.calls).toHaveLength(2);
-    expect(agent.calls[1].options).toEqual(turn);
+    expect(agent.calls[1].options).toEqual(pausedTurn);
     expect(approvalPart(chat).state).toBe("output-available");
+  });
+
+  test("a reloaded paused turn keeps its creation time", async () => {
+    const { chat, nextFinish } = transportChat([approvalScript()]);
+    const pausedTurn: TurnOptions = { quick: false, startedAt: 1_600_000_000_456 };
+
+    const first = nextFinish();
+    await chat.sendMessage(
+      { text: "write a" },
+      { body: turnBody(pausedTurn, "model-2") },
+    );
+    await first;
+
+    // What a session file round trip leaves behind.
+    const reloaded = chat.messages.map((message) =>
+      legacyToUI(uiToLegacy(message)),
+    );
+
+    expect(resumedTurn(reloaded)).toEqual(pausedTurn);
   });
 
   test("dispose releases a chat that never sent", async () => {
