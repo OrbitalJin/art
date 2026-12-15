@@ -27,6 +27,6 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    include: ["zod-to-json-schema", "dequal", "semver", "picocolors", "zod/v3"],
+    include: ["dequal", "semver", "picocolors", "zod/v3"],
   },
 });
