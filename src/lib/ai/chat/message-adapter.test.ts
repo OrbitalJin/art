@@ -149,7 +149,7 @@ describe("toolBlockOfPart", () => {
     expect(toolBlockOfPart(part({ type: "step-start" }))).toBeNull();
   });
 
-  test("done is finished as soon as it arrives", () => {
+  test("a tool part awaiting its result is still executing", () => {
     const block = toolBlockOfPart(
       part({
         type: "tool-done",
@@ -158,7 +158,7 @@ describe("toolBlockOfPart", () => {
         input: { summary: "done" },
       }),
     );
-    expect(block?.state).toBe("result");
+    expect(block).toMatchObject({ state: "executing" });
   });
 });
 
@@ -328,7 +328,36 @@ describe("legacyToUI", () => {
     expect(sanitizeUIMessage(staleStatus).metadata?.status).toBe("complete");
   });
 
-  test("gives the done signal a valid result", () => {
+  test("a finished signal call keeps its result", () => {
+    const ui = legacyToUI(
+      message({
+        parts: [
+          {
+            type: "tool-call",
+            id: "c1",
+            toolName: "done",
+            input: { summary: "finished" },
+            state: "result",
+            output: { summary: "finished" },
+          },
+        ],
+      }),
+    );
+    expect(ui.parts[0]).toMatchObject({
+      type: "tool-done",
+      state: "output-available",
+      output: { summary: "finished" },
+    });
+
+    expect(uiToLegacy(ui).parts[0]).toMatchObject({
+      type: "tool-call",
+      toolName: "done",
+      state: "result",
+      output: { summary: "finished" },
+    });
+  });
+
+  test("a stored result with no output still replays with a defined value", () => {
     const ui = legacyToUI(
       message({
         parts: [
@@ -343,7 +372,6 @@ describe("legacyToUI", () => {
       }),
     );
     expect(ui.parts[0]).toMatchObject({
-      type: "tool-done",
       state: "output-available",
       output: null,
     });

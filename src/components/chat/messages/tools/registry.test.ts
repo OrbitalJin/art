@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { ToolCallBlock } from "@/lib/store/session/types";
 import { ASK_USER_TOOL_NAME } from "@/lib/ai/tools/ask-user";
+import { DONE_TOOL_NAME } from "@/lib/ai/tools/done";
 import { PLAN_TOOL_NAME } from "@/lib/ai/tools/plan";
 import type { ToolSurface } from "./types";
 import { resolveTool } from "./registry";
@@ -114,6 +115,17 @@ describe("resolveTool", () => {
       surface: "ledger",
     },
     {
+      name: "the signal tool renders inline, with no ledger row",
+      block: {
+        id: "call-7",
+        toolName: DONE_TOOL_NAME,
+        input: { summary: "Finished." },
+        state: "result",
+        output: { summary: "Finished." },
+      },
+      surface: "inline",
+    },
+    {
       name: "a declared surface still overrides the consequence",
       block: {
         id: "call-5",
@@ -148,6 +160,18 @@ describe("resolveTool", () => {
     expect(resolved.surface).toBe("card");
     expect(resolved.entry.Summary).toBeDefined();
     expect(resolved.entry.Detail).toBeDefined();
+  });
+
+  test("the signal tool shows its summary inline", () => {
+    const resolved = resolveTool({
+      id: "call-8",
+      toolName: DONE_TOOL_NAME,
+      input: { summary: "Finished." },
+      state: "result",
+      output: { summary: "Finished." },
+    });
+
+    expect(resolved.entry.summary?.(resolved.input)).toBe("Finished.");
   });
 
   test("an unknown tool falls back to the generic renderer", () => {

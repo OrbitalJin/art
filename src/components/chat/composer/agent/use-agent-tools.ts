@@ -2,7 +2,6 @@ import { useCallback, useMemo } from "react";
 import { toast } from "sonner";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { recordScopeEvent } from "@/lib/store/session/commands";
-import { DONE_TOOL_NAME } from "@/lib/ai/tools/done";
 import { TOOL_GROUPS } from "@/lib/ai/tool-groups";
 import { grantFolder, makeRoot, selectDirectory } from "@/lib/fs";
 import {
@@ -90,10 +89,7 @@ export const useAgentTools = (
   }, [session, disableAllGroups]);
 
   const running = useMemo(
-    () =>
-      toolCalls.filter(
-        (call) => call.state === "executing" && call.toolName !== DONE_TOOL_NAME,
-      ).length,
+    () => toolCalls.filter((call) => call.state === "executing").length,
     [toolCalls],
   );
 

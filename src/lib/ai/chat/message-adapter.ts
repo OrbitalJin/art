@@ -1,7 +1,6 @@
 import type { InferUITools, UIDataTypes, UIMessage } from "ai";
 import type { ModelId } from "@/lib/ai/models";
 import { canonicalToolName } from "@/lib/ai/tools/names";
-import { DONE_TOOL_NAME } from "@/lib/ai/tools/done";
 import type { JournalRef } from "@/lib/journal/ref";
 import { resolveAttachmentUrl } from "@/lib/upload/url";
 import type { ChatTools } from "./chat-tools";
@@ -108,15 +107,8 @@ export const toolBlockOfPart = (part: AnyPart): ToolCallBlock | null => {
       };
     case "output-denied":
       return { ...base, state: "error", output: "Tool call denied" };
-    default: {
-      // A signal tool (done) has no execute, so the SDK leaves it at
-      // input-available; the old accumulator treated it as finished.
-      const state =
-        toolName === DONE_TOOL_NAME && p.state === "input-available"
-          ? "result"
-          : "executing";
-      return { ...base, state };
-    }
+    default:
+      return { ...base, state: "executing" };
   }
 };
 
@@ -199,8 +191,9 @@ const toolPart = (part: Extract<MessagePart, { type: "tool-call" }>): AnyPart =>
     : {};
 
   if (part.state === "result") {
-    // A signal tool has no result, but the model history needs one.
-    const output = part.toolName === DONE_TOOL_NAME ? null : part.output;
+    // Older sessions stored a finished call before every tool had an output;
+    // the SDK's output-available part still needs a defined value.
+    const output = part.output ?? null;
     return { ...base, state: "output-available", output, ...approved } as AnyPart;
   }
   if (part.state === "error") {
