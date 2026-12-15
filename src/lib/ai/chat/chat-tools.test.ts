@@ -48,9 +48,11 @@ type Drift = ReturnType<typeof detectToolDrift>;
 
 const report = ({ added, removed, changed }: Drift): string =>
   [
-    added.length ? `added (absent from CHAT_TOOLS): ${added.join(", ")}` : "",
+    added.length
+      ? `in CHAT_TOOLS only (missing from the per-turn map): ${added.join(", ")}`
+      : "",
     removed.length
-      ? `removed (absent from the per-turn map): ${removed.join(", ")}`
+      ? `missing from CHAT_TOOLS (present in the per-turn map): ${removed.join(", ")}`
       : "",
     changed.length ? `changed: ${changed.join(", ")}` : "",
   ]
