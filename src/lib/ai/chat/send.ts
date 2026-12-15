@@ -9,7 +9,8 @@ import { appendMessage } from "@/lib/store/session/commands";
 import type { ChatAttachment, SessionMeta } from "@/lib/store/session/types";
 import { hasPendingApproval, type ChatUIMessage } from "./message-adapter";
 import { modelTextOf } from "./persistence";
-import { ensureSessionChat, isBusy } from "./session-chat";
+import { ensureSessionChat, isBusy, modelIdFor } from "./session-chat";
+import type { TurnBody } from "./transport";
 
 export interface SendTurnInput {
   /** Display text, without journal context. */
@@ -85,18 +86,29 @@ export const sendToChat = async (
   const bodies = await loadRefBodies(stored.refs ?? []);
   const modelText = modelTextOf(stored, bodies) ?? input.text;
 
-  state.turn.quick = input.quick;
-  state.turn.startedAt = Date.now();
+  const startedAt = Date.now();
   state.lastStatus = null;
   usePlanStore.getState().clear(sessionId);
 
   try {
-    await chat.sendMessage({
-      id,
-      role: "user",
-      parts: userParts(modelText, input.attachments),
-      metadata: { displayText: input.text, createdAt: Date.now() },
-    });
+    await chat.sendMessage(
+      {
+        id,
+        role: "user",
+        parts: userParts(modelText, input.attachments),
+        metadata: {
+          displayText: input.text,
+          createdAt: startedAt,
+          quick: input.quick,
+        },
+      },
+      {
+        body: {
+          turn: { quick: input.quick, startedAt },
+          modelId: modelIdFor(sessionId, meta),
+        } satisfies TurnBody,
+      },
+    );
   } catch (error) {
     console.error("Chat send failed", error);
   }
