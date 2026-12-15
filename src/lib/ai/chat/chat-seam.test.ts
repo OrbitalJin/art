@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { Chat } from "@ai-sdk/react";
 import {
+  hasToolCall,
   lastAssistantMessageIsCompleteWithApprovalResponses,
   simulateReadableStream,
   tool,
+  ToolLoopAgent,
   type AgentStreamParameters,
   type ChatTransport,
   type StreamTextTransform,
@@ -11,8 +13,10 @@ import {
   type ToolSet,
   type UIMessageChunk,
 } from "ai";
+import { MockLanguageModelV4 } from "ai/test";
 import { z } from "zod";
 import { askUserTools } from "@/lib/ai/tools/ask-user";
+import { DONE_TOOL_NAME, doneTools } from "@/lib/ai/tools/done";
 import { uiToLegacy, type ChatUIMessage } from "./message-adapter";
 import {
   SessionChatTransport,
@@ -482,5 +486,84 @@ describe("Session transport seam", () => {
 
     expect(chat.status).toBe("ready");
     expect(agent.calls).toHaveLength(0);
+  });
+});
+
+/**
+ * The signal tool driven by a real agent loop, so the SDK executes the tool and
+ * emits its result. The only thing asserted is the ordinary finished state: no
+ * part of this path knows the tool by name beyond the stop condition.
+ */
+describe("Signal tool through the agent loop", () => {
+  const usage = {
+    inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+    outputTokens: { total: 2, text: 2, reasoning: 0 },
+  };
+
+  const summary = { summary: "Shipped the fix." };
+
+  const doneModel = () =>
+    new MockLanguageModelV4({
+      doStream: async () => ({
+        stream: simulateReadableStream({
+          initialDelayInMs: 0,
+          chunkDelayInMs: 0,
+          chunks: [
+            { type: "stream-start", warnings: [] },
+            {
+              type: "tool-call",
+              toolCallId: "c1",
+              toolName: DONE_TOOL_NAME,
+              input: JSON.stringify(summary),
+            },
+            {
+              type: "finish",
+              usage,
+              finishReason: { unified: "tool-calls", raw: "tool_calls" },
+            },
+          ],
+        }),
+      }),
+    });
+
+  test("a finished signal call is an ordinary result with its summary", async () => {
+    const model = doneModel();
+    const chat = new Chat<ChatUIMessage>({
+      id: "seam-signal",
+      transport: new SessionChatTransport({
+        agent: new ToolLoopAgent({
+          model,
+          tools: doneTools(),
+          stopWhen: hasToolCall(DONE_TOOL_NAME),
+        }),
+        transform: () => new TransformStream(),
+      }),
+    });
+    const body: TurnBody = {
+      turn: { quick: false, startedAt: 1_700_000_000_000 },
+      modelId: "model-2",
+    };
+
+    await chat.sendMessage({ text: "ship it" }, { body });
+
+    const finished = lastAssistant(chat);
+    const part = finished.parts.find((part) => part.type === "tool-done");
+    expect(part).toMatchObject({
+      state: "output-available",
+      input: summary,
+      output: summary,
+    });
+
+    expect(uiToLegacy(finished).parts).toContainEqual({
+      type: "tool-call",
+      id: "c1",
+      toolName: DONE_TOOL_NAME,
+      input: summary,
+      state: "result",
+      output: summary,
+    });
+
+    // The stop condition still fires on the call: no second model step.
+    expect(model.doStreamCalls).toHaveLength(1);
   });
 });
