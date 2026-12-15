@@ -2,7 +2,7 @@ import type { SessionMeta } from "@/lib/store/session/types";
 import { system, type Profiles } from "../prompts/system";
 import { toolsFor } from "../tools/tools";
 import { DONE_TOOL_NAME } from "../tools/done";
-import { stepCountIs, hasToolCall } from "ai";
+import { isStepCount, hasToolCall } from "ai";
 import { adaptiveStopCondition, BACKSTOP_STEPS } from "./stop-conditions";
 
 export interface RequestContext {
@@ -18,7 +18,7 @@ export const presetFor = async (ctx: RequestContext, quick: boolean) => {
 
   if (!quick) {
     return {
-      system: system({
+      instructions: system({
         ...ctx,
         acts: true,
         accessMode: session.accessMode,
@@ -27,19 +27,19 @@ export const presetFor = async (ctx: RequestContext, quick: boolean) => {
       stopWhen: [
         hasToolCall(DONE_TOOL_NAME),
         adaptiveStopCondition(),
-        stepCountIs(BACKSTOP_STEPS),
+        isStepCount(BACKSTOP_STEPS),
       ],
     };
   }
 
   return {
-    system: system({
+    instructions: system({
       ...ctx,
       acts: false,
       quick: true,
       persona: session.persona,
     }),
     tools,
-    stopWhen: stepCountIs(3),
+    stopWhen: isStepCount(3),
   };
 };

@@ -1,5 +1,10 @@
 import { toast } from "sonner";
-import { createGateway, smoothStream, streamText } from "ai";
+import {
+  createGateway,
+  smoothStream,
+  streamText,
+  type LanguageModelUsage,
+} from "ai";
 import type {
   ChatAttachment,
   Message,
@@ -33,18 +38,14 @@ import { useStreamStore } from "@/lib/store/use-stream-store";
 
 function attachmentToPart(attachment: ChatAttachment) {
   const url = new URL(resolveAttachmentUrl(attachment.url));
-  if (attachment.mimeType.startsWith("image/")) {
-    return {
-      type: "image" as const,
-      image: url,
-      mediaType: attachment.mimeType,
-    };
-  }
+  // v7 canonical file part: images are files with an image mediaType.
   return {
     type: "file" as const,
     data: url,
     mediaType: attachment.mimeType,
-    filename: attachment.name,
+    ...(attachment.mimeType.startsWith("image/")
+      ? {}
+      : { filename: attachment.name }),
   };
 }
 
@@ -198,7 +199,7 @@ export async function sendToSession(
       ...(await presetFor({ session, profiles, web }, quickTurn)),
     });
 
-    for await (const event of stream.fullStream) {
+    for await (const event of stream.stream) {
       acc = applyStreamEvent(acc, event);
       if (isTerminal(acc)) {
         status = acc.status;
@@ -229,10 +230,11 @@ export async function sendToSession(
       else if (status === "aborted") toast.info(`Stream aborted${label}`);
     }
 
-    let usage: Awaited<ReturnType<typeof streamText>["usage"]> | undefined;
+    let usage: LanguageModelUsage | undefined;
     if (stream && status !== "aborted" && status !== "error") {
       try {
-        usage = await stream.usage;
+        // v7 `usage` totals every step; the final step is the old behaviour.
+        usage = (await stream.finalStep).usage;
       } catch {
         usage = undefined;
       }
