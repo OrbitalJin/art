@@ -126,6 +126,7 @@ const QuestionBody: React.FC<{
   onNext: () => void;
   onToggle: (label: string) => void;
   onCustomChange: (value: string) => void;
+  nextSlot?: React.ReactNode;
 }> = ({
   question,
   selected,
@@ -138,6 +139,7 @@ const QuestionBody: React.FC<{
   onNext,
   onToggle,
   onCustomChange,
+  nextSlot,
 }) => {
   const [typing, setTyping] = useState(Boolean(custom));
   const multi = isMultiSelect(question);
@@ -153,7 +155,7 @@ const QuestionBody: React.FC<{
     : questionMeta(question);
 
   return (
-    <div className="flex flex-col gap-1.5 pb-2.5">
+    <div className="flex flex-col gap-1.5 pt-1.5 pb-2.5">
       {meta ? (
         <p className="px-2.5 text-2xs text-muted-foreground/50">{meta}</p>
       ) : null}
@@ -190,52 +192,57 @@ const QuestionBody: React.FC<{
         </div>
       ) : null}
 
-      {typing ? (
-        <div className="flex items-center gap-1.5 px-2.5">
-          <Input
-            autoFocus
-            value={custom}
-            disabled={disabled}
-            onChange={(event) => onCustomChange(event.target.value)}
-            placeholder={
-              options.length > 0 ? "Type your own answer…" : "Your answer…"
-            }
-            aria-label={`Custom answer: ${question.question}`}
-            className="h-8 rounded-md border-border/50 bg-transparent px-2.5 text-xs"
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey && canSubmit) {
-                event.preventDefault();
-                if (showActions) onSubmit();
-                else onNext();
+      <div className="flex items-center gap-1.5 px-2.5">
+        {typing ? (
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+            <Input
+              autoFocus
+              value={custom}
+              disabled={disabled}
+              onChange={(event) => onCustomChange(event.target.value)}
+              placeholder={
+                options.length > 0 ? "Type your own answer…" : "Your answer…"
               }
-            }}
-          />
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label="Clear custom answer"
-            onClick={() => onCustomChange("")}
-            className="size-7 shrink-0 text-muted-foreground/50 hover:text-foreground"
+              aria-label={`Custom answer: ${question.question}`}
+              className="h-8 min-w-0 flex-1 rounded-md border-border/50 bg-transparent px-2.5 text-xs"
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey && canSubmit) {
+                  event.preventDefault();
+                  if (showActions) onSubmit();
+                  else onNext();
+                }
+              }}
+            />
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label="Clear custom answer"
+              onClick={() => onCustomChange("")}
+              className="size-7 shrink-0 text-muted-foreground/50 hover:text-foreground"
+            >
+              <X />
+            </Button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => setTyping(true)}
+            className={cn(
+              "flex min-h-9 min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 text-left",
+              "text-xs text-muted-foreground/60 outline-none transition-colors",
+              "hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+              "disabled:pointer-events-none",
+            )}
           >
-            <X />
-          </Button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => setTyping(true)}
-          className={cn(
-            "mx-1 flex min-h-9 items-center gap-2.5 rounded-md px-2 text-left",
-            "text-xs text-muted-foreground/60 outline-none transition-colors",
-            "hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
-            "disabled:pointer-events-none",
-          )}
-        >
-          <CornerDownLeft className="size-3.5 shrink-0 text-muted-foreground/40" />
-          {hasCustom ? custom : "Type your own…"}
-        </button>
-      )}
+            <CornerDownLeft className="size-3.5 shrink-0 text-muted-foreground/40" />
+            <span className="truncate">
+              {hasCustom ? custom : "Type your own…"}
+            </span>
+          </button>
+        )}
+        {nextSlot}
+      </div>
 
       {showActions ? (
         <div className="flex items-center gap-1.5 px-2.5 pt-1">
@@ -437,22 +444,21 @@ export const AskUserCard: React.FC<Props> = ({
             onCustomChange={(value) =>
               setCustom((prev) => ({ ...prev, [activeIndex]: value }))
             }
+            nextSlot={
+              isPending && !isLast ? (
+                <Button
+                  size="sm"
+                  disabled={!canAdvance}
+                  onClick={() =>
+                    setCurrentIndex(Math.min(activeIndex + 1, total - 1))
+                  }
+                  className="h-8 shrink-0 rounded-md px-2.5 text-xs"
+                >
+                  Next
+                </Button>
+              ) : undefined
+            }
           />
-
-          {isPending && !isLast ? (
-            <div className="flex justify-end px-2.5 pb-2.5">
-              <Button
-                size="sm"
-                disabled={!canAdvance}
-                onClick={() =>
-                  setCurrentIndex(Math.min(activeIndex + 1, total - 1))
-                }
-                className="h-6 rounded-md px-2.5 text-xs"
-              >
-                Next
-              </Button>
-            </div>
-          ) : null}
         </>
       ) : null}
     </div>
