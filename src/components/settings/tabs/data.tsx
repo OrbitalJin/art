@@ -33,8 +33,8 @@ export const DataSettingsTab = () => {
   );
   const navigate = useNavigate();
 
-  const handleClearHistory = () => {
-    purgeSessions();
+  const handleClearHistory = async () => {
+    await purgeSessions();
     toast.success("Chat history cleared");
   };
 

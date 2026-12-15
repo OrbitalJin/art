@@ -86,8 +86,8 @@ export const createSession = (title?: string): string => {
   return meta.id;
 };
 
-export const deleteSession = (id: string): void => {
-  void disposeChat(id);
+export const deleteSession = async (id: string): Promise<void> => {
+  await disposeChat(id);
   useDraftStore.getState().clear(id);
   useSessionIndex.getState().removeMeta(id);
   sessionDataStore.getState().remove(id);
@@ -146,8 +146,8 @@ export const toggleSessionSettled = (id: string): void => {
   });
 };
 
-export const purgeSessions = (): void => {
-  clearChats();
+export const purgeSessions = async (): Promise<void> => {
+  await clearChats();
   useChatRuntimeStore.getState().clearAll();
   useDraftStore.getState().clearAll();
 
