@@ -10,64 +10,6 @@ import {
 } from "@/lib/theme/types";
 
 const STORAGE_KEY = "art-themes";
-const LEGACY_MODE_KEY = "vite-ui-theme-mode";
-const LEGACY_COLOR_KEY = "vite-ui-theme-color";
-
-const LEGACY_IDS: Record<string, string> = {
-  "mocha mousse": "mocha-mousse",
-  "amethyst haze": "amethyst-haze",
-  "cosmic night": "cosmic-night",
-  "midnight bloom": "midnight-bloom",
-  "pastel dreams": "pastel-dreams",
-  "violet bloom": "violet-bloom",
-  "quantum rose": "quantum-rose",
-  "flutter shy": "flutter-shy",
-  "sunny sprout": "sunny-sprout",
-  "dark matter": "dark-matter",
-  "claude plus": "claude-plus",
-  notebook: "notebook",
-  terminal: "terminal",
-  "t3 chat": "t3-chat",
-  vercel: "vercel",
-  claude: "claude",
-  aero: "aero",
-  pony: "pony",
-  zen: "zen",
-};
-
-/** Convert the old localStorage keys to the persisted store shape once. */
-function migrateLegacySelection(): void {
-  if (typeof localStorage === "undefined") return;
-
-  try {
-    if (localStorage.getItem(STORAGE_KEY)) return;
-
-    const legacyMode = localStorage.getItem(LEGACY_MODE_KEY);
-    const legacyColor = localStorage.getItem(LEGACY_COLOR_KEY);
-
-    const mode: ThemeMode =
-      legacyMode === "light" || legacyMode === "dark" || legacyMode === "system"
-        ? legacyMode
-        : "system";
-
-    const activeId = legacyColor
-      ? (LEGACY_IDS[legacyColor] ??
-        LEGACY_IDS[legacyColor.replace(/\s+/g, "-")] ??
-        DEFAULT_THEME_ID)
-      : DEFAULT_THEME_ID;
-
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ state: { mode, activeId, userThemes: [] }, version: 1 }),
-    );
-    localStorage.removeItem(LEGACY_MODE_KEY);
-    localStorage.removeItem(LEGACY_COLOR_KEY);
-  } catch {
-    // A locked-down webview store just means no migration; defaults still work.
-  }
-}
-
-migrateLegacySelection();
 
 interface ThemeState {
   mode: ThemeMode;
