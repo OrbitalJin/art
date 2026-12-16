@@ -108,7 +108,7 @@ export const BoardItem: React.FC<Props> = ({
           <span
             className={cn(
               "shrink-0 font-mono text-3xs",
-              (today || overdue) && "text-amber-500",
+              (today || overdue) && "text-primary",
             )}
           >
             {overdue ? `overdue · ${dueLabel}` : today ? "today" : dueLabel}

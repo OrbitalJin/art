@@ -21,7 +21,7 @@ const EnergyButton = ({ level, value, onSelect }: EnergyButtonProps) => {
       className={cn(
         "rounded-sm p-0.5 transition-transform hover:scale-110",
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        isActive ? "text-amber-400" : "text-muted-foreground/25",
+        isActive ? "text-primary" : "text-muted-foreground/25",
       )}
     >
       <Zap className="size-4" fill={isActive ? "currentColor" : "none"} />

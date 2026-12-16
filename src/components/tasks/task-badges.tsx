@@ -37,7 +37,7 @@ export const EnergyLevel: React.FC<{ energy?: number }> = ({ energy }) => {
 
   return (
     <span
-      className="flex items-center gap-0.5 text-amber-500/90"
+      className="flex items-center gap-0.5 text-primary"
       title={`Energy: ${energy} of 5`}
     >
       <Zap strokeWidth={2.25} className="size-2.5" />
