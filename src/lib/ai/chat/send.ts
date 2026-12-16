@@ -22,7 +22,7 @@ export interface SendTurnInput {
   id?: string;
 }
 
-const userParts = (
+export const userParts = (
   text: string,
   attachments?: ChatAttachment[],
 ): ChatUIMessage["parts"] => [
@@ -70,11 +70,13 @@ export const sendToChat = async (
     await appendMessage(sessionId, {
       id,
       role: "user",
-      parts: [{ type: "text", text: input.text }],
-      attachments: input.attachments,
-      refs: input.refs,
-      tokenUsage: { input: 0, output: 0 },
-      createdAt: Date.now(),
+      parts: userParts(input.text, input.attachments),
+      metadata: {
+        createdAt: Date.now(),
+        displayText: input.text,
+        attachments: input.attachments,
+        refs: input.refs,
+      },
     });
   }
 
@@ -83,7 +85,7 @@ export const sendToChat = async (
     .cache[sessionId]?.messages.find((message) => message.id === id);
   if (!stored) return;
 
-  const bodies = await loadRefBodies(stored.refs ?? []);
+  const bodies = await loadRefBodies(stored.metadata?.refs ?? []);
   const modelText = modelTextOf(stored, bodies) ?? input.text;
 
   const startedAt = Date.now();
@@ -100,6 +102,8 @@ export const sendToChat = async (
           displayText: input.text,
           createdAt: startedAt,
           quick: input.quick,
+          attachments: input.attachments,
+          refs: input.refs,
         },
       },
       {

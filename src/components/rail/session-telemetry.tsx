@@ -3,7 +3,8 @@ import { Activity, Book, FileText, Layers, Link2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/lib/store/session/data-store";
-import type { Message, SessionMeta } from "@/lib/store/session/types";
+import type { SessionMeta } from "@/lib/store/session/types";
+import { blocksOf, type ChatUIMessage } from "@/lib/ai/chat/message-adapter";
 import { formatTokens, useContextUsage } from "@/hooks/use-context-usage";
 import { RailDisclosure } from "./disclosure";
 
@@ -32,13 +33,13 @@ const hostOf = (url: string): string => {
  * files and links the assistant's tool calls named. Deliberately generic — the
  * rail reads inputs, it does not need every tool's schema.
  */
-const collectSources = (messages: Message[]): Source[] => {
+const collectSources = (messages: ChatUIMessage[]): Source[] => {
   const found = new Map<string, Source>();
 
   const lastUser = [...messages]
     .reverse()
     .find((message) => message.role === "user");
-  for (const ref of lastUser?.refs ?? []) {
+  for (const ref of lastUser?.metadata?.refs ?? []) {
     found.set(`note:${ref.id}`, {
       key: `note:${ref.id}`,
       kind: "note",
@@ -51,9 +52,8 @@ const collectSources = (messages: Message[]): Source[] => {
     .reverse()
     .find((message) => message.role === "assistant");
 
-  for (const part of lastAssistant?.parts ?? []) {
-    if (part.type !== "tool-call") continue;
-    const input = part.input as Record<string, unknown> | null | undefined;
+  for (const block of lastAssistant ? blocksOf(lastAssistant) : []) {
+    const input = block.input as Record<string, unknown> | null | undefined;
     if (!input || typeof input !== "object") continue;
 
     const path =

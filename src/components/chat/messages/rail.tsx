@@ -6,10 +6,15 @@ import {
   useMessageScrollerVisibility,
 } from "@/components/ui/message-scroller";
 import { useActiveMessageId } from "@/hooks/use-active-message";
-import { messageText, toolCallsOf, type Message } from "@/lib/store/session/types";
+import {
+  attachmentsOf,
+  blocksOf,
+  textOf,
+  type ChatUIMessage,
+} from "@/lib/ai/chat/message-adapter";
 
 interface Props {
-  messages: readonly Message[];
+  messages: readonly ChatUIMessage[];
 }
 
 /**
@@ -27,11 +32,13 @@ const CHEVRON_BAND = CHEVRON_SIZE * 2;
 /** Share of the scroll area the stack is allowed to occupy. */
 const RAIL_FRACTION = 0.6;
 
-const previewOf = (message: Message): string => {
-  const text = messageText(message).replace(/\s+/g, " ").trim();
+const previewOf = (message: ChatUIMessage): string => {
+  const text = (message.metadata?.displayText ?? textOf(message))
+    .replace(/\s+/g, " ")
+    .trim();
   if (text) return text;
-  if (message.attachments?.length) return "Attachment";
-  if (toolCallsOf(message.parts).length) return "Tool call";
+  if (attachmentsOf(message)?.length) return "Attachment";
+  if (blocksOf(message).length) return "Tool call";
   return "Empty message";
 };
 
@@ -136,7 +143,7 @@ const RailChevron: React.FC<RailChevronProps> = ({
 };
 
 interface RailTooltipProps {
-  message: Message;
+  message: ChatUIMessage;
   position: number;
   total: number;
   top: number;

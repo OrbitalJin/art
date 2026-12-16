@@ -1,9 +1,13 @@
 import React from "react";
 import { useCopy } from "@/hooks/use-copy";
 import { Check, Copy, GitBranch } from "lucide-react";
-import type { Message } from "@/lib/store/session/types";
-import { messageText } from "@/lib/store/session/types";
-import { legacyToUI } from "@/lib/ai/chat/message-adapter";
+import {
+  createdAtOf,
+  modelIdOf,
+  textOf,
+  usageOf,
+  type ChatUIMessage,
+} from "@/lib/ai/chat/message-adapter";
 import { MessageParts } from "./parts";
 import { cn, formatDate, formatMessageTime } from "@/lib/utils";
 import { MODELS } from "@/lib/ai/models";
@@ -11,7 +15,6 @@ import { useSessionIndex } from "@/lib/store/session/index-store";
 import { branchFromSession } from "@/lib/store/session/commands";
 import { toast } from "sonner";
 import { FooterAction } from "./footer-action";
-import { ThinkingSection } from "./thinking-section";
 import { useChatStream } from "@/hooks/use-chat-stream";
 
 const MessageMeta: React.FC<{
@@ -45,32 +48,22 @@ const MessageMeta: React.FC<{
   );
 };
 
-export const AssistantMessage: React.FC<Message> = (message) => {
-  const {
-    parts,
-    modelId,
-    id: messageId,
-    tokenUsage,
-    reasoning,
-    createdAt,
-  } = message;
-  const { output } = tokenUsage;
+export const AssistantMessage: React.FC<ChatUIMessage> = (message) => {
+  const messageId = message.id;
+  const modelId = modelIdOf(message);
+  const createdAt = createdAtOf(message);
+  const { output } = usageOf(message);
 
   const activeId = useSessionIndex((state) => state.activeId);
   const { isSending, streamingMessageId } = useChatStream();
 
-  const content = messageText(message);
+  const content = textOf(message);
   const { copied, copy } = useCopy(content);
-
-  // TODO(ticket-02): the transcript cache is still the legacy shape. Once it
-  // holds UI messages, drop this bridge and render the message directly.
-  const ui = legacyToUI(message, { keepPartialTools: true });
 
   const model = MODELS.find((m) => m.id === modelId);
   const premium = model?.tier === 3;
 
-  const hasContent = parts.length > 0 || !!reasoning;
-  const hasReasoningPart = ui.parts.some((part) => part.type === "reasoning");
+  const hasContent = message.parts.length > 0;
   const isStreamingMessage = messageId === streamingMessageId;
   const shouldRenderFooter = hasContent && !isStreamingMessage;
 
@@ -94,14 +87,7 @@ export const AssistantMessage: React.FC<Message> = (message) => {
   return (
     <div className="group relative w-full min-w-0 animate-in fade-in duration-100 select-auto">
       <div className="min-w-0 leading-7 text-foreground/80 text-base">
-        {!hasReasoningPart && reasoning && (
-          <ThinkingSection
-            reasoning={reasoning}
-            status={isStreamingMessage ? "streaming" : "done"}
-          />
-        )}
-
-        <MessageParts message={ui} streaming={isStreamingMessage} />
+        <MessageParts message={message} streaming={isStreamingMessage} />
 
         {shouldRenderFooter && (
           <div className={footerClasses}>

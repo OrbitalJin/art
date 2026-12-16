@@ -1,7 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Renderer } from "./renderer";
-import type { Message } from "@/lib/store/session/types";
-import { messageText } from "@/lib/store/session/types";
+import {
+  attachmentsOf,
+  createdAtOf,
+  textOf,
+  type ChatUIMessage,
+} from "@/lib/ai/chat/message-adapter";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { useChatMessages } from "@/contexts/chat-context";
 import { cn } from "@/lib/utils";
@@ -12,9 +16,11 @@ import { MessageRefs } from "./message-refs";
 
 /* ------------------------------ User message ------------------------------ */
 
-export const UserMessage: React.FC<Message> = (message) => {
-  const content = messageText(message);
-  const attachments = message.attachments ?? [];
+export const UserMessage: React.FC<ChatUIMessage> = (message) => {
+  const content = message.metadata?.displayText ?? textOf(message);
+  const attachments = attachmentsOf(message) ?? [];
+  const refs = message.metadata?.refs ?? [];
+  const createdAt = createdAtOf(message);
 
   const textAreaRef = useRef<HTMLTextAreaElement | null>(null);
   const { editMessage } = useChatMessages();
@@ -88,7 +94,7 @@ export const UserMessage: React.FC<Message> = (message) => {
       ) : (
         <>
           <MessageAttachments attachments={attachments} />
-          <MessageRefs refs={message.refs ?? []} />
+          <MessageRefs refs={refs} />
 
           {content && (
             <div
@@ -107,7 +113,7 @@ export const UserMessage: React.FC<Message> = (message) => {
       <MessageFooter
         content={content}
         messageId={message.id}
-        createdAt={message.createdAt}
+        createdAt={createdAt}
         setDraft={setDraft}
         setIsEditing={setIsEditing}
       />

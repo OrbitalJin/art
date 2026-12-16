@@ -1,7 +1,6 @@
 import {
   legacyToUI,
   sanitizeUIMessage,
-  uiToLegacy,
   type ChatUIMessage,
 } from "@/lib/ai/chat/message-adapter";
 import type { Message, ScopeEvent, SessionData } from "./types";
@@ -56,7 +55,7 @@ export const fromSessionFile = (
   file: SessionFile,
 ): { data: SessionData; migrated: boolean } => ({
   data: {
-    messages: uiMessagesOf(file).map((message) => uiToLegacy(message)),
+    messages: uiMessagesOf(file),
     events: file.events,
   },
   migrated: needsMigration(file),
@@ -65,7 +64,7 @@ export const fromSessionFile = (
 /** The in-memory transcript to the current on-disk shape. */
 export const toStoredSession = (data: SessionData): StoredSessionData => ({
   version: SESSION_FILE_VERSION,
-  messages: uiMessagesOf(data),
+  messages: data.messages.map(sanitizeUIMessage),
   events: data.events,
 });
 

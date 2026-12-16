@@ -19,7 +19,8 @@ import { sessionDataStore } from "./data-store";
 import { useSessionIndex } from "./index-store";
 import { createMeta } from "./meta";
 import { SESSION_FILE_VERSION } from "./stored";
-import type { Message, ScopeEvent, SessionMeta } from "./types";
+import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
+import type { ScopeEvent, SessionMeta } from "./types";
 
 /** A reopen takes the row out of the Settled view, so show where it went. */
 const revealReopenedSession = (): void => {
@@ -31,7 +32,7 @@ const revealReopenedSession = (): void => {
 
 export const appendMessage = async (
   sessionId: string,
-  message: Message,
+  message: ChatUIMessage,
 ): Promise<void> => {
   await sessionDataStore.getState().ensure(sessionId);
   sessionDataStore.getState().addMessage(sessionId, message);

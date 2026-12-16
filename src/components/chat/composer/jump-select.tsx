@@ -20,18 +20,24 @@ import { useMessageScroller } from "@/components/ui/message-scroller";
 import { useActiveMessageId } from "@/hooks/use-active-message";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { useSession } from "@/lib/store/session/data-store";
-import type { Message } from "@/lib/store/session/types";
 import { shortcutKeys } from "@/lib/shortcuts";
-import { messageText, toolCallsOf } from "@/lib/store/session/types";
+import {
+  attachmentsOf,
+  blocksOf,
+  textOf,
+  type ChatUIMessage,
+} from "@/lib/ai/chat/message-adapter";
 import { cn } from "@/lib/utils";
 
 const PREVIEW_LENGTH = 60;
 const SNIPPET_LEAD = 20;
 
-const previewOf = (msg: Message): string => {
-  const text = messageText(msg).replace(/\s+/g, " ").trim();
+const previewOf = (msg: ChatUIMessage): string => {
+  const text = (msg.metadata?.displayText ?? textOf(msg))
+    .replace(/\s+/g, " ")
+    .trim();
   if (text) return text;
-  if (toolCallsOf(msg.parts).length) return "Tool call";
+  if (blocksOf(msg).length) return "Tool call";
   return "(empty message)";
 };
 
@@ -79,7 +85,7 @@ const Highlight = ({ text, query }: { text: string; query: string }) => {
   );
 };
 
-const RoleBadge = ({ role }: { role: Message["role"] }) => {
+const RoleBadge = ({ role }: { role: ChatUIMessage["role"] }) => {
   const isUser = role === "user";
 
   const badgeClassName = cn(
@@ -100,14 +106,14 @@ const RoleBadge = ({ role }: { role: Message["role"] }) => {
   );
 };
 
-const ContentTypeIcon = ({ msg }: { msg: Message }) => {
-  if (msg.attachments?.length) {
+const ContentTypeIcon = ({ msg }: { msg: ChatUIMessage }) => {
+  if (attachmentsOf(msg)?.length) {
     return <Paperclip className="size-3 shrink-0 text-muted-foreground/60" />;
   }
 
-  if (messageText(msg).trim()) return null;
+  if (textOf(msg).trim()) return null;
 
-  if (toolCallsOf(msg.parts).length) {
+  if (blocksOf(msg).length) {
     return <Wrench className="size-3 shrink-0 text-muted-foreground/60" />;
   }
   return null;
@@ -123,7 +129,7 @@ const CurrentPill = () => {
 };
 
 interface MessageResultItemProps {
-  message: Message;
+  message: ChatUIMessage;
   index: number;
   isActive: boolean;
   query: string;
@@ -161,7 +167,7 @@ const MessageResultItem = ({
 
   return (
     <CommandItem
-      value={messageText(message)}
+      value={textOf(message)}
       onSelect={onSelect}
       className={itemClassName}
     >

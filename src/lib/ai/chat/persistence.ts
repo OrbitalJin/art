@@ -8,11 +8,10 @@ import { readStoredMessages } from "@/lib/store/session/adapter";
 import { sessionDataStore } from "@/lib/store/session/data-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { appendMessage } from "@/lib/store/session/commands";
-import type { Message, MessageStatus } from "@/lib/store/session/types";
-import { messageText } from "@/lib/store/session/types";
+import type { MessageStatus } from "@/lib/store/session/types";
 import {
   hasPendingApproval,
-  uiToLegacy,
+  textOf,
   type ChatUIMessage,
 } from "./message-adapter";
 
@@ -21,13 +20,12 @@ import {
  * the transcript can keep showing only what the user typed.
  */
 export const modelTextOf = (
-  message: Message,
+  message: ChatUIMessage,
   bodies: Map<string, string>,
 ): string | undefined => {
-  if (message.role !== "user" || !message.refs?.length) return undefined;
-  return (
-    messageText(message) + format.journalRefs(journalEntries(message.refs, bodies))
-  );
+  const refs = message.metadata?.refs;
+  if (message.role !== "user" || !refs?.length) return undefined;
+  return textOf(message) + format.journalRefs(journalEntries(refs, bodies));
 };
 
 /** Append journal context to a hydrated user message, keeping the display copy. */
@@ -73,18 +71,22 @@ export const saveFinishedTurn = async (
   status: MessageStatus,
 ): Promise<void> => {
   const session = useSessionIndex.getState().getMeta(sessionId);
-  const legacy = uiToLegacy(message, {
-    status,
-    modelId: session?.modelId,
-  });
+  const saved: ChatUIMessage = {
+    ...message,
+    metadata: {
+      ...message.metadata,
+      status,
+      modelId: message.metadata?.modelId ?? session?.modelId,
+    },
+  };
   const store = sessionDataStore.getState();
   await store.ensure(sessionId);
   const exists = store.cache[sessionId]?.messages.some(
-    (entry) => entry.id === legacy.id,
+    (entry) => entry.id === saved.id,
   );
 
-  if (exists) store.updateMessage(sessionId, legacy.id, legacy);
-  else await appendMessage(sessionId, legacy);
+  if (exists) store.updateMessage(sessionId, saved.id, saved);
+  else await appendMessage(sessionId, saved);
 
   if (session) {
     useSessionIndex

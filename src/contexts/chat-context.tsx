@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { useSession, sessionDataStore } from "@/lib/store/session/data-store";
 import { appendMessage, revertMessage } from "@/lib/store/session/commands";
-import type { ChatAttachment, Message } from "@/lib/store/session/types";
+import type { ChatAttachment } from "@/lib/store/session/types";
 import { toPersistedAttachment } from "@/lib/upload/pocketbase";
 import {
   parseJournalRefIds,
@@ -27,8 +27,11 @@ import {
   isAwaitingApproval,
   lastStatusFor,
 } from "@/lib/ai/chat/session-chat";
-import { sendToChat } from "@/lib/ai/chat/send";
-import { uiToLegacy } from "@/lib/ai/chat/message-adapter";
+import { sendToChat, userParts } from "@/lib/ai/chat/send";
+import {
+  attachmentsOf,
+  type ChatUIMessage,
+} from "@/lib/ai/chat/message-adapter";
 
 interface ChatInputValues {
   prompt: string;
@@ -43,7 +46,7 @@ interface ChatInputValues {
 }
 
 interface ChatMessagesValues {
-  messages: Message[];
+  messages: ChatUIMessage[];
   editMessage: (messageId: string, text: string) => void;
 }
 
@@ -163,8 +166,8 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
       const existing = sessionDataStore
         .getState()
         .cache[activeId]?.messages.find((m) => m.id === messageId);
-      const existingAttachments = existing?.attachments;
-      const existingRefs = existing?.refs;
+      const existingAttachments = existing ? attachmentsOf(existing) : undefined;
+      const existingRefs = existing?.metadata?.refs;
 
       await revertMessage(activeId, messageId);
       // Reverting resyncs an existing chat; make sure one exists before the
@@ -175,11 +178,13 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
       await appendMessage(activeId, {
         id,
         role: "user",
-        parts: [{ type: "text", text: body }],
-        attachments: existingAttachments,
-        refs: existingRefs,
-        tokenUsage: { input: 0, output: 0 },
-        createdAt: Date.now(),
+        parts: userParts(body, existingAttachments),
+        metadata: {
+          createdAt: Date.now(),
+          displayText: body,
+          attachments: existingAttachments,
+          refs: existingRefs,
+        },
       });
       useDraftStore.getState().clear(activeId);
       await sendToChat(activeId, activeMeta, {
@@ -201,7 +206,6 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
     // until it has messages.
     if (uiMessages.length === 0) return stored;
 
-    const byId = new Map(stored.map((message) => [message.id, message]));
     const live = chatStatus === "submitted" || chatStatus === "streaming";
     const lastStatus = lastStatusFor(activeId);
 
@@ -214,15 +218,12 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
             ? ("streaming" as const)
             : (lastStatus ?? undefined)
           : undefined;
+      if (status === undefined) return [message];
       return [
-        uiToLegacy(message, {
-          fallback: byId.get(message.id),
-          status,
-          modelId: activeMeta?.modelId,
-        }),
-      ];
+        { ...message, metadata: { ...message.metadata, status } },
+      ] satisfies ChatUIMessage[];
     });
-  }, [activeId, uiMessages, sessionData, chatStatus, activeMeta]);
+  }, [activeId, uiMessages, sessionData, chatStatus]);
 
   const inputValue = useMemo(
     () => ({

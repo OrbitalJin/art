@@ -3,6 +3,7 @@ import type { PersonaId } from "@/lib/ai/prompts/personas";
 import type { FsRoot } from "@/lib/fs";
 import type { JournalRef } from "@/lib/journal/ref";
 import type { ToolGroupKey } from "@/lib/ai/tool-groups";
+import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
 
 export type AccessMode = "readonly" | "confirm" | "autonomous";
 
@@ -209,6 +210,6 @@ export interface ScopeEvent {
 }
 
 export interface SessionData {
-  messages: Message[];
+  messages: ChatUIMessage[];
   events?: ScopeEvent[];
 }

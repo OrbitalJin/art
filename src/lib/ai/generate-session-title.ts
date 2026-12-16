@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { sessionDataStore } from "@/lib/store/session/data-store";
-import { messageText } from "@/lib/store/session/types";
+import { textOf } from "@/lib/ai/chat/message-adapter";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { modelTypeById } from "@/lib/ai/models";
 import { nativeFetch } from "@/lib/native-fetch";
@@ -28,7 +28,7 @@ export async function generateSessionTitle(
       .slice(0, 4)
       .map(
         (m) =>
-          `${m.role === "user" ? "User" : "Assistant"}: ${messageText(m)}`,
+          `${m.role === "user" ? "User" : "Assistant"}: ${textOf(m)}`,
       )
       .join("\n\n");
 

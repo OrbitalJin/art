@@ -2,6 +2,10 @@ import { getVersion } from "@tauri-apps/api/app";
 import { toast } from "sonner";
 import { MODELS, type ModelId } from "@/lib/ai/models";
 import { DEFAULT_PERSONA, PERSONAS, type PersonaId } from "@/lib/ai/prompts/personas";
+import {
+  legacyToUI,
+  uiToLegacy,
+} from "@/lib/ai/chat/message-adapter";
 import { writeSessionData } from "@/lib/store/session/adapter";
 import { sessionDataStore } from "@/lib/store/session/data-store";
 import { defaultGroups } from "@/lib/store/session/meta";
@@ -181,7 +185,10 @@ const readEvents = (value: unknown): ScopeEvent[] | undefined => {
 
 const readSessionFile = (
   text: string,
-): { meta: Record<string, unknown>; session: SessionData } => {
+): {
+  meta: Record<string, unknown>;
+  session: { messages: Message[]; events?: ScopeEvent[] };
+} => {
   const root = readEnvelope(text);
   if (root.format !== SESSION_FORMAT) {
     throw new Error("That file is not an Art session.");
@@ -203,22 +210,25 @@ const readSessionFile = (
 };
 
 /** Point-in-time copy: no machine paths, no transient attachment state. */
-const forExport = (data: SessionData): SessionData => ({
+const forExport = (data: SessionData) => ({
   ...data,
-  messages: data.messages.map((message) => ({
-    ...message,
-    status:
-      message.status === "streaming" || message.status === "thinking"
-        ? "complete"
-        : message.status,
-    attachments: message.attachments?.map((attachment) => ({
-      id: attachment.id,
-      name: attachment.name,
-      mimeType: attachment.mimeType,
-      size: attachment.size,
-      url: attachment.url,
-    })),
-  })),
+  messages: data.messages.map((message) => {
+    const legacy = uiToLegacy(message);
+    return {
+      ...legacy,
+      status:
+        legacy.status === "streaming" || legacy.status === "thinking"
+          ? "complete"
+          : legacy.status,
+      attachments: legacy.attachments?.map((attachment) => ({
+        id: attachment.id,
+        name: attachment.name,
+        mimeType: attachment.mimeType,
+        size: attachment.size,
+        url: attachment.url,
+      })),
+    };
+  }),
 });
 
 export const exportSessionFile = async (id: string): Promise<void> => {
@@ -291,7 +301,10 @@ export const importSessionFile = async (
     titleGenerated: true,
   };
 
-  await writeSessionData(id, session);
+  await writeSessionData(id, {
+    messages: session.messages.map((message) => legacyToUI(message)),
+    events: session.events,
+  });
   await sessionDataStore.getState().ensure(id);
   index.addMeta(meta);
 

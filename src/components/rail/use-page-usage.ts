@@ -40,7 +40,7 @@ export const usePageUsage = (pageId: string) => {
               ? { data: cached }
               : await readSessionData(meta.id);
             const used = read?.data.messages.some((message) =>
-              message.refs?.some((ref) => ref.id === pageId),
+              message.metadata?.refs?.some((ref) => ref.id === pageId),
             );
             return used
               ? {

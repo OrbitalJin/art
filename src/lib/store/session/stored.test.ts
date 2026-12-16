@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { Message, SessionData } from "./types";
+import type { Message } from "./types";
+import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
 import {
   SESSION_FILE_VERSION,
   fromSessionFile,
@@ -9,7 +10,7 @@ import {
   type SessionFile,
 } from "./stored";
 
-const user = (overrides: Partial<Message> = {}): Message => ({
+const legacyUser = (overrides: Partial<Message> = {}): Message => ({
   id: "u1",
   role: "user",
   parts: [{ type: "text", text: "hello" }],
@@ -18,7 +19,7 @@ const user = (overrides: Partial<Message> = {}): Message => ({
   ...overrides,
 });
 
-const assistant = (overrides: Partial<Message> = {}): Message => ({
+const legacyAssistant = (overrides: Partial<Message> = {}): Message => ({
   id: "a1",
   role: "assistant",
   parts: [{ type: "text", text: "hi" }],
@@ -29,10 +30,35 @@ const assistant = (overrides: Partial<Message> = {}): Message => ({
   ...overrides,
 });
 
-const session = (messages: Message[]): SessionData => ({ messages });
+const uiUser = (
+  overrides: Partial<ChatUIMessage> = {},
+): ChatUIMessage => ({
+  id: "u1",
+  role: "user",
+  parts: [{ type: "text", text: "hello", state: "done" }],
+  metadata: { createdAt: 10, displayText: "hello" },
+  ...overrides,
+});
+
+const uiAssistant = (
+  overrides: Partial<ChatUIMessage> = {},
+): ChatUIMessage => ({
+  id: "a1",
+  role: "assistant",
+  parts: [{ type: "text", text: "hi", state: "done" }],
+  metadata: {
+    createdAt: 20,
+    modelId: "model-2",
+    status: "complete",
+    usage: { input: 3, output: 2 },
+  },
+  ...overrides,
+});
+
+const uiSession = (messages: ChatUIMessage[]) => ({ messages });
 
 /** What a real reload sees: write, serialize, parse, read. */
-const reload = (data: SessionData) => {
+const reload = (data: { messages: ChatUIMessage[] }) => {
   const file = JSON.parse(JSON.stringify(toStoredSession(data))) as SessionFile;
   return { file, read: fromSessionFile(file) };
 };
@@ -50,17 +76,16 @@ describe("stored session", () => {
 
   test("writes the UI message shape with ids intact", () => {
     const file = toStoredSession(
-      session([
-        user(),
-        assistant({
+      uiSession([
+        uiUser(),
+        uiAssistant({
           parts: [
-            { type: "text", text: "done" },
+            { type: "text", text: "done", state: "done" },
             {
-              type: "tool-call",
-              id: "t1",
-              toolName: "read_file",
+              type: "tool-read_file",
+              toolCallId: "t1",
+              state: "output-available",
               input: { path: "a.txt" },
-              state: "result",
               output: { content: "ok" },
             },
           ],
@@ -78,16 +103,15 @@ describe("stored session", () => {
 
   test("strips a stuck partial tool part on write", () => {
     const file = toStoredSession(
-      session([
-        assistant({
+      uiSession([
+        uiAssistant({
           parts: [
-            { type: "text", text: "working" },
+            { type: "text", text: "working", state: "done" },
             {
-              type: "tool-call",
-              id: "t1",
-              toolName: "read_file",
+              type: "tool-read_file",
+              toolCallId: "t1",
+              state: "input-available",
               input: { path: "a.txt" },
-              state: "executing",
             },
           ],
         }),
@@ -98,27 +122,27 @@ describe("stored session", () => {
   });
 
   test("keeps ids, status, and usage across a reload", () => {
-    const { read } = reload(session([user(), assistant()]));
+    const { read } = reload(uiSession([uiUser(), uiAssistant()]));
 
     expect(read.migrated).toBe(false);
     expect(read.data.messages.map((m) => m.id)).toEqual(["u1", "a1"]);
-    expect(read.data.messages[1]).toMatchObject({
+    expect(read.data.messages[1].metadata).toMatchObject({
       status: "complete",
       modelId: "model-2",
-      tokenUsage: { input: 3, output: 2 },
+      usage: { input: 3, output: 2 },
       createdAt: 20,
     });
   });
 
   test("migrates the old shape and reports it once", () => {
     const result = fromSessionFile({
-      messages: [user(), assistant()],
+      messages: [legacyUser(), legacyAssistant()],
     });
 
     expect(result.migrated).toBe(true);
     expect(result.data.messages.map((m) => m.id)).toEqual(["u1", "a1"]);
     expect(result.data.messages[1].parts).toEqual([
-      { type: "text", text: "hi" },
+      { type: "text", text: "hi", state: "done" },
     ]);
   });
 
@@ -132,7 +156,24 @@ describe("stored session", () => {
     };
     const refs = [{ id: "r1", title: "Note" }];
     const { file, read } = reload(
-      session([user({ refs, attachments: [attachment] })]),
+      uiSession([
+        uiUser({
+          parts: [
+            { type: "text", text: "hello", state: "done" },
+            {
+              type: "file",
+              mediaType: "image/png",
+              url: "https://pb.art.x1c.dev/files/pic.png",
+            },
+          ],
+          metadata: {
+            createdAt: 10,
+            displayText: "hello",
+            refs,
+            attachments: [attachment],
+          },
+        }),
+      ]),
     );
 
     expect(file.messages[0].metadata).toMatchObject({
@@ -145,26 +186,22 @@ describe("stored session", () => {
       mediaType: "image/png",
       url: "https://pb.art.x1c.dev/files/pic.png",
     });
-    expect(read.data.messages[0].refs).toEqual(refs);
-    expect(read.data.messages[0].attachments).toEqual([attachment]);
-    expect(read.data.messages[0].parts).toEqual([
-      { type: "text", text: "hello" },
-    ]);
+    expect(read.data.messages[0].metadata?.refs).toEqual(refs);
+    expect(read.data.messages[0].metadata?.attachments).toEqual([attachment]);
   });
 
   test("keeps a pending approval across a reload", () => {
     const { file, read } = reload(
-      session([
-        user(),
-        assistant({
+      uiSession([
+        uiUser(),
+        uiAssistant({
           parts: [
             {
-              type: "tool-call",
-              id: "t1",
-              toolName: "write_file",
+              type: "tool-write_file",
+              toolCallId: "t1",
+              state: "approval-requested",
               input: { path: "a.txt" },
-              state: "executing",
-              approval: { id: "a1", status: "pending" },
+              approval: { id: "a1" },
             },
           ],
         }),
@@ -177,13 +214,14 @@ describe("stored session", () => {
       approval: { id: "a1" },
     });
     expect(read.data.messages[1].parts[0]).toMatchObject({
-      type: "tool-call",
-      state: "executing",
-      approval: { id: "a1", status: "pending" },
+      type: "tool-write_file",
+      state: "approval-requested",
+      approval: { id: "a1" },
     });
   });
 
-  test("sanitizes a stored file with a partial tool", () => {    const result = fromSessionFile({
+  test("sanitizes a stored file with a partial tool", () => {
+    const result = fromSessionFile({
       version: SESSION_FILE_VERSION,
       messages: [
         {
@@ -210,7 +248,7 @@ describe("stored session", () => {
   });
 
   test("a migrated file is stable when written again", () => {
-    const legacy = session([user(), assistant()]);
+    const legacy = { messages: [legacyUser(), legacyAssistant()] };
     const first = toStoredSession(fromSessionFile(legacy).data);
     const second = toStoredSession(fromSessionFile(first).data);
 
@@ -219,8 +257,8 @@ describe("stored session", () => {
 
   test("the bulk pass migrates old files and leaves current ones", async () => {
     const files = new Map<string, SessionFile>([
-      ["old", { messages: [user(), assistant()] }],
-      ["new", toStoredSession(session([user()]))],
+      ["old", { messages: [legacyUser(), legacyAssistant()] }],
+      ["new", toStoredSession(uiSession([uiUser()]))],
     ]);
     const writes: string[] = [];
     const progress: Array<[number, number]> = [];
@@ -251,7 +289,7 @@ describe("stored session", () => {
 
   test("one bad file does not stop the bulk pass", async () => {
     const files = new Map<string, SessionFile>([
-      ["old", { messages: [user()] }],
+      ["old", { messages: [legacyUser()] }],
     ]);
     const writes: string[] = [];
     const originalError = console.error;

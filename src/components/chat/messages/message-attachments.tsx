@@ -12,9 +12,9 @@ import {
 import { cn } from "@/lib/utils";
 import { attachmentTypeLabel, isPdfMedia } from "@/lib/utils/images";
 import { resolveAttachmentUrl } from "@/lib/upload/pocketbase";
-import type { ChatAttachment, Message } from "@/lib/store/session/types";
+import type { ChatAttachment } from "@/lib/store/session/types";
 
-type MessageAttachment = NonNullable<Message["attachments"]>[number];
+type MessageAttachment = ChatAttachment;
 
 const isImageAttachment = (attachment: ChatAttachment): boolean =>
   attachment.mimeType.startsWith("image/");

@@ -7,7 +7,8 @@ import {
   writeSessionData,
 } from "./adapter";
 import { useSessionIndex } from "./index-store";
-import type { Message, ScopeEvent, SessionData } from "./types";
+import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
+import type { ScopeEvent, SessionData } from "./types";
 
 interface LegacyAttachment {
   base64?: unknown;
@@ -15,8 +16,9 @@ interface LegacyAttachment {
 
 /**
  * Pre-attachment sessions stored image bytes inline as base64. Strip those
- * attachments (the new renderer only understands remote URLs) so the session
- * file shrinks; the caller flags the session `legacyMedia` to warn the user.
+ * attachment records (the new renderer only understands remote URLs) so the
+ * session file shrinks; the caller flags the session `legacyMedia` to warn the
+ * user.
  */
 const pruneLegacyMedia = (
   data: SessionData,
@@ -24,12 +26,15 @@ const pruneLegacyMedia = (
   let pruned = false;
 
   const messages = data.messages.map((message) => {
-    const hasLegacy = message.attachments?.some(
+    const hasLegacy = message.metadata?.attachments?.some(
       (attachment) => (attachment as LegacyAttachment).base64 !== undefined,
     );
     if (!hasLegacy) return message;
     pruned = true;
-    return { ...message, attachments: undefined };
+    return {
+      ...message,
+      metadata: { ...message.metadata, attachments: undefined },
+    };
   });
 
   return { data: pruned ? { ...data, messages } : data, pruned };
@@ -38,15 +43,15 @@ const pruneLegacyMedia = (
 export interface SessionDataState {
   cache: Record<string, SessionData | undefined>;
   ensure: (id: string) => Promise<void>;
-  addMessage: (id: string, message: Message) => void;
+  addMessage: (id: string, message: ChatUIMessage) => void;
   addEvent: (id: string, event: ScopeEvent) => void;
   updateMessage: (
     id: string,
     messageId: string,
-    patch: Partial<Message>,
+    patch: Partial<ChatUIMessage>,
   ) => void;
   revert: (id: string, messageId: string) => boolean;
-  setMessages: (id: string, messages: Message[]) => void;
+  setMessages: (id: string, messages: ChatUIMessage[]) => void;
   remove: (id: string) => void;
 }
 
@@ -102,7 +107,7 @@ export const sessionDataStore = createStore<SessionDataState>()((set, get) => ({
     const index = data.messages.findIndex((m) => m.id === messageId);
     if (index < 0) return false;
     const messages = data.messages.slice(0, index);
-    const cutoff = messages[messages.length - 1]?.createdAt ?? 0;
+    const cutoff = messages[messages.length - 1]?.metadata?.createdAt ?? 0;
     const next = {
       ...data,
       messages,

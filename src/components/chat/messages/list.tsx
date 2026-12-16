@@ -12,23 +12,27 @@ import { MessageBroker } from "./broker";
 import { MessageRail } from "./rail";
 import { BranchOriginMarker } from "./markers/branch-origin";
 import { ScopeMarker } from "./markers/scope";
-import type { Message, ScopeEvent } from "@/lib/store/session/types";
+import {
+  createdAtOf,
+  type ChatUIMessage,
+} from "@/lib/ai/chat/message-adapter";
+import type { ScopeEvent } from "@/lib/store/session/types";
 import { useSession } from "@/lib/store/session/data-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { useChatInput } from "@/contexts/chat-context";
 import { useChatStream } from "@/hooks/use-chat-stream";
 
 interface Props {
-  messages: readonly Message[];
+  messages: readonly ChatUIMessage[];
 }
 
 /** A message or a scope change, in timeline order. */
 type TimelineItem =
-  | { kind: "message"; message: Message }
+  | { kind: "message"; message: ChatUIMessage }
   | { kind: "event"; event: ScopeEvent };
 
 const buildTimeline = (
-  messages: readonly Message[],
+  messages: readonly ChatUIMessage[],
   events: readonly ScopeEvent[],
 ): TimelineItem[] => {
   if (events.length === 0) {
@@ -55,7 +59,7 @@ const buildTimeline = (
   };
 
   for (const message of messages) {
-    const at = message.createdAt ?? Number.POSITIVE_INFINITY;
+    const at = createdAtOf(message) ?? Number.POSITIVE_INFINITY;
     while (cursor < ordered.length && ordered[cursor].at <= at) {
       pushEvent(ordered[cursor]);
       cursor += 1;

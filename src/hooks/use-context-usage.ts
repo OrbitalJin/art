@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { modelById } from "@/lib/ai/models";
 import { useSession } from "@/lib/store/session/data-store";
-import type { Message, SessionMeta } from "@/lib/store/session/types";
+import type { SessionMeta } from "@/lib/store/session/types";
+import { usageOf, type ChatUIMessage } from "@/lib/ai/chat/message-adapter";
 
 export interface ContextUsage {
   input: number;
@@ -12,13 +13,14 @@ export interface ContextUsage {
   pct: number;
 }
 
-const getUsage = (messages: Message[]) => {
+const getUsage = (messages: ChatUIMessage[]) => {
   let input = 0;
   let output = 0;
 
   for (const message of messages) {
-    input += message.tokenUsage?.input ?? 0;
-    output += message.tokenUsage?.output ?? 0;
+    const usage = usageOf(message);
+    input += usage.input;
+    output += usage.output;
   }
 
   // Context is the size of the last completed assistant turn. Turns with no
@@ -28,8 +30,8 @@ const getUsage = (messages: Message[]) => {
     const message = messages[index];
     if (message.role !== "assistant") continue;
 
-    const used =
-      (message.tokenUsage?.input ?? 0) + (message.tokenUsage?.output ?? 0);
+    const usage = usageOf(message);
+    const used = usage.input + usage.output;
     if (used > 0) {
       context = used;
       break;

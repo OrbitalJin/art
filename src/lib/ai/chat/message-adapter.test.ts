@@ -381,31 +381,6 @@ describe("legacyToUI", () => {
     expect(ui.parts.map((p) => p.type)).toEqual(["text"]);
   });
 
-  test("keeps an in-flight call for the render bridge", () => {
-    const ui = legacyToUI(
-      message({
-        parts: [
-          {
-            type: "tool-call",
-            id: "c1",
-            toolName: "read_file",
-            input: { path: "a.txt" },
-            state: "executing",
-          },
-        ],
-      }),
-      { keepPartialTools: true },
-    );
-    expect(ui.parts).toEqual([
-      {
-        type: "tool-read_file",
-        toolCallId: "c1",
-        input: { path: "a.txt" },
-        state: "input-available",
-      },
-    ]);
-  });
-
   test("keeps a pending approval through the persistence boundary", () => {
     const ui = legacyToUI(
       message({

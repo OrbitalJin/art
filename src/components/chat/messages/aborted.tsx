@@ -3,8 +3,12 @@ import { Check, ChevronRight, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Marker, MarkerContent } from "@/components/ui/marker";
 import { cn, formatDate, formatMessageTime } from "@/lib/utils";
-import type { Message } from "@/lib/store/session/types";
-import { messageText } from "@/lib/store/session/types";
+import {
+  createdAtOf,
+  modelIdOf,
+  textOf,
+  type ChatUIMessage,
+} from "@/lib/ai/chat/message-adapter";
 import { Renderer } from "@/components/chat/messages/renderer";
 import { useCopy } from "@/hooks/use-copy";
 import { MODELS } from "@/lib/ai/models";
@@ -73,9 +77,10 @@ const PartialFooter: React.FC<PartialFooterProps> = ({
   );
 };
 
-export const AbortedMessage: React.FC<Message> = (message) => {
-  const { modelId, createdAt } = message;
-  const content = messageText(message);
+export const AbortedMessage: React.FC<ChatUIMessage> = (message) => {
+  const modelId = modelIdOf(message);
+  const createdAt = createdAtOf(message);
+  const content = textOf(message);
   const { copied, copy } = useCopy(content);
   const [isOpen, setIsOpen] = useState(false);
 

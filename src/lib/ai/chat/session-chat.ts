@@ -12,12 +12,11 @@ import {
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import type { ModelId } from "@/lib/ai/models";
 import type { MessageStatus, SessionMeta } from "@/lib/store/session/types";
-import { toolCallsOf } from "@/lib/store/session/types";
 import { createSessionAgent } from "./agent";
 import {
   approvalRequestsOf,
+  blocksOf,
   hasPendingApproval,
-  uiToLegacy,
   type ChatUIMessage,
 } from "./message-adapter";
 import { readChatMessages, saveFinishedTurn } from "./persistence";
@@ -76,9 +75,6 @@ const syncStream = (
 
   const last = chat.messages[chat.messages.length - 1];
   const lastAssistant = last?.role === "assistant" ? last : null;
-  const legacy = lastAssistant
-    ? uiToLegacy(lastAssistant, { status: "streaming" })
-    : null;
   const messageId = lastAssistant?.id ?? "";
   const current = store.runs[sessionId];
 
@@ -87,7 +83,7 @@ const syncStream = (
     store.begin(sessionId, messageId, quickOf(chat.messages));
   }
   store.update(sessionId, {
-    toolCalls: toolCallsOf(legacy?.parts ?? []),
+    toolCalls: lastAssistant ? blocksOf(lastAssistant) : [],
   });
 };
 

@@ -1,8 +1,10 @@
 import { AlertCircle } from "lucide-react";
-import type { Message } from "@/lib/store/session/types";
+import { createdAtOf, type ChatUIMessage } from "@/lib/ai/chat/message-adapter";
 import { formatDate, formatMessageTime } from "@/lib/utils";
 
-export const ErrorMessage: React.FC<Message> = ({ createdAt }) => {
+export const ErrorMessage: React.FC<ChatUIMessage> = (message) => {
+  const createdAt = createdAtOf(message);
+
   return (
     <div className="group flex w-full flex-col gap-2 py-4">
       <div
