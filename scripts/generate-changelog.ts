@@ -51,6 +51,10 @@ const LEGACY_CHANGELOG_TYPES = new Set([
   "patch",
 ]);
 
+// Commit types that belong to the repo but not to the user-facing changelog.
+// They are skipped silently instead of tripping the "missing type" warning.
+const HIDDEN_TYPES = new Set(["merge", "test", "style"]);
+
 const KNOWN_TYPES = new Set([...CHANGELOG_TYPES, ...LEGACY_CHANGELOG_TYPES]);
 
 // `<type>(<scope>): <message>` and the older `<type>: <message>`, both with an
@@ -192,6 +196,8 @@ function commitsToEntries(
   for (const commit of commits) {
     const parsed = parseCommitSubject(commit.subject);
     if (!parsed) continue;
+
+    if (HIDDEN_TYPES.has(parsed.type)) continue;
 
     if (!isKnownType(parsed.type)) {
       if (reportSkipped) recordSkipped(parsed);
