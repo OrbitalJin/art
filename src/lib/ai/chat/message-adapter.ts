@@ -6,13 +6,11 @@ import { resolveAttachmentUrl } from "@/lib/upload/url";
 import type { ChatTools } from "./chat-tools";
 import type {
   ChatAttachment,
-  Message,
-  MessagePart,
   MessageStatus,
+  TokenUsage,
   ToolApproval,
   ToolCallBlock,
 } from "@/lib/store/session/types";
-import { messageText } from "@/lib/store/session/types";
 
 /** Metadata the SDK persists alongside a UI message. */
 export interface ChatMetadata {
@@ -191,7 +189,43 @@ const persistedAttachments = (
   return persisted.length ? persisted : undefined;
 };
 
-const toolPart = (part: Extract<MessagePart, { type: "tool-call" }>): AnyPart => {
+/**
+ * The message shape a v1 session file stored. Read-only: it exists solely so
+ * `legacyToUI` can migrate pre-v2 files. Nothing in the render or write path
+ * uses it.
+ */
+export type LegacyPart =
+  | { type: "text"; text: string }
+  | { type: "reasoning"; text: string }
+  | {
+      type: "tool-call";
+      id: string;
+      toolName: string;
+      input: unknown;
+      state: ToolCallBlock["state"];
+      output?: unknown;
+      approval?: ToolApproval;
+    };
+
+export interface LegacyMessage {
+  id: string;
+  role: "user" | "assistant";
+  parts: LegacyPart[];
+  /** Very old exports kept tool calls beside the parts. */
+  toolCalls?: ToolCallBlock[];
+  status?: MessageStatus;
+  modelId?: ModelId;
+  /** Older sessions kept reasoning beside the parts. */
+  reasoning?: string;
+  attachments?: ChatAttachment[];
+  refs?: JournalRef[];
+  tokenUsage: TokenUsage;
+  createdAt?: number;
+}
+
+const toolPart = (
+  part: Extract<LegacyPart, { type: "tool-call" }>,
+): AnyPart => {
   const type = `tool-${canonicalToolName(part.toolName)}` as const;
   const base = { type, toolCallId: part.id, input: part.input };
   const approval = part.approval;
@@ -245,7 +279,7 @@ const toolPart = (part: Extract<MessagePart, { type: "tool-call" }>): AnyPart =>
  * model-facing copy (journal context is appended there).
  */
 export const legacyToUI = (
-  message: Message,
+  message: LegacyMessage,
   options: { text?: string } = {},
 ): ChatUIMessage => {
   const parts: AnyPart[] = [];
@@ -316,7 +350,9 @@ export const legacyToUI = (
       usage: message.tokenUsage,
       ...(message.role === "user"
         ? {
-            displayText: messageText(message),
+            displayText: message.parts
+              .flatMap((part) => (part.type === "text" ? [part.text] : []))
+              .join(""),
             refs: message.refs,
             attachments: persistedAttachments(message.attachments),
           }

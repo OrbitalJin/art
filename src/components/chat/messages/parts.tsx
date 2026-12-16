@@ -47,7 +47,7 @@ interface Props {
  * calls. Consecutive calls become one work ledger; questions keep their own
  * card in the flow, and result tools keep theirs.
  */
-export const MessageParts: React.FC<Props> = ({ message, streaming }) => {
+export const MessageBody: React.FC<Props> = ({ message, streaming }) => {
   const questions = useQuestionStore((state) => state.pending);
   const parts = message.parts;
 

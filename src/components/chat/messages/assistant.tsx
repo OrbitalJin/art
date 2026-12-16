@@ -8,7 +8,7 @@ import {
   usageOf,
   type ChatUIMessage,
 } from "@/lib/ai/chat/message-adapter";
-import { MessageParts } from "./parts";
+import { MessageBody } from "./parts";
 import { cn, formatDate, formatMessageTime } from "@/lib/utils";
 import { MODELS } from "@/lib/ai/models";
 import { useSessionIndex } from "@/lib/store/session/index-store";
@@ -87,7 +87,7 @@ export const AssistantMessage: React.FC<ChatUIMessage> = (message) => {
   return (
     <div className="group relative w-full min-w-0 animate-in fade-in duration-100 select-auto">
       <div className="min-w-0 leading-7 text-foreground/80 text-base">
-        <MessageParts message={message} streaming={isStreamingMessage} />
+        <MessageBody message={message} streaming={isStreamingMessage} />
 
         {shouldRenderFooter && (
           <div className={footerClasses}>

@@ -1,7 +1,6 @@
 import type { ModelId } from "@/lib/ai/models";
 import type { PersonaId } from "@/lib/ai/prompts/personas";
 import type { FsRoot } from "@/lib/fs";
-import type { JournalRef } from "@/lib/journal/ref";
 import type { ToolGroupKey } from "@/lib/ai/tool-groups";
 import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
 
@@ -72,22 +71,6 @@ export interface ToolCallBlock {
   approval?: ToolApproval;
 }
 
-export interface TextPart {
-  type: "text";
-  text: string;
-}
-
-export interface ReasoningPart {
-  type: "reasoning";
-  text: string;
-}
-
-export interface ToolCallPart extends ToolCallBlock {
-  type: "tool-call";
-}
-
-export type MessagePart = TextPart | ToolCallPart | ReasoningPart;
-
 export interface MessageAttachment {
   base64: string;
   mediaType: string;
@@ -123,54 +106,6 @@ export interface TokenUsage {
   input: number;
   output: number;
 }
-
-export type MessageRole = "user" | "assistant";
-
-export interface Message {
-  id: string;
-  role: MessageRole;
-  parts: MessagePart[];
-  /**
-   * @deprecated Tool calls are derived from `parts` with `toolCallsOf`. Kept
-   * only so very old exports that had no `parts` still load; nothing writes it.
-   */
-  toolCalls?: ToolCallBlock[];
-  status?: MessageStatus;
-  modelId?: ModelId;
-  // Legacy: reasoning now streams as a `reasoning` part. Kept so older
-  // persisted messages still render.
-  reasoning?: string;
-  attachments?: ChatAttachment[];
-  /** Journal entries the user referenced when sending this message. */
-  refs?: JournalRef[];
-  tokenUsage: TokenUsage;
-  createdAt?: number;
-}
-
-export const isTextPart = (part: MessagePart): part is TextPart =>
-  part.type === "text";
-
-export const isToolCallPart = (part: MessagePart): part is ToolCallPart =>
-  part.type === "tool-call";
-
-export const isReasoningPart = (part: MessagePart): part is ReasoningPart =>
-  part.type === "reasoning";
-
-export const messageText = (message: Pick<Message, "parts">): string =>
-  message.parts
-    .filter(isTextPart)
-    .map((part) => part.text)
-    .join("");
-
-export const toolCallsOf = (parts: MessagePart[]): ToolCallBlock[] =>
-  parts.filter(isToolCallPart).map((part) => ({
-    id: part.id,
-    toolName: part.toolName,
-    input: part.input,
-    state: part.state,
-    output: part.output,
-    approval: part.approval,
-  }));
 
 export interface SessionMeta {
   id: string;

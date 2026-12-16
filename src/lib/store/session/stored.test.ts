@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import type { Message } from "./types";
 import {
   blocksOf,
   statusOf,
   textOf,
   usageOf,
   type ChatUIMessage,
+  type LegacyMessage,
 } from "@/lib/ai/chat/message-adapter";
 import {
   SESSION_FILE_VERSION,
@@ -17,7 +17,7 @@ import {
   type SessionFile,
 } from "./stored";
 
-const legacyUser = (overrides: Partial<Message> = {}): Message => ({
+const legacyUser = (overrides: Partial<LegacyMessage> = {}): LegacyMessage => ({
   id: "u1",
   role: "user",
   parts: [{ type: "text", text: "hello" }],
@@ -26,7 +26,7 @@ const legacyUser = (overrides: Partial<Message> = {}): Message => ({
   ...overrides,
 });
 
-const legacyAssistant = (overrides: Partial<Message> = {}): Message => ({
+const legacyAssistant = (overrides: Partial<LegacyMessage> = {}): LegacyMessage => ({
   id: "a1",
   role: "assistant",
   parts: [{ type: "text", text: "hi" }],

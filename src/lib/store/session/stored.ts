@@ -2,8 +2,9 @@ import {
   legacyToUI,
   sanitizeUIMessage,
   type ChatUIMessage,
+  type LegacyMessage,
 } from "@/lib/ai/chat/message-adapter";
-import type { Message, ScopeEvent, SessionData } from "./types";
+import type { ScopeEvent, SessionData } from "./types";
 
 /** Current on-disk session schema. */
 export const SESSION_FILE_VERSION = 2;
@@ -22,7 +23,7 @@ export interface StoredSessionData {
 
 /** What older builds wrote: the bespoke message shape, with no `version`. */
 export interface LegacySessionData {
-  messages: Message[];
+  messages: LegacyMessage[];
   events?: ScopeEvent[];
 }
 

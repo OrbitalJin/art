@@ -2,7 +2,11 @@ import { getVersion } from "@tauri-apps/api/app";
 import { toast } from "sonner";
 import { MODELS, type ModelId } from "@/lib/ai/models";
 import { DEFAULT_PERSONA, PERSONAS, type PersonaId } from "@/lib/ai/prompts/personas";
-import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
+import type {
+  ChatUIMessage,
+  LegacyMessage,
+  LegacyPart,
+} from "@/lib/ai/chat/message-adapter";
 import { writeSessionData } from "@/lib/store/session/adapter";
 import {
   SESSION_FILE_VERSION,
@@ -17,8 +21,6 @@ import { useSessionIndex } from "@/lib/store/session/index-store";
 import type {
   AccessMode,
   ChatAttachment,
-  Message,
-  MessagePart,
   ScopeEvent,
   SessionMeta,
   ToolCallBlock,
@@ -79,7 +81,7 @@ const readAttachments = (value: unknown): ChatAttachment[] => {
   return attachments;
 };
 
-const readPart = (value: unknown): MessagePart | null => {
+const readPart = (value: unknown): LegacyPart | null => {
   if (!isRecord(value)) return null;
   const type = asString(value.type);
   if (!PART_TYPES.includes(type as (typeof PART_TYPES)[number])) return null;
@@ -120,8 +122,8 @@ const readToolCalls = (value: unknown): ToolCallBlock[] | undefined => {
   return calls.length > 0 ? calls : undefined;
 };
 
-const readMessages = (value: unknown): Message[] => {
-  const messages: Message[] = [];
+const readMessages = (value: unknown): LegacyMessage[] => {
+  const messages: LegacyMessage[] = [];
 
   for (const entry of asArray(value)) {
     if (!isRecord(entry)) continue;
@@ -132,7 +134,7 @@ const readMessages = (value: unknown): Message[] => {
     const hasParts = Array.isArray(entry.parts);
     const parts = asArray(entry.parts)
       .map(readPart)
-      .filter((part): part is MessagePart => part !== null);
+      .filter((part): part is LegacyPart => part !== null);
 
     messages.push({
       id: asString(entry.id) ?? crypto.randomUUID(),
@@ -144,7 +146,7 @@ const readMessages = (value: unknown): Message[] => {
       status:
         asString(entry.status) === "aborted" ||
         asString(entry.status) === "error"
-          ? (asString(entry.status) as Message["status"])
+          ? (asString(entry.status) as LegacyMessage["status"])
           : "complete",
       modelId: validModel(entry.modelId) ?? undefined,
       reasoning: asString(entry.reasoning) ?? undefined,

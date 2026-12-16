@@ -1,5 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import type { Message } from "@/lib/store/session/types";
 import {
   attachmentsOf,
   blocksOf,
@@ -12,9 +11,10 @@ import {
   toolBlockOfPart,
   usageOf,
   type ChatUIMessage,
+  type LegacyMessage,
 } from "./message-adapter";
 
-const message = (overrides: Partial<Message> = {}): Message => ({
+const message = (overrides: Partial<LegacyMessage> = {}): LegacyMessage => ({
   id: "m1",
   role: "assistant",
   parts: [{ type: "text", text: "hi" }],
