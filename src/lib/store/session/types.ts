@@ -126,7 +126,6 @@ export interface SessionMeta {
   /** A native tool approval is waiting in this session. */
   pendingApproval?: boolean;
   readOnly?: boolean;
-  legacyMedia?: boolean;
 }
 
 export type ScopeEventKind = "folder" | "tool" | "access";

@@ -6,39 +6,8 @@ import {
   readSessionData,
   writeSessionData,
 } from "./adapter";
-import { useSessionIndex } from "./index-store";
 import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
 import type { ScopeEvent, SessionData } from "./types";
-
-interface LegacyAttachment {
-  base64?: unknown;
-}
-
-/**
- * Pre-attachment sessions stored image bytes inline as base64. Strip those
- * attachment records (the new renderer only understands remote URLs) so the
- * session file shrinks; the caller flags the session `legacyMedia` to warn the
- * user.
- */
-const pruneLegacyMedia = (
-  data: SessionData,
-): { data: SessionData; pruned: boolean } => {
-  let pruned = false;
-
-  const messages = data.messages.map((message) => {
-    const hasLegacy = message.metadata?.attachments?.some(
-      (attachment) => (attachment as LegacyAttachment).base64 !== undefined,
-    );
-    if (!hasLegacy) return message;
-    pruned = true;
-    return {
-      ...message,
-      metadata: { ...message.metadata, attachments: undefined },
-    };
-  });
-
-  return { data: pruned ? { ...data, messages } : data, pruned };
-};
 
 export interface SessionDataState {
   cache: Record<string, SessionData | undefined>;
@@ -60,15 +29,10 @@ export const sessionDataStore = createStore<SessionDataState>()((set, get) => ({
 
   ensure: async (id) => {
     if (get().cache[id] !== undefined) return;
-    const read = await readSessionData(id);
-    const { data, pruned } = pruneLegacyMedia(read ?? { messages: [] });
+    const data = (await readSessionData(id)) ?? { messages: [] };
     set((state) => ({
       cache: { ...state.cache, [id]: data },
     }));
-    if (pruned) {
-      await writeSessionData(id, data);
-      useSessionIndex.getState().updateMeta(id, { legacyMedia: true });
-    }
   },
 
   addMessage: (id, message) => {

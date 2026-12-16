@@ -233,13 +233,6 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
           </KeyNotice>
         )}
 
-        {session?.legacyMedia && (
-          <div className="mb-2 rounded-lg border border-border/60 bg-muted px-3 py-2 text-2xs leading-snug text-muted-foreground">
-            This session predates the attachment system — some media may be
-            missing or broken.
-          </div>
-        )}
-
         <div
           className={dockClassName}
           onDragEnter={handleDragOver}
