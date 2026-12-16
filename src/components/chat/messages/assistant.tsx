@@ -2,7 +2,8 @@ import React from "react";
 import { useCopy } from "@/hooks/use-copy";
 import { Check, Copy, GitBranch } from "lucide-react";
 import type { Message } from "@/lib/store/session/types";
-import { messageText, isReasoningPart } from "@/lib/store/session/types";
+import { messageText } from "@/lib/store/session/types";
+import { legacyToUI } from "@/lib/ai/chat/message-adapter";
 import { MessageParts } from "./parts";
 import { cn, formatDate, formatMessageTime } from "@/lib/utils";
 import { MODELS } from "@/lib/ai/models";
@@ -61,11 +62,15 @@ export const AssistantMessage: React.FC<Message> = (message) => {
   const content = messageText(message);
   const { copied, copy } = useCopy(content);
 
+  // TODO(ticket-02): the transcript cache is still the legacy shape. Once it
+  // holds UI messages, drop this bridge and render the message directly.
+  const ui = legacyToUI(message, { keepPartialTools: true });
+
   const model = MODELS.find((m) => m.id === modelId);
   const premium = model?.tier === 3;
 
   const hasContent = parts.length > 0 || !!reasoning;
-  const hasReasoningPart = parts.some(isReasoningPart);
+  const hasReasoningPart = ui.parts.some((part) => part.type === "reasoning");
   const isStreamingMessage = messageId === streamingMessageId;
   const shouldRenderFooter = hasContent && !isStreamingMessage;
 
@@ -96,7 +101,7 @@ export const AssistantMessage: React.FC<Message> = (message) => {
           />
         )}
 
-        <MessageParts parts={parts} streaming={isStreamingMessage} />
+        <MessageParts message={ui} streaming={isStreamingMessage} />
 
         {shouldRenderFooter && (
           <div className={footerClasses}>

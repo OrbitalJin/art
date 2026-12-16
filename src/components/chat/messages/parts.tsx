@@ -1,6 +1,9 @@
 import { memo } from "react";
 import type React from "react";
-import type { MessagePart } from "@/lib/store/session/types";
+import {
+  toolBlockOfPart,
+  type ChatUIMessage,
+} from "@/lib/ai/chat/message-adapter";
 import { Renderer } from "./renderer";
 import { ThinkingSection } from "./thinking-section";
 import { resolveTool, type ResolvedTool } from "./tools/registry";
@@ -35,7 +38,7 @@ const InlineSummary: React.FC<{ text: string }> = ({ text }) => (
 );
 
 interface Props {
-  parts: MessagePart[];
+  message: ChatUIMessage;
   streaming?: boolean;
 }
 
@@ -44,8 +47,9 @@ interface Props {
  * calls. Consecutive calls become one work ledger; questions keep their own
  * card in the flow, and result tools keep theirs.
  */
-export const MessageParts: React.FC<Props> = ({ parts, streaming }) => {
+export const MessageParts: React.FC<Props> = ({ message, streaming }) => {
   const questions = useQuestionStore((state) => state.pending);
+  const parts = message.parts;
 
   if (parts.length === 0) {
     if (!streaming) return null;
@@ -97,7 +101,11 @@ export const MessageParts: React.FC<Props> = ({ parts, streaming }) => {
       return;
     }
 
-    const resolved = resolveTool(part);
+    // Everything else (files, step boundaries) is not part of the prose flow.
+    const block = toolBlockOfPart(part);
+    if (!block) return;
+
+    const resolved = resolveTool(block);
     const { entry } = resolved;
 
     // The surface is resolved once in the registry; the flow only reads it.
@@ -108,7 +116,7 @@ export const MessageParts: React.FC<Props> = ({ parts, streaming }) => {
           fallbackSummaryText(resolved.input);
         if (!summary) return;
         flush();
-        nodes.push(<InlineSummary key={`inline-${part.id}`} text={summary} />);
+        nodes.push(<InlineSummary key={`inline-${block.id}`} text={summary} />);
         return;
       }
 
@@ -116,12 +124,12 @@ export const MessageParts: React.FC<Props> = ({ parts, streaming }) => {
       // answered, skipped, or failed question resolves to `card` instead.
       case "question": {
         flush();
-        const question = questions[part.id];
+        const question = questions[block.id];
         if (question && question.status === "pending") {
           nodes.push(
             <AskUserCard
-              key={`ask-${part.id}`}
-              toolCallId={part.id}
+              key={`ask-${block.id}`}
+              toolCallId={block.id}
               questions={question.questions}
               status={question.status}
               requestedAt={question.requestedAt}
@@ -134,7 +142,7 @@ export const MessageParts: React.FC<Props> = ({ parts, streaming }) => {
       // A framed first-class card in the prose flow.
       case "card":
         flush();
-        nodes.push(<ToolCard key={part.id} resolved={resolved} />);
+        nodes.push(<ToolCard key={block.id} resolved={resolved} />);
         return;
 
       // `bare` renders its own self-framed body. Without one it falls back to a
@@ -145,8 +153,8 @@ export const MessageParts: React.FC<Props> = ({ parts, streaming }) => {
           flush();
           nodes.push(
             <Detail
-              key={part.id}
-              block={part}
+              key={block.id}
+              block={block}
               input={resolved.input}
               output={resolved.output}
             />,

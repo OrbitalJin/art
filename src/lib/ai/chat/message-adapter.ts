@@ -112,6 +112,33 @@ export const toolBlockOfPart = (part: AnyPart): ToolCallBlock | null => {
   }
 };
 
+/** A message's prose: its text parts, concatenated in order. */
+export const textOf = (message: ChatUIMessage): string =>
+  message.parts
+    .flatMap((part) => (part.type === "text" ? [part.text] : []))
+    .join("");
+
+/** The tool-call view blocks a message carries, in part order. */
+export const blocksOf = (message: ChatUIMessage): ToolCallBlock[] =>
+  message.parts
+    .map((part) => toolBlockOfPart(part))
+    .filter((block): block is ToolCallBlock => block !== null);
+
+/** Token usage recorded on the message; zeroes when it carries none. */
+export const usageOf = (
+  message: ChatUIMessage,
+): { input: number; output: number } =>
+  message.metadata?.usage ?? { input: 0, output: 0 };
+
+export const statusOf = (message: ChatUIMessage): MessageStatus | undefined =>
+  message.metadata?.status;
+
+export const createdAtOf = (message: ChatUIMessage): number | undefined =>
+  message.metadata?.createdAt;
+
+export const modelIdOf = (message: ChatUIMessage): ModelId | undefined =>
+  message.metadata?.modelId;
+
 interface LegacyAttachment extends ChatAttachment {
   /** Pre-remote-upload sessions embedded the bytes inline. */
   base64?: string;
@@ -217,7 +244,7 @@ const toolPart = (part: Extract<MessagePart, { type: "tool-call" }>): AnyPart =>
  */
 export const legacyToUI = (
   message: Message,
-  options: { text?: string } = {},
+  options: { text?: string; keepPartialTools?: boolean } = {},
 ): ChatUIMessage => {
   const parts: AnyPart[] = [];
 
@@ -241,8 +268,13 @@ export const legacyToUI = (
       continue;
     }
     // A tool call with no result is a stuck partial from an interrupted turn,
-    // unless it is waiting on a native approval.
-    if (part.state === "executing" && part.approval?.status !== "pending") {
+    // unless it is waiting on a native approval. The render bridge keeps them
+    // so a call still in flight shows while it runs.
+    if (
+      !options.keepPartialTools &&
+      part.state === "executing" &&
+      part.approval?.status !== "pending"
+    ) {
       continue;
     }
     parts.push(toolPart(part));
@@ -255,7 +287,7 @@ export const legacyToUI = (
     message.toolCalls?.length
   ) {
     for (const call of message.toolCalls) {
-      if (call.state === "executing") continue;
+      if (call.state === "executing" && !options.keepPartialTools) continue;
       parts.push(toolPart({ type: "tool-call", ...call }));
     }
   }
@@ -391,7 +423,7 @@ export const sanitizeUIMessage = (
   };
 };
 
-const attachmentsOf = (
+export const attachmentsOf = (
   message: ChatUIMessage,
 ): ChatAttachment[] | undefined => {
   if (message.metadata?.attachments?.length) {

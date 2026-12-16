@@ -1,10 +1,17 @@
 import { describe, expect, test } from "bun:test";
 import type { Message } from "@/lib/store/session/types";
 import {
+  attachmentsOf,
+  blocksOf,
+  createdAtOf,
   legacyToUI,
+  modelIdOf,
   sanitizeUIMessage,
+  statusOf,
+  textOf,
   toolBlockOfPart,
   uiToLegacy,
+  usageOf,
   type ChatUIMessage,
 } from "./message-adapter";
 
@@ -20,6 +27,118 @@ const message = (overrides: Partial<Message> = {}): Message => ({
 
 const part = (value: Record<string, unknown>): ChatUIMessage["parts"][number] =>
   value as ChatUIMessage["parts"][number];
+
+const uiParts = (...values: Record<string, unknown>[]): ChatUIMessage["parts"] =>
+  values.map(part);
+
+const uiMessage = (overrides: Partial<ChatUIMessage> = {}): ChatUIMessage => ({
+  id: "u1",
+  role: "assistant",
+  parts: [],
+  ...overrides,
+});
+
+describe("view functions", () => {
+  test("textOf concatenates the text parts in order", () => {
+    const message = uiMessage({
+      parts: uiParts(
+        { type: "text", text: "hel" },
+        { type: "reasoning", text: "because" },
+        { type: "text", text: "lo" },
+      ),
+    });
+    expect(textOf(message)).toBe("hello");
+  });
+
+  test("textOf is empty without text parts", () => {
+    expect(textOf(uiMessage())).toBe("");
+  });
+
+  test("blocksOf derives one renderer block per tool part, in order", () => {
+    const message = uiMessage({
+      parts: uiParts(
+        { type: "text", text: "x" },
+        {
+          type: "tool-read_file",
+          toolCallId: "c1",
+          state: "output-available",
+          input: { path: "a.txt" },
+          output: { content: "ok" },
+        },
+        {
+          type: "tool-write_file",
+          toolCallId: "c2",
+          state: "input-available",
+          input: { path: "b.txt" },
+        },
+      ),
+    });
+    expect(blocksOf(message).map((block) => [block.id, block.state])).toEqual([
+      ["c1", "result"],
+      ["c2", "executing"],
+    ]);
+  });
+
+  test("usageOf, statusOf, createdAtOf, and modelIdOf read metadata", () => {
+    const empty = uiMessage();
+    expect(usageOf(empty)).toEqual({ input: 0, output: 0 });
+    expect(statusOf(empty)).toBeUndefined();
+    expect(createdAtOf(empty)).toBeUndefined();
+    expect(modelIdOf(empty)).toBeUndefined();
+
+    const filled = uiMessage({
+      metadata: {
+        createdAt: 7,
+        modelId: "model-2",
+        status: "complete",
+        usage: { input: 3, output: 2 },
+      },
+    });
+    expect(usageOf(filled)).toEqual({ input: 3, output: 2 });
+    expect(statusOf(filled)).toBe("complete");
+    expect(createdAtOf(filled)).toBe(7);
+    expect(modelIdOf(filled)).toBe("model-2");
+  });
+
+  test("attachmentsOf prefers metadata records over file parts", () => {
+    const attachment = {
+      id: "a1",
+      name: "pic.png",
+      mimeType: "image/png",
+      size: 10,
+      url: "/files/pic.png",
+    };
+    const withMetadata = uiMessage({
+      parts: uiParts({
+        type: "file",
+        mediaType: "image/png",
+        url: "https://x.dev/pic.png",
+      }),
+      metadata: { attachments: [attachment] },
+    });
+    expect(attachmentsOf(withMetadata)).toEqual([attachment]);
+  });
+
+  test("attachmentsOf rebuilds attachments from file parts", () => {
+    const message = uiMessage({
+      parts: uiParts({
+        type: "file",
+        mediaType: "image/png",
+        filename: "pic.png",
+        url: "https://x.dev/pic.png",
+      }),
+    });
+    expect(attachmentsOf(message)).toEqual([
+      {
+        id: "u1-file-0",
+        name: "pic.png",
+        mimeType: "image/png",
+        size: 0,
+        url: "https://x.dev/pic.png",
+      },
+    ]);
+  });
+});
 
 describe("toolBlockOfPart", () => {
   test("executing input-available", () => {
@@ -260,6 +379,31 @@ describe("legacyToUI", () => {
       }),
     );
     expect(ui.parts.map((p) => p.type)).toEqual(["text"]);
+  });
+
+  test("keeps an in-flight call for the render bridge", () => {
+    const ui = legacyToUI(
+      message({
+        parts: [
+          {
+            type: "tool-call",
+            id: "c1",
+            toolName: "read_file",
+            input: { path: "a.txt" },
+            state: "executing",
+          },
+        ],
+      }),
+      { keepPartialTools: true },
+    );
+    expect(ui.parts).toEqual([
+      {
+        type: "tool-read_file",
+        toolCallId: "c1",
+        input: { path: "a.txt" },
+        state: "input-available",
+      },
+    ]);
   });
 
   test("keeps a pending approval through the persistence boundary", () => {
