@@ -21,7 +21,6 @@ import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { useTaskCounts } from "@/hooks/use-task-counts";
 import { useTasksView } from "@/hooks/use-tasks-view";
 import type { Project, TaskFilter } from "@/lib/store/tasks/types";
-import { shortcutLabel } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 import { ProjectFormDialog } from "../dialogs/project";
 import { TaskCalendarNav } from "./calendar-nav";
@@ -95,7 +94,7 @@ export const TasksSidebarContent: React.FC<Props> = ({
           placeholder="Find a task"
           onAdd={onCreateTask}
           addLabel="New task"
-          addShortcut={shortcutLabel("newItem")}
+          addShortcut="newItem"
         />
       </div>
 

@@ -11,12 +11,13 @@ import { ShortcutHint } from "@/components/ui/kbd";
 import { SidebarRail } from "@/components/ui/sidebar";
 import { useSidebarToggle } from "@/hooks/use-sidebar-toggle";
 import { usePointerNearEdge } from "@/hooks/use-pointer-near-edge";
-import { shortcutLabel, shortcutTokens } from "@/lib/shortcuts";
+import { shortcutAria, shortcutLabel, shortcutTokens } from "@/lib/shortcuts";
 
 /** How close to the top-left corner the pointer has to come to show the toggle. */
 const REVEAL_SIZE = { width: 96, height: 96 };
 
 const sidebarHint = shortcutLabel("sidebar");
+const sidebarAria = shortcutAria("sidebar");
 
 interface FeatureSidebarProps {
   isOpen: boolean;
@@ -78,7 +79,8 @@ export const FeatureSidebar: React.FC<FeatureSidebarProps> = ({
           <SidebarRail
             side="left"
             state="collapsed"
-            aria-label={`Open sidebar (${sidebarHint})`}
+            aria-label="Open sidebar"
+            aria-keyshortcuts={sidebarAria}
             aria-expanded={false}
             title={`Open sidebar (${sidebarHint})`}
             onClick={() => onOpenChange(true)}
@@ -93,6 +95,7 @@ export const FeatureSidebar: React.FC<FeatureSidebarProps> = ({
               <Button
                 size="icon"
                 variant="outline"
+                aria-keyshortcuts={sidebarAria}
                 onClick={() => onOpenChange(true)}
                 className={cn(
                   "absolute top-2 left-2 z-30 hidden lg:flex",
@@ -120,6 +123,7 @@ export const FeatureSidebar: React.FC<FeatureSidebarProps> = ({
             <Button
               variant="outline"
               size="icon"
+              aria-keyshortcuts={sidebarAria}
               onClick={() => onOpenChange(true)}
               className={cn(
                 "lg:hidden absolute top-2 left-2 z-50",
@@ -175,7 +179,8 @@ export const FeatureSidebar: React.FC<FeatureSidebarProps> = ({
           side="left"
           state="expanded"
           className="hidden lg:block"
-          aria-label={`Collapse sidebar (${sidebarHint})`}
+          aria-label="Collapse sidebar"
+          aria-keyshortcuts={sidebarAria}
           aria-expanded
           title={`Collapse sidebar (${sidebarHint})`}
           onClick={() => onOpenChange(false)}

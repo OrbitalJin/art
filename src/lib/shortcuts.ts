@@ -53,8 +53,21 @@ export type ShortcutId = keyof typeof SHORTCUTS;
 
 export const shortcutKeys = (id: ShortcutId) => SHORTCUTS[id].keys;
 export const shortcutTokens = (id: ShortcutId) => SHORTCUTS[id].tokens;
-/** Plain-text form for `aria-label` / `title`, e.g. "Ctrl+N". */
+/** Plain-text form for `title`, e.g. "Ctrl+N". */
 export const shortcutLabel = (id: ShortcutId) => SHORTCUTS[id].tokens.join("+");
+
+/**
+ * The `aria-keyshortcuts` form, e.g. "Control+N". Platform tokens are mapped to
+ * the modifier names that attribute and screen readers expect.
+ */
+const ARIA_KEY: Record<string, string> = {
+  [MOD_TOKEN]: isMac ? "Meta" : "Control",
+  [SHIFT_TOKEN]: "Shift",
+  [ALT_TOKEN]: "Alt",
+};
+
+export const shortcutAria = (id: ShortcutId) =>
+  SHORTCUTS[id].tokens.map((token) => ARIA_KEY[token] ?? token).join("+");
 
 /** Section navigation (Sessions / Journal / Tasks / Intervals → 1–4). */
 export const sectionShortcut = (index: number): Shortcut => ({

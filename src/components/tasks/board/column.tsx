@@ -19,7 +19,7 @@ import {
 import type { Task } from "@/lib/store/tasks/types";
 import { useTaskSorting } from "@/hooks/use-task-sorting";
 import { cn } from "@/lib/utils";
-import { shortcutLabel } from "@/lib/shortcuts";
+import { shortcutAria, shortcutLabel } from "@/lib/shortcuts";
 import { BoardItem } from "./item";
 import {
   DropdownMenu,
@@ -59,6 +59,7 @@ const LANE_TONE: Record<string, string> = {
   completed: "bg-muted-foreground/25",
 };
 
+const newTaskAria = shortcutAria("newItem");
 const newTaskHint = shortcutLabel("newItem");
 
 const OrderingLockedHint = () => (
@@ -203,7 +204,9 @@ export const BoardColumn: React.FC<Props> = ({
         {onCreate ? (
           <button
             type="button"
-            aria-label={newTaskHint}
+            aria-label="New task"
+            aria-keyshortcuts={newTaskAria}
+            title={newTaskHint}
             onClick={onCreate}
             className="flex size-6 shrink-0 items-center justify-center rounded-[5px] text-muted-foreground/50 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
@@ -234,7 +237,9 @@ export const BoardColumn: React.FC<Props> = ({
               {onCreate ? (
                 <button
                   type="button"
-                  aria-label={newTaskHint}
+                  aria-label="Add task"
+                  aria-keyshortcuts={newTaskAria}
+                  title={newTaskHint}
                   onClick={onCreate}
                   className="flex h-7 items-center gap-1.5 rounded-lg border border-dashed border-border px-2.5 text-2xs text-muted-foreground/60 outline-none transition-colors hover:border-transparent hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                 >

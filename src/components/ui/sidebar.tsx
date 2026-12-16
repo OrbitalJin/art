@@ -15,9 +15,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { shortcutLabel } from "@/lib/shortcuts";
+import { shortcutAria, shortcutLabel, type ShortcutId } from "@/lib/shortcuts";
 
 const sidebarHint = shortcutLabel("sidebar");
+const sidebarAria = shortcutAria("sidebar");
 
 const searchClassName = cn(
   "flex h-[34px] items-center gap-2.5 rounded-[7px] px-2.5",
@@ -44,13 +45,16 @@ export const SidebarHead: React.FC<HeadProps> = ({ label, title, onClose }) => (
         {label}
       </span>
     )}
+    {/* The border's keycap lives in the hover title and the aria, not in the chrome. */}
     <div className="ml-auto flex shrink-0 items-center gap-1">
       {onClose ? (
         <Button
           type="button"
           size="icon-sm"
           variant="ghost"
-          aria-label={`Collapse sidebar (${sidebarHint})`}
+          aria-label="Collapse sidebar"
+          aria-keyshortcuts={sidebarAria}
+          title={sidebarHint}
           onClick={onClose}
           className="text-muted-foreground/45 hover:text-foreground"
         >
@@ -130,8 +134,8 @@ interface SearchProps {
   /** Omit to hide the create button; the page may own creation elsewhere. */
   onAdd?: () => void;
   addLabel?: string;
-  /** The add button's shortcut, e.g. "Ctrl+N". Given, it is the button's only label. */
-  addShortcut?: string;
+  /** The add button's shortcut: its hover title and its `aria-keyshortcuts`. */
+  addShortcut?: ShortcutId;
   children?: ReactNode;
 }
 
@@ -171,8 +175,9 @@ export const SidebarSearch: React.FC<SearchProps> = ({
     {onAdd ? (
       <button
         type="button"
-        aria-label={addShortcut ?? addLabel}
-        title={addShortcut ? undefined : addLabel}
+        aria-label={addLabel}
+        aria-keyshortcuts={addShortcut ? shortcutAria(addShortcut) : undefined}
+        title={addShortcut ? shortcutLabel(addShortcut) : undefined}
         onClick={onAdd}
         className="flex size-5 shrink-0 items-center justify-center rounded-[4px] text-muted-foreground/60 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
