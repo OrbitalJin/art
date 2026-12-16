@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { ArrowLeft, Check, TriangleAlert, Wand2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  RotateCcw,
+  TriangleAlert,
+  Wand2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ThemePreview } from "./theme-visuals";
@@ -58,6 +64,9 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
     resolveIsDark(useThemeStore.getState().mode) ? "dark" : "light",
   );
   const [error, setError] = useState<string | null>(null);
+  // The value each token had when its picker was last opened, so reset
+  // restores the previous color rather than the theme default.
+  const [previous, setPrevious] = useState<Record<string, string>>({});
 
   const tokens = draft[mode];
 
@@ -65,6 +74,33 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
     setDraft((current) => ({
       ...current,
       [mode]: { ...current[mode], [token]: value },
+    }));
+  };
+
+  // old = current, captured when a pick begins (before the picker changes it).
+  const rememberToken = (token: ThemeTokenKey) => {
+    const key = `${mode}:${token}`;
+    setPrevious((current) =>
+      current[key] === tokens[token]
+        ? current
+        : { ...current, [key]: tokens[token] },
+    );
+  };
+
+  const previousColor = (token: ThemeTokenKey) => previous[`${mode}:${token}`];
+
+  const canReset = (token: ThemeTokenKey) => {
+    const old = previousColor(token);
+    return old !== undefined && old !== tokens[token];
+  };
+
+  const resetToken = (token: ThemeTokenKey) => {
+    const old = previousColor(token);
+    if (old === undefined) return;
+    // current = old, without touching the saved previous value.
+    setDraft((current) => ({
+      ...current,
+      [mode]: { ...current[mode], [token]: old },
     }));
   };
 
@@ -207,6 +243,11 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                         type="color"
                         aria-label={THEME_TOKEN_LABELS[token]}
                         value={hex ?? "#000000"}
+                        onPointerDown={() => rememberToken(token)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ")
+                            rememberToken(token);
+                        }}
                         onChange={(event) =>
                           setToken(token, event.target.value)
                         }
@@ -219,6 +260,20 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                     <span className="w-16 shrink-0 text-right font-mono text-2xs text-muted-foreground">
                       {hex ?? value}
                     </span>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      onClick={() => resetToken(token)}
+                      disabled={!canReset(token)}
+                      aria-label={`Reset ${THEME_TOKEN_LABELS[token]} to previous color`}
+                      title="Reset to previous color"
+                      className={cn(
+                        "shrink-0",
+                        !canReset(token) && "invisible",
+                      )}
+                    >
+                      <RotateCcw />
+                    </Button>
                   </div>
                 );
               })}
@@ -239,28 +294,53 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                 {group.tokens.map((token) => {
                   const value = tokens[token];
                   const hex = toHex(value);
+                  const resettable = canReset(token);
                   return (
-                    <label
+                    <div
                       key={token}
-                      className="relative flex min-w-0 cursor-pointer items-center gap-2 rounded-md border border-border/70 bg-card px-2 py-1.5 hover:border-border"
+                      className="relative flex min-w-0 items-center rounded-md border border-border/70 bg-card hover:border-border"
                     >
-                      <span
-                        className="size-3.5 shrink-0 rounded-[3px] border border-border"
-                        style={{ background: value }}
-                      />
-                      <span className="truncate text-2xs text-muted-foreground">
-                        {THEME_TOKEN_LABELS[token]}
-                      </span>
-                      <input
-                        type="color"
-                        aria-label={THEME_TOKEN_LABELS[token]}
-                        value={hex ?? "#000000"}
-                        onChange={(event) =>
-                          setToken(token, event.target.value)
-                        }
-                        className="absolute inset-0 size-full cursor-pointer opacity-0"
-                      />
-                    </label>
+                      <label
+                        className={cn(
+                          "relative flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-2 py-1.5",
+                          resettable && "pr-7",
+                        )}
+                      >
+                        <span
+                          className="size-3.5 shrink-0 rounded-[3px] border border-border"
+                          style={{ background: value }}
+                        />
+                        <span className="truncate text-2xs text-muted-foreground">
+                          {THEME_TOKEN_LABELS[token]}
+                        </span>
+                        <input
+                          type="color"
+                          aria-label={THEME_TOKEN_LABELS[token]}
+                          value={hex ?? "#000000"}
+                          onPointerDown={() => rememberToken(token)}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ")
+                              rememberToken(token);
+                          }}
+                          onChange={(event) =>
+                            setToken(token, event.target.value)
+                          }
+                          className="absolute inset-0 size-full cursor-pointer opacity-0"
+                        />
+                      </label>
+                      {resettable ? (
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          onClick={() => resetToken(token)}
+                          aria-label={`Reset ${THEME_TOKEN_LABELS[token]} to previous color`}
+                          title="Reset to previous color"
+                          className="absolute top-1/2 right-0.5 z-10 -translate-y-1/2"
+                        >
+                          <RotateCcw />
+                        </Button>
+                      ) : null}
+                    </div>
                   );
                 })}
               </div>
