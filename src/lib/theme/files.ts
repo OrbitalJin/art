@@ -1,5 +1,6 @@
 import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { open as openFile, writeTextFile } from "@tauri-apps/plugin-fs";
+import { slugify } from "./catalog";
 import { exportThemeJson } from "./io";
 import type { Theme } from "./types";
 
@@ -12,15 +13,15 @@ export interface ThemeSourceFile {
 
 function baseName(path: string): string {
   const file = path.split(/[/\\]/).pop() ?? "theme";
-  return file.replace(/\.[^.]+$/, "");
+  return file.replace(/\.[^.]+$/, "").replace(/\.art-theme$/i, "");
 }
 
-/** Open a theme file and read it as text. Returns null when cancelled. */
+/** Open a theme JSON file and read it as text. Returns null when cancelled. */
 export async function pickThemeFile(): Promise<ThemeSourceFile | null> {
   const path = await openDialog({
     multiple: false,
     directory: false,
-    filters: [{ name: "Theme", extensions: ["json", "css"] }],
+    filters: [{ name: "Art theme", extensions: ["json"] }],
   });
 
   if (typeof path !== "string") return null;
@@ -44,29 +45,15 @@ export async function pickThemeFile(): Promise<ThemeSourceFile | null> {
   }
 }
 
-/**
- * Save a theme as JSON. If the OS picker cannot write the chosen path (some
- * sandboxes restrict it), fall back to putting the JSON on the clipboard so
- * the theme can still be moved somewhere else.
- */
-export async function exportThemeFile(
-  theme: Theme,
-): Promise<"saved" | "clipboard" | "cancelled"> {
+/** Save a theme as `<slug>.art-theme.json`. Returns false when cancelled. */
+export async function exportThemeFile(theme: Theme): Promise<boolean> {
   const path = await saveDialog({
-    defaultPath: `${theme.id}.json`,
+    defaultPath: `${slugify(theme.name) || "theme"}.art-theme.json`,
     filters: [{ name: "Art theme", extensions: ["json"] }],
   });
 
-  if (!path) return "cancelled";
+  if (!path) return false;
 
-  const json = exportThemeJson(theme);
-
-  try {
-    await writeTextFile(path, json);
-    return "saved";
-  } catch {
-    if (!navigator.clipboard) throw new Error("Could not write the file.");
-    await navigator.clipboard.writeText(json);
-    return "clipboard";
-  }
+  await writeTextFile(path, exportThemeJson(theme));
+  return true;
 }

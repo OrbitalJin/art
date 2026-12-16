@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Switch } from "@/components/ui/switch";
 import { ColorSchemeSection } from "@/components/settings/appearance/color-scheme-section";
 import { ThemeEditor } from "@/components/settings/appearance/theme-editor";
+import { ThemeExportDialog } from "@/components/settings/appearance/theme-export-dialog";
 import { ThemeGrid } from "@/components/settings/appearance/theme-grid";
 import { ThemeImportDialog } from "@/components/settings/appearance/theme-import-dialog";
 import { useAppearanceStore } from "@/lib/store/use-appearance-store";
@@ -16,7 +17,6 @@ import {
   newThemeDraft,
   resolveTheme,
 } from "@/lib/theme/catalog";
-import { exportThemeFile } from "@/lib/theme/files";
 import type { Theme } from "@/lib/theme/types";
 import { cn } from "@/lib/utils";
 import {
@@ -106,6 +106,7 @@ export const AppearanceSettingTab = () => {
 
   const [draft, setDraft] = useState<Theme | null>(null);
   const [importOpen, setImportOpen] = useState(false);
+  const [exportTarget, setExportTarget] = useState<Theme | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Theme | null>(null);
 
   const openCreate = () => {
@@ -144,19 +145,8 @@ export const AppearanceSettingTab = () => {
     toast.success(`Added “${theme.name}”`);
   };
 
-  const handleExport = useCallback(async (theme: Theme) => {
-    try {
-      const result = await exportThemeFile(theme);
-      if (result === "saved") {
-        toast.success("Theme exported");
-      } else if (result === "clipboard") {
-        toast.success("Theme JSON copied to your clipboard");
-      }
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not export that theme.",
-      );
-    }
+  const handleExport = useCallback((theme: Theme) => {
+    setExportTarget(theme);
   }, []);
 
   const confirmDelete = () => {
@@ -267,6 +257,13 @@ export const AppearanceSettingTab = () => {
         open={importOpen}
         onOpenChange={setImportOpen}
         onImport={handleImport}
+      />
+
+      <ThemeExportDialog
+        theme={exportTarget}
+        onOpenChange={(open) => {
+          if (!open) setExportTarget(null);
+        }}
       />
 
       <ConfirmDialog

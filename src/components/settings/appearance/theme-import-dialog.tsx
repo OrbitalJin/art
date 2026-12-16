@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Loader2, Upload } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ClipboardPaste, Loader2, Upload } from "lucide-react";
+import { readText } from "@tauri-apps/plugin-clipboard-manager";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,8 +12,12 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { pickThemeFile } from "@/lib/theme/files";
-import { parseThemeSource } from "@/lib/theme/io";
+import { parseThemeJson } from "@/lib/theme/io";
 import type { Theme } from "@/lib/theme/types";
+import { cn } from "@/lib/utils";
+import { ThemeGlobe } from "./theme-visuals";
+
+const MAX_DROP_BYTES = 1024 * 1024;
 
 interface Props {
   open: boolean;
@@ -20,54 +25,83 @@ interface Props {
   onImport: (theme: Theme) => void;
 }
 
+type ParseResult = { theme: Theme } | { error: string };
+
+const message = (error: unknown): string =>
+  error instanceof Error ? error.message : "That theme could not be read.";
+
+const fileStem = (name: string): string =>
+  name.replace(/\.[^.]+$/, "").replace(/\.art-theme$/i, "") ||
+  "Imported theme";
+
 export const ThemeImportDialog = ({ open, onOpenChange, onImport }: Props) => {
   const [source, setSource] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"file" | "paste" | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  // Parsing is pure and cheap, so the preview can track the text as it changes.
+  const parsed = useMemo<ParseResult | null>(() => {
+    if (!source.trim()) return null;
+    try {
+      return { theme: parseThemeJson(source) };
+    } catch (err) {
+      return { error: message(err) };
+    }
+  }, [source]);
+
+  const preview = parsed && "theme" in parsed ? parsed.theme : null;
+  const shownError =
+    error ?? (parsed && "error" in parsed ? parsed.error : null);
 
   const close = (next: boolean) => {
     if (!next) {
-      setError(null);
       setSource("");
+      setError(null);
+      setDragging(false);
     }
     onOpenChange(next);
   };
 
-  const run = async (task: () => Promise<Theme>) => {
-    setBusy(true);
-    setError(null);
-    try {
-      const theme = await task();
-      onImport(theme);
-      close(false);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "That theme could not be read.",
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const importFile = async () => {
-    setBusy(true);
+    setBusy("file");
     setError(null);
     try {
       const file = await pickThemeFile();
       if (!file) return;
-      onImport(parseThemeSource(file.text, file.name));
+      onImport(parseThemeJson(file.text, file.name));
       close(false);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "That theme could not be read.",
-      );
+      setError(message(err));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
 
-  const importText = () =>
-    run(async () => parseThemeSource(source, "Imported theme"));
+  const importDropped = async (file: File) => {
+    if (file.size > MAX_DROP_BYTES) {
+      throw new Error("That theme file is larger than 1 MB.");
+    }
+    onImport(parseThemeJson(await file.text(), fileStem(file.name)));
+    close(false);
+  };
+
+  const pasteFromClipboard = async () => {
+    setBusy("paste");
+    setError(null);
+    try {
+      const text = await readText();
+      if (!text?.trim()) {
+        setError("Your clipboard is empty.");
+        return;
+      }
+      setSource(text);
+    } catch {
+      setError("Could not read from the clipboard.");
+    } finally {
+      setBusy(null);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={close}>
@@ -75,7 +109,7 @@ export const ThemeImportDialog = ({ open, onOpenChange, onImport }: Props) => {
         <DialogHeader>
           <DialogTitle>Add a theme</DialogTitle>
           <DialogDescription>
-            Import an exported Art theme or paste CSS from tweakcn.
+            Import an exported Art theme from a file, or paste its JSON.
           </DialogDescription>
         </DialogHeader>
 
@@ -83,19 +117,35 @@ export const ThemeImportDialog = ({ open, onOpenChange, onImport }: Props) => {
           <button
             type="button"
             onClick={importFile}
-            disabled={busy}
-            className="flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border border-dashed border-border bg-card px-4 py-6 text-center transition-colors hover:border-ring hover:bg-accent disabled:pointer-events-none disabled:opacity-60"
+            disabled={busy !== null}
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragging(false);
+              const file = event.dataTransfer.files[0];
+              if (file) void importDropped(file).catch((err) => setError(message(err)));
+            }}
+            className={cn(
+              "flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border border-dashed border-border bg-card px-4 py-6 text-center transition-colors hover:border-ring hover:bg-accent disabled:pointer-events-none disabled:opacity-60",
+              dragging && "border-ring bg-accent",
+            )}
           >
             <span className="flex size-8 items-center justify-center rounded-lg bg-muted text-foreground">
-              {busy ? (
+              {busy === "file" ? (
                 <Loader2 className="size-4 animate-spin" />
               ) : (
                 <Upload className="size-4" />
               )}
             </span>
-            <span className="text-xs font-medium">Import a theme file</span>
+            <span className="text-xs font-medium">
+              {dragging ? "Drop to import" : "Import a theme file"}
+            </span>
             <span className="text-2xs text-muted-foreground">
-              Art JSON or tweakcn CSS
+              .art-theme.json, or drag one here
             </span>
           </button>
 
@@ -112,15 +162,43 @@ export const ThemeImportDialog = ({ open, onOpenChange, onImport }: Props) => {
               setError(null);
             }}
             spellCheck={false}
-            placeholder={
-              ":root {\n  --background: oklch(0.98 0.01 220);\n  --primary: oklch(0.62 0.13 218);\n}\n.dark {\n  ...\n}"
-            }
+            placeholder={'{\n  "format": "art-theme",\n  "version": 1,\n  "name": "Mocha Mousse",\n  "light": { … },\n  "dark": { … }\n}'}
             className="min-h-28 resize-y font-mono text-2xs"
           />
 
-          {error ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={pasteFromClipboard}
+            disabled={busy !== null}
+            className="self-start"
+          >
+            {busy === "paste" ? (
+              <Loader2 className="animate-spin" />
+            ) : (
+              <ClipboardPaste />
+            )}
+            Paste from clipboard
+          </Button>
+
+          {preview ? (
+            <div className="flex items-center gap-2.5 rounded-lg border border-border bg-card p-2.5">
+              <ThemeGlobe tokens={preview.light} />
+              <ThemeGlobe tokens={preview.dark} />
+              <div className="min-w-0">
+                <p className="truncate text-xs font-medium text-foreground">
+                  {preview.name}
+                </p>
+                <p className="truncate text-2xs text-muted-foreground">
+                  {preview.description ?? "Light and dark palettes ready"}
+                </p>
+              </div>
+            </div>
+          ) : null}
+
+          {shownError ? (
             <p className="rounded-md bg-destructive/10 px-2.5 py-1.5 text-xs text-destructive">
-              {error}
+              {shownError}
             </p>
           ) : null}
         </div>
@@ -130,8 +208,13 @@ export const ThemeImportDialog = ({ open, onOpenChange, onImport }: Props) => {
             Cancel
           </Button>
           <Button
-            onClick={importText}
-            disabled={busy || source.trim().length === 0}
+            onClick={() => {
+              if (preview) {
+                onImport(preview);
+                close(false);
+              }
+            }}
+            disabled={!preview}
           >
             Import theme
           </Button>
