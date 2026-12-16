@@ -110,11 +110,14 @@ export const toolBlockOfPart = (part: AnyPart): ToolCallBlock | null => {
   }
 };
 
+/** Text parts concatenated in order: the one place prose is joined. */
+const partsText = (
+  parts: ReadonlyArray<{ type: string; text?: string }>,
+): string =>
+  parts.flatMap((part) => (part.type === "text" ? [part.text ?? ""] : [])).join("");
+
 /** A message's prose: its text parts, concatenated in order. */
-export const textOf = (message: ChatUIMessage): string =>
-  message.parts
-    .flatMap((part) => (part.type === "text" ? [part.text] : []))
-    .join("");
+export const textOf = (message: ChatUIMessage): string => partsText(message.parts);
 
 /** The tool-call view blocks a message carries, in part order. */
 export const blocksOf = (message: ChatUIMessage): ToolCallBlock[] =>
@@ -197,15 +200,7 @@ const persistedAttachments = (
 export type LegacyPart =
   | { type: "text"; text: string }
   | { type: "reasoning"; text: string }
-  | {
-      type: "tool-call";
-      id: string;
-      toolName: string;
-      input: unknown;
-      state: ToolCallBlock["state"];
-      output?: unknown;
-      approval?: ToolApproval;
-    };
+  | (ToolCallBlock & { type: "tool-call" });
 
 export interface LegacyMessage {
   id: string;
@@ -350,9 +345,7 @@ export const legacyToUI = (
       usage: message.tokenUsage,
       ...(message.role === "user"
         ? {
-            displayText: message.parts
-              .flatMap((part) => (part.type === "text" ? [part.text] : []))
-              .join(""),
+            displayText: partsText(message.parts),
             refs: message.refs,
             attachments: persistedAttachments(message.attachments),
           }
