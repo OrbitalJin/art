@@ -3,7 +3,6 @@ import { countWords } from "./content";
 import { journalContentStore } from "./content-store";
 import { useJournalIndex } from "./index-store";
 import { createPageMeta } from "./meta";
-import { migrateLegacyJournal } from "./migrate";
 import type { Workspace } from "./types";
 
 export const createPage = (workspace: Workspace, title?: string): string => {
@@ -35,32 +34,25 @@ export const savePageMarkdown = (
 };
 
 /**
- * Boots the journal index and page bodies. Migrates the legacy `notes.json`
- * layout on first run, otherwise seeds a welcome page.
+ * Boots the journal index and page bodies.
  */
 export const hydrateJournal = async (): Promise<void> => {
   await useJournalIndex.persist.rehydrate();
 
   const state = useJournalIndex.getState();
-  if (!state.migrated && state.pages.length === 0) {
-    const migrated = await migrateLegacyJournal();
-    if (migrated) {
-      useJournalIndex.setState({ ...migrated, migrated: true });
-    } else {
-      const meta = {
-        ...createPageMeta("personal", "Welcome to Art"),
-        pinned: true,
-      };
-      useJournalIndex.setState({
-        pages: [meta],
-        activeId: meta.id,
-        migrated: true,
-      });
-      journalContentStore.getState().set(meta.id, mockContent);
-    }
-  } else if (!state.migrated) {
-    // Index already holds pages but predates the marker; don't re-import.
-    useJournalIndex.setState({ migrated: true });
+  if (!state.initialized && state.pages.length === 0) {
+    const meta = {
+      ...createPageMeta("personal", "Welcome to Art"),
+      pinned: true,
+    };
+    useJournalIndex.setState({
+      pages: [meta],
+      activeId: meta.id,
+      initialized: true,
+    });
+    journalContentStore.getState().set(meta.id, mockContent);
+  } else if (!state.initialized) {
+    useJournalIndex.setState({ initialized: true });
   }
 
   const hydrated = useJournalIndex.getState();

@@ -8,7 +8,7 @@ export interface JournalIndexState {
   activeId: string | null;
   currentWorkspace: Workspace;
   hydrated: boolean;
-  migrated: boolean;
+  initialized: boolean;
 
   setActive: (id: string) => void;
   addPage: (meta: PageMeta) => void;
@@ -35,7 +35,7 @@ export const useJournalIndex = create<JournalIndexState>()(
       activeId: null,
       currentWorkspace: "personal",
       hydrated: false,
-      migrated: false,
+      initialized: false,
 
       setActive: (id) => {
         const page = get().pages.find((entry) => entry.id === id);
@@ -119,7 +119,7 @@ export const useJournalIndex = create<JournalIndexState>()(
         createFileStorage<
           Pick<
             JournalIndexState,
-            "pages" | "activeId" | "currentWorkspace" | "migrated"
+            "pages" | "activeId" | "currentWorkspace" | "initialized"
           >
         >("journal/index.json"),
       skipHydration: true,
@@ -127,8 +127,20 @@ export const useJournalIndex = create<JournalIndexState>()(
         pages: state.pages,
         activeId: state.activeId,
         currentWorkspace: state.currentWorkspace,
-        migrated: state.migrated,
+        initialized: state.initialized,
       }),
+      // The field used to be `migrated`; read it once so an install that
+      // deleted all its pages is not mistaken for a fresh one and re-seeded.
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<JournalIndexState> & {
+          migrated?: boolean;
+        };
+        return {
+          ...current,
+          ...saved,
+          initialized: saved.initialized ?? saved.migrated ?? false,
+        };
+      },
     },
   ),
 );
