@@ -121,57 +121,46 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3 border-b pb-3">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex min-w-0 items-center gap-1.5"
+      <nav
+        aria-label="Breadcrumb"
+        className="flex min-w-0 items-center gap-1.5"
+      >
+        <button
+          type="button"
+          onClick={onCancel}
+          className="cursor-pointer rounded px-1 py-0.5 font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
         >
-          <button
-            type="button"
-            onClick={onCancel}
-            className="cursor-pointer rounded px-1 py-0.5 font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-          >
-            Appearance
-          </button>
-          <span aria-hidden className="text-muted-foreground/50">
-            /
-          </span>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="cursor-pointer rounded px-1 py-0.5 font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-          >
-            Themes
-          </button>
-          <span aria-hidden className="text-muted-foreground/50">
-            /
-          </span>
-          <Input
-            value={draft.name}
-            onChange={(event) => {
-              setDraft((current) => ({
-                ...current,
-                name: event.target.value,
-              }));
-              setError(null);
-            }}
-            aria-label="Theme name"
-            className="h-6 w-auto max-w-56 min-w-8 border-transparent bg-transparent px-1 py-0 font-medium text-muted-foreground shadow-none hover:border-border hover:text-foreground focus-visible:bg-background focus-visible:text-foreground dark:bg-transparent"
-            style={{
-              width: `calc(${Math.max(6, draft.name.length + 1)}ch + 0.5rem)`,
-            }}
-          />
-        </nav>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={onCancel}>
-            Cancel
-          </Button>
-          <Button size="sm" onClick={save}>
-            Save theme
-          </Button>
-        </div>
-      </div>
+          Appearance
+        </button>
+        <span aria-hidden className="text-muted-foreground/50">
+          /
+        </span>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="cursor-pointer rounded px-1 py-0.5 font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        >
+          Themes
+        </button>
+        <span aria-hidden className="text-muted-foreground/50">
+          /
+        </span>
+        <Input
+          value={draft.name}
+          onChange={(event) => {
+            setDraft((current) => ({
+              ...current,
+              name: event.target.value,
+            }));
+            setError(null);
+          }}
+          aria-label="Theme name"
+          className="h-6 w-auto max-w-56 min-w-8 border-transparent bg-transparent px-1 py-0 font-medium text-muted-foreground shadow-none hover:border-border hover:text-foreground focus-visible:bg-background focus-visible:text-foreground dark:bg-transparent"
+          style={{
+            width: `calc(${Math.max(6, draft.name.length + 1)}ch + 0.5rem)`,
+          }}
+        />
+      </nav>
 
       {error ? (
         <p className="rounded-md bg-destructive/10 px-2.5 py-1.5 text-xs text-destructive">
@@ -181,31 +170,24 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
 
       <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_280px]">
         <div className="flex min-w-0 flex-col gap-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex flex-col gap-1.5">
-              <span className="text-2xs font-semibold text-muted-foreground">
-                Editing
-              </span>
-              <div className="inline-flex items-center rounded-lg border border-border/70 bg-muted/50 p-0.5">
-                {(["light", "dark"] as const).map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setMode(value)}
-                    aria-pressed={mode === value}
-                    className={cn(
-                      "h-7 cursor-pointer rounded-md px-3 text-xs capitalize outline-none",
-                      "focus-visible:ring-2 focus-visible:ring-ring/50",
-                      mode === value
-                        ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    {value}
-                  </button>
-                ))}
-              </div>
-            </div>
+          <div className="inline-flex items-center self-start rounded-lg border border-border/70 bg-muted/50 p-0.5">
+            {(["light", "dark"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setMode(value)}
+                aria-pressed={mode === value}
+                className={cn(
+                  "h-7 cursor-pointer rounded-md px-3 text-xs capitalize outline-none",
+                  "focus-visible:ring-2 focus-visible:ring-ring/50",
+                  mode === value
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {value}
+              </button>
+            ))}
           </div>
 
           <section className="flex flex-col gap-2">
@@ -362,37 +344,40 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-2 sm:sticky sm:top-0 sm:self-start">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-2xs font-semibold text-muted-foreground">
-              Preview
-            </span>
-            <div
-              role="tablist"
-              aria-label="Preview surface"
-              className="inline-flex items-center rounded-lg border border-border/70 bg-muted/50 p-0.5"
-            >
-              {PREVIEW_TABS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={previewTab === option.value}
-                  onClick={() => setPreviewTab(option.value)}
-                  className={cn(
-                    "h-6 cursor-pointer rounded-md px-2 text-2xs outline-none",
-                    "focus-visible:ring-2 focus-visible:ring-ring/50",
-                    previewTab === option.value
-                      ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
+        <div className="flex min-w-0 flex-col gap-2 sm:sticky sm:top-2 sm:self-start">
+          <div
+            role="tablist"
+            aria-label="Preview surface"
+            className="inline-flex items-center self-end rounded-lg border border-border/70 bg-muted/50 p-0.5"
+          >
+            {PREVIEW_TABS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                role="tab"
+                aria-selected={previewTab === option.value}
+                onClick={() => setPreviewTab(option.value)}
+                className={cn(
+                  "h-6 cursor-pointer rounded-md px-2 text-2xs outline-none",
+                  "focus-visible:ring-2 focus-visible:ring-ring/50",
+                  previewTab === option.value
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {option.label}
+              </button>
+            ))}
           </div>
           <ThemePreview theme={draft} mode={mode} tab={previewTab} />
+          <div className="flex items-center justify-end gap-2">
+            <Button variant="ghost" size="sm" onClick={onCancel}>
+              Cancel
+            </Button>
+            <Button size="sm" onClick={save}>
+              Save theme
+            </Button>
+          </div>
         </div>
       </div>
     </div>
