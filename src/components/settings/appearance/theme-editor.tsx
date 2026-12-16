@@ -1,9 +1,5 @@
 import { useState } from "react";
-import {
-  Check,
-  RotateCcw,
-  TriangleAlert,
-} from "lucide-react";
+import { Check, RotateCcw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ThemePreview } from "./theme-visuals";
@@ -60,7 +56,7 @@ interface Props {
 export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
   const [draft, setDraft] = useState<Theme>(initial);
   const [mode, setMode] = useState<PaletteMode>(() =>
-    resolveIsDark(useThemeStore.getState().mode) ? "dark" : "light",
+    resolveIsDark(useThemeStore.getState().mode) ? "dark" : "light"
   );
   const [error, setError] = useState<string | null>(null);
   const [previewTab, setPreviewTab] = useState<PreviewTab>("tasks");
@@ -83,7 +79,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
     setPrevious((current) =>
       current[key] === tokens[token]
         ? current
-        : { ...current, [key]: tokens[token] },
+        : { ...current, [key]: tokens[token] }
     );
   };
 
@@ -128,12 +124,12 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
       <div className="flex items-center justify-between gap-3 border-b pb-3">
         <nav
           aria-label="Breadcrumb"
-          className="flex min-w-0 items-center gap-1.5 text-xs"
+          className="flex min-w-0 items-center gap-1.5"
         >
           <button
             type="button"
             onClick={onCancel}
-            className="cursor-pointer rounded px-1 py-0.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="cursor-pointer rounded px-1 py-0.5 font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             Appearance
           </button>
@@ -143,7 +139,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
           <button
             type="button"
             onClick={onCancel}
-            className="cursor-pointer rounded px-1 py-0.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="cursor-pointer rounded px-1 py-0.5 font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             Themes
           </button>
@@ -160,14 +156,11 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
               setError(null);
             }}
             aria-label="Theme name"
-            className="h-6 w-auto max-w-56 min-w-8 border-transparent bg-transparent px-1 py-0 text-xs font-medium text-muted-foreground shadow-none hover:border-border hover:text-foreground focus-visible:bg-background focus-visible:text-foreground dark:bg-transparent"
+            className="h-6 w-auto max-w-56 min-w-8 border-transparent bg-transparent px-1 py-0 font-medium text-muted-foreground shadow-none hover:border-border hover:text-foreground focus-visible:bg-background focus-visible:text-foreground dark:bg-transparent"
             style={{
               width: `calc(${Math.max(6, draft.name.length + 1)}ch + 0.5rem)`,
             }}
           />
-          <span className="shrink-0 rounded bg-muted px-1 py-0.5 text-3xs font-semibold tracking-wide text-muted-foreground uppercase">
-            Custom
-          </span>
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -205,7 +198,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                       "focus-visible:ring-2 focus-visible:ring-ring/50",
                       mode === value
                         ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground",
+                        : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     {value}
@@ -265,7 +258,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                       title="Reset to previous color"
                       className={cn(
                         "shrink-0",
-                        !canReset(token) && "invisible",
+                        !canReset(token) && "invisible"
                       )}
                     >
                       <RotateCcw />
@@ -299,7 +292,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                       <label
                         className={cn(
                           "relative flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-2 py-1.5",
-                          resettable && "pr-7",
+                          resettable && "pr-7"
                         )}
                       >
                         <span
@@ -354,7 +347,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                     "inline-flex items-center gap-1 rounded-md px-2 py-1 text-2xs font-medium",
                     ok
                       ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                      : "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+                      : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
                   )}
                 >
                   {ok ? (
@@ -391,7 +384,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                     "focus-visible:ring-2 focus-visible:ring-ring/50",
                     previewTab === option.value
                       ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground",
+                      : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {option.label}
