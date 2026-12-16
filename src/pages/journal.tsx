@@ -23,6 +23,7 @@ import { KbdGroup, ShortcutHint } from "@/components/ui/kbd";
 import { shortcutKeys, shortcutTokens } from "@/lib/shortcuts";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
+import { createPage } from "@/lib/store/journal/commands";
 import { Button } from "@/components/ui/button";
 import { useParams, useNavigate } from "react-router-dom";
 
@@ -198,6 +199,12 @@ const JournalContent = () => {
   }, [hydrated, pageId, setJournalState]);
 
   const [sidebarQuery, setSidebarQuery] = useState("");
+
+  // Page-scoped create: here the new-item key makes a page in the open workspace.
+  useHotkey(shortcutKeys("newItem"), () => {
+    const id = createPage(useJournalIndex.getState().currentWorkspace);
+    navigate(`/journal/${id}`);
+  });
 
   const isOpen = journalState.sidebarOpen;
   const setIsOpen = (open: boolean) => {

@@ -94,7 +94,7 @@ export const ThemeExportDialog = ({ theme, onOpenChange }: Props) => {
               spellCheck={false}
               aria-label="Theme JSON"
               onFocus={(event) => event.currentTarget.select()}
-              className="h-60 resize-none font-mono text-2xs"
+              className="field-sizing-fixed h-60 max-h-[50vh] resize-none overflow-auto font-mono text-2xs"
             />
           </div>
         ) : null}

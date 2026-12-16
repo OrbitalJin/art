@@ -176,7 +176,7 @@ const WelcomeMessage: React.FC = () => {
         />
         <ShortcutRow
           label="New session"
-          tokens={shortcutTokens("newSession")}
+          tokens={shortcutTokens("newItem")}
         />
         <ShortcutRow label="Toggle rail" tokens={shortcutTokens("rail")} />
       </Reveal>

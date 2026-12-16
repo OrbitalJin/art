@@ -81,6 +81,11 @@ export const Chat = () => {
 
   useHotkey(shortcutKeys("focusComposer"), () => composerRef.current?.focus());
 
+  // Page-scoped create: on this page the new-item key makes a session.
+  useHotkey(shortcutKeys("newItem"), () =>
+    navigate(`/session/${createSession("Quick Session")}`),
+  );
+
   return (
     <div className="relative flex-1 flex flex-row min-w-0 select-none">
       <FeatureSidebar isOpen={isOpen} onOpenChange={setIsOpen}>

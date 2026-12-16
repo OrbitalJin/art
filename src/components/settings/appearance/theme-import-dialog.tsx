@@ -163,7 +163,7 @@ export const ThemeImportDialog = ({ open, onOpenChange, onImport }: Props) => {
             }}
             spellCheck={false}
             placeholder={'{\n  "format": "art-theme",\n  "version": 1,\n  "name": "Mocha Mousse",\n  "light": { … },\n  "dark": { … }\n}'}
-            className="min-h-28 resize-y font-mono text-2xs"
+            className="field-sizing-fixed h-28 max-h-56 resize-y overflow-auto font-mono text-2xs"
           />
 
           <Button

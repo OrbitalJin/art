@@ -11,12 +11,12 @@ import { ShortcutHint } from "@/components/ui/kbd";
 import { SidebarRail } from "@/components/ui/sidebar";
 import { useSidebarToggle } from "@/hooks/use-sidebar-toggle";
 import { usePointerNearEdge } from "@/hooks/use-pointer-near-edge";
-import { SHORTCUTS, shortcutTokens } from "@/lib/shortcuts";
+import { shortcutLabel, shortcutTokens } from "@/lib/shortcuts";
 
 /** How close to the top-left corner the pointer has to come to show the toggle. */
 const REVEAL_SIZE = { width: 96, height: 96 };
 
-const sidebarHint = SHORTCUTS.sidebar.tokens.join("+");
+const sidebarHint = shortcutLabel("sidebar");
 
 interface FeatureSidebarProps {
   isOpen: boolean;

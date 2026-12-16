@@ -30,7 +30,7 @@ export const Tasks = () => {
 
   // The page's own binding: opens the dialog without going through a URL, so
   // it never drops `?view=board`. The global shortcut still lands here too.
-  useHotkey(shortcutKeys("newTask"), openCreate);
+  useHotkey(shortcutKeys("newItem"), openCreate);
 
   const projectNames = useMemo(
     () => new Map(manager.projects.map((project) => [project.id, project.name])),
