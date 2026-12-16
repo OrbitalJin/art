@@ -1,9 +1,36 @@
+import { ClientResponseError } from "pocketbase";
 import { pb } from "@/lib/upload/pocketbase";
 import { useSettingsStore, type ArtKeys } from "@/lib/store/use-settings-store";
 
 export const ART_KEYS_COLLECTION = "keys";
 
 let inFlight: { artKey: string; promise: Promise<void> } | null = null;
+
+/**
+ * PocketBase flattens transport failures into "Something went wrong.". The
+ * actionable text — a scope denial, an IPC error, a DNS failure — lives on
+ * `originalError`, so surface it when it adds information. Never include the
+ * request URL: it carries the art key in the `secret` query param.
+ */
+const describeError = (error: unknown): string => {
+  if (!(error instanceof ClientResponseError)) {
+    return error instanceof Error
+      ? error.message
+      : "Could not resolve the art key.";
+  }
+
+  const original = error.originalError;
+  const detail =
+    original instanceof Error
+      ? original.message
+      : typeof original === "string"
+        ? original
+        : "";
+
+  return detail && detail !== error.message
+    ? `${error.message} — ${detail}`
+    : error.message;
+};
 
 /**
  * Resolves the full key set for the active key source. With the `"art"` source
@@ -64,13 +91,13 @@ export const resolveKeys = async (): Promise<void> => {
     } catch (error) {
       if (useSettingsStore.getState().keySource !== "art") return;
 
+      const message = describeError(error);
+      console.error(`Art key resolve failed: ${message}`);
+
       useSettingsStore.setState({
         keys: null,
         keysStatus: "error",
-        keysError:
-          error instanceof Error
-            ? error.message
-            : "Could not resolve the art key.",
+        keysError: message,
       });
     } finally {
       if (inFlight?.artKey === artKey) inFlight = null;
