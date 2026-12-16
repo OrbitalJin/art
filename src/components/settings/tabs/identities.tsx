@@ -90,13 +90,6 @@ const ProfileHeader: React.FC<{
   </div>
 );
 
-const SavedIndicator: React.FC = () => (
-  <span className="mt-0.5 inline-flex h-6 flex-none items-center gap-1.5 rounded-full border border-border/60 bg-card pr-2.5 pl-2 text-2xs font-medium text-muted-foreground">
-    <Check className="size-3 text-foreground" strokeWidth={2.25} aria-hidden />
-    Saved
-  </span>
-);
-
 export const IdentitiesSettingsTab = () => {
   const userProfile = useSettingsStore((state) => state.userProfile);
   const setUserProfile = useSettingsStore((state) => state.setUserProfile);
@@ -186,7 +179,6 @@ export const IdentitiesSettingsTab = () => {
     <SettingsPage
       title="Identities"
       description="Shape who you are and who Art is."
-      action={<SavedIndicator />}
       className="gap-4"
     >
       <SettingsSection
