@@ -91,7 +91,7 @@ export const SidebarHeader: React.FC<Props> = ({
                         active={active}
                         aria-current={active ? "true" : undefined}
                         trailing={
-                          <span className="font-mono text-2xs text-muted-foreground/60">
+                          <span className="font-mono text-2xs text-muted-foreground">
                             {counts[id]}
                           </span>
                         }
@@ -107,16 +107,14 @@ export const SidebarHeader: React.FC<Props> = ({
         onClose={onClose}
       />
 
-      <div className="px-2.5 pb-2.5 pt-2">
-        <SidebarSearch
-          value={query}
-          onChange={setQuery}
-          placeholder="Search sessions"
-          onAdd={handleCreate}
-          addLabel="New session"
-          addShortcut="newItem"
-        />
-      </div>
+      <SidebarSearch
+        value={query}
+        onChange={setQuery}
+        placeholder="Search sessions"
+        onAdd={handleCreate}
+        addLabel="New session"
+        addShortcut="newItem"
+      />
     </div>
   );
 };

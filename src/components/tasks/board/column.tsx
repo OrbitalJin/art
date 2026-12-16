@@ -179,7 +179,7 @@ export const BoardColumn: React.FC<Props> = ({
       ref={setNodeRef}
       className={cn(
         "flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
-        "rounded-xl border border-border/70 bg-sidebar",
+        "rounded-xl border border-border/70 bg-background/90",
         isOverColumn && "ring-1 ring-ring/40",
         className,
       )}

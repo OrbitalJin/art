@@ -137,7 +137,7 @@ export const SidebarHeader: React.FC<Props> = ({
                       active={active}
                       aria-current={active ? "true" : undefined}
                       trailing={
-                        <span className="font-mono text-2xs text-muted-foreground/60">
+                        <span className="font-mono text-2xs text-muted-foreground">
                           {workspaceCounts[workspace] ?? 0}
                         </span>
                       }
@@ -152,24 +152,22 @@ export const SidebarHeader: React.FC<Props> = ({
         onClose={onClose}
       />
 
-      <div className="px-2 pb-2 pt-1.5">
-        <SidebarSearch
-          value={query}
-          onChange={setQuery}
-          placeholder="Search pages"
-          onAdd={handleCreate}
-          addLabel="New page"
-          addShortcut="newItem"
-        >
-          <TagFilterDropdown
-            allTags={allTags}
-            selectedTags={selectedTags}
-            onTagToggle={toggleTag}
-            onClearAll={() => setSelectedTags([])}
-            getTagCount={getTagCount}
-          />
-        </SidebarSearch>
-      </div>
+      <SidebarSearch
+        value={query}
+        onChange={setQuery}
+        placeholder="Search pages"
+        onAdd={handleCreate}
+        addLabel="New page"
+        addShortcut="newItem"
+      >
+        <TagFilterDropdown
+          allTags={allTags}
+          selectedTags={selectedTags}
+          onTagToggle={toggleTag}
+          onClearAll={() => setSelectedTags([])}
+          getTagCount={getTagCount}
+        />
+      </SidebarSearch>
 
       {selectedTags.length > 0 && (
         <div className="flex flex-wrap items-center gap-1 border-t border-border/70 px-3 py-2">
@@ -192,7 +190,7 @@ export const SidebarHeader: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setSelectedTags([])}
-            className="ml-0.5 text-3xs text-muted-foreground/60 transition-colors hover:text-destructive"
+            className="ml-0.5 text-3xs text-muted-foreground/80 transition-colors hover:text-destructive"
           >
             Clear
           </button>

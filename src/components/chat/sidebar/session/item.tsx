@@ -99,7 +99,7 @@ const BranchLink: React.FC<{
             aria-label={label}
             onClick={handleClick}
             className={cn(
-              "shrink-0 cursor-pointer rounded-sm text-muted-foreground/50 outline-none",
+              "shrink-0 cursor-pointer rounded-sm text-muted-foreground outline-none",
               "transition-colors duration-150 hover:text-foreground",
               "focus-visible:ring-2 focus-visible:ring-ring/50",
             )}
@@ -132,8 +132,8 @@ const SettleButton: React.FC<{ item: SessionMeta }> = ({ item }) => {
               "hover:bg-accent hover:text-foreground",
               "focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50",
               settled
-                ? "text-foreground/60 opacity-100"
-                : "text-muted-foreground/70 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100",
+                ? "text-foreground/70 opacity-100"
+                : "text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-within:opacity-100",
             )}
           />
         }

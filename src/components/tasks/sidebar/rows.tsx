@@ -13,7 +13,7 @@ interface Props {
 }
 
 const iconButtonClassName = cn(
-  "flex size-5 items-center justify-center rounded-[4px] text-muted-foreground/60",
+  "flex size-5 items-center justify-center rounded-[4px] text-muted-foreground",
   "outline-none transition-colors hover:bg-accent hover:text-accent-foreground",
   "focus-visible:ring-2 focus-visible:ring-ring/50",
 );
@@ -51,7 +51,7 @@ export const TaskRow: React.FC<Props> = ({
         "focus-visible:ring-2 focus-visible:ring-ring/50",
         active
           ? "bg-accent text-foreground"
-          : "text-foreground/70 hover:bg-accent hover:text-accent-foreground",
+          : "text-foreground/80 hover:bg-accent hover:text-accent-foreground",
       )}
     >
       <span className="flex size-4 shrink-0 items-center justify-center">
@@ -63,7 +63,7 @@ export const TaskRow: React.FC<Props> = ({
       <span className="relative grid shrink-0 items-center justify-items-end">
         <span
           className={cn(
-            "col-start-1 row-start-1 font-mono text-3xs text-muted-foreground/50",
+            "col-start-1 row-start-1 font-mono text-3xs text-muted-foreground",
             hasActions && "group-hover:opacity-0 group-focus-within:opacity-0",
           )}
         >

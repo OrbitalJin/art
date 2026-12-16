@@ -22,7 +22,7 @@ const sidebarAria = shortcutAria("sidebar");
 
 const searchClassName = cn(
   "flex h-[34px] items-center gap-2.5 rounded-[7px] px-2.5",
-  "bg-foreground/[0.035] text-xs text-foreground/70",
+  "bg-foreground/[0.035] text-xs text-foreground/80",
   "transition-colors focus-within:bg-foreground/[0.055]",
 );
 
@@ -56,7 +56,7 @@ export const SidebarHead: React.FC<HeadProps> = ({ label, title, onClose }) => (
           aria-keyshortcuts={sidebarAria}
           title={sidebarHint}
           onClick={onClose}
-          className="text-muted-foreground/45 hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground"
         >
           <PanelLeftClose className="size-4" strokeWidth={1.75} />
         </Button>
@@ -108,7 +108,7 @@ export const SidebarSwitcher: React.FC<SwitcherProps> = ({
         <ChevronDown
           strokeWidth={2}
           className={cn(
-            "size-3 shrink-0 text-muted-foreground/40 transition-transform duration-150",
+            "size-3 shrink-0 text-muted-foreground transition-transform duration-150",
             open && "rotate-180",
           )}
         />
@@ -149,41 +149,43 @@ export const SidebarSearch: React.FC<SearchProps> = ({
   addShortcut,
   children,
 }) => (
-  <div className={searchClassName}>
-    <Search
-      strokeWidth={1.75}
-      className="size-3 shrink-0 text-muted-foreground/55"
-    />
-    <input
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      aria-label={placeholder}
-      className="min-w-0 flex-1 bg-transparent p-0 outline-none placeholder:text-muted-foreground/45"
-      placeholder={placeholder}
-    />
-    {children}
-    {value ? (
-      <button
-        type="button"
-        aria-label="Clear search"
-        onClick={() => onChange("")}
-        className="shrink-0 rounded-sm text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-      >
-        <X className="size-3" strokeWidth={1.75} />
-      </button>
-    ) : null}
-    {onAdd ? (
-      <button
-        type="button"
-        aria-label={addLabel}
-        aria-keyshortcuts={addShortcut ? shortcutAria(addShortcut) : undefined}
-        title={addShortcut ? shortcutLabel(addShortcut) : undefined}
-        onClick={onAdd}
-        className="flex size-5 shrink-0 items-center justify-center rounded-[4px] text-muted-foreground/60 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-      >
-        <Plus className="size-3" strokeWidth={1.75} />
-      </button>
-    ) : null}
+  <div className="px-2.5 pb-2.5 pt-2">
+    <div className={searchClassName}>
+      <Search
+        strokeWidth={1.75}
+        className="size-3 shrink-0 text-muted-foreground"
+      />
+      <input
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-label={placeholder}
+        className="min-w-0 flex-1 bg-transparent p-0 outline-none placeholder:text-muted-foreground/70"
+        placeholder={placeholder}
+      />
+      {children}
+      {value ? (
+        <button
+          type="button"
+          aria-label="Clear search"
+          onClick={() => onChange("")}
+          className="shrink-0 rounded-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        >
+          <X className="size-3" strokeWidth={1.75} />
+        </button>
+      ) : null}
+      {onAdd ? (
+        <button
+          type="button"
+          aria-label={addLabel}
+          aria-keyshortcuts={addShortcut ? shortcutAria(addShortcut) : undefined}
+          title={addShortcut ? shortcutLabel(addShortcut) : undefined}
+          onClick={onAdd}
+          className="flex size-5 shrink-0 items-center justify-center rounded-[4px] text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        >
+          <Plus className="size-3" strokeWidth={1.75} />
+        </button>
+      ) : null}
+    </div>
   </div>
 );
 
@@ -201,7 +203,7 @@ interface SectionProps {
 /** The panel's foot bar: every sidebar ends on the same 51px strip, the
  * settled block's height, so the panels share one baseline. */
 export const sidebarFooterClassName =
-  "flex h-[51px] shrink-0 items-center gap-2 border-t border-border/70 px-3.5 text-2xs text-muted-foreground/60";
+  "flex h-[51px] shrink-0 items-center gap-2 border-t border-border/70 px-3.5 text-2xs text-muted-foreground";
 
 interface RailProps extends ComponentProps<"button"> {
   /** The panel's side; the rail rides its inner border. */
@@ -256,7 +258,7 @@ export const SidebarSection: React.FC<SectionProps> = ({
 }) => {
   const headClassName = cn(
     "flex h-8 w-full items-center gap-2 rounded-[6px] px-2 text-left",
-    "text-foreground/70",
+    "text-foreground/80",
   );
 
   const head = (
@@ -264,11 +266,11 @@ export const SidebarSection: React.FC<SectionProps> = ({
       {Icon ? (
         <Icon
           strokeWidth={1.75}
-          className="size-3.5 shrink-0 text-muted-foreground/70"
+          className="size-3.5 shrink-0 text-muted-foreground"
         />
       ) : null}
       <span className="text-xs font-medium">{title}</span>
-      <span className="ml-auto font-mono text-2xs tabular-nums text-muted-foreground/50">
+      <span className="ml-auto font-mono text-2xs tabular-nums text-muted-foreground">
         {count}
       </span>
     </>
@@ -298,7 +300,7 @@ export const SidebarSection: React.FC<SectionProps> = ({
             <ChevronRight
               strokeWidth={1.75}
               className={cn(
-                "size-3 shrink-0 text-muted-foreground/40 transition-transform duration-200",
+                "size-3 shrink-0 text-muted-foreground transition-transform duration-200",
                 "group-hover/head:text-foreground",
                 open && "rotate-90",
               )}

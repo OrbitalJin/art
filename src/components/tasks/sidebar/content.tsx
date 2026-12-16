@@ -87,16 +87,14 @@ export const TasksSidebarContent: React.FC<Props> = ({
     <div className="flex h-full flex-col overflow-hidden rounded-xl">
       <SidebarHead label="Tasks" title={<TaskViewMenu />} onClose={onClose} />
 
-      <div className="px-2 pb-1.5 pt-1.5">
-        <SidebarSearch
-          value={query}
-          onChange={setQuery}
-          placeholder="Find a task"
-          onAdd={onCreateTask}
-          addLabel="New task"
-          addShortcut="newItem"
-        />
-      </div>
+      <SidebarSearch
+        value={query}
+        onChange={setQuery}
+        placeholder="Find a task"
+        onAdd={onCreateTask}
+        addLabel="New task"
+        addShortcut="newItem"
+      />
 
       {currentView === "calendar" ? (
         <div className="border-t border-border/70 pt-1">
@@ -120,7 +118,7 @@ export const TasksSidebarContent: React.FC<Props> = ({
             marker={
               <Layers
                 strokeWidth={1.75}
-                className="size-3 text-muted-foreground/70"
+                className="size-3 text-muted-foreground"
               />
             }
           />
@@ -133,7 +131,7 @@ export const TasksSidebarContent: React.FC<Props> = ({
             marker={
               <Inbox
                 strokeWidth={1.75}
-                className="size-3 text-muted-foreground/70"
+                className="size-3 text-muted-foreground"
               />
             }
           />
@@ -167,7 +165,7 @@ export const TasksSidebarContent: React.FC<Props> = ({
                 type="button"
                 className={cn(
                   "flex h-7 w-full items-center gap-2 rounded-[5px] px-1.5",
-                  "text-2xs text-muted-foreground/60 outline-none",
+                  "text-2xs text-muted-foreground outline-none",
                   "transition-colors hover:text-foreground",
                   "focus-visible:ring-2 focus-visible:ring-ring/50",
                 )}
@@ -197,7 +195,7 @@ export const TasksSidebarContent: React.FC<Props> = ({
               marker={
                 <Icon
                   strokeWidth={1.75}
-                  className="size-3 text-muted-foreground/70"
+                  className="size-3 text-muted-foreground"
                 />
               }
             />

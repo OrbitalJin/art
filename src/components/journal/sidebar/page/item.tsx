@@ -240,7 +240,7 @@ export const PageListItem: React.FC<Props> = ({
       className="items-start gap-2.5 rounded-[7px] px-2 py-2 text-xs"
     >
       {generating && (
-        <Spinner className="mt-px size-3 shrink-0 text-muted-foreground/60" />
+        <Spinner className="mt-px size-3 shrink-0 text-muted-foreground" />
       )}
 
       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -258,7 +258,7 @@ export const PageListItem: React.FC<Props> = ({
             title={title}
             className={cn(
               "block min-w-0 truncate font-medium",
-              active ? "text-foreground" : "text-foreground/85",
+              active ? "text-foreground" : "text-foreground/90",
               generating && "shimmer font-normal text-muted-foreground",
             )}
           >
@@ -266,18 +266,18 @@ export const PageListItem: React.FC<Props> = ({
           </span>
         )}
 
-        <span className="flex min-w-0 items-center gap-1 overflow-hidden font-mono text-3xs text-muted-foreground/50">
+        <span className="flex min-w-0 items-center gap-1 overflow-hidden font-mono text-3xs text-muted-foreground">
           <span className="shrink-0 tabular-nums">{wordLabel}</span>
           {visibleTags.map((tag) => (
             <span
               key={tag}
-              className="shrink-0 rounded-[3px] bg-foreground/[0.05] px-1 leading-[0.8125rem] text-muted-foreground/55"
+              className="shrink-0 rounded-[3px] bg-foreground/[0.05] px-1 leading-[0.8125rem] text-muted-foreground"
             >
               @{tag}
             </span>
           ))}
           {hiddenTags > 0 ? (
-            <span className="shrink-0 tabular-nums text-muted-foreground/40">
+            <span className="shrink-0 tabular-nums text-muted-foreground">
               +{hiddenTags}
             </span>
           ) : null}

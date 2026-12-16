@@ -128,7 +128,7 @@ export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
           )}
 
           {isEmpty && (
-            <div className="flex h-full items-center justify-center pt-[50%] text-xs text-muted-foreground/60">
+            <div className="flex h-full items-center justify-center pt-[50%] text-xs text-muted-foreground">
               {emptyLabel}
             </div>
           )}
