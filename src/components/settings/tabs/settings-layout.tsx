@@ -17,7 +17,7 @@ export const SettingsPage: React.FC<{
   className?: string;
   children: React.ReactNode;
 }> = ({ title, description, action, className, children }) => (
-  <div className={cn("flex max-w-3xl flex-col gap-10", className)}>
+  <div className={cn("flex max-w-3xl flex-col gap-6", className)}>
     <header className="flex items-start justify-between gap-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
@@ -37,7 +37,7 @@ export const SettingsSection: React.FC<{
   children: React.ReactNode;
 }> = ({ title, description, action, className, children }) => (
   <section className={cn("flex flex-col gap-3", className)}>
-    <div className="flex items-end justify-between gap-3 px-1">
+    <div className="flex items-end justify-between gap-3">
       <div className="flex flex-col gap-0.5">
         <h3 className="text-sm font-medium text-foreground">{title}</h3>
         {description && (
