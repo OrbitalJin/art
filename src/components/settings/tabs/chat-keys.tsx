@@ -1,8 +1,17 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Trace,
+  TraceCollapsible,
+  TraceCollapsibleContent,
+  TraceCollapsibleTrigger,
+  TraceLine,
+  TraceTitle,
+} from "@/components/ui/trace";
+import { useCopy } from "@/hooks/use-copy";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { cn } from "@/lib/utils";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Check, Copy, Eye, EyeOff, Loader2 } from "lucide-react";
 import React, { useState } from "react";
 import { toast } from "sonner";
 import { INPUT_CLASSES, SettingRow } from "./settings-layout";
@@ -131,6 +140,60 @@ const KeyEditor: React.FC<KeyEditorProps> = ({
   );
 };
 
+interface KeyErrorTraceProps {
+  error: string | null;
+}
+
+/**
+ * The failure PocketBase hands back is often a long IPC or transport dump, so
+ * it stays collapsed under the row instead of displacing the field description.
+ */
+const KeyErrorTrace: React.FC<KeyErrorTraceProps> = ({ error }) => {
+  const message = error ?? "Could not resolve the art key.";
+  const { copied, copy } = useCopy(message);
+
+  const copyClasses = cn(
+    "-ml-2 w-fit gap-1.5 px-2 text-xs text-muted-foreground",
+    "hover:text-foreground",
+    copied && "text-emerald-600 dark:text-emerald-400",
+  );
+
+  return (
+    <Trace className="gap-0 px-4 pb-3.5">
+      <TraceCollapsible>
+        <TraceCollapsibleTrigger>
+          <TraceLine status="error">
+            <TraceTitle>Couldn't resolve this key</TraceTitle>
+          </TraceLine>
+        </TraceCollapsibleTrigger>
+
+        <TraceCollapsibleContent>
+          <div className="flex flex-col items-start gap-2">
+            <p className="font-mono text-xs leading-relaxed wrap-break-word select-text">
+              {message}
+            </p>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-label={copied ? "Copied" : "Copy trace"}
+              onClick={copy}
+              className={copyClasses}
+            >
+              {copied ? (
+                <Check className="size-3.5" />
+              ) : (
+                <Copy className="size-3.5" />
+              )}
+              Copy trace
+            </Button>
+          </div>
+        </TraceCollapsibleContent>
+      </TraceCollapsible>
+    </Trace>
+  );
+};
+
 interface SecretKeyFieldProps {
   label: string;
   placeholder: string;
@@ -159,8 +222,7 @@ export const SecretKeyField: React.FC<SecretKeyFieldProps> = ({
   const preview = maskKey(value);
   const buttonText = editing ? "Cancel" : configured ? "Edit" : "Add";
   const buttonVariant = editing || configured ? "outline" : "default";
-  const errorText = error ?? "Could not resolve the art key.";
-  const description = failed ? errorText : (hint ?? "Stored on this device.");
+  const description = hint ?? "Stored on this device.";
 
   const previewClasses = cn(
     "font-mono text-xs",
@@ -203,6 +265,8 @@ export const SecretKeyField: React.FC<SecretKeyFieldProps> = ({
           </Button>
         </div>
       </SettingRow>
+
+      {failed && <KeyErrorTrace error={error} />}
 
       {editing && (
         <KeyEditor
