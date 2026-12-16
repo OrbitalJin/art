@@ -55,21 +55,6 @@ const readPage = (root: Record<string, unknown>): ImportedPage => {
     };
   }
 
-  // Legacy export: the page object with `content` spliced in.
-  if (typeof root.content === "string" && asString(root.title) !== null) {
-    return {
-      id: asString(root.id),
-      title: asString(root.title) ?? "Imported page",
-      tags: readTags(root.tags),
-      workspace: asString(root.workspace) as Workspace | null,
-      archived: asBoolean(root.archived),
-      pinned: asBoolean(root.pinned),
-      createdAt: asNumber(root.createdAt),
-      updatedAt: asNumber(root.updatedAt),
-      content: root.content,
-    };
-  }
-
   throw new Error("That file is not an Art page.");
 };
 
