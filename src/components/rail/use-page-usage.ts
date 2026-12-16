@@ -35,11 +35,10 @@ export const usePageUsage = (pageId: string) => {
         const batch = metas.slice(index, index + 6);
         const found = await Promise.all(
           batch.map(async (meta): Promise<Usage | null> => {
-            const cached = sessionDataStore.getState().cache[meta.id];
-            const read = cached
-              ? { data: cached }
-              : await readSessionData(meta.id);
-            const used = read?.data.messages.some((message) =>
+            const data =
+              sessionDataStore.getState().cache[meta.id] ??
+              (await readSessionData(meta.id));
+            const used = data?.messages.some((message) =>
               message.metadata?.refs?.some((ref) => ref.id === pageId),
             );
             return used

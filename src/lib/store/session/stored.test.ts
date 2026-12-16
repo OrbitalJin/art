@@ -5,37 +5,14 @@ import {
   textOf,
   usageOf,
   type ChatUIMessage,
-  type LegacyMessage,
 } from "@/lib/ai/chat/message-adapter";
 import {
   SESSION_FILE_VERSION,
   fromSessionFile,
-  migrateSessionFiles,
-  needsMigration,
   toStoredSession,
   uiMessagesOf,
-  type SessionFile,
+  type StoredSessionData,
 } from "./stored";
-
-const legacyUser = (overrides: Partial<LegacyMessage> = {}): LegacyMessage => ({
-  id: "u1",
-  role: "user",
-  parts: [{ type: "text", text: "hello" }],
-  tokenUsage: { input: 0, output: 0 },
-  createdAt: 10,
-  ...overrides,
-});
-
-const legacyAssistant = (overrides: Partial<LegacyMessage> = {}): LegacyMessage => ({
-  id: "a1",
-  role: "assistant",
-  parts: [{ type: "text", text: "hi" }],
-  status: "complete",
-  modelId: "model-2",
-  tokenUsage: { input: 3, output: 2 },
-  createdAt: 20,
-  ...overrides,
-});
 
 const uiUser = (
   overrides: Partial<ChatUIMessage> = {},
@@ -66,21 +43,13 @@ const uiSession = (messages: ChatUIMessage[]) => ({ messages });
 
 /** What a real reload sees: write, serialize, parse, read. */
 const reload = (data: { messages: ChatUIMessage[] }) => {
-  const file = JSON.parse(JSON.stringify(toStoredSession(data))) as SessionFile;
+  const file = JSON.parse(
+    JSON.stringify(toStoredSession(data)),
+  ) as StoredSessionData;
   return { file, read: fromSessionFile(file) };
 };
 
 describe("stored session", () => {
-  test("asks for a rewrite only for older files", () => {
-    expect(needsMigration({ messages: [] })).toBe(true);
-    expect(
-      needsMigration({ version: SESSION_FILE_VERSION, messages: [] }),
-    ).toBe(false);
-    expect(
-      needsMigration({ version: SESSION_FILE_VERSION + 1, messages: [] }),
-    ).toBe(false);
-  });
-
   test("writes the UI message shape with ids intact", () => {
     const file = toStoredSession(
       uiSession([
@@ -131,29 +100,13 @@ describe("stored session", () => {
   test("keeps ids, status, and usage across a reload", () => {
     const { read } = reload(uiSession([uiUser(), uiAssistant()]));
 
-    expect(read.migrated).toBe(false);
-    expect(read.data.messages.map((m) => m.id)).toEqual(["u1", "a1"]);
-    expect(read.data.messages[1].metadata).toMatchObject({
+    expect(read.messages.map((m) => m.id)).toEqual(["u1", "a1"]);
+    expect(read.messages[1].metadata).toMatchObject({
       status: "complete",
       modelId: "model-2",
       usage: { input: 3, output: 2 },
       createdAt: 20,
     });
-  });
-
-  test("migrates the old shape and reports it once", () => {
-    const result = fromSessionFile({
-      messages: [legacyUser(), legacyAssistant()],
-    });
-
-    expect(result.migrated).toBe(true);
-    expect(result.data.messages.map((m) => m.id)).toEqual(["u1", "a1"]);
-    expect(result.data.messages[1].parts).toEqual([
-      { type: "text", text: "hi", state: "done" },
-    ]);
-    // It renders unchanged: the view helpers read the converted message.
-    expect(textOf(result.data.messages[0])).toBe("hello");
-    expect(textOf(result.data.messages[1])).toBe("hi");
   });
 
   test("reads a v2 file without converting it", () => {
@@ -227,8 +180,8 @@ describe("stored session", () => {
       mediaType: "image/png",
       url: "https://pb.art.x1c.dev/files/pic.png",
     });
-    expect(read.data.messages[0].metadata?.refs).toEqual(refs);
-    expect(read.data.messages[0].metadata?.attachments).toEqual([attachment]);
+    expect(read.messages[0].metadata?.refs).toEqual(refs);
+    expect(read.messages[0].metadata?.attachments).toEqual([attachment]);
   });
 
   test("an exported v2 session imports back with everything intact", () => {
@@ -275,7 +228,7 @@ describe("stored session", () => {
     // reader, so this is the transfer round trip without the file dialog.
     const exported = JSON.parse(
       JSON.stringify(toStoredSession({ messages: transcript })),
-    ) as SessionFile;
+    ) as StoredSessionData;
     const imported = uiMessagesOf(exported);
 
     expect(imported.map((message) => message.id)).toEqual(["u1", "a1"]);
@@ -319,7 +272,7 @@ describe("stored session", () => {
       state: "approval-requested",
       approval: { id: "a1" },
     });
-    expect(read.data.messages[1].parts[0]).toMatchObject({
+    expect(read.messages[1].parts[0]).toMatchObject({
       type: "tool-write_file",
       state: "approval-requested",
       approval: { id: "a1" },
@@ -327,7 +280,7 @@ describe("stored session", () => {
   });
 
   test("sanitizes a stored file with a partial tool", () => {
-    const result = fromSessionFile({
+    const read = fromSessionFile({
       version: SESSION_FILE_VERSION,
       messages: [
         {
@@ -347,76 +300,8 @@ describe("stored session", () => {
       ],
     });
 
-    expect(result.migrated).toBe(false);
-    expect(result.data.messages[0].parts).toEqual([
+    expect(read.messages[0].parts).toEqual([
       { type: "text", text: "working" },
     ]);
-  });
-
-  test("a migrated file is stable when written again", () => {
-    const legacy = { messages: [legacyUser(), legacyAssistant()] };
-    const first = toStoredSession(fromSessionFile(legacy).data);
-    const second = toStoredSession(fromSessionFile(first).data);
-
-    expect(second).toEqual(first);
-  });
-
-  test("the bulk pass migrates old files and leaves current ones", async () => {
-    const files = new Map<string, SessionFile>([
-      ["old", { messages: [legacyUser(), legacyAssistant()] }],
-      ["new", toStoredSession(uiSession([uiUser()]))],
-    ]);
-    const writes: string[] = [];
-    const progress: Array<[number, number]> = [];
-
-    const result = await migrateSessionFiles(
-      [...files.keys()],
-      {
-        read: async (id) => files.get(id) ?? null,
-        write: async (id, data) => {
-          writes.push(id);
-          files.set(id, toStoredSession(data));
-        },
-      },
-      (done, total) => progress.push([done, total]),
-    );
-
-    expect(result).toEqual({ migrated: 1, failed: 0 });
-    expect(writes).toEqual(["old"]);
-    expect(progress).toEqual([
-      [1, 2],
-      [2, 2],
-    ]);
-    expect(files.get("old")?.messages.map((message) => message.id)).toEqual([
-      "u1",
-      "a1",
-    ]);
-  });
-
-  test("one bad file keeps the boot marker from advancing", async () => {
-    const files = new Map<string, SessionFile>([
-      ["old", { messages: [legacyUser()] }],
-    ]);
-    const writes: string[] = [];
-    const originalError = console.error;
-    console.error = () => undefined;
-
-    try {
-      const result = await migrateSessionFiles(["bad", "old"], {
-        read: async (id) => {
-          if (id === "bad") throw new Error("unreadable");
-          return files.get(id) ?? null;
-        },
-        write: async (id, data) => {
-          writes.push(id);
-          files.set(id, toStoredSession(data));
-        },
-      });
-
-      expect(result).toEqual({ migrated: 1, failed: 1 });
-      expect(writes).toEqual(["old"]);
-    } finally {
-      console.error = originalError;
-    }
   });
 });

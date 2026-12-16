@@ -61,15 +61,12 @@ export const sessionDataStore = createStore<SessionDataState>()((set, get) => ({
   ensure: async (id) => {
     if (get().cache[id] !== undefined) return;
     const read = await readSessionData(id);
-    const { data, pruned } = pruneLegacyMedia(read?.data ?? { messages: [] });
+    const { data, pruned } = pruneLegacyMedia(read ?? { messages: [] });
     set((state) => ({
       cache: { ...state.cache, [id]: data },
     }));
-    // One lazy rewrite moves an old file to the UI-message shape.
-    if (read?.migrated || pruned) {
-      await writeSessionData(id, data);
-    }
     if (pruned) {
+      await writeSessionData(id, data);
       useSessionIndex.getState().updateMeta(id, { legacyMedia: true });
     }
   },

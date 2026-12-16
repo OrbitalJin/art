@@ -3,7 +3,6 @@ import {
   attachmentsOf,
   blocksOf,
   createdAtOf,
-  legacyToUI,
   modelIdOf,
   sanitizeUIMessage,
   statusOf,
@@ -11,18 +10,7 @@ import {
   toolBlockOfPart,
   usageOf,
   type ChatUIMessage,
-  type LegacyMessage,
 } from "./message-adapter";
-
-const message = (overrides: Partial<LegacyMessage> = {}): LegacyMessage => ({
-  id: "m1",
-  role: "assistant",
-  parts: [{ type: "text", text: "hi" }],
-  tokenUsage: { input: 3, output: 2 },
-  createdAt: 100,
-  modelId: "model-2",
-  ...overrides,
-});
 
 const part = (value: Record<string, unknown>): ChatUIMessage["parts"][number] =>
   value as ChatUIMessage["parts"][number];
@@ -280,135 +268,7 @@ describe("toolBlockOfPart", () => {
   });
 });
 
-describe("legacyToUI", () => {
-  test("keeps ids, text, reasoning, and metadata", () => {
-    const ui = legacyToUI(
-      message({
-        parts: [
-          { type: "text", text: "a" },
-          { type: "reasoning", text: "b" },
-        ],
-      }),
-    );
-    expect(ui.id).toBe("m1");
-    expect(ui.role).toBe("assistant");
-    expect(ui.parts.map((p) => p.type)).toEqual(["text", "reasoning"]);
-    expect(ui.metadata).toEqual({
-      createdAt: 100,
-      modelId: "model-2",
-      status: undefined,
-      usage: { input: 3, output: 2 },
-    });
-  });
-
-  test("normalizes a cut-off in-flight status", () => {
-    expect(legacyToUI(message({ status: "streaming" })).metadata?.status).toBe(
-      "complete",
-    );
-    expect(legacyToUI(message({ status: "thinking" })).metadata?.status).toBe(
-      "complete",
-    );
-  });
-
-  test("migrates the legacy reasoning string into a part", () => {    const ui = legacyToUI(
-      message({
-        parts: [{ type: "text", text: "answer" }],
-        reasoning: "because",
-      }),
-    );
-    expect(ui.parts.map((part) => part.type)).toEqual(["reasoning", "text"]);
-  });
-
-  test("falls back to the legacy toolCalls field when there are no parts", () => {
-    const ui = legacyToUI(
-      message({
-        parts: [],
-        toolCalls: [
-          {
-            id: "c1",
-            toolName: "read_file",
-            input: { path: "a.txt" },
-            state: "result",
-            output: { content: "ok" },
-          },
-        ],
-      }),
-    );
-    expect(ui.parts[0]).toMatchObject({
-      type: "tool-read_file",
-      state: "output-available",
-    });
-  });
-
-  test("canonicalises renamed tool names", () => {
-    const ui = legacyToUI(
-      message({
-        parts: [
-          {
-            type: "tool-call",
-            id: "c1",
-            toolName: "exa_search",
-            input: { query: "x" },
-            state: "result",
-            output: { results: [] },
-          },
-        ],
-      }),
-    );
-    expect(ui.parts[0]).toMatchObject({
-      type: "tool-web_search",
-      toolCallId: "c1",
-      state: "output-available",
-    });
-  });
-
-  test("strips a stuck executing tool part", () => {
-    const ui = legacyToUI(
-      message({
-        parts: [
-          { type: "text", text: "before" },
-          {
-            type: "tool-call",
-            id: "c1",
-            toolName: "read_file",
-            input: { path: "a.txt" },
-            state: "executing",
-          },
-        ],
-      }),
-    );
-    expect(ui.parts.map((p) => p.type)).toEqual(["text"]);
-  });
-
-  test("keeps a pending approval when the message is stored", () => {
-    const ui = legacyToUI(
-      message({
-        parts: [
-          {
-            type: "tool-call",
-            id: "c1",
-            toolName: "write_file",
-            input: { path: "a.txt" },
-            state: "executing",
-            approval: { id: "a1", status: "pending" },
-          },
-        ],
-      }),
-    );
-    expect(ui.parts[0]).toMatchObject({
-      type: "tool-write_file",
-      state: "approval-requested",
-      approval: { id: "a1" },
-    });
-
-    // A pending approval is a resting state, so storing/reading it is stable.
-    expect(sanitizeUIMessage(ui).parts[0]).toMatchObject({
-      type: "tool-write_file",
-      state: "approval-requested",
-      approval: { id: "a1" },
-    });
-  });
-
+describe("sanitizeUIMessage", () => {
   test("sanitizing keeps a pending approval but drops a responded one", () => {
     const pending = {
       id: "a1",
@@ -444,106 +304,5 @@ describe("legacyToUI", () => {
       metadata: { status: "streaming" as const },
     };
     expect(sanitizeUIMessage(staleStatus).metadata?.status).toBe("complete");
-  });
-
-  test("a finished signal call keeps its result", () => {
-    const ui = legacyToUI(
-      message({
-        parts: [
-          {
-            type: "tool-call",
-            id: "c1",
-            toolName: "done",
-            input: { summary: "finished" },
-            state: "result",
-            output: { summary: "finished" },
-          },
-        ],
-      }),
-    );
-    expect(ui.parts[0]).toMatchObject({
-      type: "tool-done",
-      state: "output-available",
-      output: { summary: "finished" },
-    });
-    expect(blocksOf(ui)[0]).toMatchObject({
-      toolName: "done",
-      state: "result",
-      output: { summary: "finished" },
-    });
-  });
-
-  test("a stored result with no output still replays with a defined value", () => {
-    const ui = legacyToUI(
-      message({
-        parts: [
-          {
-            type: "tool-call",
-            id: "c1",
-            toolName: "done",
-            input: { summary: "finished" },
-            state: "result",
-          },
-        ],
-      }),
-    );
-    expect(ui.parts[0]).toMatchObject({
-      state: "output-available",
-      output: null,
-    });
-  });
-
-  test("preserves a legacy inline attachment as a data URL", () => {
-    const ui = legacyToUI(
-      message({
-        role: "user",
-        attachments: [
-          {
-            id: "a1",
-            name: "pic.png",
-            mimeType: "image/png",
-            size: 3,
-            url: "",
-            base64: "abc",
-          } as never,
-        ],
-      }),
-    );
-
-    expect(ui.parts).toContainEqual({
-      type: "file",
-      mediaType: "image/png",
-      filename: "pic.png",
-      url: "data:image/png;base64,abc",
-    });
-    expect(ui.metadata?.attachments).toBeUndefined();
-  });
-
-  test("turns attachments into file parts and keeps the display text", () => {
-    const ui = legacyToUI(
-      message({
-        role: "user",
-        parts: [{ type: "text", text: "what is this" }],
-        attachments: [
-          {
-            id: "a1",
-            name: "pic.png",
-            mimeType: "image/png",
-            size: 10,
-            url: "/files/pic.png",
-          },
-        ],
-      }),
-      { text: "what is this\n\n[refs]" },
-    );
-    expect(ui.metadata?.displayText).toBe("what is this");
-    expect(ui.parts).toEqual([
-      { type: "text", text: "what is this\n\n[refs]", state: "done" },
-      {
-        type: "file",
-        mediaType: "image/png",
-        url: "https://pb.art.x1c.dev/files/pic.png",
-      },
-    ]);
   });
 });

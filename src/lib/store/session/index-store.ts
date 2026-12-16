@@ -20,8 +20,6 @@ export interface SessionIndexState {
   activeId: string | null;
   hydrated: boolean;
   titleGeneratingIds: string[];
-  /** Session-file schema version all files have been upgraded to. */
-  dataVersion: number;
   migration: SessionMigrationState;
 
   setActive: (id: string) => void;
@@ -64,7 +62,6 @@ export const useSessionIndex = create<SessionIndexState>()(
       activeId: null,
       hydrated: false,
       titleGeneratingIds: [],
-      dataVersion: 0,
       migration: { status: "idle", done: 0, total: 0 },
 
       setActive: (id) => {
@@ -250,12 +247,11 @@ export const useSessionIndex = create<SessionIndexState>()(
       partialize: (state) => ({
         sessions: state.sessions,
         activeId: state.activeId,
-        dataVersion: state.dataVersion,
       }),
       migrate: (persisted, version) =>
         migrateSessionIndex(persisted, version) as Pick<
           SessionIndexState,
-          "sessions" | "activeId" | "dataVersion"
+          "sessions" | "activeId"
         >,
     },
   ),
