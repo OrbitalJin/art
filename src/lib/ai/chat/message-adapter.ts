@@ -239,8 +239,10 @@ const toolPart = (part: Extract<MessagePart, { type: "tool-call" }>): AnyPart =>
 };
 
 /**
- * The old persisted message to the SDK's UI message. `text` overrides the
- * display text for the model-facing copy (journal context is appended there).
+ * Reads a v1 session file's message into the SDK's UI message. This is the one
+ * legacy converter left; it exists only to migrate pre-v2 files, and nothing in
+ * the render or write path calls it. `text` overrides the display text for the
+ * model-facing copy (journal context is appended there).
  */
 export const legacyToUI = (
   message: Message,
@@ -321,32 +323,6 @@ export const legacyToUI = (
         : {}),
     },
   };
-};
-
-export interface UIToLegacyOptions {
-  /** The persisted message with the same id, for attachments and refs. */
-  fallback?: Message;
-  /** Live turn status, overriding persisted metadata for the last message. */
-  status?: MessageStatus;
-  modelId?: ModelId;
-  now?: number;
-}
-
-const partsOf = (message: ChatUIMessage): MessagePart[] => {
-  const parts: MessagePart[] = [];
-  for (const part of message.parts) {
-    if (part.type === "text") {
-      if (part.text) parts.push({ type: "text", text: part.text });
-      continue;
-    }
-    if (part.type === "reasoning") {
-      if (part.text) parts.push({ type: "reasoning", text: part.text });
-      continue;
-    }
-    const block = toolBlockOfPart(part);
-    if (block) parts.push({ type: "tool-call", ...block });
-  }
-  return parts;
 };
 
 export interface PendingApprovalRequest {
@@ -439,39 +415,4 @@ export const attachmentsOf = (
     size: 0,
     url: file.url,
   }));
-};
-
-/** The SDK's UI message to the renderer's persisted message shape. */
-export const uiToLegacy = (
-  message: ChatUIMessage,
-  options: UIToLegacyOptions = {},
-): Message => {
-  const parts = partsOf(message);
-  const role = message.role === "system" ? "assistant" : message.role;
-
-  // The model-facing text may carry journal context; show the transcript copy.
-  const displayText = message.metadata?.displayText;
-  if (role === "user" && displayText !== undefined) {
-    const index = parts.findIndex((part) => part.type === "text");
-    const textPart = { type: "text" as const, text: displayText };
-    if (index >= 0) parts[index] = textPart;
-    else parts.unshift(textPart);
-  }
-
-  return {
-    id: message.id,
-    role,
-    parts:
-      parts.length > 0
-        ? parts
-        : role === "assistant" && options.status === "streaming"
-          ? []
-          : [{ type: "text", text: " " }],
-    status: options.status ?? message.metadata?.status,
-    modelId: message.metadata?.modelId ?? options.modelId,
-    tokenUsage: message.metadata?.usage ?? { input: 0, output: 0 },
-    createdAt: message.metadata?.createdAt ?? options.now ?? Date.now(),
-    attachments: options.fallback?.attachments ?? attachmentsOf(message),
-    refs: options.fallback?.refs ?? message.metadata?.refs,
-  };
 };

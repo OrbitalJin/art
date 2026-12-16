@@ -2,11 +2,14 @@ import { getVersion } from "@tauri-apps/api/app";
 import { toast } from "sonner";
 import { MODELS, type ModelId } from "@/lib/ai/models";
 import { DEFAULT_PERSONA, PERSONAS, type PersonaId } from "@/lib/ai/prompts/personas";
-import {
-  legacyToUI,
-  uiToLegacy,
-} from "@/lib/ai/chat/message-adapter";
+import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
 import { writeSessionData } from "@/lib/store/session/adapter";
+import {
+  SESSION_FILE_VERSION,
+  toStoredSession,
+  uiMessagesOf,
+  type SessionFile,
+} from "@/lib/store/session/stored";
 import { sessionDataStore } from "@/lib/store/session/data-store";
 import { defaultGroups } from "@/lib/store/session/meta";
 import { useSessionIndex } from "@/lib/store/session/index-store";
@@ -16,7 +19,6 @@ import type {
   Message,
   MessagePart,
   ScopeEvent,
-  SessionData,
   SessionMeta,
   ToolCallBlock,
 } from "@/lib/store/session/types";
@@ -187,7 +189,7 @@ const readSessionFile = (
   text: string,
 ): {
   meta: Record<string, unknown>;
-  session: { messages: Message[]; events?: ScopeEvent[] };
+  session: { messages: ChatUIMessage[]; events?: ScopeEvent[] };
 } => {
   const root = readEnvelope(text);
   if (root.format !== SESSION_FORMAT) {
@@ -200,36 +202,25 @@ const readSessionFile = (
   }
 
   const session = isRecord(data.session) ? data.session : {};
+  // v1 exports wrote the bespoke message shape; v2 writes UI messages and a
+  // version. Either way `uiMessagesOf` is the one reader: v1 converts, v2 is
+  // used as-is.
+  const file: SessionFile =
+    (asNumber(session.version) ?? 1) >= SESSION_FILE_VERSION
+      ? {
+          version: SESSION_FILE_VERSION,
+          messages: asArray(session.messages) as ChatUIMessage[],
+        }
+      : { messages: readMessages(session.messages) };
+
   return {
     meta: data.meta,
     session: {
-      messages: readMessages(session.messages),
+      messages: uiMessagesOf(file),
       events: readEvents(session.events),
     },
   };
 };
-
-/** Point-in-time copy: no machine paths, no transient attachment state. */
-const forExport = (data: SessionData) => ({
-  ...data,
-  messages: data.messages.map((message) => {
-    const legacy = uiToLegacy(message);
-    return {
-      ...legacy,
-      status:
-        legacy.status === "streaming" || legacy.status === "thinking"
-          ? "complete"
-          : legacy.status,
-      attachments: legacy.attachments?.map((attachment) => ({
-        id: attachment.id,
-        name: attachment.name,
-        mimeType: attachment.mimeType,
-        size: attachment.size,
-        url: attachment.url,
-      })),
-    };
-  }),
-});
 
 export const exportSessionFile = async (id: string): Promise<void> => {
   const meta = useSessionIndex.getState().getMeta(id);
@@ -245,10 +236,11 @@ export const exportSessionFile = async (id: string): Promise<void> => {
     `art-session-${slugify(meta.title, "session")}-${dateStamp()}.json`,
     {
       format: SESSION_FORMAT,
-      version: 1,
+      version: SESSION_FILE_VERSION,
       exportedAt: new Date().toISOString(),
       appVersion: await getVersion().catch(() => null),
-      data: { meta: cleanMeta, session: forExport(data) },
+      // The current session file shape, as-is: UI messages and their metadata.
+      data: { meta: cleanMeta, session: toStoredSession(data) },
     },
   );
 
@@ -302,7 +294,7 @@ export const importSessionFile = async (
   };
 
   await writeSessionData(id, {
-    messages: session.messages.map((message) => legacyToUI(message)),
+    messages: session.messages,
     events: session.events,
   });
   await sessionDataStore.getState().ensure(id);

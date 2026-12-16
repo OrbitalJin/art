@@ -10,7 +10,6 @@ import {
   statusOf,
   textOf,
   toolBlockOfPart,
-  uiToLegacy,
   usageOf,
   type ChatUIMessage,
 } from "./message-adapter";
@@ -381,7 +380,7 @@ describe("legacyToUI", () => {
     expect(ui.parts.map((p) => p.type)).toEqual(["text"]);
   });
 
-  test("keeps a pending approval through the persistence boundary", () => {
+  test("keeps a pending approval when the message is stored", () => {
     const ui = legacyToUI(
       message({
         parts: [
@@ -402,11 +401,11 @@ describe("legacyToUI", () => {
       approval: { id: "a1" },
     });
 
-    const back = uiToLegacy(ui);
-    expect(back.parts[0]).toMatchObject({
-      type: "tool-call",
-      state: "executing",
-      approval: { id: "a1", status: "pending" },
+    // A pending approval is a resting state, so storing/reading it is stable.
+    expect(sanitizeUIMessage(ui).parts[0]).toMatchObject({
+      type: "tool-write_file",
+      state: "approval-requested",
+      approval: { id: "a1" },
     });
   });
 
@@ -467,9 +466,7 @@ describe("legacyToUI", () => {
       state: "output-available",
       output: { summary: "finished" },
     });
-
-    expect(uiToLegacy(ui).parts[0]).toMatchObject({
-      type: "tool-call",
+    expect(blocksOf(ui)[0]).toMatchObject({
       toolName: "done",
       state: "result",
       output: { summary: "finished" },
@@ -520,9 +517,6 @@ describe("legacyToUI", () => {
       url: "data:image/png;base64,abc",
     });
     expect(ui.metadata?.attachments).toBeUndefined();
-    expect(uiToLegacy(ui).attachments?.[0].url).toBe(
-      "data:image/png;base64,abc",
-    );
   });
 
   test("turns attachments into file parts and keeps the display text", () => {
@@ -551,76 +545,5 @@ describe("legacyToUI", () => {
         url: "https://pb.art.x1c.dev/files/pic.png",
       },
     ]);
-  });
-});
-
-describe("uiToLegacy", () => {
-  test("round-trips a completed tool call", () => {
-    const ui = legacyToUI(
-      message({
-        parts: [
-          {
-            type: "tool-call",
-            id: "c1",
-            toolName: "read_file",
-            input: { path: "a.txt" },
-            state: "result",
-            output: { content: "ok" },
-          },
-        ],
-      }),
-    );
-    const back = uiToLegacy(ui);
-    expect(back.parts[0]).toEqual({
-      type: "tool-call",
-      id: "c1",
-      toolName: "read_file",
-      input: { path: "a.txt" },
-      state: "result",
-      output: { content: "ok" },
-    });
-    expect(back.tokenUsage).toEqual({ input: 3, output: 2 });
-  });
-
-  test("restores the transcript copy from displayText", () => {
-    const ui = legacyToUI(
-      message({
-        role: "user",
-        parts: [{ type: "text", text: "body" }],
-      }),
-      { text: "body + journal context" },
-    );
-    const back = uiToLegacy(ui);
-    expect(back.parts).toEqual([{ type: "text", text: "body" }]);
-  });
-
-  test("keeps attachments and refs from the persisted fallback", () => {
-    const fallback = message({
-      role: "user",
-      attachments: [
-        {
-          id: "a1",
-          name: "pic.png",
-          mimeType: "image/png",
-          size: 10,
-          url: "/files/pic.png",
-        },
-      ],
-      refs: [{ id: "r1", title: "Ref" }],
-    });
-    const back = uiToLegacy(legacyToUI(fallback), { fallback });
-    expect(back.attachments).toEqual(fallback.attachments);
-    expect(back.refs).toEqual(fallback.refs);
-  });
-
-  test("an empty message still has a text part", () => {
-    const back = uiToLegacy({
-      id: "x",
-      role: "assistant",
-      parts: [],
-      metadata: { status: "error" },
-    });
-    expect(back.parts).toEqual([{ type: "text", text: " " }]);
-    expect(back.status).toBe("error");
   });
 });

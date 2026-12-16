@@ -17,7 +17,12 @@ import { MockLanguageModelV4 } from "ai/test";
 import { z } from "zod";
 import { askUserTools } from "@/lib/ai/tools/ask-user";
 import { DONE_TOOL_NAME, doneTools } from "@/lib/ai/tools/done";
-import { uiToLegacy, legacyToUI, type ChatUIMessage } from "./message-adapter";
+import {
+  blocksOf,
+  sanitizeUIMessage,
+  textOf,
+  type ChatUIMessage,
+} from "./message-adapter";
 import { resumedTurn } from "./session-chat";
 import {
   SessionChatTransport,
@@ -76,9 +81,9 @@ describe("Chat seam", () => {
 
     await chat.sendMessage({ text: "hi" });
 
-    const legacy = uiToLegacy(lastAssistant(chat));
-    expect(legacy.role).toBe("assistant");
-    expect(legacy.parts).toEqual([{ type: "text", text: "hello" }]);
+    const assistant = lastAssistant(chat);
+    expect(assistant.role).toBe("assistant");
+    expect(textOf(assistant)).toBe("hello");
   });
 
   test("renders a completed tool call", async () => {
@@ -102,9 +107,7 @@ describe("Chat seam", () => {
 
     await chat.sendMessage({ text: "read a" });
 
-    const legacy = uiToLegacy(lastAssistant(chat));
-    expect(legacy.parts[0]).toEqual({
-      type: "tool-call",
+    expect(blocksOf(lastAssistant(chat))[0]).toEqual({
       id: "c1",
       toolName: "read_file",
       input: { path: "a.txt" },
@@ -135,9 +138,7 @@ describe("Chat seam", () => {
     );
     expect(part).toMatchObject({ state: "approval-requested" });
 
-    const legacy = uiToLegacy(lastAssistant(chat));
-    expect(legacy.parts[0]).toMatchObject({
-      type: "tool-call",
+    expect(blocksOf(lastAssistant(chat))[0]).toMatchObject({
       toolName: "write_file",
       state: "executing",
       approval: { id: "a1", status: "pending" },
@@ -162,9 +163,7 @@ describe("Chat seam", () => {
 
     await chat.sendMessage({ text: "write a" });
 
-    const legacy = uiToLegacy(lastAssistant(chat));
-    expect(legacy.parts[0]).toMatchObject({
-      type: "tool-call",
+    expect(blocksOf(lastAssistant(chat))[0]).toMatchObject({
       state: "error",
       output: "Tool call denied",
       approval: { id: "a1", status: "rejected" },
@@ -435,9 +434,7 @@ describe("Session transport seam", () => {
 
     await chat.sendMessage({ text: "hi" }, { body });
 
-    expect(uiToLegacy(lastAssistant(chat)).parts).toEqual([
-      { type: "text", text: "hello" },
-    ]);
+    expect(textOf(lastAssistant(chat))).toBe("hello");
   });
 
   test("a completed question reaches the adapter as a result block", async () => {
@@ -445,8 +442,7 @@ describe("Session transport seam", () => {
 
     await chat.sendMessage({ text: "ask me" }, { body });
 
-    expect(uiToLegacy(lastAssistant(chat)).parts).toContainEqual({
-      type: "tool-call",
+    expect(blocksOf(lastAssistant(chat))).toContainEqual({
       id: "c1",
       toolName: "ask_user",
       input: askInput,
@@ -502,9 +498,9 @@ describe("Session transport seam", () => {
     );
     await first;
 
-    // What a session file round trip leaves behind.
+    // What a v2 session file round trip leaves behind: JSON, then sanitize.
     const reloaded = chat.messages.map((message) =>
-      legacyToUI(uiToLegacy(message)),
+      sanitizeUIMessage(JSON.parse(JSON.stringify(message))),
     );
 
     expect(resumedTurn(reloaded)).toEqual(pausedTurn);
@@ -585,8 +581,7 @@ describe("Signal tool through the agent loop", () => {
       output: summary,
     });
 
-    expect(uiToLegacy(finished).parts).toContainEqual({
-      type: "tool-call",
+    expect(blocksOf(finished)).toContainEqual({
       id: "c1",
       toolName: DONE_TOOL_NAME,
       input: summary,

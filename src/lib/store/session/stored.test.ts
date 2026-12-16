@@ -7,8 +7,10 @@ import {
   migrateSessionFiles,
   needsMigration,
   toStoredSession,
+  uiMessagesOf,
   type SessionFile,
 } from "./stored";
+import { textOf, blocksOf, statusOf, usageOf } from "@/lib/ai/chat/message-adapter";
 
 const legacyUser = (overrides: Partial<Message> = {}): Message => ({
   id: "u1",
@@ -144,6 +146,40 @@ describe("stored session", () => {
     expect(result.data.messages[1].parts).toEqual([
       { type: "text", text: "hi", state: "done" },
     ]);
+    // It renders unchanged: the view helpers read the converted message.
+    expect(textOf(result.data.messages[0])).toBe("hello");
+    expect(textOf(result.data.messages[1])).toBe("hi");
+  });
+
+  test("reads a v2 file without converting it", () => {
+    const message = uiAssistant({
+      parts: [
+        { type: "text", text: "done", state: "done" },
+        {
+          type: "tool-read_file",
+          toolCallId: "t1",
+          state: "output-available",
+          input: { path: "a.txt" },
+          output: { content: "ok" },
+        },
+      ],
+    });
+    const [read] = uiMessagesOf({
+      version: SESSION_FILE_VERSION,
+      messages: [message],
+    });
+
+    // Same object, not a rebuilt equivalent: no conversion ran on read.
+    expect(read).toBe(message);
+    expect(blocksOf(read)).toEqual([
+      {
+        id: "t1",
+        toolName: "read_file",
+        input: { path: "a.txt" },
+        state: "result",
+        output: { content: "ok" },
+      },
+    ]);
   });
 
   test("keeps refs and attachments in metadata and out of the text", () => {
@@ -188,6 +224,71 @@ describe("stored session", () => {
     });
     expect(read.data.messages[0].metadata?.refs).toEqual(refs);
     expect(read.data.messages[0].metadata?.attachments).toEqual([attachment]);
+  });
+
+  test("an exported v2 session imports back with everything intact", () => {
+    const attachment = {
+      id: "f1",
+      name: "pic.png",
+      mimeType: "image/png",
+      size: 12,
+      url: "/files/pic.png",
+    };
+    const refs = [{ id: "r1", title: "Note" }];
+    const transcript = [
+      uiUser({
+        parts: [
+          { type: "text", text: "hello", state: "done" },
+          {
+            type: "file",
+            mediaType: "image/png",
+            url: "https://pb.art.x1c.dev/files/pic.png",
+          },
+        ],
+        metadata: {
+          createdAt: 10,
+          displayText: "hello",
+          refs,
+          attachments: [attachment],
+        },
+      }),
+      uiAssistant({
+        parts: [
+          { type: "text", text: "done", state: "done" },
+          {
+            type: "tool-read_file",
+            toolCallId: "t1",
+            state: "output-available",
+            input: { path: "a.txt" },
+            output: { content: "ok" },
+          },
+        ],
+      }),
+    ];
+
+    // Export writes the current file shape; import reads it with the same
+    // reader, so this is the transfer round trip without the file dialog.
+    const exported = JSON.parse(
+      JSON.stringify(toStoredSession({ messages: transcript })),
+    ) as SessionFile;
+    const imported = uiMessagesOf(exported);
+
+    expect(imported.map((message) => message.id)).toEqual(["u1", "a1"]);
+    expect(textOf(imported[0])).toBe("hello");
+    expect(imported[0].metadata?.displayText).toBe("hello");
+    expect(imported[0].metadata?.refs).toEqual(refs);
+    expect(imported[0].metadata?.attachments).toEqual([attachment]);
+    expect(blocksOf(imported[1])).toEqual([
+      {
+        id: "t1",
+        toolName: "read_file",
+        input: { path: "a.txt" },
+        state: "result",
+        output: { content: "ok" },
+      },
+    ]);
+    expect(usageOf(imported[1])).toEqual({ input: 3, output: 2 });
+    expect(statusOf(imported[1])).toBe("complete");
   });
 
   test("keeps a pending approval across a reload", () => {
@@ -287,7 +388,7 @@ describe("stored session", () => {
     ]);
   });
 
-  test("one bad file does not stop the bulk pass", async () => {
+  test("one bad file keeps the boot marker from advancing", async () => {
     const files = new Map<string, SessionFile>([
       ["old", { messages: [legacyUser()] }],
     ]);
