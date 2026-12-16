@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import type { Message } from "./types";
-import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
+import {
+  blocksOf,
+  statusOf,
+  textOf,
+  usageOf,
+  type ChatUIMessage,
+} from "@/lib/ai/chat/message-adapter";
 import {
   SESSION_FILE_VERSION,
   fromSessionFile,
@@ -10,7 +16,6 @@ import {
   uiMessagesOf,
   type SessionFile,
 } from "./stored";
-import { textOf, blocksOf, statusOf, usageOf } from "@/lib/ai/chat/message-adapter";
 
 const legacyUser = (overrides: Partial<Message> = {}): Message => ({
   id: "u1",

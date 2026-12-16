@@ -6,6 +6,7 @@ import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
 import { writeSessionData } from "@/lib/store/session/adapter";
 import {
   SESSION_FILE_VERSION,
+  isStoredSession,
   toStoredSession,
   uiMessagesOf,
   type SessionFile,
@@ -202,16 +203,17 @@ const readSessionFile = (
   }
 
   const session = isRecord(data.session) ? data.session : {};
-  // v1 exports wrote the bespoke message shape; v2 writes UI messages and a
-  // version. Either way `uiMessagesOf` is the one reader: v1 converts, v2 is
-  // used as-is.
-  const file: SessionFile =
-    (asNumber(session.version) ?? 1) >= SESSION_FILE_VERSION
-      ? {
-          version: SESSION_FILE_VERSION,
-          messages: asArray(session.messages) as ChatUIMessage[],
-        }
-      : { messages: readMessages(session.messages) };
+  // The session payload carries the schema version; the envelope carries the
+  // export-format version. Honour either so a re-serialised v2 file is not
+  // mistaken for v1. An unversioned file is a v1 export, whose messages are
+  // normalised before `legacyToUI` sees them.
+  const versioned: SessionFile = {
+    version: asNumber(session.version) ?? asNumber(root.version) ?? 1,
+    messages: asArray(session.messages) as ChatUIMessage[],
+  };
+  const file: SessionFile = isStoredSession(versioned)
+    ? versioned
+    : { messages: readMessages(session.messages) };
 
   return {
     meta: data.meta,
