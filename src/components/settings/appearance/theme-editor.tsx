@@ -1,16 +1,15 @@
 import { useState } from "react";
 import {
-  ArrowLeft,
   Check,
   RotateCcw,
   TriangleAlert,
-  Wand2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ThemePreview } from "./theme-visuals";
+import { PREVIEW_TABS, type PreviewTab } from "./preview-tabs";
 import { cn } from "@/lib/utils";
-import { contrastRatio, deriveTokens, toHex } from "@/lib/theme/color";
+import { contrastRatio, toHex } from "@/lib/theme/color";
 import { resolveIsDark } from "@/lib/theme/css";
 import { useThemeStore } from "@/lib/store/use-theme-store";
 import {
@@ -64,6 +63,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
     resolveIsDark(useThemeStore.getState().mode) ? "dark" : "light",
   );
   const [error, setError] = useState<string | null>(null);
+  const [previewTab, setPreviewTab] = useState<PreviewTab>("tasks");
   // The value each token had when its picker was last opened, so reset
   // restores the previous color rather than the theme default.
   const [previous, setPrevious] = useState<Record<string, string>>({});
@@ -104,17 +104,6 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
     }));
   };
 
-  const derive = () => {
-    setDraft((current) => ({
-      ...current,
-      [mode]: deriveTokens(mode, {
-        background: current[mode].background,
-        foreground: current[mode].foreground,
-        primary: current[mode].primary,
-      }),
-    }));
-  };
-
   const save = () => {
     const name = draft.name.trim();
     if (!name) {
@@ -137,33 +126,49 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3 border-b pb-3">
-        <div className="flex min-w-0 items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Back to themes"
+        <nav
+          aria-label="Breadcrumb"
+          className="flex min-w-0 items-center gap-1.5 text-xs"
+        >
+          <button
+            type="button"
             onClick={onCancel}
+            className="cursor-pointer rounded px-1 py-0.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
-            <ArrowLeft />
-          </Button>
-          <div className="min-w-0">
-            <Input
-              value={draft.name}
-              onChange={(event) => {
-                setDraft((current) => ({
-                  ...current,
-                  name: event.target.value,
-                }));
-                setError(null);
-              }}
-              aria-label="Theme name"
-              className="h-8 w-56 text-sm font-semibold"
-            />
-            <p className="mt-1 text-2xs text-muted-foreground">
-              Custom theme · saved on this device
-            </p>
-          </div>
-        </div>
+            Appearance
+          </button>
+          <span aria-hidden className="text-muted-foreground/50">
+            /
+          </span>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="cursor-pointer rounded px-1 py-0.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+          >
+            Themes
+          </button>
+          <span aria-hidden className="text-muted-foreground/50">
+            /
+          </span>
+          <Input
+            value={draft.name}
+            onChange={(event) => {
+              setDraft((current) => ({
+                ...current,
+                name: event.target.value,
+              }));
+              setError(null);
+            }}
+            aria-label="Theme name"
+            className="h-6 w-auto max-w-56 min-w-8 border-transparent bg-transparent px-1 py-0 text-xs font-medium text-muted-foreground shadow-none hover:border-border hover:text-foreground focus-visible:bg-background focus-visible:text-foreground dark:bg-transparent"
+            style={{
+              width: `calc(${Math.max(6, draft.name.length + 1)}ch + 0.5rem)`,
+            }}
+          />
+          <span className="shrink-0 rounded bg-muted px-1 py-0.5 text-3xs font-semibold tracking-wide text-muted-foreground uppercase">
+            Custom
+          </span>
+        </nav>
 
         <div className="flex shrink-0 items-center gap-2">
           <Button variant="ghost" size="sm" onClick={onCancel}>
@@ -185,7 +190,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex flex-col gap-1.5">
-              <span className="text-2xs font-semibold tracking-wide text-muted-foreground uppercase">
+              <span className="text-2xs font-semibold text-muted-foreground">
                 Editing
               </span>
               <div className="inline-flex items-center rounded-lg border border-border/70 bg-muted/50 p-0.5">
@@ -208,20 +213,11 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                 ))}
               </div>
             </div>
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={derive}
-              title="Rebuild every other token in this mode from background, text, and accent"
-            >
-              <Wand2 />
-              Derive tokens
-            </Button>
           </div>
 
           <section className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-2">
-              <h3 className="text-2xs font-semibold tracking-wide text-muted-foreground uppercase">
+              <h3 className="text-2xs font-semibold text-muted-foreground">
                 Core colors
               </h3>
               <span className="text-2xs text-muted-foreground/70">
@@ -283,7 +279,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
           {GROUPS.map((group) => (
             <section key={group.title} className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-2xs font-semibold tracking-wide text-muted-foreground uppercase">
+                <h3 className="text-2xs font-semibold text-muted-foreground">
                   {group.title}
                 </h3>
                 <span className="text-2xs text-muted-foreground/70">
@@ -374,7 +370,36 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
         </div>
 
         <div className="flex min-w-0 flex-col gap-2 sm:sticky sm:top-0 sm:self-start">
-          <ThemePreview theme={draft} mode={mode} />
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-2xs font-semibold text-muted-foreground">
+              Preview
+            </span>
+            <div
+              role="tablist"
+              aria-label="Preview surface"
+              className="inline-flex items-center rounded-lg border border-border/70 bg-muted/50 p-0.5"
+            >
+              {PREVIEW_TABS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={previewTab === option.value}
+                  onClick={() => setPreviewTab(option.value)}
+                  className={cn(
+                    "h-6 cursor-pointer rounded-md px-2 text-2xs outline-none",
+                    "focus-visible:ring-2 focus-visible:ring-ring/50",
+                    previewTab === option.value
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <ThemePreview theme={draft} mode={mode} tab={previewTab} />
         </div>
       </div>
     </div>
