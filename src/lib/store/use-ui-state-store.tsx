@@ -159,16 +159,6 @@ export const useUIStateStore = create<SettingsState>()(
           },
         } as SettingsState;
       },
-      // The settled pile shipped open for a moment; close it once so people
-      // meet the resting state, then respect their toggle from here on.
-      migrate: (persisted) => {
-        const state = persisted as Partial<PersistedUIState> | undefined;
-        if (!state?.chatState) return state as PersistedUIState;
-        return {
-          ...state,
-          chatState: { ...state.chatState, settledOpen: false },
-        } as PersistedUIState;
-      },
     },
   ),
 );
