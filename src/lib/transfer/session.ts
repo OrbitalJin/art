@@ -188,7 +188,7 @@ const readEvents = (value: unknown): ScopeEvent[] | undefined => {
   return events.length > 0 ? events : undefined;
 };
 
-const readSessionFile = (
+export const readSessionFile = (
   text: string,
 ): {
   meta: Record<string, unknown>;
