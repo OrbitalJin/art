@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import {
   BookPlus,
@@ -39,6 +39,7 @@ export const Command: React.FC<Props> = ({ items }) => {
   );
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleQuickSession = () => {
     const id = createSession("Quick Session");
@@ -54,6 +55,15 @@ export const Command: React.FC<Props> = ({ items }) => {
   };
 
   const handleQuickTask = () => {
+    // Already on the tasks page, the page's own binding opens the dialog.
+    // Navigate with `create` merged in so `?view=` survives either way.
+    if (location.pathname.startsWith("/tasks")) {
+      const params = new URLSearchParams(location.search);
+      params.set("create", "true");
+      setOpen(false);
+      navigate({ pathname: "/tasks", search: params.toString() });
+      return;
+    }
     handleNavigate("/tasks?create=true");
   };
 

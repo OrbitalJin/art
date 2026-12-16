@@ -5,10 +5,12 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import {
-  ArrowDownUp,
-  ArrowUpDown,
   Calendar,
+  ChevronDown,
+  ChevronUp,
+  ChevronsUpDown,
   Lock,
+  Plus,
   TriangleAlert,
   Type,
   X,
@@ -17,6 +19,13 @@ import {
 import type { Task } from "@/lib/store/tasks/types";
 import { useTaskSorting } from "@/hooks/use-task-sorting";
 import { cn } from "@/lib/utils";
+import { SHORTCUTS, shortcutTokens } from "@/lib/shortcuts";
+import { ShortcutHint } from "@/components/ui/kbd";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { BoardItem } from "./item";
 import {
   DropdownMenu,
@@ -39,6 +48,7 @@ interface Props {
   overId: string | null;
   onDelete: (id: string) => void;
   onEdit?: (task: Task) => void;
+  onCreate?: () => void;
   className?: string;
 }
 
@@ -54,6 +64,8 @@ const LANE_TONE: Record<string, string> = {
   inProgress: "bg-emerald-500",
   completed: "bg-muted-foreground/25",
 };
+
+const newTaskHint = SHORTCUTS.newTask.tokens.join("+");
 
 const OrderingLockedHint = () => (
   <HoverCard>
@@ -86,6 +98,7 @@ export const BoardColumn: React.FC<Props> = ({
   overId,
   onDelete,
   onEdit,
+  onCreate,
   className,
 }) => {
   const { setNodeRef, isOver } = useDroppable({ id });
@@ -102,9 +115,9 @@ export const BoardColumn: React.FC<Props> = ({
 
   const sortDirectionIcon =
     sortConfig?.direction === "asc" ? (
-      <ArrowUpDown className="size-3" />
+      <ChevronUp className="size-3" />
     ) : (
-      <ArrowDownUp className="size-3" />
+      <ChevronDown className="size-3" />
     );
 
   const sortControls = sortConfig ? (
@@ -138,7 +151,7 @@ export const BoardColumn: React.FC<Props> = ({
           />
         }
       >
-        <ArrowUpDown className="size-3" />
+        <ChevronsUpDown className="size-3" />
         Sort
       </DropdownMenuTrigger>
 
@@ -170,13 +183,13 @@ export const BoardColumn: React.FC<Props> = ({
     <section
       ref={setNodeRef}
       className={cn(
-        "flex h-full min-h-0 min-w-0 flex-1 flex-col px-3",
-        "lg:border-l lg:border-border/50 lg:first:border-l-0",
-        isOverColumn && "bg-accent",
+        "flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
+        "rounded-xl border border-border/70 bg-sidebar",
+        isOverColumn && "ring-1 ring-ring/40",
         className,
       )}
     >
-      <div className="flex h-[30px] shrink-0 items-center gap-2">
+      <div className="flex h-9 shrink-0 items-center gap-2 px-2.5">
         <span
           aria-hidden
           className={cn(
@@ -190,15 +203,36 @@ export const BoardColumn: React.FC<Props> = ({
         <span className="font-mono text-3xs text-muted-foreground/50">
           {items.length}
         </span>
+        <span aria-hidden className="flex-1" />
         {!isManualOrder && <OrderingLockedHint />}
         {sortControls}
+        {onCreate ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label={`New task (${newTaskHint})`}
+                  onClick={onCreate}
+                  className="flex size-6 shrink-0 items-center justify-center rounded-[5px] text-muted-foreground/50 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                />
+              }
+            >
+              <Plus className="size-3.5" strokeWidth={1.75} />
+            </TooltipTrigger>
+            <TooltipContent side="bottom" align="end">
+              New task
+              <ShortcutHint tokens={shortcutTokens("newTask")} />
+            </TooltipContent>
+          </Tooltip>
+        ) : null}
       </div>
 
       <SortableContext
         items={sortedItems.map((item) => item.id)}
         strategy={verticalListSortingStrategy}
       >
-        <div className="min-h-0 flex-1 overflow-y-auto scroll-fade-y pt-1.5 pb-2">
+        <div className="min-h-0 flex-1 overflow-y-auto scroll-fade-y px-2 pt-1.5 pb-2">
           {sortedItems.length > 0 ? (
             <div className="flex flex-col gap-1.5">
               {sortedItems.map((item) => (
@@ -213,7 +247,29 @@ export const BoardColumn: React.FC<Props> = ({
             </div>
           ) : (
             <div className="flex h-full items-center justify-center">
-              <p className="text-2xs text-muted-foreground/50">No tasks</p>
+              {onCreate ? (
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <button
+                        type="button"
+                        aria-label={`Add task (${newTaskHint})`}
+                        onClick={onCreate}
+                        className="flex h-7 items-center gap-1.5 rounded-lg border border-dashed border-border px-2.5 text-2xs text-muted-foreground/60 outline-none transition-colors hover:border-transparent hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                      />
+                    }
+                  >
+                    <Plus className="size-3" strokeWidth={2} />
+                    Add task
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">
+                    New task
+                    <ShortcutHint tokens={shortcutTokens("newTask")} />
+                  </TooltipContent>
+                </Tooltip>
+              ) : (
+                <p className="text-2xs text-muted-foreground/50">No tasks</p>
+              )}
             </div>
           )}
         </div>

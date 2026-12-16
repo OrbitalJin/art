@@ -1,8 +1,10 @@
 import { useMemo } from "react";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { cn } from "@/lib/utils";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { useTaskManager } from "@/hooks/use-task-manager";
 import { useFloatingControlsGhost } from "@/hooks/use-floating-controls-ghost";
+import { shortcutKeys } from "@/lib/shortcuts";
 import { TasksSidebarContent } from "@/components/tasks/sidebar/content";
 import { FeatureSidebar } from "@/components/ui/feature-sidebar";
 import { TaskStream } from "@/components/tasks/stream/view";
@@ -25,6 +27,10 @@ export const Tasks = () => {
   const ghost = useFloatingControlsGhost();
 
   const openCreate = () => manager.setIsCreateDialogOpen(true);
+
+  // The page's own binding: opens the dialog without going through a URL, so
+  // it never drops `?view=board`. The global shortcut still lands here too.
+  useHotkey(shortcutKeys("newTask"), openCreate);
 
   const projectNames = useMemo(
     () => new Map(manager.projects.map((project) => [project.id, project.name])),
@@ -77,7 +83,11 @@ export const Tasks = () => {
         ) : (
           <div className="flex min-h-0 flex-1 flex-col pt-2">
             {manager.currentView === "board" ? (
-              <TaskBoard tasks={manager.tasks} onEdit={manager.handleEditTask} />
+              <TaskBoard
+                tasks={manager.tasks}
+                onEdit={manager.handleEditTask}
+                onCreate={openCreate}
+              />
             ) : (
               <CalendarView
                 tasks={manager.tasks}

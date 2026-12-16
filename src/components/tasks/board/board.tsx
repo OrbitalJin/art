@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -25,13 +25,13 @@ import { getUnmetDependencies } from "@/lib/tasks/dependency-utils";
 import { toast } from "sonner";
 import { BoardColumn } from "@/components/tasks/board/column";
 import { BoardItem } from "@/components/tasks/board/item";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { ArrowRightLeft } from "lucide-react";
 
 interface TaskBoardProps {
   tasks: Task[];
   onEdit: (task: Task) => void;
+  onCreate: () => void;
 }
 
 const MobileDropZone = ({
@@ -67,10 +67,11 @@ const MobileDropZone = ({
   );
 };
 
-export const TaskBoard = ({ tasks, onEdit }: TaskBoardProps) => {
+export const TaskBoard = ({ tasks, onEdit, onCreate }: TaskBoardProps) => {
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<ColumnId>(COLUMNS[0]);
   const [isLargeScreen, setIsLargeScreen] = useState(false);
+  const [activeLane, setActiveLane] = useState<ColumnId>(COLUMNS[0]);
+  const laneRefs = useRef<Partial<Record<ColumnId, HTMLDivElement | null>>>({});
 
   const moveTaskToPosition = useTasksStore((state) => state.moveTaskToPosition);
   const reorderColumnTasks = useTasksStore((state) => state.reorderColumnTasks);
@@ -111,6 +112,36 @@ export const TaskBoard = ({ tasks, onEdit }: TaskBoardProps) => {
     setActiveId(event.active.id as string);
   };
 
+  /** Bring a lane into view on the narrow layout; a no-op in the grid. */
+  const revealLane = (id: ColumnId) => {
+    laneRefs.current[id]?.scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  };
+
+  /** The lane nearest the track's centre, for the swipe indicator. */
+  const trackScroll = (track: HTMLDivElement) => {
+    const trackRect = track.getBoundingClientRect();
+    const middle = trackRect.left + trackRect.width / 2;
+    let nearest: ColumnId = COLUMNS[0];
+    let closest = Number.POSITIVE_INFINITY;
+
+    for (const id of COLUMNS) {
+      const lane = laneRefs.current[id];
+      if (!lane) continue;
+      const rect = lane.getBoundingClientRect();
+      const distance = Math.abs(rect.left + rect.width / 2 - middle);
+      if (distance < closest) {
+        closest = distance;
+        nearest = id;
+      }
+    }
+
+    setActiveLane(nearest);
+  };
+
   /** Completing a task is refused while its dependencies are open. */
   const canComplete = (task: Task) => {
     const unmet = getUnmetDependencies(task, tasks);
@@ -138,7 +169,7 @@ export const TaskBoard = ({ tasks, onEdit }: TaskBoardProps) => {
       if (activeTask.status !== destStatus) {
         if (destStatus === "completed" && !canComplete(activeTask)) return;
         moveTaskToPosition(activeTask.id, destStatus, 0);
-        setActiveTab(destStatus as ColumnId);
+        revealLane(destStatus as ColumnId);
       }
 
       return;
@@ -201,7 +232,7 @@ export const TaskBoard = ({ tasks, onEdit }: TaskBoardProps) => {
     >
       <div className="relative flex h-full flex-col overflow-hidden">
         {isLargeScreen ? (
-          <div className="grid h-full grid-cols-3 gap-0 overflow-hidden">
+          <div className="grid h-full grid-cols-3 gap-2 overflow-hidden">
             {COLUMNS.map((colId) => (
               <BoardColumn
                 key={colId}
@@ -211,40 +242,58 @@ export const TaskBoard = ({ tasks, onEdit }: TaskBoardProps) => {
                 overId={null}
                 onDelete={deleteTask}
                 onEdit={onEdit}
+                onCreate={onCreate}
               />
             ))}
           </div>
         ) : (
-          <Tabs
-            value={activeTab}
-            onValueChange={(v) => setActiveTab(v as ColumnId)}
-            className="flex h-full flex-col"
-          >
-            <TabsList className="grid w-auto grid-cols-3 border border-border/50 bg-muted rounded-md">
-              {COLUMNS.map((colId) => (
-                <TabsTrigger key={colId} value={colId} className="text-xs">
-                  {COLUMN_LABELS[colId]}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-
-            {COLUMNS.map((colId) => (
-              <TabsContent
-                key={colId}
-                value={colId}
-                className="flex-1 overflow-hidden"
+          <div className="relative flex min-h-0 flex-1 flex-col">
+            <div className="relative min-h-0 flex-1">
+              <div
+                onScroll={(event) => trackScroll(event.currentTarget)}
+                className="flex h-full snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
-                <BoardColumn
-                  id={colId}
-                  title={COLUMN_LABELS[colId]}
-                  items={tasksByColumn[colId]}
-                  overId={null}
-                  onDelete={deleteTask}
-                  onEdit={onEdit}
+                {COLUMNS.map((colId) => (
+                  <div
+                    key={colId}
+                    ref={(node) => {
+                      laneRefs.current[colId] = node;
+                    }}
+                    className="h-full w-[85%] max-w-[420px] shrink-0 snap-start"
+                  >
+                    <BoardColumn
+                      id={colId}
+                      title={COLUMN_LABELS[colId]}
+                      items={tasksByColumn[colId]}
+                      overId={null}
+                      onDelete={deleteTask}
+                      onEdit={onEdit}
+                      onCreate={onCreate}
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-background to-transparent" />
+            </div>
+            <div className="flex shrink-0 items-center justify-center gap-1.5 pt-2.5 pb-1">
+              {COLUMNS.map((colId) => (
+                <button
+                  key={colId}
+                  type="button"
+                  aria-label={`Show ${COLUMN_LABELS[colId]}`}
+                  aria-current={activeLane === colId}
+                  onClick={() => revealLane(colId)}
+                  className={cn(
+                    "h-1.5 rounded-full outline-none transition-all",
+                    "focus-visible:ring-2 focus-visible:ring-ring/50",
+                    activeLane === colId
+                      ? "w-3.5 bg-foreground/50"
+                      : "w-1.5 bg-foreground/15 hover:bg-foreground/30",
+                  )}
                 />
-              </TabsContent>
-            ))}
-          </Tabs>
+              ))}
+            </div>
+          </div>
         )}
 
         {showMobileDropZones && (
