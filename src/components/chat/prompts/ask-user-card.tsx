@@ -1,14 +1,5 @@
 import { useState } from "react";
-import {
-  ChevronDown,
-  ChevronLeft,
-  Circle,
-  CircleCheck,
-  CornerDownLeft,
-  Square,
-  SquareCheck,
-  X,
-} from "lucide-react";
+import { Check, ChevronLeft, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -17,6 +8,11 @@ import {
   selectLimit,
 } from "@/lib/ai/tools/ask-user";
 import { cn } from "@/lib/utils";
+import {
+  CardBody,
+  CardHeader,
+  CardShell,
+} from "@/components/chat/messages/tools/shared";
 import {
   useQuestionStore,
   type AskUserAnswer,
@@ -32,11 +28,11 @@ interface Props {
   variant?: "inline" | "rail";
 }
 
+/** One answer: the label, its explanation inline, and a check once chosen. */
 const OptionRow: React.FC<{
   label: string;
   description?: string;
   selected: boolean;
-  multi: boolean;
   quota?: string;
   quotaFull?: boolean;
   blocked?: boolean;
@@ -46,74 +42,56 @@ const OptionRow: React.FC<{
   label,
   description,
   selected,
-  multi,
   quota,
   quotaFull,
   blocked,
   disabled,
   onSelect,
-}) => {
-  const Glyph = selected
-    ? multi
-      ? SquareCheck
-      : CircleCheck
-    : multi
-      ? Square
-      : Circle;
-
-  return (
-    <button
-      type="button"
-      role="option"
-      aria-selected={selected}
-      disabled={disabled || blocked}
-      onClick={onSelect}
+}) => (
+  <button
+    type="button"
+    role="option"
+    aria-selected={selected}
+    disabled={disabled || blocked}
+    onClick={onSelect}
+    className={cn(
+      "flex h-[26px] w-full items-center gap-2 rounded-[5px] px-1.5 text-left",
+      "outline-none transition-colors",
+      "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
+      "disabled:pointer-events-none disabled:opacity-40",
+    )}
+  >
+    <span
       className={cn(
-        "group flex min-h-10 w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left",
-        "outline-none transition-colors",
-        "hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
-        "disabled:pointer-events-none disabled:opacity-50",
-        selected && "bg-accent text-accent-foreground",
+        "shrink-0 text-xs",
+        selected ? "font-medium text-foreground" : "text-muted-foreground",
       )}
     >
-      <Glyph
-        className={cn(
-          "size-3.5 shrink-0",
-          selected
-            ? "text-primary"
-            : "text-muted-foreground group-hover:text-accent-foreground",
-        )}
-      />
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span
-          className={cn(
-            "text-xs text-foreground group-hover:text-accent-foreground",
-            selected && "font-medium",
-          )}
-        >
-          {label}
-        </span>
-        {description ? (
-          <span className="text-2xs leading-snug text-muted-foreground group-hover:text-accent-foreground">
-            {description}
-          </span>
-        ) : null}
+      {label}
+    </span>
+    {description ? (
+      <span className="min-w-0 truncate text-2xs text-muted-foreground">
+        {description}
       </span>
+    ) : null}
+    <span className="ml-auto flex shrink-0 items-center gap-1.5">
       {quota ? (
         <span
           className={cn(
-            "ml-auto shrink-0 font-mono text-2xs",
-            quotaFull
-              ? "font-semibold text-primary"
-              : "text-muted-foreground group-hover:text-accent-foreground",
+            "font-mono text-2xs",
+            quotaFull ? "font-semibold text-primary" : "text-muted-foreground",
           )}
         >
           {quota}
         </span>
       ) : null}
-    </button>
-  );
-};
+      <Check
+        strokeWidth={2}
+        className={cn("size-3", selected ? "text-foreground" : "invisible")}
+      />
+    </span>
+  </button>
+);
 
 const QuestionBody: React.FC<{
   question: AskUserQuestion;
@@ -156,9 +134,9 @@ const QuestionBody: React.FC<{
     : questionMeta(question);
 
   return (
-    <div className="flex flex-col gap-1.5 pt-1.5 pb-2.5">
+    <div className="flex flex-col pt-1.5 pb-2">
       {meta ? (
-        <p className="px-2.5 text-2xs text-muted-foreground">{meta}</p>
+        <p className="px-2.5 pb-1 text-3xs text-muted-foreground">{meta}</p>
       ) : null}
 
       {options.length > 0 ? (
@@ -166,7 +144,7 @@ const QuestionBody: React.FC<{
           role="listbox"
           aria-multiselectable={multi}
           aria-label={question.question}
-          className="flex flex-col gap-1 px-1"
+          className="flex flex-col px-1"
         >
           {options.map((option) => {
             const isSelected = selected.includes(option.label);
@@ -177,7 +155,6 @@ const QuestionBody: React.FC<{
                 label={option.label}
                 description={option.description}
                 selected={isSelected}
-                multi={multi}
                 quota={
                   showQuota && isSelected
                     ? `${selected.length} / ${cap}`
@@ -193,9 +170,9 @@ const QuestionBody: React.FC<{
         </div>
       ) : null}
 
-      <div className="flex items-center gap-1.5 px-2.5">
+      <div className="px-1">
         {typing ? (
-          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+          <div className="flex items-center gap-1.5 px-1.5">
             <Input
               autoFocus
               value={custom}
@@ -205,7 +182,7 @@ const QuestionBody: React.FC<{
                 options.length > 0 ? "Type your own answer…" : "Your answer…"
               }
               aria-label={`Custom answer: ${question.question}`}
-              className="h-8 min-w-0 flex-1 rounded-md bg-transparent px-2.5 text-xs"
+              className="h-7 min-w-0 flex-1 rounded-[5px] bg-transparent px-1.5 text-xs"
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey && canSubmit) {
                   event.preventDefault();
@@ -219,7 +196,7 @@ const QuestionBody: React.FC<{
               variant="ghost"
               aria-label="Clear custom answer"
               onClick={() => onCustomChange("")}
-              className="size-7 shrink-0 text-muted-foreground"
+              className="size-6 shrink-0 text-muted-foreground"
             >
               <X />
             </Button>
@@ -230,33 +207,22 @@ const QuestionBody: React.FC<{
             disabled={disabled}
             onClick={() => setTyping(true)}
             className={cn(
-              "flex min-h-9 min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 text-left",
+              "flex h-[26px] w-full items-center rounded-[5px] px-1.5 text-left",
               "text-xs text-muted-foreground outline-none transition-colors",
-              "hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+              "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
               "disabled:pointer-events-none",
             )}
           >
-            <CornerDownLeft className="size-3.5 shrink-0 text-muted-foreground" />
             <span className="truncate">
               {hasCustom ? custom : "Type your own…"}
             </span>
           </button>
         )}
-        {showNext ? (
-          <Button
-            size="sm"
-            disabled={!canSubmit}
-            onClick={onNext}
-            className="h-8 shrink-0 rounded-md px-2.5 text-xs"
-          >
-            Next
-          </Button>
-        ) : null}
       </div>
 
-      {showActions ? (
-        <div className="flex items-center gap-1.5 px-2.5 pt-1">
-          {disabled ? null : (
+      {showActions || showNext ? (
+        <div className="mt-1 flex items-center gap-1.5 px-2.5">
+          {showActions && !disabled ? (
             <Button
               size="sm"
               variant="ghost"
@@ -265,18 +231,15 @@ const QuestionBody: React.FC<{
             >
               Skip
             </Button>
-          )}
-          <div className="ml-auto flex shrink-0 items-center gap-1.5">
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={!canSubmit}
-              onClick={onSubmit}
-              className="h-6 rounded-md px-2.5 text-xs"
-            >
-              Submit
-            </Button>
-          </div>
+          ) : null}
+          <Button
+            size="sm"
+            disabled={!canSubmit}
+            onClick={showNext ? onNext : onSubmit}
+            className="ml-auto h-6 rounded-md px-2.5 text-xs"
+          >
+            {showNext ? "Next" : "Submit"}
+          </Button>
         </div>
       ) : null}
     </div>
@@ -297,8 +260,7 @@ export const AskUserCard: React.FC<Props> = ({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selected, setSelected] = useState<Record<number, string[]>>({});
   const [custom, setCustom] = useState<Record<number, string>>({});
-  // A question is a row you open, not a wall of options. The prompt waits in
-  // the rail and the thread until you click it.
+  // A question is a row you open, not a wall of options.
   const [expanded, setExpanded] = useState(false);
 
   if (prevToolCallId !== toolCallId) {
@@ -355,75 +317,40 @@ export const AskUserCard: React.FC<Props> = ({
       })
     : null;
 
-  const headerClassName = cn(
-    "group flex w-full items-center gap-2 text-left transition-colors outline-none",
-    "hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
-    variant === "inline" ? "px-2.5" : "px-1.5",
-    expanded ? "pt-2 pb-1" : "h-8",
-  );
+  const inline = variant === "inline";
 
   return (
-    <div
+    <CardShell
       role="group"
       aria-label="Question from the assistant"
       className={cn(
-        "overflow-hidden rounded-md",
-        // Inline in the thread this is still a card; in the rail the section is
-        // the only surface, so the card drops its border and fill.
-        variant === "inline" && "my-1.5 border border-border bg-card",
-        variant === "inline" && isPending && "ring-1 ring-primary/20",
-        variant === "rail" && "-mx-1.5",
+        !inline && "-mx-1.5 my-0 overflow-visible rounded-none border-0 bg-transparent",
       )}
     >
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          onClick={() => setExpanded((value) => !value)}
-          aria-expanded={expanded}
-          className={headerClassName}
-        >
-          {variant === "inline" ? (
-            <span
-              aria-hidden
-              className={cn(
-                "size-1.5 shrink-0 rounded-full",
-                isPending
-                  ? "animate-pulse bg-primary ring-[3px] ring-primary/20 motion-reduce:animate-none"
-                  : "bg-muted-foreground",
-              )}
-            />
-          ) : null}
-          <span
-            className={cn(
-              "min-w-0 flex-1 text-left text-xs leading-snug",
-              isPending
-                ? "font-medium text-foreground"
-                : "text-muted-foreground",
-              "group-hover:text-accent-foreground",
-              !expanded && "truncate",
-            )}
-          >
-            {activeQuestion.question}
-          </span>
-          {total > 1 ? (
-            <span className="shrink-0 font-mono text-2xs text-muted-foreground group-hover:text-accent-foreground">
-              {activeIndex + 1} / {total}
+      <CardHeader
+        className={!inline ? "px-1.5" : undefined}
+        open={expanded}
+        onToggle={() => setExpanded((value) => !value)}
+        title={activeQuestion.question}
+        titleClassName={isPending ? undefined : "text-muted-foreground"}
+        meta={
+          <>
+            {total > 1 ? (
+              <span>
+                {activeIndex + 1} / {total}
+              </span>
+            ) : null}
+            {time ? <span className="text-3xs">{time}</span> : null}
+          </>
+        }
+        action={
+          inline && isPending && !expanded ? (
+            <span className="shrink-0 text-2xs font-medium text-foreground">
+              Answer
             </span>
-          ) : null}
-          {time ? (
-            <span className="shrink-0 font-mono text-3xs text-muted-foreground group-hover:text-accent-foreground">
-              {time}
-            </span>
-          ) : null}
-          <ChevronDown
-            strokeWidth={2}
-            className={cn(
-              "size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:text-accent-foreground",
-              !expanded && "-rotate-90",
-            )}
-          />
-        </button>
-      </div>
+          ) : null
+        }
+      />
 
       {expanded ? (
         <>
@@ -438,27 +365,29 @@ export const AskUserCard: React.FC<Props> = ({
             </button>
           ) : null}
 
-          <QuestionBody
-            key={activeIndex}
-            question={activeQuestion}
-            selected={selected[activeIndex] ?? []}
-            custom={custom[activeIndex] ?? ""}
-            disabled={!isPending}
-            showActions={isPending && isLast}
-            canSubmit={canAdvance}
-            showNext={isPending && !isLast}
-            onSubmit={handleSubmit}
-            onSkip={() => skip(toolCallId)}
-            onNext={() =>
-              setCurrentIndex(Math.min(activeIndex + 1, total - 1))
-            }
-            onToggle={(label) => toggle(activeIndex, label, activeQuestion)}
-            onCustomChange={(value) =>
-              setCustom((prev) => ({ ...prev, [activeIndex]: value }))
-            }
-          />
+          <CardBody className="px-0 py-0">
+            <QuestionBody
+              key={activeIndex}
+              question={activeQuestion}
+              selected={selected[activeIndex] ?? []}
+              custom={custom[activeIndex] ?? ""}
+              disabled={!isPending}
+              showActions={isPending && isLast}
+              canSubmit={canAdvance}
+              showNext={isPending && !isLast}
+              onSubmit={handleSubmit}
+              onSkip={() => skip(toolCallId)}
+              onNext={() =>
+                setCurrentIndex(Math.min(activeIndex + 1, total - 1))
+              }
+              onToggle={(label) => toggle(activeIndex, label, activeQuestion)}
+              onCustomChange={(value) =>
+                setCustom((prev) => ({ ...prev, [activeIndex]: value }))
+              }
+            />
+          </CardBody>
         </>
       ) : null}
-    </div>
+    </CardShell>
   );
 };

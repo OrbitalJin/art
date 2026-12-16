@@ -29,10 +29,7 @@ const hostOf = (url: string): string => {
 const pathOf = (input: Record<string, unknown>): string | undefined =>
   str(input.path) ?? str(input.from);
 
-const objectOf = (
-  entry: ToolRendererEntry,
-  input: Record<string, unknown>,
-): string => {
+const objectOf = (input: Record<string, unknown>): string => {
   const from = str(input.from);
   const to = str(input.to);
   if (from && to) return `${from} → ${to}`;
@@ -64,10 +61,21 @@ const objectOf = (
   const folder = str(input.folder);
   if (folder) return folder;
 
+  // A task tool names the task it acts on; a batch names how many it touches.
+  const task = str(input.task);
+  if (task) return task;
+
+  if (Array.isArray(input.tasks)) {
+    const first = input.tasks[0];
+    const title = isRecord(first) ? str(first.title) : str(first);
+    if (input.tasks.length === 1 && title) return title;
+    return plural(input.tasks.length, "task");
+  }
+
   const id = str(input.id);
   if (id) return id;
 
-  return entry.title ? formatToolName(entry.title) : "";
+  return "";
 };
 
 const outcomeOf = (resolved: ResolvedTool): string | undefined => {
@@ -101,7 +109,7 @@ export const ledgerLineOf = (resolved: ResolvedTool): LedgerLine | null => {
 
   return {
     verb: verbOf(resolved.entry, resolved.block.toolName),
-    object: objectOf(resolved.entry, input),
+    object: objectOf(input),
     outcome: outcomeOf(resolved),
   };
 };
@@ -116,6 +124,6 @@ export const intentOf = (resolved: ResolvedTool): string | null => {
 
   const record = isRecord(input) ? input : {};
   const title = entry.title || formatToolName(block.toolName);
-  const object = objectOf(entry, record);
+  const object = objectOf(record);
   return object ? `${title}: ${object}.` : `${title}.`;
 };

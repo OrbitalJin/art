@@ -180,6 +180,7 @@ export const renderer = defineRenderer<AskUserInput, AskUserOutput>({
   consequence: "ask",
   verb: "Ask",
   executingTitle: "Asking a question",
+  collapsed: true,
   inputSchema: askUserSchema.input,
   outputSchema: askUserSchema.output,
   Summary,

@@ -47,6 +47,11 @@ export interface ToolRendererEntry {
   executingTitle?: string;
   /** Presentation surface. Defaults from `consequence`. */
   surface?: ToolSurface;
+  /**
+   * The card's body starts closed: the header is a row that opens it. For a
+   * result whose detail is bulkier than the answer it carries.
+   */
+  collapsed?: boolean;
   /** Ledger consequence. Defaults from `surface`. */
   consequence?: ToolConsequence;
   /** Short verb for the ledger row ("Read", "Rename"). Defaults to `title`'s first word. */
@@ -70,6 +75,7 @@ interface RendererConfig<I, O> {
   title: string;
   executingTitle?: string;
   surface?: ToolSurface;
+  collapsed?: boolean;
   consequence?: ToolConsequence;
   verb?: string;
   danger?: boolean;

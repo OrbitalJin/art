@@ -1,8 +1,13 @@
 import { useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, FolderClosed, ShieldCheck } from "lucide-react";
+import { ChevronRight, FolderClosed, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { formatToolName } from "@/components/chat/messages/tools/shared";
+import {
+  CardBody,
+  CardHeader,
+  CardShell,
+  formatToolName,
+} from "@/components/chat/messages/tools/shared";
 import { resolveTool } from "@/components/chat/messages/tools/registry";
 import { genericRenderer } from "@/components/chat/messages/tools/renderers/generic";
 import { intentOf, ledgerLineOf } from "@/components/chat/messages/tools/ledger-line";
@@ -60,40 +65,6 @@ const pathOf = (input: unknown): string | null => {
   const path = (input as { path?: unknown }).path;
   if (typeof folder !== "string") return null;
   return typeof path === "string" && path !== "." ? `${folder}/${path}` : folder;
-};
-
-const Kicker: React.FC<{ status: ApprovalStatus }> = ({ status }) => {
-  const label =
-    status === "pending"
-      ? "Needs your approval"
-      : status === "approved"
-        ? "Approved"
-        : "Rejected";
-
-  const className = cn(
-    "text-xs font-semibold",
-    status === "pending"
-      ? "text-amber-600 dark:text-amber-400"
-      : status === "approved"
-        ? "text-emerald-600 dark:text-emerald-400"
-        : "text-red-600 dark:text-red-400",
-  );
-
-  const ledClassName = cn(
-    "size-1.5 shrink-0 rounded-full",
-    status === "pending"
-      ? "animate-pulse bg-amber-500 ring-[3px] ring-amber-500/15 motion-reduce:animate-none"
-      : status === "approved"
-        ? "bg-emerald-500"
-        : "bg-red-500",
-  );
-
-  return (
-    <span className="flex min-w-0 items-center gap-2">
-      <span aria-hidden className={ledClassName} />
-      <span className={cn(className, "truncate")}>{label}</span>
-    </span>
-  );
 };
 
 /**
@@ -230,13 +201,13 @@ export const ApprovalCard: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => setShowRequest((value) => !value)}
-                  className="mt-1 ml-auto block text-2xs font-medium text-muted-foreground/55 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                  className="mt-1 ml-auto block text-2xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   {showRequest ? "Hide request" : "Show full request"}
                 </button>
 
                 {showRequest ? (
-                  <pre className="mt-1.5 max-h-48 overflow-auto rounded-md bg-foreground/[0.03] p-2 font-mono text-2xs leading-relaxed break-words whitespace-pre-wrap text-foreground/60">
+                  <pre className="mt-1.5 max-h-48 overflow-auto rounded-md bg-muted p-2 font-mono text-2xs leading-relaxed break-words whitespace-pre-wrap text-muted-foreground">
                     {formatInput(input)}
                   </pre>
                 ) : null}
@@ -250,7 +221,7 @@ export const ApprovalCard: React.FC<Props> = ({
                   <span className="truncate">~/{folder}</span>
                 </span>
               ) : (
-                <span className="flex items-center gap-1.5 text-2xs text-muted-foreground/50">
+                <span className="flex items-center gap-1.5 text-2xs text-muted-foreground">
                   <ShieldCheck className="size-3 shrink-0" />
                   This session only
                 </span>
@@ -288,72 +259,50 @@ export const ApprovalCard: React.FC<Props> = ({
   const showEvidence = expanded;
   const showActions = isPending && expanded;
 
-  const containerClassName = cn(
-    "min-w-0 overflow-hidden rounded-md transition-colors duration-200 outline-none",
-    "focus-visible:ring-2 focus-visible:ring-ring/50",
-    isPending
-      ? "bg-amber-500/[0.045]"
+  const statusLabel =
+    status === "pending"
+      ? "Needs your approval"
       : status === "approved"
-        ? "bg-emerald-500/[0.04]"
-        : "bg-red-500/[0.04]",
-    "my-1.5",
-  );
-
-  const headerClassName = cn(
-    "flex w-full min-w-0 items-center gap-2 px-2.5 text-left",
-    expanded ? "pt-2" : "h-8",
-  );
-
-  const intentClassName = cn(
-    "px-2.5 pt-1.5 text-xs leading-snug text-foreground/90",
-  );
-
-  const evidenceClassName = cn("px-2.5");
+        ? "Approved"
+        : "Rejected";
+  const titleClassName =
+    status === "pending"
+      ? "text-amber-600 dark:text-amber-400"
+      : status === "approved"
+        ? "text-emerald-600 dark:text-emerald-400"
+        : "text-red-600 dark:text-red-400";
 
   return (
-    <div
+    <CardShell
       role="group"
       aria-label={`Approval for ${formatToolName(toolName)}`}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className={containerClassName}
+      className={cn(isPending && "border-amber-500/40")}
     >
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          onClick={() => setExpanded((value) => !value)}
-          aria-expanded={expanded}
-          className={headerClassName}
-        >
-          <Kicker status={status} />
-          <span className="ml-auto flex min-w-0 shrink-0 items-center gap-2">
-            {time ? (
-              <span className="hidden shrink-0 font-mono text-3xs text-muted-foreground/50 @min-[18rem]:inline">
-                {time}
-              </span>
-            ) : null}
-            {isPending && !expanded ? (
-              <span className="shrink-0 text-2xs font-medium text-amber-600 dark:text-amber-400">
-                Review
-              </span>
-            ) : null}
-          </span>
-          <ChevronDown
-            strokeWidth={2}
-            className={cn(
-              "size-3.5 shrink-0 text-muted-foreground/40 transition-transform",
-              !expanded && "-rotate-90",
-            )}
-          />
-        </button>
-      </div>
+      <CardHeader
+        open={expanded}
+        onToggle={() => setExpanded((value) => !value)}
+        title={statusLabel}
+        titleClassName={titleClassName}
+        meta={time ? <span className="text-3xs">{time}</span> : null}
+        action={
+          isPending && !expanded ? (
+            <span className="shrink-0 text-2xs font-medium text-amber-600 dark:text-amber-400">
+              Review
+            </span>
+          ) : null
+        }
+      />
 
       {expanded ? (
-        <div className="flex flex-col gap-2 pb-2.5 pt-1.5">
-          {intent ? <p className={intentClassName}>{intent}</p> : null}
+        <CardBody className="flex flex-col gap-2">
+          {intent ? (
+            <p className="text-xs leading-snug text-foreground">{intent}</p>
+          ) : null}
 
           {showEvidence && input !== undefined ? (
-            <div className={evidenceClassName}>
+            <div>
               {Preview ? (
                 <Preview
                   block={previewBlock}
@@ -361,7 +310,7 @@ export const ApprovalCard: React.FC<Props> = ({
                   output={resolved.output}
                 />
               ) : !showRequest ? (
-                <p className="text-xs text-muted-foreground/60">
+                <p className="text-xs text-muted-foreground">
                   This request has no preview.
                 </p>
               ) : null}
@@ -369,13 +318,13 @@ export const ApprovalCard: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setShowRequest((value) => !value)}
-                className="mt-1 ml-auto block text-2xs font-medium text-muted-foreground/55 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="mt-1 ml-auto block text-2xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 {showRequest ? "Hide request" : "Show full request"}
               </button>
 
               {showRequest ? (
-                <pre className="mt-1.5 max-h-48 overflow-auto rounded-md bg-foreground/[0.03] p-2 font-mono text-2xs leading-relaxed break-words whitespace-pre-wrap text-foreground/60">
+                <pre className="mt-1.5 max-h-48 overflow-auto rounded-md bg-muted p-2 font-mono text-2xs leading-relaxed break-words whitespace-pre-wrap text-muted-foreground">
                   {formatInput(input)}
                 </pre>
               ) : null}
@@ -383,14 +332,14 @@ export const ApprovalCard: React.FC<Props> = ({
           ) : null}
 
           {showActions ? (
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-2.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
               {folder ? (
-                <span className="flex min-w-0 items-center gap-1.5 font-mono text-2xs text-muted-foreground/50">
+                <span className="flex min-w-0 items-center gap-1.5 font-mono text-2xs text-muted-foreground">
                   <FolderClosed className="size-3 shrink-0" />
                   <span className="truncate">~/{folder}</span>
                 </span>
               ) : (
-                <span className="flex items-center gap-1.5 text-2xs text-muted-foreground/50">
+                <span className="flex items-center gap-1.5 text-2xs text-muted-foreground">
                   <ShieldCheck className="size-3 shrink-0" />
                   This session only
                 </span>
@@ -426,8 +375,8 @@ export const ApprovalCard: React.FC<Props> = ({
               </div>
             </div>
           ) : null}
-        </div>
+        </CardBody>
       ) : null}
-    </div>
+    </CardShell>
   );
 };

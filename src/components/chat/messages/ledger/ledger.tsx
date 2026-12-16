@@ -10,6 +10,7 @@ import {
 } from "@/components/chat/messages/tools/ledger-line";
 import { RawToolBody } from "@/components/chat/messages/tools/renderers/generic";
 import type { ToolConsequence } from "@/components/chat/messages/tools/types";
+import type { ToolCallBlock } from "@/lib/store/session/types";
 import { ApprovalCard } from "@/components/chat/prompts/approval-card";
 
 const formatElapsed = (ms: number): string => {
@@ -46,7 +47,7 @@ const useElapsed = (live: boolean): number | null => {
 
 const nodeClassName = (
   consequence: ToolConsequence,
-  state: "executing" | "result",
+  state: ToolCallBlock["state"],
   pending: boolean,
   danger: boolean,
 ): string => {
@@ -56,9 +57,10 @@ const nodeClassName = (
   if (state === "executing") {
     return "border-emerald-500 bg-emerald-500 ring-4 ring-emerald-500/10 animate-pulse motion-reduce:animate-none";
   }
+  if (state === "error") return "border-red-500 bg-red-500";
   if (danger) return "border-red-500 bg-background";
-  if (consequence === "write") return "border-foreground/60 bg-foreground/60";
-  return "border-muted-foreground/50 bg-background";
+  if (consequence === "write") return "border-foreground bg-foreground";
+  return "border-muted-foreground bg-background";
 };
 
 const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
@@ -82,14 +84,14 @@ const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
     pending
       ? "text-amber-600 dark:text-amber-400"
       : block.state === "error"
-        ? "text-red-600/90 dark:text-red-400/90"
+        ? "text-red-600 dark:text-red-400"
         : line.outcome?.startsWith("+")
           ? "text-emerald-600 dark:text-emerald-400"
-          : "text-muted-foreground/50",
+          : "text-muted-foreground",
   );
 
   const rowClassName = cn(
-    "group/row relative flex h-7 w-full items-center gap-2 rounded-[5px] pr-1.5 text-left",
+    "group/row relative flex h-[26px] w-full items-center gap-2 rounded-[5px] pr-1.5 text-left",
     "outline-none transition-colors",
     hasDetail && "hover:bg-accent focus-visible:bg-accent",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
@@ -104,22 +106,20 @@ const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
         onClick={() => setOpen((value) => !value)}
         className={rowClassName}
       >
-        {block.state !== "error" && (
-          <span
-            aria-hidden
-            data-slot="ledger-node"
-            className={cn(
-              "absolute -left-[18px] top-1/2 size-2 -translate-y-1/2 rounded-full border",
-              nodeClassName(consequence, block.state, pending, Boolean(entry.danger)),
-            )}
-          />
-        )}
-        <span className="w-[52px] shrink-0 pl-1 text-xs font-medium text-foreground/70">
+        <span
+          aria-hidden
+          data-slot="ledger-node"
+          className={cn(
+            "absolute -left-[18px] top-1/2 size-2 -translate-y-1/2 rounded-full border",
+            nodeClassName(consequence, block.state, pending, Boolean(entry.danger)),
+          )}
+        />
+        <span className="w-[50px] shrink-0 pl-1 text-xs font-medium text-foreground">
           <span className={cn(pending && "text-amber-600 dark:text-amber-400")}>
             {line.verb}
           </span>
         </span>
-        <span className="min-w-0 truncate font-mono text-2xs text-muted-foreground/60">
+        <span className="min-w-0 truncate font-mono text-2xs text-muted-foreground">
           {line.object}
         </span>
         {outcome ? <span className={outcomeClassName}>{outcome}</span> : null}
@@ -222,6 +222,21 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
     });
   if (errors > 0) meta.push({ text: `${errors} failed`, tone: "error" });
 
+  if (rows.length === 1) {
+    return (
+      <section data-slot="ledger" className="flex flex-col pl-1.5">
+        <div data-slot="ledger-body" className="relative pl-[18px]">
+          <span
+            aria-hidden
+            data-slot="ledger-spine"
+            className="absolute bottom-2 left-[3.5px] top-2 w-px bg-border"
+          />
+          <LedgerRow resolved={rows[0]} />
+        </div>
+      </section>
+    );
+  }
+
   const ledClassName = cn(
     "size-2 shrink-0 rounded-full",
     pending > 0
@@ -234,7 +249,7 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
   );
 
   const chevronClassName = cn(
-    "ml-auto size-3.5 shrink-0 text-muted-foreground/40 transition-transform duration-150",
+    "ml-auto size-3.5 shrink-0 text-muted-foreground transition-transform duration-150",
     !open && "-rotate-90",
   );
 
@@ -245,18 +260,18 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
         aria-expanded={open}
         onClick={() => setManual(!open)}
         className={cn(
-          "flex h-6 w-full min-w-0 items-center gap-2 rounded-sm text-left",
+          "flex h-[22px] w-full min-w-0 items-center gap-2 rounded-sm text-left",
           "outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
         )}
       >
         <span aria-hidden className={cn(ledClassName, "shrink-0")} />
-        <span className="min-w-0 truncate text-xs font-medium text-foreground/80">
+        <span className="min-w-0 truncate text-xs font-medium text-foreground">
           {title}
         </span>
         <span className="hidden min-w-0 items-center gap-2 @min-[18rem]:flex">
           {meta.map((entry) => (
             <span key={entry.text} className="flex shrink-0 items-center gap-2">
-              <span aria-hidden className="h-2.5 w-px bg-border/60" />
+              <span aria-hidden className="h-2.5 w-px bg-border" />
               <span
                 className={cn(
                   "font-mono text-2xs",
@@ -278,7 +293,7 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
           <span
             aria-hidden
             data-slot="ledger-spine"
-            className="absolute bottom-2 left-[3.5px] top-2 w-px bg-border/50"
+            className="absolute bottom-2 left-[3.5px] top-2 w-px bg-border"
           />
           {rows.map((resolved) => (
             <LedgerRow key={resolved.block.id} resolved={resolved} />
