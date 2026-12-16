@@ -54,10 +54,14 @@ This file tracks shipped work, in-progress items, and planned improvements.
 - [x] Ask-user tool with clarifying choices
 - [x] Per-session folder scoping for local context
 - [x] Settle finished sessions without archiving them
-
-### In progress
-
-- [~] PDF support
+- [x] PDF support (read from connected folders and attach in chat)
+- [x] Attachments uploaded to PocketBase
+- [x] Exa web, news, and page fetch tools
+- [x] YouTube transcripts with language selection and caching
+- [x] Read-only Google Sheets tool via share links (gviz)
+- [x] Quick turns without planning or mutating tools
+- [x] Prompt stash (`Ctrl+P`), slash commands, and `#journal` / `@stash` refs
+- [x] Collapsible tool cards and collapsed thinking traces
 
 ---
 
@@ -115,6 +119,9 @@ Bento-style task board with drag-and-drop organization.
 - [x] Task dependencies
 - [x] Custom task order
 - [x] Calendar view
+- [x] Agent tools for reading and editing the task board
+- [x] Card lanes and swipeable board
+- [x] Rebuilt calendar as a month grid with a day rail
 
 ---
 
@@ -129,6 +136,7 @@ Bento-style task board with drag-and-drop organization.
 - [x] Floating player
 - [x] Work on implementing the interval work timer
 - [x] Persist the state across navigation by using a context
+- [x] Resizable bento layout with drag-and-drop tile arrangement
 
 ## Productivity & Tools
 
@@ -139,6 +147,9 @@ Bento-style task board with drag-and-drop organization.
 - [x] Markdown diary editor
 - [x] Categorized to-do board
 - [x] Interval work sessions with timer, audio player, and notes
+- [x] Nutrition tools backed by USDA FoodData Central
+- [x] Zip backup export (optionally including API keys)
+- [x] Session and journal page import/export
 
 ### Planned
 
@@ -152,6 +163,9 @@ Bento-style task board with drag-and-drop organization.
 
 - [x] Theme colors
 - [x] Command palette-based navigation
+- [x] Data-driven palettes with a custom theme editor
+- [x] Theme JSON import/export
+- [x] Interface scale, font size, corner radius, and reduced motion
 
 ---
 
@@ -198,19 +212,13 @@ Bento-style task board with drag-and-drop organization.
 - [x] Todo tool for agent planning
 - [x] Make sure the todo roadmap remains visible even when asking for approval
 - [x] More local primitives
-- [x] Add google sheets toolkit
-- [x] Add external connections
+- [x] Add google sheets toolkit (read-only via gviz)
 - [x] better api key gating
 - [x] Remove legacy migrations
 
 ### Planned
 
 - [ ] Fix scrolling issues while streaming code blocks
-- [x] Add #journal refs
-- [x] Add @stash refs
-- [x] Add /commands
-
-- [x] Nutrition tools
 - [ ] Inspiration tools
 - [ ] Make agents into instances
 
