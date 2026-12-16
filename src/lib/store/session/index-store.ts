@@ -5,7 +5,6 @@ import type { PersonaId } from "@/lib/ai/prompts/personas";
 import type { FsRoot } from "@/lib/fs";
 import { createFileStorage } from "@/lib/store/persisted-storage";
 import { createMeta, defaultGroups } from "./meta";
-import { migrateSessionIndex } from "./migrations";
 import type { AccessMode, SessionMeta } from "./types";
 
 export interface SessionMigrationState {
@@ -248,11 +247,24 @@ export const useSessionIndex = create<SessionIndexState>()(
         sessions: state.sessions,
         activeId: state.activeId,
       }),
-      migrate: (persisted, version) =>
-        migrateSessionIndex(persisted, version) as Pick<
-          SessionIndexState,
-          "sessions" | "activeId"
-        >,
+      // The index used to carry a retired `type` field and could hold a stray
+      // `pendingApproval`; neither may outlive a hydrate.
+      merge: (persisted, current) => {
+        const saved = (persisted ?? {}) as Partial<
+          Pick<SessionIndexState, "sessions" | "activeId">
+        >;
+        return {
+          ...current,
+          ...saved,
+          sessions: (saved.sessions ?? current.sessions).map((meta) => {
+            const next = { ...meta } as SessionMeta & { type?: unknown };
+            delete next.type;
+            next.pendingApproval =
+              next.pendingApproval === true ? true : undefined;
+            return next;
+          }),
+        };
+      },
     },
   ),
 );
