@@ -21,7 +21,7 @@ const sidebarHint = shortcutLabel("sidebar");
 const sidebarAria = shortcutAria("sidebar");
 
 const searchClassName = cn(
-  "flex h-[34px] items-center gap-2.5 rounded-[7px] px-2.5",
+  "flex h-[34px] items-center gap-2.5 rounded-[7px] border border-border/70 px-2.5",
   "bg-foreground/[0.035] text-xs text-foreground/80",
   "transition-colors focus-within:bg-foreground/[0.055]",
 );
