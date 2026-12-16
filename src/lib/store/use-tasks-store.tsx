@@ -377,33 +377,6 @@ export const useTasksStore = create<TasksState>()(
         activeProjectId: state.activeProjectId,
         inboxName: state.inboxName,
       }),
-      migrate: (persistedState: unknown, version: number) => {
-        const state = persistedState as PersistedTasks;
-
-        if (version < 3) {
-          const tasks = state.tasks ?? [];
-          const counters = new Map<TaskStatus, number>();
-
-          const migratedTasks = tasks.map((task) => {
-            const existing = counters.get(task.status) ?? 0;
-            counters.set(task.status, existing + 1);
-
-            return {
-              ...task,
-              position:
-                typeof task.position === "number" ? task.position : existing,
-            };
-          });
-
-          return {
-            ...state,
-            inboxName: state.inboxName ?? "Inbox",
-            tasks: migratedTasks,
-          };
-        }
-
-        return state;
-      },
     },
   ),
 );
