@@ -10,14 +10,14 @@ import { toggleSessionSettled } from "@/lib/store/session/commands";
  */
 export const ThreadHeader: React.FC = () => {
   const session = useSessionIndex((state) =>
-    state.sessions.find((entry) => entry.id === state.activeId),
+    state.sessions.find((entry) => entry.id === state.activeId)
   );
 
   if (!session) return null;
 
   return (
     <header className="mx-auto flex h-11 w-full max-w-3xl shrink-0 items-center gap-2">
-      <h1 className="min-w-0 truncate font-medium text-foreground/85">
+      <h1 className="min-w-0 truncate text-sm font-medium text-foreground/85">
         {session.title}
       </h1>
       {session.branchOf ? (
@@ -35,10 +35,10 @@ export const ThreadHeader: React.FC = () => {
             title="Reopen session"
             aria-label="Reopen session"
             className={cn(
-              "flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5",
-              "text-2xs font-medium text-muted-foreground/70",
+              "flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5",
+              "text-2xs font-semibold text-muted-foreground",
               "outline-none transition-colors hover:bg-accent hover:text-foreground",
-              "focus-visible:ring-2 focus-visible:ring-ring/50",
+              "focus-visible:ring-2 focus-visible:ring-ring/50"
             )}
           >
             <Check strokeWidth={2} className="size-3" />
