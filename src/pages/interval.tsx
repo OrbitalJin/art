@@ -4,19 +4,29 @@ import type {
   Layout,
   LayoutChangedMeta,
 } from "react-resizable-panels";
-import { LayoutSwitch } from "@/components/interval/layout-switch";
+import { GripVertical } from "lucide-react";
 import { Memo } from "@/components/interval/memo";
 import { Player } from "@/components/interval/player";
 import { Playlist } from "@/components/interval/playlist";
 import { Timer } from "@/components/interval/timer";
+import { Button } from "@/components/ui/button";
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { IntervalContextProvider } from "@/contexts/interval-context";
+import { useIntervalLayoutDnd } from "@/hooks/use-interval-layout-dnd";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { arrange, DEFAULT_LAYOUTS } from "@/lib/interval/layout";
+import {
+  arrange,
+  DEFAULT_LAYOUTS,
+  dropTile,
+  TILE_LABEL,
+  type DropTarget,
+  type Edge,
+  type Tile,
+} from "@/lib/interval/layout";
 import { useIntervalPrefsStore } from "@/lib/store/use-interval-prefs-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { cn } from "@/lib/utils";
@@ -32,19 +42,29 @@ const HANDLE = cn(
 
 const TILE =
   "h-full overflow-hidden rounded-xl border border-border/50 bg-card/50 shadow-sm";
-const MEMO_TILE = cn(TILE, "focus-within:border-primary/50");
+
+const EDGE_ZONES: { edge: Edge; label: string; className: string }[] = [
+  { edge: "left", label: "← left", className: "inset-y-2 left-2 w-14" },
+  { edge: "right", label: "right →", className: "inset-y-2 right-2 w-14" },
+  { edge: "top", label: "↑ top", className: "inset-x-2 top-2 h-14" },
+  { edge: "bottom", label: "bottom ↓", className: "inset-x-2 bottom-2 h-14" },
+];
+
+const ZONE =
+  "pointer-events-none absolute z-30 flex items-center justify-center rounded-xl border border-dashed border-primary/40 bg-primary/10 text-[11px] tracking-wide text-primary transition-colors";
 
 const IntervalContent = () => {
   const fullscreen = useIntervalPrefsStore((state) => state.fullscreen);
   const setFullscreen = useIntervalPrefsStore((state) => state.setFullscreen);
 
-  const main = useUIStateStore((state) => state.intervalState?.main ?? "clock");
-  const edge = useUIStateStore((state) => state.intervalState?.edge ?? "left");
+  const big = useUIStateStore((state) => state.intervalState.big);
+  const side = useUIStateStore((state) => state.intervalState.side);
+  const edge = useUIStateStore((state) => state.intervalState.edge);
   const outerLayouts = useUIStateStore(
-    (state) => state.intervalState?.outer ?? DEFAULT_LAYOUTS.outer,
+    (state) => state.intervalState.outer ?? DEFAULT_LAYOUTS.outer,
   );
   const innerLayouts = useUIStateStore(
-    (state) => state.intervalState?.inner ?? DEFAULT_LAYOUTS.inner,
+    (state) => state.intervalState.inner ?? DEFAULT_LAYOUTS.inner,
   );
   const setIntervalState = useUIStateStore((state) => state.setIntervalState);
 
@@ -53,8 +73,10 @@ const IntervalContent = () => {
 
   const outerRef = useRef<GroupImperativeHandle | null>(null);
   const innerRef = useRef<GroupImperativeHandle | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const ghostRef = useRef<HTMLDivElement | null>(null);
 
-  const arrangement = arrange(main, edge);
+  const arrangement = arrange(big, side, edge);
   const outerLayout =
     outerLayouts[arrangement.orientation] ??
     DEFAULT_LAYOUTS.outer[arrangement.orientation];
@@ -103,21 +125,72 @@ const IntervalContent = () => {
     [arrangement.sideOrientation, innerLayouts, setIntervalState],
   );
 
-  const clockPanel = (
-    <div className={TILE}>
-      <Timer setFullscreen={setFullscreen} />
-    </div>
+  const handleDrop = useCallback(
+    (source: Tile, target: DropTarget) => {
+      const next = dropTile({ big, side, edge }, source, target);
+      if (next) setIntervalState(next);
+    },
+    [big, side, edge, setIntervalState],
   );
 
-  const memoPanel = (
-    <div className={MEMO_TILE}>
-      <Memo className="h-full overflow-y-auto" />
-    </div>
-  );
+  const dnd = useIntervalLayoutDnd({
+    containerRef,
+    ghostRef,
+    onDrop: handleDrop,
+  });
+
+  const tileShell = (tile: Tile) => {
+    const isSwapTarget =
+      dnd.target?.type === "swap" &&
+      dnd.target.tile === tile &&
+      dnd.dragging !== tile;
+
+    return (
+      <div
+        className={cn(
+          TILE,
+          "group/tile relative flex flex-col",
+          tile === "memo" && "focus-within:border-primary/50",
+          dnd.dragging === tile && "opacity-40",
+          isSwapTarget && "border-primary ring-1 ring-primary",
+        )}
+        data-interval-tile={tile}
+      >
+        {tile === "clock" && <Timer setFullscreen={setFullscreen} />}
+        {tile === "memo" && <Memo className="h-full overflow-y-auto" />}
+        {tile === "player" && (
+          <>
+            <Player variant="default" />
+            <div className="min-h-0 flex-1">
+              <Playlist />
+            </div>
+          </>
+        )}
+
+        {bento && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            aria-label={`Drag ${TILE_LABEL[tile]} to rearrange`}
+            title="Drag to rearrange"
+            onPointerDown={(event) => dnd.startDrag(tile, event)}
+            className={cn(
+              "absolute top-2 right-2 z-10 cursor-grab touch-none rounded-md text-muted-foreground",
+              "opacity-0 transition-opacity group-hover/tile:opacity-70 hover:bg-accent hover:text-foreground hover:opacity-100 focus-visible:opacity-100",
+              "active:cursor-grabbing",
+            )}
+          >
+            <GripVertical className="size-3.5" />
+          </Button>
+        )}
+      </div>
+    );
+  };
 
   const bigPanel = (
     <ResizablePanel key="main" id="main" minSize={arrangement.minSize.main}>
-      {arrangement.big === "clock" ? clockPanel : memoPanel}
+      {tileShell(arrangement.big)}
     </ResizablePanel>
   );
 
@@ -130,32 +203,27 @@ const IntervalContent = () => {
         onLayoutChanged={saveInner}
         groupRef={innerRef}
       >
-        <ResizablePanel id="player" minSize={arrangement.minSize.player}>
-          <div className={cn(TILE, "flex flex-col")}>
-            <Player variant="default" />
-            <div className="min-h-0 flex-1">
-              <Playlist />
-            </div>
-          </div>
+        <ResizablePanel id="side-0" minSize={arrangement.minSize.sideA}>
+          {tileShell(arrangement.side[0])}
         </ResizablePanel>
 
         <ResizableHandle className={HANDLE} />
 
-        <ResizablePanel id="other" minSize={arrangement.minSize.other}>
-          {arrangement.other === "clock" ? clockPanel : memoPanel}
+        <ResizablePanel id="side-1" minSize={arrangement.minSize.sideB}>
+          {tileShell(arrangement.side[1])}
         </ResizablePanel>
       </ResizablePanelGroup>
     </ResizablePanel>
   );
 
   // Keyed array so React moves the panels when the big tile changes sides
-  // instead of rebuilding them (which would remount the memo editor).
+  // instead of rebuilding them.
   const panels = arrangement.bigFirst
     ? [bigPanel, <ResizableHandle key="divider" className={HANDLE} />, sideGroup]
     : [sideGroup, <ResizableHandle key="divider" className={HANDLE} />, bigPanel];
 
   return (
-    <div className="relative flex h-full flex-1 flex-col">
+    <div ref={containerRef} className="relative flex h-full flex-1 flex-col">
       {fullscreen ? (
         <Timer fullscreen setFullscreen={setFullscreen} />
       ) : isDesktop ? (
@@ -171,19 +239,36 @@ const IntervalContent = () => {
         </ResizablePanelGroup>
       ) : (
         <div className="grid h-full flex-1 grid-cols-1 grid-rows-2 gap-2 p-2">
-          {clockPanel}
-          {memoPanel}
+          {tileShell("clock")}
+          {tileShell("memo")}
         </div>
       )}
 
-      {bento && (
-        <LayoutSwitch
-          main={main}
-          edge={edge}
-          onMainChange={(next) => setIntervalState({ main: next })}
-          onEdgeChange={(next) => setIntervalState({ edge: next })}
-        />
-      )}
+      {dnd.dragging &&
+        EDGE_ZONES.map(({ edge: zoneEdge, label, className }) => (
+          <div
+            key={zoneEdge}
+            className={cn(
+              ZONE,
+              className,
+              dnd.target?.type === "edge" &&
+                dnd.target.edge === zoneEdge &&
+                "border-solid bg-primary/30",
+            )}
+          >
+            {label}
+          </div>
+        ))}
+
+      <div
+        ref={ghostRef}
+        className={cn(
+          "pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border/60 bg-card px-3 py-1.5 text-xs font-semibold text-foreground shadow-lg",
+          !dnd.dragging && "hidden",
+        )}
+      >
+        {dnd.dragging ? TILE_LABEL[dnd.dragging] : null}
+      </div>
     </div>
   );
 };

@@ -153,10 +153,7 @@ export const useUIStateStore = create<SettingsState>()(
           chatState: { ...current.chatState, ...saved.chatState },
           journalState: { ...current.journalState, ...saved.journalState },
           tasksState: { ...current.tasksState, ...saved.tasksState },
-          intervalState: {
-            ...current.intervalState,
-            ...saved.intervalState,
-          },
+          intervalState: normalizeIntervalState(saved.intervalState),
         } as SettingsState;
       },
     },
