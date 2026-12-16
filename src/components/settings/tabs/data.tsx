@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
-import { exportBackup } from "@/lib/backup/export";
+import { useBackupExport } from "@/hooks/use-backup-export";
 import { purgeSessions } from "@/lib/store/session/commands";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { pickJsonFile } from "@/lib/transfer/file";
@@ -19,14 +18,9 @@ import {
   SettingsSection,
 } from "./settings-layout";
 
-const formatBytes = (bytes: number): string => {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-};
-
 export const DataSettingsTab = () => {
   const [includeKeys, setIncludeKeys] = useState(false);
-  const [exporting, setExporting] = useState(false);
+  const { exporting, backup } = useBackupExport();
   const [importing, setImporting] = useState<"session" | "page" | null>(null);
   const setSettingsOpen = useUIStateStore(
     (state) => state.setSettingsDialogOpen,
@@ -80,28 +74,7 @@ export const DataSettingsTab = () => {
   };
 
   const handleExport = async () => {
-    setExporting(true);
-    try {
-      const result = await exportBackup({ includeKeys });
-      if (!result) return;
-
-      toast.success("Backup saved", {
-        description: `${result.files} files, ${formatBytes(result.bytes)}`,
-        action: {
-          label: "Show in folder",
-          onClick: () => void revealItemInDir(result.path),
-        },
-      });
-    } catch (error) {
-      toast.error("Backup failed", {
-        description:
-          error instanceof Error
-            ? error.message
-            : "Could not write the backup file.",
-      });
-    } finally {
-      setExporting(false);
-    }
+    await backup(includeKeys);
   };
 
   return (

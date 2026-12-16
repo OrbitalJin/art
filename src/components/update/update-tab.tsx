@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Spinner } from "@/components/ui/spinner";
 import { useAppUpdater } from "@/hooks/use-app-updater";
+import { useBackupExport } from "@/hooks/use-backup-export";
 import { cn } from "@/lib/utils";
 import { StatusCard } from "./status-card";
 
@@ -158,6 +160,7 @@ export const UpdateTab: React.FC<{ enabled: boolean }> = ({ enabled }) => {
     downloadAndInstall,
     restartToFinish,
   } = useAppUpdater(enabled);
+  const { exporting, backup } = useBackupExport();
 
   const showUpdateCard =
     status === "available" ||
@@ -213,6 +216,16 @@ export const UpdateTab: React.FC<{ enabled: boolean }> = ({ enabled }) => {
       </div>
 
       <div className="flex shrink-0 items-center justify-end gap-2 border-t border-border/50 px-5 py-3">
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={exporting}
+          onClick={() => void backup()}
+        >
+          {exporting ? <Spinner /> : null}
+          {exporting ? "Backing up…" : "Back up"}
+        </Button>
         <UpdateActions
           status={status}
           onCheck={checkForUpdates}
