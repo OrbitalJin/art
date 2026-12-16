@@ -1,6 +1,5 @@
 import type { InferUITools, UIDataTypes, UIMessage } from "ai";
 import type { ModelId } from "@/lib/ai/models";
-import { canonicalToolName } from "@/lib/ai/tools/names";
 import type { JournalRef } from "@/lib/journal/ref";
 import type { ChatTools } from "./chat-tools";
 import type {
@@ -82,7 +81,7 @@ const approvalOf = (part: ToolPartShape): ToolApproval | undefined => {
  */
 export const toolBlockOfPart = (part: AnyPart): ToolCallBlock | null => {
   if (!isToolPart(part)) return null;
-  const toolName = canonicalToolName(toolNameOfPart(part)!);
+  const toolName = toolNameOfPart(part)!;
   const p = part as unknown as ToolPartShape;
   const approval = approvalOf(p);
   const base = {
@@ -160,7 +159,7 @@ export const approvalRequestsOf = (
     requests.push({
       toolCallId: p.toolCallId,
       approvalId: p.approval.id,
-      toolName: canonicalToolName(toolName),
+      toolName,
       input: p.input,
     });
   }

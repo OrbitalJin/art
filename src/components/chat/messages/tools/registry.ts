@@ -25,7 +25,6 @@ import {
   FETCH_FOOD_MACROS_TOOL_NAME,
 } from "@/lib/ai/tools/nutrition";
 import type { ToolRendererEntry, ToolSurface } from "./types";
-import { canonicalToolName } from "@/lib/ai/tools/names";
 import { renderer as copyPath } from "./renderers/files/copy-path";
 import { renderer as editFile } from "./renderers/files/edit-file";
 import { renderer as grepFiles } from "./renderers/files/grep-files";
@@ -189,11 +188,10 @@ const parse = (
 };
 
 export const resolveTool = (block: ToolCallBlock): ResolvedTool => {
-  const toolName = canonicalToolName(block.toolName);
-  const entry = entries[toolName] ?? genericRenderer;
+  const entry = entries[block.toolName] ?? genericRenderer;
   return {
     entry,
-    block: { ...block, toolName },
+    block,
     input: parse(entry.inputSchema, block.input),
     output: parse(entry.outputSchema, block.output),
     surface: surfaceOf(entry, block),
