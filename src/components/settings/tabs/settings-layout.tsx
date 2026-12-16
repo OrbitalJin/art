@@ -13,12 +13,17 @@ export const TEXTAREA_CLASSES = "resize-y text-sm shadow-none";
 export const SettingsPage: React.FC<{
   title: string;
   description: string;
+  action?: React.ReactNode;
+  className?: string;
   children: React.ReactNode;
-}> = ({ title, description, children }) => (
-  <div className="flex max-w-3xl flex-col gap-10">
-    <header className="flex flex-col gap-1">
-      <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
-      <p className="text-sm text-muted-foreground">{description}</p>
+}> = ({ title, description, action, className, children }) => (
+  <div className={cn("flex max-w-3xl flex-col gap-10", className)}>
+    <header className="flex items-start justify-between gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+      {action}
     </header>
     {children}
   </div>
@@ -28,9 +33,10 @@ export const SettingsSection: React.FC<{
   title: string;
   description?: string;
   action?: React.ReactNode;
+  className?: string;
   children: React.ReactNode;
-}> = ({ title, description, action, children }) => (
-  <section className="flex flex-col gap-3">
+}> = ({ title, description, action, className, children }) => (
+  <section className={cn("flex flex-col gap-3", className)}>
     <div className="flex items-end justify-between gap-3 px-1">
       <div className="flex flex-col gap-0.5">
         <h3 className="text-sm font-medium text-foreground">{title}</h3>
@@ -44,9 +50,12 @@ export const SettingsSection: React.FC<{
   </section>
 );
 
-export const SettingsCard: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => <div className={CARD_CLASSES}>{children}</div>;
+export const SettingsCard: React.FC<{
+  className?: string;
+  children: React.ReactNode;
+}> = ({ className, children }) => (
+  <div className={cn(CARD_CLASSES, className)}>{children}</div>
+);
 
 export const SettingRow: React.FC<{
   title: string;
