@@ -223,10 +223,9 @@ export const hydrateSessions = async (): Promise<void> => {
     console.error(
       "Session index failed to hydrate; leaving stored data untouched.",
     );
-    useSessionIndex.getState().setMigration({
-      status: "error",
-      error: "Sessions could not be loaded. Your data was left untouched.",
-    });
+    useSessionIndex
+      .getState()
+      .setHydrationError("Sessions could not be loaded. Your data was left untouched.");
     return;
   }
 

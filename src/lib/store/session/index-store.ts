@@ -7,22 +7,15 @@ import { createFileStorage } from "@/lib/store/persisted-storage";
 import { createMeta, defaultGroups } from "./meta";
 import type { AccessMode, SessionMeta } from "./types";
 
-export interface SessionMigrationState {
-  status: "idle" | "running" | "done" | "error";
-  done: number;
-  total: number;
-  error?: string;
-}
-
 export interface SessionIndexState {
   sessions: SessionMeta[];
   activeId: string | null;
   hydrated: boolean;
   titleGeneratingIds: string[];
-  migration: SessionMigrationState;
+  hydrationError: string | null;
 
   setActive: (id: string) => void;
-  setMigration: (patch: Partial<SessionMigrationState>) => void;
+  setHydrationError: (error: string | null) => void;
   addMeta: (meta: SessionMeta) => void;
   removeMeta: (id: string) => void;
   replaceAll: (sessions: SessionMeta[], activeId: string | null) => void;
@@ -61,15 +54,14 @@ export const useSessionIndex = create<SessionIndexState>()(
       activeId: null,
       hydrated: false,
       titleGeneratingIds: [],
-      migration: { status: "idle", done: 0, total: 0 },
+      hydrationError: null,
 
       setActive: (id) => {
         if (!get().sessions.some((s) => s.id === id)) return;
         set({ activeId: id });
       },
 
-      setMigration: (patch) =>
-        set((state) => ({ migration: { ...state.migration, ...patch } })),
+      setHydrationError: (error) => set({ hydrationError: error }),
 
       addMeta: (meta) =>
         set((state) => ({
