@@ -156,107 +156,17 @@ export const useSettingsStore = create<SettingsState>()(
       version: 17,
       storage: createFileStorage<PersistedSettings>("settings.json"),
       partialize,
-      migrate: (persistedState: unknown, version: number) => {
-        if (version < 17) {
-          const state = persistedState as { defaultAgentModel?: unknown };
-          if (state) delete state.defaultAgentModel;
-        }
-        if (version < 2) {
-          const state = persistedState as { defaultModel: ModelId };
-          if (state) {
-            state.defaultModel = MODELS.some(
-              (model) => model.id === state.defaultModel,
-            )
-              ? state.defaultModel
-              : "model-1";
-          }
-        }
-        if (version < 4) {
-          const state = persistedState as { toolOptions?: unknown };
-          if (state) delete state.toolOptions;
-        }
-        if (version < 5) {
-          const state = persistedState as {
-            defaultPersona?: PersonaId;
-            defaultAccessMode?: AccessMode;
-          };
-          if (state) {
-            if (state.defaultPersona === undefined)
-              state.defaultPersona = DEFAULT_PERSONA;
-            if (state.defaultAccessMode === undefined)
-              state.defaultAccessMode = "confirm";
-          }
-        }
-        if (version < 8) {
-          const state = persistedState as { searchApiKey?: string };
-          if (state) delete state.searchApiKey;
-        }
-        if (version < 9) {
-          const state = persistedState as {
-            defaultMode?: PersonaId;
-            defaultPersona?: PersonaId;
-          };
-          if (state) {
-            state.defaultPersona =
-              state.defaultPersona ?? state.defaultMode ?? DEFAULT_PERSONA;
-            delete state.defaultMode;
-          }
-        }
-        if (version < 10) {
-          const state = persistedState as { transcriptProvider?: string };
-          if (state) delete state.transcriptProvider;
-        }
-        if (version < 11) {
-          const state = persistedState as { youtubeApiKey?: string };
-          if (state) delete state.youtubeApiKey;
-        }
-        if (version < 12) {
-          // Grouping is now the ledger's only behavior; drop the old toggle.
-          const state = persistedState as { groupToolCalls?: boolean };
-          if (state) delete state.groupToolCalls;
-        }
-        if (version < 14) {
-          const state = persistedState as {
-            artKey?: string;
-            apiKey?: string;
-            composioApiKey?: string;
-            uploadSecret?: string;
-            fdcApiKey?: string;
-          };
-          if (state) {
-            if (state.artKey === undefined) state.artKey = "";
-            delete state.apiKey;
-            delete state.composioApiKey;
-            delete state.uploadSecret;
-            delete state.fdcApiKey;
-          }
-        }
-        if (version < 15) {
-          const state = persistedState as {
-            composioUserId?: string;
-            exaKey?: string;
-          };
-          if (state) {
-            delete state.composioUserId;
-            delete state.exaKey;
-          }
-        }
-        if (version < 16) {
-          const state = persistedState as {
-            keySource?: KeySource;
-            ownKeys?: Partial<OwnKeys>;
-          };
-          if (state) {
-            state.keySource = state.keySource ?? "art";
-            state.ownKeys = {
-              gateway: state.ownKeys?.gateway ?? "",
-              exa: state.ownKeys?.exa ?? "",
-              usda: state.ownKeys?.usda ?? "",
-              upload: state.ownKeys?.upload ?? "",
-            };
-          }
-        }
-        return persistedState as SettingsState;
+      merge: (persistedState, current) => {
+        const saved = (persistedState ?? {}) as Partial<SettingsState>;
+        return {
+          ...current,
+          ...saved,
+          // A model id can disappear between releases; never hydrate a stale one.
+          defaultModel: MODELS.some((model) => model.id === saved.defaultModel)
+            ? (saved.defaultModel as ModelId)
+            : current.defaultModel,
+          ownKeys: { ...current.ownKeys, ...saved.ownKeys },
+        };
       },
     },
   ),
