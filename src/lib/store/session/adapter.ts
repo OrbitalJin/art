@@ -1,7 +1,8 @@
 import { appDataDir, join } from "@tauri-apps/api/path";
-import { readDir } from "@tauri-apps/plugin-fs";
+import { copyFile, exists, mkdir, readDir } from "@tauri-apps/plugin-fs";
 import { load } from "@tauri-apps/plugin-store";
 import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
+import { backupSessionFiles } from "./backup";
 import type { SessionData } from "./types";
 import {
   fromSessionFile,
@@ -120,6 +121,36 @@ export const storedSessionIds = async (
   }
 };
 
+/** Where the one-time pre-migration copy of `sessions/` lands. */
+const SESSION_BACKUP_DIR = "sessions-backup";
+
+/**
+ * Copy `sessions/` aside before the first conversion. A successful export of
+ * the copy is not enough to protect against a lossy-but-successful migration:
+ * if this throws, the migration is allowed to fail and retry, because
+ * converting without a safety copy is the one unrecoverable outcome.
+ */
+const backUpSessions = async (): Promise<void> => {
+  const root = await appDataDir();
+  const copied = await backupSessionFiles(
+    {
+      exists,
+      mkdir: (dir) => mkdir(dir, { recursive: true }),
+      list: async (dir) =>
+        (await readDir(dir)).flatMap((entry) =>
+          entry.isFile && entry.name ? [entry.name] : [],
+        ),
+      copy: (from, to) => copyFile(from, to),
+    },
+    await join(root, "sessions"),
+    await join(root, SESSION_BACKUP_DIR),
+  );
+
+  if (copied) {
+    console.info(`Backed up session files to ${SESSION_BACKUP_DIR}.`);
+  }
+};
+
 /**
  * Upgrade every stored session once. Runs before the app renders on the first
  * boot after an update; the caller records completion when `failed` is 0.
@@ -128,6 +159,8 @@ export const migrateStoredSessions = async (
   ids: string[],
   onProgress?: (done: number, total: number) => void,
 ): Promise<MigrationResult> => {
+  if (ids.length > 0) await backUpSessions();
+
   const result = await migrateSessionFiles(
     ids,
     {
