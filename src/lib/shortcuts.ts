@@ -27,10 +27,8 @@ export const SHORTCUTS = {
   sidebar: { keys: "Alt+S", tokens: [ALT_TOKEN, "S"] },
   rail: { keys: "Mod+.", tokens: [MOD_TOKEN, "."] },
 
-  // Quick create
-  newSession: { keys: "Mod+Shift+C", tokens: [MOD_TOKEN, SHIFT_TOKEN, "C"] },
-  quickThought: { keys: "Mod+Shift+N", tokens: [MOD_TOKEN, SHIFT_TOKEN, "N"] },
-  newTask: { keys: "Mod+Shift+T", tokens: [MOD_TOKEN, SHIFT_TOKEN, "T"] },
+  // Quick create: one binding, and the mounted page decides what it makes.
+  newItem: { keys: "Mod+N", tokens: [MOD_TOKEN, "N"] },
 
   // Chat
   focusComposer: { keys: "Mod+/", tokens: [MOD_TOKEN, "/"] },
@@ -55,6 +53,8 @@ export type ShortcutId = keyof typeof SHORTCUTS;
 
 export const shortcutKeys = (id: ShortcutId) => SHORTCUTS[id].keys;
 export const shortcutTokens = (id: ShortcutId) => SHORTCUTS[id].tokens;
+/** Plain-text form for `aria-label` / `title`, e.g. "Ctrl+N". */
+export const shortcutLabel = (id: ShortcutId) => SHORTCUTS[id].tokens.join("+");
 
 /** Section navigation (Sessions / Journal / Tasks / Intervals → 1–4). */
 export const sectionShortcut = (index: number): Shortcut => ({

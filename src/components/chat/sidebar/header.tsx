@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/sidebar";
 import { PanelRow } from "@/components/ui/panel-row";
 import { cn } from "@/lib/utils";
+import { shortcutLabel } from "@/lib/shortcuts";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { createSession } from "@/lib/store/session/commands";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
@@ -114,6 +115,7 @@ export const SidebarHeader: React.FC<Props> = ({
           placeholder="Search sessions"
           onAdd={handleCreate}
           addLabel="New session"
+          addShortcut={shortcutLabel("newItem")}
         />
       </div>
     </div>

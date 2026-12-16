@@ -115,10 +115,17 @@ export const Command: React.FC<Props> = ({ items }) => {
     { ignoreInputs: false },
   );
 
-  useHotkey(shortcutKeys("newSession"), handleQuickSession);
-  useHotkey(shortcutKeys("quickThought"), handleQuickThought);
-  useHotkey(shortcutKeys("newTask"), handleQuickTask);
   useHotkey(shortcutKeys("settings"), handleOpenSettings);
+
+  // The new-item key belongs to the mounted page, so the palette only shows it
+  // on the action that page would run.
+  const newItemAction = location.pathname.startsWith("/tasks")
+    ? "task"
+    : location.pathname.startsWith("/journal")
+      ? "thought"
+      : location.pathname.startsWith("/session")
+        ? "session"
+        : null;
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen} title="Command Palette">
@@ -132,7 +139,12 @@ export const Command: React.FC<Props> = ({ items }) => {
             <MessageCirclePlus className="mr-2 h-4 w-4" />
             New Session
             <CommandShortcut>
-              <ShortcutHint tokens={shortcutTokens("newSession")} className="scale-80" />
+              {newItemAction === "session" ? (
+                <ShortcutHint
+                  tokens={shortcutTokens("newItem")}
+                  className="scale-80"
+                />
+              ) : null}
             </CommandShortcut>
           </CommandItem>
 
@@ -140,7 +152,12 @@ export const Command: React.FC<Props> = ({ items }) => {
             <BookPlus className="mr-2 h-4 w-4" />
             Quick Thought
             <CommandShortcut>
-              <ShortcutHint tokens={shortcutTokens("quickThought")} className="scale-80" />
+              {newItemAction === "thought" ? (
+                <ShortcutHint
+                  tokens={shortcutTokens("newItem")}
+                  className="scale-80"
+                />
+              ) : null}
             </CommandShortcut>
           </CommandItem>
 
@@ -148,7 +165,12 @@ export const Command: React.FC<Props> = ({ items }) => {
             <CheckSquare className="mr-2 h-3 w-3" />
             New Task
             <CommandShortcut>
-              <ShortcutHint tokens={shortcutTokens("newTask")} className="scale-80" />
+              {newItemAction === "task" ? (
+                <ShortcutHint
+                  tokens={shortcutTokens("newItem")}
+                  className="scale-80"
+                />
+              ) : null}
             </CommandShortcut>
           </CommandItem>
 

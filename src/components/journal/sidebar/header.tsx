@@ -15,6 +15,7 @@ import {
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { PanelRow } from "@/components/ui/panel-row";
 import { cn } from "@/lib/utils";
+import { shortcutLabel } from "@/lib/shortcuts";
 import { WORKSPACES, type Workspace } from "@/lib/store/journal/types";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
@@ -159,6 +160,7 @@ export const SidebarHeader: React.FC<Props> = ({
           placeholder="Search pages"
           onAdd={handleCreate}
           addLabel="New page"
+          addShortcut={shortcutLabel("newItem")}
         >
           <TagFilterDropdown
             allTags={allTags}

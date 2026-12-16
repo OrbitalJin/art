@@ -19,13 +19,7 @@ import {
 import type { Task } from "@/lib/store/tasks/types";
 import { useTaskSorting } from "@/hooks/use-task-sorting";
 import { cn } from "@/lib/utils";
-import { SHORTCUTS, shortcutTokens } from "@/lib/shortcuts";
-import { ShortcutHint } from "@/components/ui/kbd";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { shortcutLabel } from "@/lib/shortcuts";
 import { BoardItem } from "./item";
 import {
   DropdownMenu,
@@ -65,7 +59,7 @@ const LANE_TONE: Record<string, string> = {
   completed: "bg-muted-foreground/25",
 };
 
-const newTaskHint = SHORTCUTS.newTask.tokens.join("+");
+const newTaskHint = shortcutLabel("newItem");
 
 const OrderingLockedHint = () => (
   <HoverCard>
@@ -207,24 +201,14 @@ export const BoardColumn: React.FC<Props> = ({
         {!isManualOrder && <OrderingLockedHint />}
         {sortControls}
         {onCreate ? (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  aria-label={`New task (${newTaskHint})`}
-                  onClick={onCreate}
-                  className="flex size-6 shrink-0 items-center justify-center rounded-[5px] text-muted-foreground/50 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-                />
-              }
-            >
-              <Plus className="size-3.5" strokeWidth={1.75} />
-            </TooltipTrigger>
-            <TooltipContent side="bottom" align="end">
-              New task
-              <ShortcutHint tokens={shortcutTokens("newTask")} />
-            </TooltipContent>
-          </Tooltip>
+          <button
+            type="button"
+            aria-label={newTaskHint}
+            onClick={onCreate}
+            className="flex size-6 shrink-0 items-center justify-center rounded-[5px] text-muted-foreground/50 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+          >
+            <Plus className="size-3.5" strokeWidth={1.75} />
+          </button>
         ) : null}
       </div>
 
@@ -248,25 +232,15 @@ export const BoardColumn: React.FC<Props> = ({
           ) : (
             <div className="flex h-full items-center justify-center">
               {onCreate ? (
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <button
-                        type="button"
-                        aria-label={`Add task (${newTaskHint})`}
-                        onClick={onCreate}
-                        className="flex h-7 items-center gap-1.5 rounded-lg border border-dashed border-border px-2.5 text-2xs text-muted-foreground/60 outline-none transition-colors hover:border-transparent hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-                      />
-                    }
-                  >
-                    <Plus className="size-3" strokeWidth={2} />
-                    Add task
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom">
-                    New task
-                    <ShortcutHint tokens={shortcutTokens("newTask")} />
-                  </TooltipContent>
-                </Tooltip>
+                <button
+                  type="button"
+                  aria-label={newTaskHint}
+                  onClick={onCreate}
+                  className="flex h-7 items-center gap-1.5 rounded-lg border border-dashed border-border px-2.5 text-2xs text-muted-foreground/60 outline-none transition-colors hover:border-transparent hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                >
+                  <Plus className="size-3" strokeWidth={2} />
+                  Add task
+                </button>
               ) : (
                 <p className="text-2xs text-muted-foreground/50">No tasks</p>
               )}
