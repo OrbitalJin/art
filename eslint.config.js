@@ -41,6 +41,14 @@ export default defineConfig([
     },
   },
   {
+    // The settings layout exports the shared class tokens its tabs compose
+    // with, next to the page/section components that use them.
+    files: ['src/components/settings/tabs/settings-layout.tsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
+  {
     // Contexts pair a provider with the hooks that read it; the rule is about
     // component modules, not context modules.
     files: ['src/contexts/**/*.tsx'],

@@ -5,7 +5,7 @@
 // platform. `tokens` is the matching display form for `<Kbd>` hints and tooltips
 // so labels can never drift from the actual binding.
 
-import type { RegisterableHotkey } from "@tanstack/react-hotkeys";
+import type { LogicalKey, RegisterableHotkey } from "@tanstack/react-hotkeys";
 
 const isMac =
   typeof navigator !== "undefined" &&
@@ -58,6 +58,6 @@ export const shortcutTokens = (id: ShortcutId) => SHORTCUTS[id].tokens;
 
 /** Section navigation (Sessions / Journal / Tasks / Intervals → 1–4). */
 export const sectionShortcut = (index: number): Shortcut => ({
-  keys: { key: String(index), mod: true },
+  keys: { key: String(index) as LogicalKey, mod: true },
   tokens: [MOD_TOKEN, String(index)],
 });
