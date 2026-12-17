@@ -277,7 +277,7 @@ const PlayerProgress: React.FC = () => {
 const FloatingPlayer: React.FC = () => {
   const surfaceClassName = cn(
     "flex w-full max-w-sm flex-col gap-3 overflow-hidden rounded-2xl p-3",
-    "border border-border/40 bg-card/70 backdrop-blur-2xl",
+    "border border-border/40 bg-card/70 backdrop-blur-2xl [-webkit-backdrop-filter:blur(40px)]",
     "shadow-xl shadow-black/15 ring-1 ring-inset ring-foreground/5",
   );
 

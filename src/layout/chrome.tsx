@@ -55,7 +55,9 @@ const MusicMenu = ({ className }: { className?: string }) => {
       <DropdownMenuContent
         side="bottom"
         align="end"
-        className="w-auto border-none bg-card/10 p-0 shadow-none backdrop-blur-xl [-webkit-backdrop-filter:blur(24px)]"
+        // The player owns its surface, border and blur; the popup wrapper must
+        // not clip its rounded corners or paint the default ring/bg over it.
+        className="w-auto overflow-visible rounded-2xl border-none bg-transparent p-0 shadow-none ring-0"
       >
         <Player variant="floating" />
       </DropdownMenuContent>
