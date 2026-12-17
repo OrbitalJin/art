@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, CloudDownload, Music, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { overlaySurfaceClassName } from "@/components/ui/overlay";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -235,8 +236,9 @@ const Cluster = ({ items, isSelected, revealed }: ClusterProps) => {
   );
 
   const panelClassName = cn(
-    "w-56 origin-top-right rounded-2xl border border-border/40 bg-card/70 p-1.5",
-    "backdrop-blur-2xl [-webkit-backdrop-filter:blur(40px)] shadow-xl shadow-black/15 ring-1 ring-inset ring-foreground/5",
+    "w-56 origin-top-right rounded-2xl p-1.5",
+    overlaySurfaceClassName,
+    "shadow-xl shadow-black/15 ring-1 ring-inset ring-foreground/5",
   );
 
   return (

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { cn, formatDateAsAgo } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
+import { overlaySurfaceClassName } from "@/components/ui/overlay";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DropdownMenuGroup,
@@ -116,7 +117,7 @@ const PageMenu: React.FC<{
                   Move to
                 </DropdownMenuSubTrigger>
                 <DropdownMenuPortal>
-                  <DropdownMenuSubContent className="w-44 rounded-xl border-border/40 bg-popover/80 p-1 shadow-lg shadow-black/10 backdrop-blur-2xl">
+                  <DropdownMenuSubContent className={cn("w-44 rounded-xl p-1 shadow-lg shadow-black/10", overlaySurfaceClassName)}>
                     {WORKSPACES.map(
                       (workspace) =>
                         workspace !== page?.workspace && (

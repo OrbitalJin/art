@@ -1,6 +1,7 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { overlayScrimClassName, overlaySurfaceClassName } from "@/components/ui/overlay";
 import { PanelLeftOpen } from "lucide-react";
 import {
   Tooltip,
@@ -151,7 +152,7 @@ export const FeatureSidebar: React.FC<FeatureSidebarProps> = ({
         className={cn(
           "absolute inset-0 z-40 lg:hidden transition-[background-color,opacity] duration-500 ease-in-out",
           isOpen
-            ? "bg-black/20 opacity-100"
+            ? cn("opacity-100", overlayScrimClassName)
             : "bg-transparent opacity-0 pointer-events-none",
         )}
         onClick={() => onOpenChange(false)}
@@ -167,7 +168,10 @@ export const FeatureSidebar: React.FC<FeatureSidebarProps> = ({
           "group/sidebar relative z-50 flex flex-col",
           // drawer (narrow screens)
           "absolute top-2 bottom-2 left-2 w-[85%] max-w-[300px]",
-          "rounded-xl border bg-background/90 shadow-lg",
+          // Translucent panel + backdrop blur: frosted glass that hides the
+          // page text behind it instead of letting it read through.
+          "rounded-xl shadow-lg",
+          overlaySurfaceClassName,
           "transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
           isOpen
             ? "translate-x-0 opacity-100 scale-100"
@@ -176,7 +180,6 @@ export const FeatureSidebar: React.FC<FeatureSidebarProps> = ({
           "lg:static lg:left-auto lg:top-auto lg:right-auto lg:bottom-auto",
           "lg:m-2 lg:w-[300px] lg:min-w-[300px] lg:max-w-none",
           "lg:rounded-xl lg:border-border/70 lg:shadow-none",
-          "lg:bg-background/90",
           "lg:translate-x-0 lg:opacity-100 lg:scale-100 lg:pointer-events-auto",
           isOpen ? "lg:flex" : "lg:hidden",
         )}

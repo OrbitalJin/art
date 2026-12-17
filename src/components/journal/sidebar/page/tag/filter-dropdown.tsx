@@ -6,6 +6,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { AtSign, Check, Search } from "lucide-react";
+import { overlaySurfaceClassName } from "@/components/ui/overlay";
 import { cn } from "@/lib/utils";
 
 interface TagFilterDropdownProps {
@@ -184,8 +185,9 @@ export const TagFilterDropdown = ({
   );
 
   const contentClassName = cn(
-    "w-64 overflow-hidden rounded-xl border-border/40 bg-popover/80 p-0",
-    "shadow-lg shadow-black/10 backdrop-blur-2xl",
+    "w-64 overflow-hidden rounded-xl p-0",
+    overlaySurfaceClassName,
+    "shadow-lg shadow-black/10",
   );
 
   const clearSearch = () => setSearchQuery("");

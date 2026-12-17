@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { overlaySurfaceClassName } from "@/components/ui/overlay";
 
 export const menuContentClassName = cn(
-  "w-44 rounded-xl border-border/40 bg-popover/80 p-1",
-  "shadow-lg shadow-black/10 backdrop-blur-2xl",
+  "w-44 rounded-xl p-1",
+  overlaySurfaceClassName,
+  "shadow-lg shadow-black/10",
 );
 
 export const sidebarMenuItemClassName = "rounded-lg";

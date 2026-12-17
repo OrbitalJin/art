@@ -4,6 +4,7 @@ import { Maximize2, PanelRightOpen, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { Button } from "@/components/ui/button";
+import { overlayScrimClassName, overlaySurfaceClassName } from "@/components/ui/overlay";
 import { cn } from "@/lib/utils";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { shortcutKeys, shortcutTokens } from "@/lib/shortcuts";
@@ -91,7 +92,8 @@ export const RailShell: React.FC<Props> = ({
 
   const stripClassName = cn(
     "absolute right-2 top-1/2 z-40 flex w-10 -translate-y-1/2 flex-col items-center gap-1",
-    "rounded-xl border border-border/60 bg-card py-1.5 shadow-lg backdrop-blur-xl",
+    "rounded-xl py-1.5 shadow-lg",
+    overlaySurfaceClassName,
   );
 
   const iconClassName =
@@ -151,7 +153,8 @@ export const RailShell: React.FC<Props> = ({
   const panelClassName = cn(
     // Beside the strip, centered on the same axis, sized to its content.
     "absolute right-[3.5rem] top-1/2 z-40 flex max-h-[calc(100%-8rem)] -translate-y-1/2 flex-col overflow-hidden rounded-xl",
-    "border border-border/60 bg-card shadow-2xl backdrop-blur-xl",
+    overlaySurfaceClassName,
+    "shadow-2xl",
     "animate-in fade-in duration-150",
   );
 
@@ -164,7 +167,10 @@ export const RailShell: React.FC<Props> = ({
       <>
         {strip}
         <div
-          className="absolute inset-y-0 left-0 right-[3.5rem] z-30 bg-background/35 animate-in fade-in duration-150"
+          className={cn(
+            "absolute inset-0 z-30 animate-in fade-in duration-150",
+            overlayScrimClassName,
+          )}
           onClick={close}
         />
         <aside className={cn(panelClassName, "w-[308px]")}>

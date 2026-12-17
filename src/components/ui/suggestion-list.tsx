@@ -5,6 +5,7 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
+import { overlaySurfaceClassName } from "@/components/ui/overlay";
 import { cn } from "@/lib/utils";
 
 interface NavigationKeyProps {
@@ -74,8 +75,8 @@ export const SuggestionPanel: React.FC<ComponentPropsWithoutRef<"div">> = ({
   ...props
 }) => {
   const panelClassName = cn(
-    "z-50 w-72 overflow-hidden rounded-xl border border-border/40",
-    "bg-popover/80 text-popover-foreground backdrop-blur-2xl",
+    "z-50 w-72 overflow-hidden rounded-xl text-popover-foreground",
+    overlaySurfaceClassName,
     "shadow-lg shadow-black/10",
     className,
   );
