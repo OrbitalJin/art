@@ -19,6 +19,140 @@ interface Props {
   disabled?: boolean;
 }
 
+const stop = (event: React.SyntheticEvent) => event.stopPropagation();
+
+interface CardBodyProps {
+  item: Task;
+  completed: boolean;
+  blocked: boolean;
+  unmet: number;
+  onToggle?: () => void;
+  onEdit?: (task: Task) => void;
+  onDelete?: (id: string) => void;
+  showActions?: boolean;
+  actionsVisible?: boolean;
+}
+
+const BoardCardBody: React.FC<CardBodyProps> = ({
+  item,
+  completed,
+  blocked,
+  unmet,
+  onToggle,
+  onEdit,
+  onDelete,
+  showActions = true,
+  actionsVisible = false,
+}) => {
+  const today = isDueToday(item);
+  const overdue = isOverdue(item);
+  const dueLabel = item.due
+    ? format(new Date(item.due), "MMM d").toLowerCase()
+    : null;
+
+  const hasMeta = Boolean(
+    dueLabel || blocked || item.urgency || item.energy,
+  );
+
+  return (
+    <>
+      <p
+        className={cn(
+          "pr-14 text-xs leading-snug text-foreground/95",
+          completed && "text-muted-foreground/60 line-through",
+        )}
+      >
+        {item.title}
+      </p>
+
+      {item.description ? (
+        <p
+          className={cn(
+            "mt-1 line-clamp-2 whitespace-pre-line text-2xs leading-relaxed text-muted-foreground/70",
+            completed && "text-muted-foreground/45",
+          )}
+        >
+          {item.description}
+        </p>
+      ) : null}
+
+      {hasMeta ? (
+        <div className="mt-1 flex min-w-0 items-center gap-1.5 text-3xs text-muted-foreground/60">
+          {dueLabel ? (
+            <span
+              className={cn(
+                "shrink-0 font-mono text-3xs",
+                (today || overdue) && "text-primary",
+              )}
+            >
+              {overdue ? `overdue · ${dueLabel}` : today ? "today" : dueLabel}
+            </span>
+          ) : null}
+
+          {blocked ? (
+            <span className="flex shrink-0 items-center gap-1 font-mono text-3xs text-destructive">
+              <Link2 strokeWidth={1.75} className="size-2.5" />
+              {unmet} waiting
+            </span>
+          ) : null}
+
+          <span className="ml-auto flex shrink-0 items-center gap-1.5">
+            <UrgencyMeter urgency={item.urgency} />
+            <EnergyLevel energy={item.energy} />
+          </span>
+        </div>
+      ) : null}
+
+      {showActions ? (
+        <div
+          className={cn(
+            "absolute right-1 top-1 flex items-center gap-0.5 rounded-[6px] bg-card",
+            "opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100",
+            actionsVisible && "opacity-100",
+          )}
+          onPointerDown={stop}
+          onClick={stop}
+        >
+          <button
+            type="button"
+            aria-label={completed ? "Mark as not done" : "Mark as done"}
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggle?.();
+            }}
+            className={taskActionClassName}
+          >
+            {completed ? (
+              <Undo2 strokeWidth={1.75} className="size-3" />
+            ) : (
+              <Check strokeWidth={2} className="size-3" />
+            )}
+          </button>
+          <button
+            type="button"
+            aria-label="Edit task"
+            onClick={() => onEdit?.(item)}
+            className={taskActionClassName}
+          >
+            <Pencil strokeWidth={1.75} className="size-3" />
+          </button>
+          <button
+            type="button"
+            aria-label="Delete task"
+            onClick={() => onDelete?.(item.id)}
+            className={cn(
+              taskActionClassName,
+              "hover:bg-destructive/10 hover:text-destructive",
+            )}
+          >
+            <Trash2 strokeWidth={1.75} className="size-3" />
+          </button>
+        </div>
+      ) : null}
+    </>
+  );
+};
+
 /** A sortable card in a lane: the stream's record, compacted. */
 export const BoardItem: React.FC<Props> = ({
   item,
@@ -48,16 +182,6 @@ export const BoardItem: React.FC<Props> = ({
     tasks,
   );
 
-  const today = isDueToday(item);
-  const overdue = isOverdue(item);
-  const dueLabel = item.due
-    ? format(new Date(item.due), "MMM d").toLowerCase()
-    : null;
-
-  const hasMeta = Boolean(
-    dueLabel || blocked || item.urgency || item.energy,
-  );
-
   const style: React.CSSProperties = {
     transform: CSS.Translate.toString(transform),
     transition: transition || "transform 150ms ease-out",
@@ -66,9 +190,6 @@ export const BoardItem: React.FC<Props> = ({
 
   const sortableProps =
     disabled || isOverlay ? {} : { ...attributes, ...listeners };
-
-  const stop = (event: React.SyntheticEvent) => event.stopPropagation();
-
 
   return (
     <div
@@ -82,97 +203,40 @@ export const BoardItem: React.FC<Props> = ({
         isOverlay && "z-50 cursor-grabbing border-primary/40 shadow-lg",
       )}
     >
-      <p
-        className={cn(
-          "pr-14 text-xs leading-snug text-foreground/95",
-          completed && "text-muted-foreground/60 line-through",
-        )}
-      >
-        {item.title}
-      </p>
+      <BoardCardBody
+        item={item}
+        completed={completed}
+        blocked={blocked}
+        unmet={unmet}
+        onToggle={toggle}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        actionsVisible={isOverlay}
+      />
+    </div>
+  );
+};
 
-      {item.description ? (
-        <p
-          className={cn(
-            "mt-1 line-clamp-2 whitespace-pre-line text-2xs leading-relaxed text-muted-foreground/70",
-            completed && "text-muted-foreground/45",
-          )}
-        >
-          {item.description}
-        </p>
-      ) : null}
+/** The drop placeholder shown in a lane while a card is dragged over it. */
+export const BoardItemGhost: React.FC<{ item: Task }> = ({ item }) => {
+  const tasks = useTasksStore((state) => state.tasks);
+  const { completed, blocked, unmet } = useTaskCompletion(item, tasks);
 
-      {hasMeta ? (
-      <div className="mt-1 flex min-w-0 items-center gap-1.5 text-3xs text-muted-foreground/60">
-        {dueLabel ? (
-          <span
-            className={cn(
-              "shrink-0 font-mono text-3xs",
-              (today || overdue) && "text-primary",
-            )}
-          >
-            {overdue ? `overdue · ${dueLabel}` : today ? "today" : dueLabel}
-          </span>
-        ) : null}
-
-        {blocked ? (
-          <span className="flex shrink-0 items-center gap-1 font-mono text-3xs text-destructive">
-            <Link2 strokeWidth={1.75} className="size-2.5" />
-            {unmet} waiting
-          </span>
-        ) : null}
-
-        <span className="ml-auto flex shrink-0 items-center gap-1.5">
-          <UrgencyMeter urgency={item.urgency} />
-          <EnergyLevel energy={item.energy} />
-        </span>
-      </div>
-      ) : null}
-
-      <div
-        className={cn(
-          "absolute right-1 top-1 flex items-center gap-0.5 rounded-[6px] bg-card",
-          "opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100",
-          isOverlay && "opacity-100",
-        )}
-        onPointerDown={stop}
-        onClick={stop}
-      >
-        <button
-          type="button"
-          aria-label={completed ? "Mark as not done" : "Mark as done"}
-          onClick={(event) => {
-            event.stopPropagation();
-            toggle();
-          }}
-          className={taskActionClassName}
-        >
-          {completed ? (
-            <Undo2 strokeWidth={1.75} className="size-3" />
-          ) : (
-            <Check strokeWidth={2} className="size-3" />
-          )}
-        </button>
-        <button
-          type="button"
-          aria-label="Edit task"
-          onClick={() => onEdit?.(item)}
-          className={taskActionClassName}
-        >
-          <Pencil strokeWidth={1.75} className="size-3" />
-        </button>
-        <button
-          type="button"
-          aria-label="Delete task"
-          onClick={() => onDelete?.(item.id)}
-          className={cn(
-            taskActionClassName,
-            "hover:bg-destructive/10 hover:text-destructive",
-          )}
-        >
-          <Trash2 strokeWidth={1.75} className="size-3" />
-        </button>
-      </div>
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "pointer-events-none w-full min-w-0 rounded-2xl border border-dashed border-border/70 bg-card/50 px-2.5 py-2",
+        "opacity-50",
+      )}
+    >
+      <BoardCardBody
+        item={item}
+        completed={completed}
+        blocked={blocked}
+        unmet={unmet}
+        showActions={false}
+      />
     </div>
   );
 };

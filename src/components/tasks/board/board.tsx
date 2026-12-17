@@ -8,6 +8,7 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
+  type DragOverEvent,
   type DragStartEvent,
   closestCenter,
 } from "@dnd-kit/core";
@@ -69,6 +70,10 @@ const MobileDropZone = ({
 
 export const TaskBoard = ({ tasks, onEdit, onCreate }: TaskBoardProps) => {
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState<{
+    colId: ColumnId;
+    beforeId: string | null;
+  } | null>(null);
   const [isLargeScreen, setIsLargeScreen] = useState(false);
   const [activeLane, setActiveLane] = useState<ColumnId>(COLUMNS[0]);
   const laneRefs = useRef<Partial<Record<ColumnId, HTMLDivElement | null>>>({});
@@ -110,6 +115,55 @@ export const TaskBoard = ({ tasks, onEdit, onCreate }: TaskBoardProps) => {
 
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(event.active.id as string);
+    setDragOver(null);
+  };
+
+  /** Where a hovered droppable would put the active card. */
+  const resolveDropTarget = (overId: string) => {
+    if (overId.startsWith("zone-")) {
+      return {
+        colId: overId.replace("zone-", "") as ColumnId,
+        beforeId: null,
+      };
+    }
+
+    if (COLUMNS.includes(overId as ColumnId)) {
+      return { colId: overId as ColumnId, beforeId: null };
+    }
+
+    const overTask = tasks.find((task) => task.id === overId);
+    if (!overTask) return null;
+
+    return { colId: overTask.status, beforeId: overTask.id };
+  };
+
+  const handleDragOver = (event: DragOverEvent) => {
+    const { active, over } = event;
+    const activeTask = tasks.find((task) => task.id === active.id);
+
+    if (!over || !activeTask) {
+      setDragOver(null);
+      return;
+    }
+
+    const target = resolveDropTarget(over.id as string);
+    if (!target || target.colId === activeTask.status) {
+      setDragOver(null);
+      return;
+    }
+
+    setDragOver((current) =>
+      current &&
+      current.colId === target.colId &&
+      current.beforeId === target.beforeId
+        ? current
+        : target,
+    );
+  };
+
+  const resetDrag = () => {
+    setActiveId(null);
+    setDragOver(null);
   };
 
   /** Bring a lane into view on the narrow layout; a no-op in the grid. */
@@ -154,7 +208,7 @@ export const TaskBoard = ({ tasks, onEdit, onCreate }: TaskBoardProps) => {
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-    setActiveId(null);
+    resetDrag();
 
     if (!over) return;
 
@@ -168,7 +222,11 @@ export const TaskBoard = ({ tasks, onEdit, onCreate }: TaskBoardProps) => {
 
       if (activeTask.status !== destStatus) {
         if (destStatus === "completed" && !canComplete(activeTask)) return;
-        moveTaskToPosition(activeTask.id, destStatus, 0);
+        moveTaskToPosition(
+          activeTask.id,
+          destStatus,
+          tasksByColumn[destStatus].length,
+        );
         revealLane(destStatus as ColumnId);
       }
 
@@ -188,7 +246,11 @@ export const TaskBoard = ({ tasks, onEdit, onCreate }: TaskBoardProps) => {
         );
       } else {
         if (destStatus === "completed" && !canComplete(activeTask)) return;
-        moveTaskToPosition(activeTask.id, destStatus, 0);
+        moveTaskToPosition(
+          activeTask.id,
+          destStatus,
+          tasksByColumn[destStatus].length,
+        );
       }
 
       return;
@@ -215,11 +277,21 @@ export const TaskBoard = ({ tasks, onEdit, onCreate }: TaskBoardProps) => {
       );
     } else {
       if (destStatus === "completed" && !canComplete(activeTask)) return;
-      moveTaskToPosition(activeTask.id, destStatus, 0);
+      const destIndex = tasksByColumn[destStatus].findIndex(
+        (t) => t.id === overTask.id,
+      );
+      moveTaskToPosition(
+        activeTask.id,
+        destStatus,
+        destIndex === -1 ? tasksByColumn[destStatus].length : destIndex,
+      );
     }
   };
 
   const activeItem = tasks.find((task) => task.id === activeId);
+  const crossColumnDrag = Boolean(
+    dragOver && activeItem && activeItem.status !== dragOver.colId,
+  );
   const showMobileDropZones = !isLargeScreen && activeId;
 
   return (
@@ -228,7 +300,9 @@ export const TaskBoard = ({ tasks, onEdit, onCreate }: TaskBoardProps) => {
       collisionDetection={closestCenter}
       modifiers={[snapCenterToCursor]}
       onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
+      onDragCancel={resetDrag}
     >
       <div className="relative flex h-full flex-col overflow-hidden">
         {isLargeScreen ? (
@@ -240,6 +314,16 @@ export const TaskBoard = ({ tasks, onEdit, onCreate }: TaskBoardProps) => {
                 title={COLUMN_LABELS[colId]}
                 items={tasksByColumn[colId]}
                 overId={null}
+                ghost={
+                  crossColumnDrag && dragOver?.colId === colId && activeItem
+                    ? { item: activeItem, beforeId: dragOver.beforeId }
+                    : null
+                }
+                hideId={
+                  crossColumnDrag && activeItem?.status === colId
+                    ? activeItem.id
+                    : null
+                }
                 onDelete={deleteTask}
                 onEdit={onEdit}
                 onCreate={onCreate}
@@ -266,6 +350,18 @@ export const TaskBoard = ({ tasks, onEdit, onCreate }: TaskBoardProps) => {
                       title={COLUMN_LABELS[colId]}
                       items={tasksByColumn[colId]}
                       overId={null}
+                      ghost={
+                        crossColumnDrag &&
+                        dragOver?.colId === colId &&
+                        activeItem
+                          ? { item: activeItem, beforeId: dragOver.beforeId }
+                          : null
+                      }
+                      hideId={
+                        crossColumnDrag && activeItem?.status === colId
+                          ? activeItem.id
+                          : null
+                      }
                       onDelete={deleteTask}
                       onEdit={onEdit}
                       onCreate={onCreate}

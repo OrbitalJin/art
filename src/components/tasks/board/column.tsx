@@ -20,7 +20,7 @@ import type { Task } from "@/lib/store/tasks/types";
 import { useTaskSorting } from "@/hooks/use-task-sorting";
 import { cn } from "@/lib/utils";
 import { shortcutAria, shortcutLabel } from "@/lib/shortcuts";
-import { BoardItem } from "./item";
+import { BoardItem, BoardItemGhost } from "./item";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,6 +40,10 @@ interface Props {
   title: string;
   items: Task[];
   overId: string | null;
+  /** Drop placeholder rendered in this lane while a card is dragged in. */
+  ghost?: { item: Task; beforeId: string | null } | null;
+  /** Card hidden from its source lane once its ghost is shown elsewhere. */
+  hideId?: string | null;
   onDelete: (id: string) => void;
   onEdit?: (task: Task) => void;
   onCreate?: () => void;
@@ -91,6 +95,8 @@ export const BoardColumn: React.FC<Props> = ({
   title,
   items,
   overId,
+  ghost,
+  hideId,
   onDelete,
   onEdit,
   onCreate,
@@ -174,13 +180,46 @@ export const BoardColumn: React.FC<Props> = ({
     </DropdownMenu>
   );
 
+  const visibleItems = hideId
+    ? sortedItems.filter((item) => item.id !== hideId)
+    : sortedItems;
+
+  const ghostBeforeIndex = ghost?.beforeId
+    ? visibleItems.findIndex((item) => item.id === ghost.beforeId)
+    : -1;
+
+  const renderItems = () => {
+    const nodes: React.ReactNode[] = [];
+
+    visibleItems.forEach((item, index) => {
+      if (ghost && index === ghostBeforeIndex) {
+        nodes.push(<BoardItemGhost key="drop-ghost" item={ghost.item} />);
+      }
+      nodes.push(
+        <BoardItem
+          key={item.id}
+          item={item}
+          onDelete={onDelete}
+          onEdit={onEdit}
+          disabled={!isManualOrder}
+        />,
+      );
+    });
+
+    if (ghost && ghostBeforeIndex === -1) {
+      nodes.push(<BoardItemGhost key="drop-ghost" item={ghost.item} />);
+    }
+
+    return nodes;
+  };
+
   return (
     <section
       ref={setNodeRef}
       className={cn(
         "flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
         "rounded-xl border border-border/70 bg-background/90",
-        isOverColumn && "ring-1 ring-ring/40",
+        isOverColumn && "inset-ring-1 inset-ring-ring/40",
         className,
       )}
     >
@@ -216,22 +255,12 @@ export const BoardColumn: React.FC<Props> = ({
       </div>
 
       <SortableContext
-        items={sortedItems.map((item) => item.id)}
+        items={visibleItems.map((item) => item.id)}
         strategy={verticalListSortingStrategy}
       >
         <div className="min-h-0 flex-1 overflow-y-auto scroll-fade-y px-2 pt-1.5 pb-2">
-          {sortedItems.length > 0 ? (
-            <div className="flex flex-col gap-1.5">
-              {sortedItems.map((item) => (
-                <BoardItem
-                  key={item.id}
-                  item={item}
-                  onDelete={onDelete}
-                  onEdit={onEdit}
-                  disabled={!isManualOrder}
-                />
-              ))}
-            </div>
+          {visibleItems.length > 0 || ghost ? (
+            <div className="flex flex-col gap-1.5">{renderItems()}</div>
           ) : (
             <div className="flex h-full items-center justify-center">
               {onCreate ? (
