@@ -335,7 +335,7 @@ export const TaskBoard = ({ tasks, onEdit, onCreate }: TaskBoardProps) => {
             <div className="relative min-h-0 flex-1">
               <div
                 onScroll={(event) => trackScroll(event.currentTarget)}
-                className="flex h-full snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="flex h-full gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {COLUMNS.map((colId) => (
                   <div
@@ -343,7 +343,7 @@ export const TaskBoard = ({ tasks, onEdit, onCreate }: TaskBoardProps) => {
                     ref={(node) => {
                       laneRefs.current[colId] = node;
                     }}
-                    className="h-full w-[85%] max-w-[420px] shrink-0 snap-start"
+                    className="h-full w-[85%] max-w-[420px] shrink-0"
                   >
                     <BoardColumn
                       id={colId}
