@@ -21,9 +21,11 @@ import {
 import { WindowControls } from "@/components/layout/window-controls";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { PanelRow } from "@/components/ui/panel-row";
-import { sectionShortcut } from "@/lib/shortcuts";
+import { ShortcutHint } from "@/components/ui/kbd";
+import { sectionShortcut, shortcutTokens } from "@/lib/shortcuts";
 import { usePointerNearEdge } from "@/hooks/use-pointer-near-edge";
 import { useFloatingControlsGhost } from "@/hooks/use-floating-controls-ghost";
+import { useChromeVisibility } from "@/contexts/chrome-context";
 
 const iconButtonClassName = cn(
   "flex items-center justify-center rounded-full",
@@ -285,6 +287,13 @@ const Cluster = ({ items, isSelected, revealed }: ClusterProps) => {
               <UpdatesMenuItem onOpen={() => setOpen(false)} />
               <SettingsMenuItem onOpen={() => setOpen(false)} />
             </div>
+
+            <DropdownMenuSeparator className="mx-1 my-1.5 h-px bg-border/50" />
+
+            <div className="flex items-center justify-between gap-3 px-2 py-1 text-2xs text-muted-foreground/70">
+              <span>Hold to hide chrome</span>
+              <ShortcutHint tokens={shortcutTokens("hideChrome")} compact />
+            </div>
           </DropdownMenuContent>
         </DropdownMenu>
         <MusicMenu className="size-6" />
@@ -315,12 +324,15 @@ export const Chrome = () => {
   // On most pages the pill stays visible so the page never looks empty; only
   // where the content runs into the corner does it ghost until reached for.
   const ghost = useFloatingControlsGhost();
-  const revealed = ghost ? nearCorner : true;
+  // Ctrl+G hides it outright (even at the corner); scrolling down tucks it
+  // away until the user scrolls back up or reaches for the corner.
+  const { holding, scrollingDown } = useChromeVisibility();
+  const concealed = holding || (!nearCorner && (ghost || scrollingDown));
 
   return (
     <>
       <div className="pointer-events-none absolute inset-x-0 z-50 flex justify-end p-2">
-        <Cluster items={items} isSelected={isSelected} revealed={revealed} />
+        <Cluster items={items} isSelected={isSelected} revealed={!concealed} />
       </div>
       <SettingsDialog />
       <UpdaterDialog />

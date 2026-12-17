@@ -11,6 +11,7 @@ import { ShortcutHint } from "@/components/ui/kbd";
 import { SidebarRail } from "@/components/ui/sidebar";
 import { useSidebarToggle } from "@/hooks/use-sidebar-toggle";
 import { usePointerNearEdge } from "@/hooks/use-pointer-near-edge";
+import { useChromeVisibility } from "@/contexts/chrome-context";
 import { shortcutAria, shortcutLabel, shortcutTokens } from "@/lib/shortcuts";
 
 /** How close to the top-left corner the pointer has to come to show the toggle. */
@@ -51,24 +52,29 @@ export const FeatureSidebar: React.FC<FeatureSidebarProps> = ({
     region: "top-left",
     ...REVEAL_SIZE,
   });
+  const { holding, scrollingDown } = useChromeVisibility();
+
+  // Ctrl+G hides the toggle outright; scrolling down tucks it away where the
+  // page's content would collide, and the corner (or ghosting) peeks it back.
+  const desktopConcealed =
+    holding || (!nearCorner && (ghost || scrollingDown));
 
   // Closed, the desktop toggle floats over the page content in the corner the
   // panel would occupy. Ghosted, it stays invisible until the pointer comes
   // near, so it never covers the lane header or the first card.
-  const desktopToggleClassName = ghost
-    ? nearCorner
-      ? "opacity-70 hover:opacity-100"
-      : "pointer-events-none opacity-0 focus-visible:pointer-events-auto focus-visible:opacity-100"
+  const desktopToggleClassName = desktopConcealed
+    ? "pointer-events-none opacity-0 focus-visible:pointer-events-auto focus-visible:opacity-100"
     : "opacity-70 hover:opacity-100";
 
   // Below lg the drawer has no edge rail, so the floating button is the only
   // affordance. Keep it out of the thread's way: closed, it stays invisible
   // until the pointer reaches the corner (the sidebar shortcut still works).
-  const mobileToggleClassName = isOpen
-    ? "opacity-0 pointer-events-none scale-90"
-    : nearCorner
-      ? "opacity-70 hover:opacity-100"
-      : "pointer-events-none opacity-0 focus-visible:pointer-events-auto focus-visible:opacity-100";
+  const mobileToggleClassName =
+    isOpen || holding
+      ? "opacity-0 pointer-events-none scale-90"
+      : nearCorner
+        ? "opacity-70 hover:opacity-100"
+        : "pointer-events-none opacity-0 focus-visible:pointer-events-auto focus-visible:opacity-100";
 
   return (
     <>
