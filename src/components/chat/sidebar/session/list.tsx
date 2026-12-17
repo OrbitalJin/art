@@ -187,11 +187,13 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
             open={settledOpen}
             setOpen={(open) => setChatState({ settledOpen: open })}
           >
-            <div className="flex max-h-44 flex-col gap-[2px] overflow-y-auto scroll-fade-y">
-              <SessionRows
-                sessions={buckets.settled}
-                onSwitch={onSessionSwitch}
-              />
+            <div className="max-h-44 overflow-y-auto scroll-fade-y">
+              <div className="flex flex-col gap-[2px]">
+                <SessionRows
+                  sessions={buckets.settled}
+                  onSwitch={onSessionSwitch}
+                />
+              </div>
             </div>
           </SidebarSection>
         </div>
