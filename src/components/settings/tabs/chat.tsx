@@ -7,7 +7,6 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { ModelPickerDialog } from "@/components/models/model-picker-dialog";
 import { ModelGlyph } from "@/components/models/model-mark";
 import { modelDisplayOf } from "@/lib/ai/model-display";
 import { MODELS } from "@/lib/ai/models";
@@ -18,9 +17,10 @@ import {
 } from "@/lib/store/use-model-catalog-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { ACCESS_MODE_TONES } from "@/lib/store/session/types";
+import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
-import React, { useState } from "react";
+import React from "react";
 import {
   CARD_CLASSES,
   SELECT_TRIGGER_CLASSES,
@@ -62,9 +62,19 @@ export const ChatSettingsTab: React.FC = () => {
     (state) => state.setGlobalModelPicker,
   );
   const catalogModels = useModelCatalog();
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const setSettingsOpen = useUIStateStore(
+    (state) => state.setSettingsDialogOpen,
+  );
+  const setModelPickerOpen = useUIStateStore(
+    (state) => state.setSettingsModelPickerOpen,
+  );
 
   const globalModel = modelDisplayOf(defaultModel, catalogModels);
+
+  const openDefaultModelPicker = () => {
+    setModelPickerOpen(true);
+    setSettingsOpen(false);
+  };
 
   const handleGlobalPickerChange = (enabled: boolean) => {
     setGlobalModelPicker(enabled);
@@ -183,7 +193,7 @@ export const ChatSettingsTab: React.FC = () => {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setPickerOpen(true)}
+                onClick={openDefaultModelPicker}
                 aria-label="Choose default chat model"
                 className={cn(
                   "h-8 w-60 justify-between px-2.5 text-sm font-normal shadow-none",
@@ -309,13 +319,6 @@ export const ChatSettingsTab: React.FC = () => {
           </div>
         </div>
       </SettingsSection>
-
-      <ModelPickerDialog
-        open={pickerOpen}
-        onOpenChange={setPickerOpen}
-        value={defaultModel}
-        onSelect={setDefaultModel}
-      />
     </SettingsPage>
   );
 };

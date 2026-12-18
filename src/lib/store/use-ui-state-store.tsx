@@ -59,6 +59,8 @@ interface SettingsState {
   tasksState: TasksUIState;
   intervalState: IntervalUIState;
   settingsDialogOpen: boolean;
+  /** The default-model picker opens above the app, not inside Settings. */
+  settingsModelPickerOpen: boolean;
   updateDialogOpen: boolean;
   updateAvailable: boolean;
   setChatState: (partial: Partial<ChatState>) => void;
@@ -66,6 +68,7 @@ interface SettingsState {
   setTasksState: (partial: Partial<TasksUIState>) => void;
   setIntervalState: (partial: Partial<IntervalUIState>) => void;
   setSettingsDialogOpen: (open: boolean) => void;
+  setSettingsModelPickerOpen: (open: boolean) => void;
   setUpdateDialogOpen: (open: boolean) => void;
   setUpdateAvailable: (available: boolean) => void;
 }
@@ -113,6 +116,7 @@ export const useUIStateStore = create<SettingsState>()(
       },
       intervalState: normalizeIntervalState(null),
       settingsDialogOpen: false,
+      settingsModelPickerOpen: false,
       updateDialogOpen: false,
       updateAvailable: false,
       setChatState: (partial: Partial<ChatState>) =>
@@ -126,7 +130,13 @@ export const useUIStateStore = create<SettingsState>()(
           intervalState: { ...state.intervalState, ...partial },
         })),
       setSettingsDialogOpen: (open: boolean) =>
-        set({ settingsDialogOpen: open }),
+        set((state) => ({
+          settingsDialogOpen: open,
+          // Settings and its detached model picker are never visible together.
+          settingsModelPickerOpen: open ? false : state.settingsModelPickerOpen,
+        })),
+      setSettingsModelPickerOpen: (open: boolean) =>
+        set({ settingsModelPickerOpen: open }),
       setUpdateDialogOpen: (open: boolean) => set({ updateDialogOpen: open }),
       setUpdateAvailable: (available: boolean) =>
         set({ updateAvailable: available }),

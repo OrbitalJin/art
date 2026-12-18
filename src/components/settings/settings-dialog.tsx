@@ -18,6 +18,8 @@ import { IdentitiesSettingsTab } from "./tabs/identities";
 import { AppearanceSettingTab } from "./tabs/appearance";
 import { SystemSettingsTab } from "./tabs/system";
 import { useState } from "react";
+import { ModelPickerDialog } from "@/components/models/model-picker-dialog";
+import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { cn } from "@/lib/utils";
 
@@ -53,52 +55,72 @@ export const SettingsDialog = () => {
   const setSettingsOpen = useUIStateStore(
     (state) => state.setSettingsDialogOpen,
   );
+  const pickerOpen = useUIStateStore(
+    (state) => state.settingsModelPickerOpen,
+  );
+  const setPickerOpen = useUIStateStore(
+    (state) => state.setSettingsModelPickerOpen,
+  );
+  const defaultModel = useSettingsStore((state) => state.defaultModel);
+  const setDefaultModel = useSettingsStore((state) => state.setDefaultModel);
   const [tab, setTab] = useState("chat");
 
   return (
-    <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
-      <DialogContent
-        className={cn(
-          "flex flex-col gap-0 overflow-hidden p-0",
-          tab === "appearance" ? "h-[85vh] sm:max-w-2xl" : "max-h-[85vh]",
-        )}
-      >
-        <DialogHeader className="border-b px-6 py-4">
-          <DialogTitle className="text-xl">Settings</DialogTitle>
-          <DialogDescription>Manage your preferences.</DialogDescription>
-        </DialogHeader>
-
-        <Tabs
-          value={tab}
-          onValueChange={setTab}
-          className="flex min-h-0 flex-1 flex-col gap-0"
+    <>
+      <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+        <DialogContent
+          className={cn(
+            "flex flex-col gap-0 overflow-hidden p-0",
+            tab === "appearance" ? "h-[85vh] sm:max-w-2xl" : "max-h-[85vh]",
+          )}
         >
-          <div className="border-b bg-muted/40 p-2">
-            <TabsList className="w-full justify-start gap-6 bg-transparent p-0">
-              {TABS.map((tab) => (
-                <TabsTrigger key={tab.value} value={tab.value}>
-                  <div className="flex items-center gap-2">
-                    <tab.icon className="h-4 w-4" />
-                    {tab.label}
-                  </div>
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </div>
+          <DialogHeader className="border-b px-6 py-4">
+            <DialogTitle className="text-xl">Settings</DialogTitle>
+            <DialogDescription>Manage your preferences.</DialogDescription>
+          </DialogHeader>
 
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            {TABS.map((tab) => (
-              <TabsContent
-                key={tab.value}
-                value={tab.value}
-                className="m-0 space-y-4 p-6"
-              >
-                <tab.component />
-              </TabsContent>
-            ))}
-          </div>
-        </Tabs>
-      </DialogContent>
-    </Dialog>
+          <Tabs
+            value={tab}
+            onValueChange={setTab}
+            className="flex min-h-0 flex-1 flex-col gap-0"
+          >
+            <div className="border-b bg-muted/40 p-2">
+              <TabsList className="w-full justify-start gap-6 bg-transparent p-0">
+                {TABS.map((tab) => (
+                  <TabsTrigger key={tab.value} value={tab.value}>
+                    <div className="flex items-center gap-2">
+                      <tab.icon className="h-4 w-4" />
+                      {tab.label}
+                    </div>
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              {TABS.map((tab) => (
+                <TabsContent
+                  key={tab.value}
+                  value={tab.value}
+                  className="m-0 space-y-4 p-6"
+                >
+                  <tab.component />
+                </TabsContent>
+              ))}
+            </div>
+          </Tabs>
+        </DialogContent>
+      </Dialog>
+
+      <ModelPickerDialog
+        open={pickerOpen}
+        onOpenChange={(open) => {
+          setPickerOpen(open);
+          if (!open) setSettingsOpen(true);
+        }}
+        value={defaultModel}
+        onSelect={setDefaultModel}
+      />
+    </>
   );
 };
