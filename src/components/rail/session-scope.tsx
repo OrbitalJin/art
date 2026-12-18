@@ -9,16 +9,12 @@ import {
   X,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
-import { ModelPickerDialog } from "@/components/models/model-picker-dialog";
-import { ModelGlyph } from "@/components/models/model-mark";
 import { cn } from "@/lib/utils";
 import { formatContext } from "@/lib/ai/gateway-catalog";
 import { modelDisplayOf } from "@/lib/ai/model-display";
 import { MODELS } from "@/lib/ai/models";
 import { PERSONAS } from "@/lib/ai/prompts/personas";
 import { useModelCatalog } from "@/lib/store/use-model-catalog-store";
-import { useSettingsStore } from "@/lib/store/use-settings-store";
-import { useState } from "react";
 import { TOOL_GROUPS } from "@/lib/ai/tool-groups";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { recordScopeEvent } from "@/lib/store/session/commands";
@@ -121,88 +117,39 @@ export const ModelSection: React.FC<{ session: SessionMeta }> = ({
   const setModel = useSessionIndex((state) => state.setModel);
   const { isSending } = useChatStream(session.id);
   const catalogModels = useModelCatalog();
-  const globalModelPicker = useSettingsStore(
-    (state) => state.globalModelPicker,
-  );
-  const [pickerOpen, setPickerOpen] = useState(false);
   const model = modelDisplayOf(session.modelId, catalogModels);
   const contextLabel = model.context ? formatContext(model.context) : undefined;
   const summary = `${model.name}${contextLabel ? ` · ${contextLabel}` : ""}`;
 
   return (
     <RailDisclosure id="model" icon={Cpu} label="Model" summary={summary}>
-      {globalModelPicker ? (
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2 rounded-[5px] bg-primary/[0.06] px-1.5 py-1">
-            <ModelGlyph
-              provider={model.provider}
-              isPreset={model.isPreset}
-              className="size-4 text-muted-foreground/80"
-            />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-xs leading-tight font-medium text-foreground">
-                {model.name}
-              </span>
-              <span className="truncate text-2xs leading-snug text-muted-foreground/55">
-                {model.providerName} · {model.gatewayName}
-              </span>
-            </span>
-            <Check
-              strokeWidth={2.25}
-              aria-hidden
-              className="size-3 shrink-0 text-primary"
-            />
-          </div>
-          <button
-            type="button"
+      <div
+        role="radiogroup"
+        aria-label="Model"
+        className="flex flex-col gap-0.5"
+      >
+        {!model.isPreset && (
+          <ChoiceRow
+            title={model.name}
+            meta={contextLabel}
+            description={`${model.providerName} · current selection`}
+            selected
             disabled={isSending}
-            onClick={() => setPickerOpen(true)}
-            className={cn(
-              "flex w-full items-center justify-center rounded-[5px] border border-border/60 px-2 py-1.5",
-              "text-2xs font-medium text-foreground/75 outline-none transition-colors",
-              "hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
-              "disabled:pointer-events-none disabled:opacity-50",
-            )}
-          >
-            Change model
-          </button>
-        </div>
-      ) : (
-        <div
-          role="radiogroup"
-          aria-label="Model"
-          className="flex flex-col gap-0.5"
-        >
-          {!model.isPreset && (
-            <ChoiceRow
-              title={model.name}
-              meta={contextLabel}
-              description={`${model.providerName} · current selection`}
-              selected
-              disabled={isSending}
-              onSelect={() => undefined}
-            />
-          )}
-          {MODELS.map((entry) => (
-            <ChoiceRow
-              key={entry.id}
-              title={entry.displayName}
-              meta="1M"
-              description={entry.description}
-              selected={entry.id === session.modelId}
-              disabled={isSending}
-              onSelect={() => setModel(session.id, entry.id)}
-            />
-          ))}
-        </div>
-      )}
-
-      <ModelPickerDialog
-        open={pickerOpen}
-        onOpenChange={setPickerOpen}
-        value={session.modelId}
-        onSelect={(id) => setModel(session.id, id)}
-      />
+            onSelect={() => undefined}
+          />
+        )}
+        {MODELS.map((entry) => (
+          <ChoiceRow
+            key={entry.id}
+            title={entry.displayName}
+            meta="1M"
+            description={entry.description}
+            selected={entry.id === session.modelId}
+            disabled={isSending}
+            onSelect={() => setModel(session.id, entry.id)}
+          />
+        ))}
+      </div>
     </RailDisclosure>
   );
 };

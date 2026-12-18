@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { usePlanStore } from "@/lib/store/use-plan-store";
+import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { ACCESS_MODE_TONES } from "@/lib/store/session/types";
 import { RailShell, type RailTarget } from "./rail-shell";
 import { RailPeekSection } from "./peek-context";
@@ -38,6 +39,9 @@ export const ContextRail = () => {
   const plan = usePlanStore((state) =>
     session ? state.bySession[session.id] : undefined,
   );
+  const globalModelPicker = useSettingsStore(
+    (state) => state.globalModelPicker,
+  );
 
   const hasPlan = Boolean(plan && plan.steps.length > 0);
   const accessTone = ACCESS_MODE_TONES[session?.accessMode ?? "confirm"].text;
@@ -61,8 +65,10 @@ export const ContextRail = () => {
         section: null,
       });
     }
+    if (!globalModelPicker) {
+      items.push({ id: "model", label: "Model", icon: Cpu });
+    }
     items.push(
-      { id: "model", label: "Model", icon: Cpu },
       { id: "tools", label: "Tools", icon: Wrench },
       { id: "folders", label: "Folders", icon: FolderClosed },
       { id: "access", label: "Access", icon: Lock, tone: accessTone },
@@ -70,17 +76,21 @@ export const ContextRail = () => {
       { id: "budget", label: "Budget", icon: Activity },
     );
     return items;
-  }, [pending, hasPlan, accessTone]);
+  }, [pending, hasPlan, accessTone, globalModelPicker]);
 
   if (!session) return null;
 
   const disclosures = [
-    {
-      id: "model",
-      label: "Model",
-      icon: Cpu,
-      node: <ModelSection session={session} />,
-    },
+    ...(globalModelPicker
+      ? []
+      : [
+          {
+            id: "model",
+            label: "Model",
+            icon: Cpu,
+            node: <ModelSection session={session} />,
+          },
+        ]),
     {
       id: "persona",
       label: "Persona",
