@@ -211,7 +211,7 @@ const GroupHead: React.FC<{
   count: number;
   art?: boolean;
 }> = ({ provider, count, art }) => (
-  <div className="sticky top-0 z-[5] flex h-9 items-center gap-2 bg-popover/95 px-2 backdrop-blur-sm first:mt-0 [&:not(:first-child)]:mt-2.5">
+  <div className="sticky top-0 z-[5] flex h-8 items-center gap-2 bg-background px-2 pt-1 first:mt-0 [&:not(:first-child)]:mt-3">
     {art ? (
       <span className="inline-flex w-[18px] shrink-0 justify-center font-serif text-[15px] leading-none italic">
         A
@@ -226,6 +226,7 @@ const GroupHead: React.FC<{
       {art ? "Art picks" : provider ? providerMeta(provider).name : ""}
     </span>
     <span className="font-mono text-3xs text-muted-foreground/40">{count}</span>
+    <span aria-hidden="true" className="ml-1 h-px min-w-6 flex-1 bg-border/35" />
   </div>
 );
 
