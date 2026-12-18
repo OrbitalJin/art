@@ -17,7 +17,7 @@ export type ProviderLogoId =
   | "deepseek"
   | "moonshot"
   | "qwen"
-  | "zhipu";
+  | "zai";
 
 export interface ProviderMeta {
   name: string;
@@ -32,7 +32,7 @@ const PROVIDER_META: Record<string, ProviderMeta> = {
   deepseek: { name: "DeepSeek", logo: "deepseek" },
   moonshotai: { name: "Moonshot AI", logo: "moonshot" },
   alibaba: { name: "Qwen", logo: "qwen" },
-  zai: { name: "Z.ai", logo: "zhipu" },
+  zai: { name: "Z.ai", logo: "zai" },
 };
 
 const titleCase = (slug: string): string =>
