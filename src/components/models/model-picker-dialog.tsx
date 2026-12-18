@@ -211,22 +211,24 @@ const GroupHead: React.FC<{
   count: number;
   art?: boolean;
 }> = ({ provider, count, art }) => (
-  <div className="sticky top-0 z-[5] flex h-8 items-center gap-2 bg-background px-2 pt-1 first:mt-0 [&:not(:first-child)]:mt-3">
-    {art ? (
-      <span className="inline-flex w-[18px] shrink-0 justify-center font-serif text-[15px] leading-none italic">
-        A
+  <div className="sticky top-0 z-[5] bg-background pt-3 pb-1 first:pt-2">
+    <div className="flex h-7 items-center gap-2 px-2">
+      {art ? (
+        <span className="inline-flex w-[18px] shrink-0 justify-center font-serif text-[15px] leading-none italic">
+          A
+        </span>
+      ) : (
+        <ProviderLogo
+          logo={provider ? providerMeta(provider).logo : null}
+          className="size-[18px] text-muted-foreground/75"
+        />
+      )}
+      <span className="text-xs font-medium text-foreground/80">
+        {art ? "Art picks" : provider ? providerMeta(provider).name : ""}
       </span>
-    ) : (
-      <ProviderLogo
-        logo={provider ? providerMeta(provider).logo : null}
-        className="size-[18px] text-muted-foreground/75"
-      />
-    )}
-    <span className="text-xs font-medium text-foreground/80">
-      {art ? "Art picks" : provider ? providerMeta(provider).name : ""}
-    </span>
-    <span className="font-mono text-3xs text-muted-foreground/40">{count}</span>
-    <span aria-hidden="true" className="ml-1 h-px min-w-6 flex-1 bg-border/35" />
+      <span className="font-mono text-3xs text-muted-foreground/40">{count}</span>
+      <span aria-hidden="true" className="ml-1 h-px min-w-6 flex-1 bg-border/35" />
+    </div>
   </div>
 );
 
@@ -942,7 +944,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
             role="listbox"
             aria-label="Models"
             onKeyDown={onListKeyDown}
-            className="min-w-0 flex-1 overflow-y-auto px-3 pt-2 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="min-w-0 flex-1 overflow-y-auto px-3 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {body}
           </div>
