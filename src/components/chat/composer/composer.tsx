@@ -22,7 +22,10 @@ import {
 import { createPage } from "@/lib/store/journal/commands";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
-import { modelById } from "@/lib/ai/models";
+import { modelDisplayOf } from "@/lib/ai/model-display";
+import { ModelPickerDialog } from "@/components/models/model-picker-dialog";
+import { ModelGlyph } from "@/components/models/model-mark";
+import { useModelCatalog } from "@/lib/store/use-model-catalog-store";
 import { formatToolName } from "@/components/chat/messages/tools/shared";
 import { enabledToolCount } from "@/components/rail/tool-scope";
 import { Attach } from "./attach";
@@ -53,6 +56,11 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   );
   const setChatState = useUIStateStore((state) => state.setChatState);
   const enterKeySends = useSettingsStore((state) => state.enterKeySends);
+  const globalModelPicker = useSettingsStore(
+    (state) => state.globalModelPicker,
+  );
+  const catalogModels = useModelCatalog();
+  const setModel = useSessionIndex((state) => state.setModel);
   const hasKey = useHasKey("gateway");
   const hasUploadKey = useHasKey("uploads");
   const keysLoading = useKeysLoading();
@@ -63,6 +71,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const waiting = useSessionAttention(session?.id);
 
   const [dragging, setDragging] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const acts = session ? sessionActs(session) : false;
   const hasAttachments = attachments.length > 0;
@@ -74,7 +83,9 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const canAcceptFiles = hasUploadKey && !isSending;
   const showHint = prompt.length === 0;
 
-  const model = session ? modelById(session.modelId) : null;
+  const model = session
+    ? modelDisplayOf(session.modelId, catalogModels)
+    : null;
   const toolCount = session ? enabledToolCount(session) : 0;
   const lastTool = toolCalls[toolCalls.length - 1];
   const showLive = Boolean(session) && !quick && (isSending || waiting);
@@ -154,7 +165,8 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
         );
         break;
       case "model":
-        openRail("model");
+        if (globalModelPicker) setPickerOpen(true);
+        else openRail("model");
         break;
       case "tools":
         openRail("tools");
@@ -337,11 +349,25 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
             <div className="flex min-w-0 shrink items-center gap-1.5">
               <ReadoutButton
                 label="Session model"
-                onClick={() => openRail("model")}
+                onClick={() => {
+                  if (globalModelPicker) {
+                    if (!isSending) setPickerOpen(true);
+                  } else {
+                    openRail("model");
+                  }
+                }}
               >
-                <Cpu className="size-3 shrink-0 text-muted-foreground/50" />
+                {globalModelPicker && model ? (
+                  <ModelGlyph
+                    provider={model.provider}
+                    isPreset={model.isPreset}
+                    className="size-[18px] text-muted-foreground/60"
+                  />
+                ) : (
+                  <Cpu className="size-3 shrink-0 text-muted-foreground/50" />
+                )}
                 <span className="max-w-[30vw] truncate sm:max-w-[14rem]">
-                  {model?.displayName ?? "Model"}
+                  {model?.name ?? "Model"}
                 </span>
               </ReadoutButton>
               <SendButton
@@ -356,6 +382,15 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
 
         <StashDialogs composerRef={composerRef} />
       </div>
+
+      <ModelPickerDialog
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        value={session?.modelId ?? ""}
+        onSelect={(id) => {
+          if (session) setModel(session.id, id);
+        }}
+      />
     </footer>
   );
 };

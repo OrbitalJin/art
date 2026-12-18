@@ -1,7 +1,13 @@
 import { persist } from "zustand/middleware";
 import { createFileStorage } from "@/lib/store/persisted-storage";
 import { create } from "zustand";
-import { MODELS, type ModelId } from "../ai/models";
+import {
+  DEFAULT_MODEL_ID,
+  isModelIdAllowed,
+  isPresetModelId,
+  isValidModelId,
+  type ModelId,
+} from "../ai/models";
 import type { AccessMode } from "./session/types";
 import { DEFAULT_PERSONA, type PersonaId } from "../ai/prompts/personas";
 
@@ -56,6 +62,8 @@ interface SettingsState {
   defaultPersona: PersonaId;
   defaultAccessMode: AccessMode;
   enterKeySends: boolean;
+  globalModelPicker: boolean;
+  favoriteModels: string[];
   userProfile: UserProfile;
   agentProfile: AgentProfile;
 
@@ -66,6 +74,8 @@ interface SettingsState {
   setDefaultPersona: (persona: PersonaId) => void;
   setDefaultAccessMode: (mode: AccessMode) => void;
   setEnterKeySends: (value: boolean) => void;
+  setGlobalModelPicker: (enabled: boolean) => void;
+  toggleFavoriteModel: (modelId: string) => void;
   setUserProfile: (profile: Partial<UserProfile>) => void;
   setAgentProfile: (profile: Partial<AgentProfile>) => void;
   resetSettings: () => void;
@@ -101,10 +111,12 @@ const initialState = {
   keys: null as ArtKeys | null,
   keysStatus: "idle" as KeysStatus,
   keysError: null as string | null,
-  defaultModel: "model-1" as ModelId,
+  defaultModel: DEFAULT_MODEL_ID as ModelId,
   defaultPersona: DEFAULT_PERSONA,
   defaultAccessMode: "readonly" as AccessMode,
   enterKeySends: true,
+  globalModelPicker: false,
+  favoriteModels: [] as string[],
   userProfile: DEFAULT_USER_PROFILE,
   agentProfile: DEFAULT_AGENT_PROFILE,
 };
@@ -122,6 +134,8 @@ const partialize = (state: SettingsState): PersistedSettings => ({
   defaultPersona: state.defaultPersona,
   defaultAccessMode: state.defaultAccessMode,
   enterKeySends: state.enterKeySends,
+  globalModelPicker: state.globalModelPicker,
+  favoriteModels: state.favoriteModels,
   userProfile: state.userProfile,
   agentProfile: state.agentProfile,
 });
@@ -141,6 +155,21 @@ export const useSettingsStore = create<SettingsState>()(
       setDefaultAccessMode: (mode: AccessMode) =>
         set({ defaultAccessMode: mode }),
       setEnterKeySends: (value: boolean) => set({ enterKeySends: value }),
+      setGlobalModelPicker: (enabled: boolean) =>
+        set((state) => ({
+          globalModelPicker: enabled,
+          // Turning the picker off restores an Art preset as the default for
+          // new sessions. Existing sessions keep whatever they already use.
+          ...(enabled || isPresetModelId(state.defaultModel)
+            ? {}
+            : { defaultModel: DEFAULT_MODEL_ID }),
+        })),
+      toggleFavoriteModel: (modelId: string) =>
+        set((state) => ({
+          favoriteModels: state.favoriteModels.includes(modelId)
+            ? state.favoriteModels.filter((id) => id !== modelId)
+            : [...state.favoriteModels, modelId],
+        })),
       setUserProfile: (profile: Partial<UserProfile>) =>
         set((state) => ({
           userProfile: { ...state.userProfile, ...profile },
@@ -153,18 +182,35 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: "settings-storage",
-      version: 17,
+      version: 18,
       storage: createFileStorage<PersistedSettings>("settings.json"),
       partialize,
+      migrate: (persistedState) => persistedState as PersistedSettings,
       merge: (persistedState, current) => {
         const saved = (persistedState ?? {}) as Partial<SettingsState>;
+        const globalModelPicker = saved.globalModelPicker === true;
+        const savedModel = saved.defaultModel;
+        const defaultModel =
+          typeof savedModel === "string" &&
+          isValidModelId(savedModel) &&
+          isModelIdAllowed(savedModel) &&
+          (globalModelPicker || isPresetModelId(savedModel))
+            ? savedModel
+            : current.defaultModel;
+        const favoriteModels = Array.isArray(saved.favoriteModels)
+          ? saved.favoriteModels.filter(
+              (id): id is string =>
+                typeof id === "string" &&
+                isValidModelId(id) &&
+                isModelIdAllowed(id),
+            )
+          : current.favoriteModels;
         return {
           ...current,
           ...saved,
-          // A model id can disappear between releases; never hydrate a stale one.
-          defaultModel: MODELS.some((model) => model.id === saved.defaultModel)
-            ? (saved.defaultModel as ModelId)
-            : current.defaultModel,
+          globalModelPicker,
+          defaultModel,
+          favoriteModels,
           ownKeys: { ...current.ownKeys, ...saved.ownKeys },
         };
       },

@@ -6,6 +6,7 @@ import { sessionDataStore } from "@/lib/store/session/data-store";
 import { usePlanStore } from "@/lib/store/use-plan-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { appendMessage } from "@/lib/store/session/commands";
+import { isModelIdAllowed } from "@/lib/ai/models";
 import type { ChatAttachment, SessionMeta } from "@/lib/store/session/types";
 import { hasPendingApproval, type ChatUIMessage } from "./message-adapter";
 import { modelTextOf } from "./persistence";
@@ -64,6 +65,12 @@ export const sendToChat = async (
     return;
   }
 
+  const modelId = liveModelId(sessionId, meta.modelId);
+  if (!isModelIdAllowed(modelId)) {
+    toast.error("That model is unavailable. Pick another model to continue.");
+    return;
+  }
+
   const id = input.id ?? crypto.randomUUID();
 
   if (!input.id) {
@@ -107,10 +114,7 @@ export const sendToChat = async (
         },
       },
       {
-        body: turnBody(
-          { quick: input.quick, startedAt },
-          liveModelId(sessionId, meta.modelId),
-        ),
+        body: turnBody({ quick: input.quick, startedAt }, modelId),
       },
     );
   } catch (error) {

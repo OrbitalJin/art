@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { modelById } from "@/lib/ai/models";
+import { modelContextLimit } from "@/lib/ai/model-display";
+import { useModelCatalog } from "@/lib/store/use-model-catalog-store";
 import { useSession } from "@/lib/store/session/data-store";
 import type { SessionMeta } from "@/lib/store/session/types";
 import { usageOf, type ChatUIMessage } from "@/lib/ai/chat/message-adapter";
@@ -45,13 +46,16 @@ export const useContextUsage = (
   session: SessionMeta | undefined,
 ): ContextUsage => {
   const data = useSession(session?.id ?? null);
+  const catalogModels = useModelCatalog();
 
   return useMemo(() => {
     const usage = getUsage(data?.messages ?? []);
-    const limit = session ? modelById(session.modelId).context : 0;
+    const limit = session
+      ? modelContextLimit(session.modelId, catalogModels)
+      : 0;
     const pct = limit > 0 ? Math.min((usage.context / limit) * 100, 100) : 0;
     return { ...usage, limit, pct };
-  }, [data, session]);
+  }, [data, session, catalogModels]);
 };
 
 export const formatTokens = (value: number): string =>

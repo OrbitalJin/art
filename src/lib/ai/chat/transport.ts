@@ -10,7 +10,7 @@ import {
   type UIMessageChunk,
 } from "ai";
 import { z } from "zod";
-import { MODELS, type ModelId } from "@/lib/ai/models";
+import type { ModelId } from "@/lib/ai/models";
 import type { ChatMetadata, ChatUIMessage } from "./message-adapter";
 
 /** Per-turn inputs the transport hands to the agent's `prepareCall`. */
@@ -21,8 +21,6 @@ export const turnOptionsSchema = z.object({
 
 export type TurnOptions = z.infer<typeof turnOptionsSchema>;
 
-const modelIds = MODELS.map((model) => model.id) as [ModelId, ...ModelId[]];
-
 /**
  * Everything a send needs that the SDK's transport has no slot for. The chat
  * re-passes this body on an automatic approval continuation, so a resumed turn
@@ -31,7 +29,7 @@ const modelIds = MODELS.map((model) => model.id) as [ModelId, ...ModelId[]];
 export const turnBodySchema = z.object({
   turn: turnOptionsSchema,
   /** The model that will run this turn, stamped into the message. */
-  modelId: z.enum(modelIds),
+  modelId: z.string().min(1),
 });
 
 export type TurnBody = z.infer<typeof turnBodySchema>;

@@ -5,12 +5,22 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { ModelPickerDialog } from "@/components/models/model-picker-dialog";
+import { ModelGlyph } from "@/components/models/model-mark";
+import { modelDisplayOf } from "@/lib/ai/model-display";
 import { MODELS } from "@/lib/ai/models";
 import { PERSONAS } from "@/lib/ai/prompts/personas";
+import {
+  useModelCatalog,
+  useModelCatalogStore,
+} from "@/lib/store/use-model-catalog-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { ACCESS_MODE_TONES } from "@/lib/store/session/types";
-import React from "react";
+import { cn } from "@/lib/utils";
+import { ChevronDown } from "lucide-react";
+import React, { useState } from "react";
 import {
   CARD_CLASSES,
   SELECT_TRIGGER_CLASSES,
@@ -45,6 +55,21 @@ export const ChatSettingsTab: React.FC = () => {
   );
   const enterKeySends = useSettingsStore((state) => state.enterKeySends);
   const setEnterKeySends = useSettingsStore((state) => state.setEnterKeySends);
+  const globalModelPicker = useSettingsStore(
+    (state) => state.globalModelPicker,
+  );
+  const setGlobalModelPicker = useSettingsStore(
+    (state) => state.setGlobalModelPicker,
+  );
+  const catalogModels = useModelCatalog();
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  const globalModel = modelDisplayOf(defaultModel, catalogModels);
+
+  const handleGlobalPickerChange = (enabled: boolean) => {
+    setGlobalModelPicker(enabled);
+    if (enabled) void useModelCatalogStore.getState().load();
+  };
 
   const modelOptions = MODELS.map((model) => ({
     value: model.id,
@@ -154,23 +179,56 @@ export const ChatSettingsTab: React.FC = () => {
             title="Default chat model"
             description="Model used for new chat sessions."
           >
-            <Select
-              value={defaultModel}
-              items={modelOptions}
-              onValueChange={(value) => {
-                if (value) setDefaultModel(value)
-              }}
-            >
-              <SelectTrigger
-                className={SELECT_TRIGGER_CLASSES}
-                aria-label="Default chat model"
+            {globalModelPicker ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setPickerOpen(true)}
+                aria-label="Choose default chat model"
+                className={cn(
+                  "h-8 w-60 justify-between px-2.5 text-sm font-normal shadow-none",
+                )}
               >
-                <SelectValue placeholder="Select a model" />
-              </SelectTrigger>
-              <SelectContent>
-                {modelItems}
-              </SelectContent>
-            </Select>
+                <span className="flex min-w-0 items-center gap-2">
+                  <ModelGlyph
+                    provider={globalModel.provider}
+                    isPreset={globalModel.isPreset}
+                    className="size-4 text-muted-foreground"
+                  />
+                  <span className="truncate">{globalModel.name}</span>
+                </span>
+                <ChevronDown className="size-4 text-muted-foreground" />
+              </Button>
+            ) : (
+              <Select
+                value={defaultModel}
+                items={modelOptions}
+                onValueChange={(value) => {
+                  if (value) setDefaultModel(value)
+                }}
+              >
+                <SelectTrigger
+                  className={SELECT_TRIGGER_CLASSES}
+                  aria-label="Default chat model"
+                >
+                  <SelectValue placeholder="Select a model" />
+                </SelectTrigger>
+                <SelectContent>
+                  {modelItems}
+                </SelectContent>
+              </Select>
+            )}
+          </SettingRow>
+
+          <SettingRow
+            title="Global model picker"
+            description="Pick any chat-capable AI Gateway model, grouped by provider."
+          >
+            <Switch
+              checked={globalModelPicker}
+              onCheckedChange={handleGlobalPickerChange}
+              aria-label="Global model picker"
+            />
           </SettingRow>
 
           <SettingRow
@@ -251,6 +309,13 @@ export const ChatSettingsTab: React.FC = () => {
           </div>
         </div>
       </SettingsSection>
+
+      <ModelPickerDialog
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        value={defaultModel}
+        onSelect={setDefaultModel}
+      />
     </SettingsPage>
   );
 };

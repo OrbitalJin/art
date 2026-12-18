@@ -1,17 +1,21 @@
+import { isGatewayModelAllowed } from "./model-policy";
+
 export type ModelTier = 1 | 2 | 3;
-export type ModelId = "model-1" | "model-2" | "model-3";
+export type PresetModelId = "model-1" | "model-2" | "model-3";
+/** A preset id (`model-1`…) or a gateway slug (`anthropic/claude-…`). */
+export type ModelId = string;
 
-export type ModelType =
-  "deepseek/deepseek-v4.1-flash" | "zai/glm-5.3-flash" | "openai/gpt-6-luna";
+/** The model slug passed to the AI Gateway. */
+export type ModelType = string;
 
-export type Model = {
-  id: ModelId;
+export interface Model {
+  id: PresetModelId;
   tier: ModelTier;
   type: ModelType;
   displayName: string;
   description: string;
   context: number;
-};
+}
 
 export const MODELS: readonly Model[] = [
   {
@@ -43,10 +47,29 @@ export const MODELS: readonly Model[] = [
   },
 ];
 
+export const DEFAULT_MODEL_ID: PresetModelId = "model-1";
 export const DEFAULT_MODEL = MODELS[0];
 
-export const modelById = (id?: ModelId) =>
-  MODELS.find((model) => model.id === id) ?? DEFAULT_MODEL;
+export const isPresetModelId = (
+  id: string | undefined,
+): id is PresetModelId => MODELS.some((model) => model.id === id);
 
-export const modelTypeById = (id?: ModelId) =>
-  (MODELS.find((model) => model.id === id) ?? DEFAULT_MODEL).type;
+export const presetById = (id: string | undefined): Model | undefined =>
+  MODELS.find((model) => model.id === id);
+
+/** Preset ids resolve to their gateway slug; raw slugs pass through. */
+export const gatewayModelIdFor = (id: ModelId | undefined): ModelType => {
+  if (!id) return DEFAULT_MODEL.type;
+  return presetById(id)?.type ?? id;
+};
+
+export const GATEWAY_MODEL_ID_PATTERN =
+  /^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._:-]*$/i;
+
+/** Accepts a known preset id or a syntactically valid gateway slug. */
+export const isValidModelId = (id: string): boolean =>
+  isPresetModelId(id) || GATEWAY_MODEL_ID_PATTERN.test(id);
+
+/** Policy check by canonical id; presets are checked as their gateway slug. */
+export const isModelIdAllowed = (id: ModelId | undefined): boolean =>
+  Boolean(id) && isGatewayModelAllowed(gatewayModelIdFor(id));

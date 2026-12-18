@@ -1,5 +1,5 @@
 import { createGateway, ToolLoopAgent, type ToolSet } from "ai";
-import { modelTypeById } from "@/lib/ai/models";
+import { gatewayModelIdFor } from "@/lib/ai/models";
 import { presetFor } from "@/lib/ai/stream/presets";
 import { nativeFetch } from "@/lib/native-fetch";
 import { useSessionIndex } from "@/lib/store/session/index-store";
@@ -14,7 +14,7 @@ export const createSessionAgent = (
 ) => {
   const apiKey = useSettingsStore.getState().keys?.gateway ?? "";
   const model = createGateway({ apiKey, fetch: nativeFetch })(
-    modelTypeById(meta.modelId),
+    gatewayModelIdFor(meta.modelId),
   );
 
   return new ToolLoopAgent({
@@ -30,7 +30,7 @@ export const createSessionAgent = (
       const turnModel = createGateway({
         apiKey: keys?.gateway ?? "",
         fetch: nativeFetch,
-      })(modelTypeById(session.modelId));
+      })(gatewayModelIdFor(session.modelId));
 
       return {
         ...rest,

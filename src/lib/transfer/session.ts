@@ -1,6 +1,10 @@
 import { getVersion } from "@tauri-apps/api/app";
 import { toast } from "sonner";
-import { MODELS, type ModelId } from "@/lib/ai/models";
+import {
+  isModelIdAllowed,
+  isValidModelId,
+  type ModelId,
+} from "@/lib/ai/models";
 import { DEFAULT_PERSONA, PERSONAS, type PersonaId } from "@/lib/ai/prompts/personas";
 import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
 import { writeSessionData } from "@/lib/store/session/adapter";
@@ -33,7 +37,7 @@ const SESSION_FORMAT = "art.session";
 const ACCESS_MODES: readonly AccessMode[] = ["readonly", "confirm", "autonomous"];
 const validModel = (value: unknown): ModelId | null => {
   const id = asString(value);
-  return id && MODELS.some((model) => model.id === id) ? (id as ModelId) : null;
+  return id && isValidModelId(id) && isModelIdAllowed(id) ? id : null;
 };
 
 const validPersona = (value: unknown): PersonaId | null => {

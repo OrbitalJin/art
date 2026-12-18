@@ -11,7 +11,8 @@ import {
 } from "@/lib/ai/chat/message-adapter";
 import { Renderer } from "@/components/chat/messages/renderer";
 import { useCopy } from "@/hooks/use-copy";
-import { MODELS } from "@/lib/ai/models";
+import { modelDisplayOf } from "@/lib/ai/model-display";
+import { useModelCatalog } from "@/lib/store/use-model-catalog-store";
 
 const StoppedDot: React.FC = () => (
   <span
@@ -85,7 +86,8 @@ export const AbortedMessage: React.FC<ChatUIMessage> = (message) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const hasContent = content.trim().length > 0;
-  const model = MODELS.find((m) => m.id === modelId);
+  const catalogModels = useModelCatalog();
+  const model = modelId ? modelDisplayOf(modelId, catalogModels) : null;
 
   if (!hasContent) {
     return (
@@ -144,7 +146,7 @@ export const AbortedMessage: React.FC<ChatUIMessage> = (message) => {
           <PartialFooter
             copied={copied}
             onCopy={copy}
-            modelName={model?.displayName}
+            modelName={model?.name}
             createdAt={createdAt}
           />
         </div>

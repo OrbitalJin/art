@@ -10,7 +10,8 @@ import {
 } from "@/lib/ai/chat/message-adapter";
 import { MessageBody } from "./parts";
 import { cn, formatDate, formatMessageTime } from "@/lib/utils";
-import { MODELS } from "@/lib/ai/models";
+import { modelDisplayOf } from "@/lib/ai/model-display";
+import { useModelCatalog } from "@/lib/store/use-model-catalog-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { branchFromSession } from "@/lib/store/session/commands";
 import { toast } from "sonner";
@@ -59,9 +60,10 @@ export const AssistantMessage: React.FC<ChatUIMessage> = (message) => {
 
   const content = textOf(message);
   const { copied, copy } = useCopy(content);
+  const catalogModels = useModelCatalog();
 
-  const model = MODELS.find((m) => m.id === modelId);
-  const premium = model?.tier === 3;
+  const model = modelId ? modelDisplayOf(modelId, catalogModels) : null;
+  const premium = model?.premium ?? false;
 
   const hasContent = message.parts.length > 0;
   const isStreamingMessage = messageId === streamingMessageId;
@@ -111,7 +113,7 @@ export const AssistantMessage: React.FC<ChatUIMessage> = (message) => {
 
             <MessageMeta
               tokens={output}
-              modelName={model?.displayName}
+              modelName={model?.name}
               premium={premium}
               createdAt={createdAt}
             />

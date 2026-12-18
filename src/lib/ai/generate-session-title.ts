@@ -5,7 +5,7 @@ import { useSessionIndex } from "@/lib/store/session/index-store";
 import { sessionDataStore } from "@/lib/store/session/data-store";
 import { textOf } from "@/lib/ai/chat/message-adapter";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
-import { modelTypeById } from "@/lib/ai/models";
+import { gatewayModelIdFor, isModelIdAllowed } from "@/lib/ai/models";
 import { nativeFetch } from "@/lib/native-fetch";
 
 export async function generateSessionTitle(
@@ -23,6 +23,11 @@ export async function generateSessionTitle(
     const apiKey = useSettingsStore.getState().keys?.gateway;
     if (!apiKey) return;
 
+    const modelId =
+      store.getMeta(sessionId)?.modelId ??
+      useSettingsStore.getState().defaultModel;
+    if (!isModelIdAllowed(modelId)) return;
+
     const conversationText = messages
       .filter((m) => m.role === "user" || m.role === "assistant")
       .slice(0, 4)
@@ -37,12 +42,7 @@ export async function generateSessionTitle(
     const gateway = createGateway({ apiKey, fetch: nativeFetch });
 
     const { output: genOutput } = await generateText({
-      model: gateway(
-        modelTypeById(
-          store.getMeta(sessionId)?.modelId ??
-            useSettingsStore.getState().defaultModel,
-        ),
-      ),
+      model: gateway(gatewayModelIdFor(modelId)),
       output: Output.object({
         schema: z.object({
           title: z
