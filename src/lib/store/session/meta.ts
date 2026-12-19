@@ -39,6 +39,7 @@ export const createMeta = ({
     groups: defaultGroups(),
     persona: settings.defaultPersona,
     modelId,
+    memoryEnabled: settings.memoryNewSessions,
     createdAt: date,
     updatedAt: date,
   };

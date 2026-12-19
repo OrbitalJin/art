@@ -21,6 +21,8 @@ export interface ChatMetadata {
   quick?: boolean;
   /** Journal entries the user referenced when sending this message. */
   refs?: JournalRef[];
+  /** Non-core memory ids injected into this turn, for the recall footer. */
+  memoryRefs?: string[];
   /** The rich attachment records; file parts carry the model-facing URLs. */
   attachments?: ChatAttachment[];
 }
