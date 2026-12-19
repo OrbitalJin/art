@@ -126,6 +126,8 @@ export interface SessionMeta {
   /** A native tool approval is waiting in this session. */
   pendingApproval?: boolean;
   readOnly?: boolean;
+  /** Undefined follows the settings default; the session toggle writes false. */
+  memoryEnabled?: boolean;
 }
 
 export type ScopeEventKind = "folder" | "tool" | "access";

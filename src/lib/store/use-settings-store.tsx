@@ -9,9 +9,13 @@ import {
   type ModelId,
 } from "../ai/models";
 import type { AccessMode } from "./session/types";
+import type { MemoryMode } from "../memory/types";
 import { DEFAULT_PERSONA, type PersonaId } from "../ai/prompts/personas";
 
 export type KeyType = "gateway" | "exa" | "uploads" | "usda";
+
+/** How sensitive topics are handled. "never" is reserved for a later release. */
+export type MemorySensitive = "ask" | "never";
 
 /** The key set resolved from a single art key via PocketBase. */
 export interface ArtKeys {
@@ -66,6 +70,9 @@ interface SettingsState {
   favoriteModels: string[];
   userProfile: UserProfile;
   agentProfile: AgentProfile;
+  memoryMode: MemoryMode;
+  memoryNewSessions: boolean;
+  memorySensitive: MemorySensitive;
 
   setArtKey: (key: string) => void;
   setKeySource: (source: KeySource) => void;
@@ -78,6 +85,9 @@ interface SettingsState {
   toggleFavoriteModel: (modelId: string) => void;
   setUserProfile: (profile: Partial<UserProfile>) => void;
   setAgentProfile: (profile: Partial<AgentProfile>) => void;
+  setMemoryMode: (mode: MemoryMode) => void;
+  setMemoryNewSessions: (enabled: boolean) => void;
+  setMemorySensitive: (mode: MemorySensitive) => void;
   resetSettings: () => void;
 }
 
@@ -119,6 +129,9 @@ const initialState = {
   favoriteModels: [] as string[],
   userProfile: DEFAULT_USER_PROFILE,
   agentProfile: DEFAULT_AGENT_PROFILE,
+  memoryMode: "auto" as MemoryMode,
+  memoryNewSessions: true,
+  memorySensitive: "ask" as MemorySensitive,
 };
 
 type PersistedSettings = Omit<
@@ -138,6 +151,9 @@ const partialize = (state: SettingsState): PersistedSettings => ({
   favoriteModels: state.favoriteModels,
   userProfile: state.userProfile,
   agentProfile: state.agentProfile,
+  memoryMode: state.memoryMode,
+  memoryNewSessions: state.memoryNewSessions,
+  memorySensitive: state.memorySensitive,
 });
 
 export const useSettingsStore = create<SettingsState>()(
@@ -178,11 +194,16 @@ export const useSettingsStore = create<SettingsState>()(
         set((state) => ({
           agentProfile: { ...state.agentProfile, ...profile },
         })),
+      setMemoryMode: (mode: MemoryMode) => set({ memoryMode: mode }),
+      setMemoryNewSessions: (enabled: boolean) =>
+        set({ memoryNewSessions: enabled }),
+      setMemorySensitive: (mode: MemorySensitive) =>
+        set({ memorySensitive: mode }),
       resetSettings: () => set(initialState),
     }),
     {
       name: "settings-storage",
-      version: 18,
+      version: 19,
       storage: createFileStorage<PersistedSettings>("settings.json"),
       partialize,
       migrate: (persistedState) => persistedState as PersistedSettings,
@@ -205,12 +226,25 @@ export const useSettingsStore = create<SettingsState>()(
                 isModelIdAllowed(id),
             )
           : current.favoriteModels;
+        const memoryMode: MemoryMode =
+          saved.memoryMode === "auto" ||
+          saved.memoryMode === "ask" ||
+          saved.memoryMode === "off"
+            ? saved.memoryMode
+            : current.memoryMode;
         return {
           ...current,
           ...saved,
           globalModelPicker,
           defaultModel,
           favoriteModels,
+          memoryMode,
+          memoryNewSessions:
+            typeof saved.memoryNewSessions === "boolean"
+              ? saved.memoryNewSessions
+              : current.memoryNewSessions,
+          memorySensitive:
+            saved.memorySensitive === "never" ? "never" : "ask",
           ownKeys: { ...current.ownKeys, ...saved.ownKeys },
         };
       },

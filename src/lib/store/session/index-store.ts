@@ -30,6 +30,7 @@ export interface SessionIndexState {
   setPersona: (id: string, persona: PersonaId) => void;
   setModel: (id: string, modelId: ModelId) => void;
   setAccessMode: (id: string, mode: AccessMode) => void;
+  setMemoryEnabled: (id: string, enabled: boolean) => void;
   togglePinned: (id: string) => void;
   toggleArchived: (id: string) => void;
   settle: (id: string) => void;
@@ -164,6 +165,14 @@ export const useSessionIndex = create<SessionIndexState>()(
           sessions: mapMeta(state.sessions, id, (meta) => ({
             ...meta,
             accessMode: mode,
+          })),
+        })),
+
+      setMemoryEnabled: (id, enabled) =>
+        set((state) => ({
+          sessions: mapMeta(state.sessions, id, (meta) => ({
+            ...meta,
+            memoryEnabled: enabled,
           })),
         })),
 
