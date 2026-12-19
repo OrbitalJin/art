@@ -1,0 +1,107 @@
+import { describe, expect, test } from "bun:test";
+import { makeMemoryItem } from "./schema";
+import type { MemoryDraft, MemoryItem } from "./types";
+import { buildMemoryTurn, memoryRules } from "./prompt";
+
+const NOW = 1_700_000_000_000;
+
+const item = (overrides: Partial<MemoryDraft> = {}): MemoryItem =>
+  makeMemoryItem(
+    {
+      kind: "fact",
+      statement: "Lives in Kyoto.",
+      ...overrides,
+    },
+    { id: `M-${String(counter++).padStart(2, "0")}`, now: NOW },
+  );
+
+let counter = 1;
+
+const turn = (overrides: Partial<Parameters<typeof buildMemoryTurn>[0]> = {}) =>
+  buildMemoryTurn({
+    items: [],
+    mode: "auto",
+    sessionEnabled: true,
+    accessMode: "autonomous",
+    quick: false,
+    text: "Where should I go for dinner?",
+    title: "Dinner plans",
+    recent: [],
+    ...overrides,
+  });
+
+describe("memory prompt", () => {
+  test("off mode builds no section and no refs", () => {
+    const built = turn({ mode: "off", items: [item()] });
+
+    expect(built).toMatchObject({
+      enabled: false,
+      prompt: "",
+      refs: [],
+      coreIds: [],
+    });
+  });
+
+  test("a private session builds no section even in auto", () => {
+    const built = turn({ sessionEnabled: false, items: [item()] });
+
+    expect(built).toMatchObject({ enabled: false, prompt: "", refs: [] });
+  });
+
+  test("relevant items are selected from the turn text with their ids", () => {
+    const kyoto = item({ statement: "Lives in Kyoto." });
+    const built = turn({ items: [kyoto], text: "Tell me about Kyoto." });
+
+    expect(built.enabled).toBe(true);
+    expect(built.refs).toEqual([kyoto.id]);
+    expect(built.coreIds).toEqual([]);
+    expect(built.prompt).toContain(`[${kyoto.id}][fact]`);
+    expect(built.prompt).toContain("Lives in Kyoto.");
+    expect(built.text).toBe("Tell me about Kyoto.");
+  });
+
+  test("pinned items are core, not refs", () => {
+    const pinned: MemoryItem = { ...item({ statement: "Lives in Kyoto." }), pinned: true };
+    const built = turn({ items: [pinned] });
+
+    expect(built.coreIds).toEqual([pinned.id]);
+    expect(built.refs).toEqual([]);
+    expect(built.prompt).toContain(`[${pinned.id}][fact][pinned]`);
+  });
+
+  test("an empty notebook is enabled with no section", () => {
+    const built = turn();
+
+    expect(built.enabled).toBe(true);
+    expect(built.prompt).toBe("");
+    expect(built.refs).toEqual([]);
+  });
+
+  test("a pending item never enters the prompt", () => {
+    const pending: MemoryItem = { ...item(), status: "pending" };
+    const built = turn({ items: [pending] });
+
+    expect(built.prompt).not.toContain("Lives in Kyoto.");
+    expect(built.refs).toEqual([]);
+  });
+});
+
+describe("memory rules", () => {
+  test("writable turns carry the capture policy", () => {
+    const rules = memoryRules(true);
+
+    expect(rules).toContain("durable");
+    expect(rules).toContain("Search before saving");
+    expect(rules).toContain("supersede");
+    expect(rules).toContain("secrets");
+    expect(rules).toContain("sensitive");
+    expect(rules).toContain("Never recite");
+  });
+
+  test("read-only turns say not to write", () => {
+    const rules = memoryRules(false);
+
+    expect(rules).toContain("read-only");
+    expect(rules).not.toContain("Search before saving");
+  });
+});

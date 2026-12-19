@@ -36,6 +36,8 @@ interface Opts {
   quick?: boolean;
   /** Whether a search key resolved for this turn. */
   web?: boolean;
+  /** The MEMORY section and capture rules, already gated for this turn. */
+  memory?: { prompt: string; rules: string };
 }
 
 const list = (entries: [string, string | undefined][]): string =>
@@ -112,6 +114,7 @@ export const system = ({
   accessMode,
   quick,
   web,
+  memory,
 }: Opts): string => {
   const { user, agent } = profiles;
   const personaDef = PERSONAS[persona ?? DEFAULT_PERSONA];
@@ -144,6 +147,8 @@ export const system = ({
       ]),
     ),
     section("CURRENT TIME", formatNow()),
+    memory?.prompt ?? "",
+    section("MEMORY RULES", memory?.rules ?? ""),
     section(
       "ACCESS MODE",
       acts && accessMode ? ACCESS_MODE_RULES[accessMode] : "",

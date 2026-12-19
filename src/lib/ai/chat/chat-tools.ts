@@ -4,6 +4,7 @@ import { doneTools } from "@/lib/ai/tools/done";
 import { searchTools } from "@/lib/ai/tools/exa";
 import { fileTools } from "@/lib/ai/tools/files";
 import { journalTools } from "@/lib/ai/tools/journal";
+import { memoryTools } from "@/lib/ai/tools/memory";
 import { fetchMacrosTools, nutritionTools } from "@/lib/ai/tools/nutrition";
 import { planTools } from "@/lib/ai/tools/plan";
 import { sheetsTools } from "@/lib/ai/tools/sheets";
@@ -28,6 +29,7 @@ export const CHAT_TOOLS = {
   ...nutritionTools(),
   ...fetchMacrosTools(),
   ...journalTools(),
+  ...memoryTools(),
   ...tasksTools(),
   ...planTools(""),
   ...askUserTools(""),
