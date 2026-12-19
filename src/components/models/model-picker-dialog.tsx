@@ -51,7 +51,7 @@ import {
 } from "@/lib/ai/gateway-catalog";
 import { useModelCatalogStore } from "@/lib/store/use-model-catalog-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
-import { ModelGlyph } from "./model-mark";
+import { ArtLogo, ModelGlyph } from "./model-mark";
 import { ProviderLogo } from "./provider-logo";
 
 type CapabilityFilter = "vision" | "reasoning" | "web-search" | "open-weights";
@@ -214,9 +214,7 @@ const GroupHead: React.FC<{
   <div className="sticky top-0 z-[5] bg-background pt-3 pb-1 first:pt-2">
     <div className="flex h-7 items-center gap-2 px-2">
       {art ? (
-        <span className="inline-flex w-[18px] shrink-0 justify-center font-serif text-[15px] leading-none italic">
-          A
-        </span>
+        <ArtLogo className="size-[18px] text-muted-foreground/75" />
       ) : (
         <ProviderLogo
           logo={provider ? providerMeta(provider).logo : null}
