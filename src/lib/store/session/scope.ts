@@ -23,3 +23,23 @@ export const sessionActs = (
   if (session.groups?.files && (session.folders?.length ?? 0) > 0) return true;
   return ACT_GROUP_KEYS.some((key) => session.groups?.[key] === true);
 };
+
+/**
+ * Whether a turn can act on the world. An on memory notebook is itself an
+ * action: a bare chat with memory enabled must not be treated as a quick turn,
+ * or capture would be silently dropped for every session without other tools.
+ */
+export const turnActs = (
+  session: Pick<SessionMeta, "groups" | "folders">,
+  memoryOn: boolean,
+): boolean => memoryOn || sessionActs(session);
+
+/**
+ * The single derivation of whether a send is a quick turn. An explicit quick
+ * marker always wins; otherwise a session acts when it has tools or memory.
+ */
+export const quickTurnFor = (
+  explicitQuick: boolean,
+  session: Pick<SessionMeta, "groups" | "folders">,
+  memoryOn: boolean,
+): boolean => explicitQuick || !turnActs(session, memoryOn);

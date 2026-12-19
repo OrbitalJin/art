@@ -18,7 +18,9 @@ import {
   type JournalRef,
 } from "@/lib/journal/ref";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
-import { sessionActs } from "@/lib/store/session/scope";
+import { quickTurnFor } from "@/lib/store/session/scope";
+import { memoryOn } from "@/lib/memory/mode";
+import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { useDraft, useDraftStore } from "@/lib/store/use-draft-store";
 import {
   IDLE_CHAT,
@@ -122,8 +124,14 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
         toast.warning("Please enter a message");
         return;
       }
-      // A session with nothing in scope has no tools to act with.
-      const quickTurn = quick || !sessionActs(activeMeta);
+      // A session with nothing in scope has no tools to act with, unless its
+      // memory notebook is on: capture is an action of its own.
+      const settings = useSettingsStore.getState();
+      const memoryEnabled = memoryOn(
+        settings.memoryMode,
+        activeMeta.memoryEnabled ?? settings.memoryNewSessions,
+      );
+      const quickTurn = quickTurnFor(quick, activeMeta, memoryEnabled);
       const messageAttachments = sendAttachments
         ?.filter((a) => a.status === undefined || a.status === "done")
         .map(toPersistedAttachment);
@@ -161,7 +169,12 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
         toast.warning("Please enter a message");
         return;
       }
-      const quickTurn = quick || !sessionActs(activeMeta);
+      const settings = useSettingsStore.getState();
+      const memoryEnabled = memoryOn(
+        settings.memoryMode,
+        activeMeta.memoryEnabled ?? settings.memoryNewSessions,
+      );
+      const quickTurn = quickTurnFor(quick, activeMeta, memoryEnabled);
 
       const existing = sessionDataStore
         .getState()
