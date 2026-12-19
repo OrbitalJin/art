@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
+  MEMORY_FORGET_TOOL_NAME,
   MEMORY_SAVE_TOOL_NAME,
   MEMORY_SEARCH_TOOL_NAME,
 } from "@/lib/ai/tools/memory";
@@ -250,12 +251,60 @@ describe("recall receipt", () => {
     expect(renderToStaticMarkup(<MemoryReceipt refs={[]} />)).toBe("");
   });
 
-  test("a receipt with a forgotten id still counts it", () => {
+  test("a legacy receipt with a forgotten id still counts it", () => {
     const markup = renderToStaticMarkup(
       <MemoryReceipt refs={["M-99"]} defaultOpen />,
     );
 
     expect(markup).toContain("1 memory in context");
     expect(markup).toContain("no longer in memory");
+  });
+
+  test("a receipt snapshot keeps the original wording after an edit or forget", () => {
+    const receipt = [
+      {
+        id: "M-02",
+        kind: "fact" as const,
+        statement: "Lives in Tokyo.",
+        source: { sessionId: "s-1" },
+      },
+    ];
+    // The live notebook has been edited and no longer keeps the old wording.
+    const items = [
+      item({ id: "M-02", statement: "Lives in Kyoto." }),
+    ];
+
+    const edited = renderToStaticMarkup(
+      <MemoryReceipt
+        refs={["M-02"]}
+        receipt={receipt}
+        items={items}
+        defaultOpen
+      />,
+    );
+    expect(edited).toContain("Lives in Tokyo.");
+    expect(edited).not.toContain("Lives in Kyoto.");
+    expect(edited).toContain("Chat session");
+
+    const forgotten = renderToStaticMarkup(
+      <MemoryReceipt refs={["M-02"]} receipt={receipt} items={[]} defaultOpen />,
+    );
+    expect(forgotten).toContain("Lives in Tokyo.");
+    expect(forgotten).toContain("1 memory in context");
+  });
+});
+
+describe("forget memory card", () => {
+  test("says the removal can be undone", () => {
+    const { detail } = surfaces({
+      id: "forget-1",
+      toolName: MEMORY_FORGET_TOOL_NAME,
+      input: { id: "M-01" },
+      state: "result",
+      output: { ok: true, item: item() },
+    });
+
+    expect(detail).toContain("Removed from memory. You can undo this.");
+    expect(detail).not.toContain("cannot be undone");
   });
 });

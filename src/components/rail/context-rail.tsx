@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { usePlanStore } from "@/lib/store/use-plan-store";
+import { memoryOn as memoryOnFor } from "@/lib/memory/mode";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { ACCESS_MODE_TONES } from "@/lib/store/session/types";
 import { RailShell, type RailTarget } from "./rail-shell";
@@ -48,8 +49,7 @@ export const ContextRail = () => {
 
   const hasPlan = Boolean(plan && plan.steps.length > 0);
   const accessTone = ACCESS_MODE_TONES[session?.accessMode ?? "confirm"].text;
-  const memoryOn =
-    memoryMode !== "off" && (session?.memoryEnabled !== false);
+  const memoryOn = memoryOnFor(memoryMode, session?.memoryEnabled);
 
   const targets = useMemo<RailTarget[]>(() => {
     const items: RailTarget[] = [];

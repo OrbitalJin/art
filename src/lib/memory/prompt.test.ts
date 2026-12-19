@@ -1,7 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { makeMemoryItem } from "./schema";
 import type { MemoryDraft, MemoryItem } from "./types";
-import { buildMemoryTurn, memoryRules } from "./prompt";
+import {
+  buildMemoryTurn,
+  memoryRules,
+  recalledMemoryIds,
+} from "./prompt";
 
 const NOW = 1_700_000_000_000;
 
@@ -57,7 +61,26 @@ describe("memory prompt", () => {
     expect(built.coreIds).toEqual([]);
     expect(built.prompt).toContain(`[${kyoto.id}][fact]`);
     expect(built.prompt).toContain("Lives in Kyoto.");
-    expect(built.text).toBe("Tell me about Kyoto.");
+    expect(built.receipt).toEqual([
+      { id: kyoto.id, kind: "fact", statement: "Lives in Kyoto." },
+    ]);
+    expect("text" in built).toBe(false);
+    expect("title" in built).toBe(false);
+    expect("recent" in built).toBe(false);
+  });
+
+  test("the receipt keeps the source at injection time", () => {
+    const sourced = item({
+      statement: "Lives in Kyoto.",
+      source: { sessionId: "s-1" },
+    });
+    const built = turn({ items: [sourced], text: "Kyoto" });
+
+    expect(built.receipt[0]).toMatchObject({
+      id: sourced.id,
+      statement: "Lives in Kyoto.",
+      source: { sessionId: "s-1" },
+    });
   });
 
   test("pinned items are core, not refs", () => {
@@ -83,6 +106,19 @@ describe("memory prompt", () => {
 
     expect(built.prompt).not.toContain("Lives in Kyoto.");
     expect(built.refs).toEqual([]);
+    expect(built.receipt).toEqual([]);
+  });
+});
+
+describe("recalledMemoryIds", () => {
+  test("counts core and non-core ids once, in prompt order", () => {
+    expect(
+      recalledMemoryIds({ coreIds: ["M-01", "M-02"], refs: ["M-02", "M-03"] }),
+    ).toEqual(["M-01", "M-02", "M-03"]);
+  });
+
+  test("an off turn has nothing to count", () => {
+    expect(recalledMemoryIds({ coreIds: [], refs: [] })).toEqual([]);
   });
 });
 

@@ -19,6 +19,7 @@ import { useModelCatalog } from "@/lib/store/use-model-catalog-store";
 import { TOOL_GROUPS } from "@/lib/ai/tool-groups";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
+import { memoryOn } from "@/lib/memory/mode";
 import { useMemoryStore } from "@/lib/memory/store";
 import { recordScopeEvent } from "@/lib/store/session/commands";
 import {
@@ -280,7 +281,7 @@ export const MemorySection: React.FC<{ session: SessionMeta }> = ({
 
   const globallyOff = mode === "off";
   const sessionOn = session.memoryEnabled !== false;
-  const on = !globallyOff && sessionOn;
+  const on = memoryOn(mode, session.memoryEnabled);
 
   const summary = globallyOff
     ? "Off in Settings"
@@ -308,7 +309,7 @@ export const MemorySection: React.FC<{ session: SessionMeta }> = ({
           className="shrink-0 text-muted-foreground"
         />
         <span className="flex min-w-0 flex-1 flex-col gap-px">
-          <span className="truncate text-xs text-foreground/80">Memory</span>
+          <span className="truncate text-xs text-foreground">Memory</span>
           <span className="truncate text-3xs leading-snug text-muted-foreground">
             {description}
           </span>

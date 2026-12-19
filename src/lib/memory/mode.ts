@@ -47,6 +47,12 @@ export const memoryPermissions = (input: {
   };
 };
 
+/** Whether memory is on for a session: globally and for that session. */
+export const memoryOn = (
+  mode: MemoryMode,
+  sessionEnabled?: boolean,
+): boolean => mode !== "off" && (sessionEnabled ?? true);
+
 export const memoryToolNames: {
   read: ReadonlySet<string>;
   write: ReadonlySet<string>;

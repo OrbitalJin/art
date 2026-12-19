@@ -174,7 +174,7 @@ export const MemorySettingsTab = () => {
               aria-disabled
               className="flex w-full items-start gap-3 px-4 py-3.5 opacity-50"
             >
-              <span className="mt-0.5 flex size-3.5 shrink-0 items-center justify-center rounded-full border border-muted-foreground/40" />
+              <span className="mt-0.5 flex size-3.5 shrink-0 items-center justify-center rounded-full border border-border" />
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-sm font-medium text-foreground">
                   Never save

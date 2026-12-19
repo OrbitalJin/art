@@ -3,6 +3,7 @@ import { useCopy } from "@/hooks/use-copy";
 import { Check, Copy, GitBranch } from "lucide-react";
 import {
   createdAtOf,
+  memoryReceiptOf,
   memoryRefsOf,
   modelIdOf,
   textOf,
@@ -64,6 +65,7 @@ export const AssistantMessage: React.FC<ChatUIMessage> = (message) => {
   const { copied, copy } = useCopy(content);
   const catalogModels = useModelCatalog();
   const memoryRefs = memoryRefsOf(message);
+  const memoryReceipt = memoryReceiptOf(message);
 
   const model = modelId ? modelDisplayOf(modelId, catalogModels) : null;
   const premium = model?.premium ?? false;
@@ -95,7 +97,7 @@ export const AssistantMessage: React.FC<ChatUIMessage> = (message) => {
         <MessageBody message={message} streaming={isStreamingMessage} />
 
         {/* The receipt is always visible, unlike the hover-only action row. */}
-        <MemoryReceipt refs={memoryRefs} />
+        <MemoryReceipt refs={memoryRefs} receipt={memoryReceipt} />
 
         {shouldRenderFooter && (
           <div className={footerClasses}>

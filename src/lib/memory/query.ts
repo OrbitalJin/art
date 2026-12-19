@@ -1,4 +1,4 @@
-import type { MemoryItem, MemoryKind } from "./types";
+import type { MemoryItem, MemoryKind, MemorySource } from "./types";
 
 /** The filter row on the Memory page. `pending` is a status, the rest are kinds. */
 export type MemoryFilter = "all" | MemoryKind | "pending";
@@ -125,7 +125,7 @@ export const relatedMemories = (
     .map((entry) => entry.item);
 };
 
-export const sourceLabel = (item: MemoryItem): string => {
+export const sourceLabel = (item: { source?: MemorySource }): string => {
   if (item.source?.journalId) return "Journal entry";
   if (item.source?.sessionId) return "Chat session";
   if (item.source?.manual) return "Added manually";

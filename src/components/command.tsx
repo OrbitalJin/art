@@ -97,7 +97,7 @@ export const Command: React.FC<Props> = ({ items }) => {
     handleNavigate(`/memory?${params.toString()}`);
   };
 
-  const handleForgetMemory = () => {
+  const handleOpenMemorySearch = () => {
     handleNavigate("/memory?search=focus");
   };
 
@@ -235,7 +235,7 @@ export const Command: React.FC<Props> = ({ items }) => {
 
               <CommandItem
                 value="forget memory search find memory"
-                onSelect={handleForgetMemory}
+                onSelect={handleOpenMemorySearch}
               >
                 <Search className="mr-2 h-4 w-4" />
                 Forget a memory

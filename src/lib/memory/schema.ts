@@ -5,6 +5,7 @@ import {
   MEMORY_STATUSES,
   type MemoryDraft,
   type MemoryItem,
+  type MemoryKind,
   type MemoryPatch,
   type MemorySource,
   type MemoryStatus,
@@ -13,7 +14,7 @@ import {
 /** Timestamps are epoch milliseconds: finite and non-negative. */
 const timestamp = z.number().finite().nonnegative();
 
-const sourceSchema = z
+export const memorySourceSchema = z
   .object({
     sessionId: z.string().min(1).optional(),
     messageId: z.string().min(1).optional(),
@@ -33,25 +34,36 @@ const statement = z.string().trim().min(1, "Statement cannot be empty");
 
 const tags = z.array(z.string().trim().min(1)).default([]);
 
-const importance = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+export const memoryImportanceSchema = z.union([
+  z.literal(1),
+  z.literal(2),
+  z.literal(3),
+]);
+
+export const memoryKindSchema = z.enum(
+  MEMORY_KINDS as unknown as [MemoryKind, ...MemoryKind[]],
+);
+export const memoryStatusSchema = z.enum(
+  MEMORY_STATUSES as unknown as [MemoryStatus, ...MemoryStatus[]],
+);
 
 const expiry = z.number().finite().nonnegative();
 
 export const memoryItemSchema = z
   .object({
     id: z.string().min(1),
-    kind: z.enum([...MEMORY_KINDS] as [string, ...string[]]),
+    kind: memoryKindSchema,
     statement,
     detail: z.string().optional(),
     tags,
     subject: z.string().optional(),
-    status: z.enum([...MEMORY_STATUSES] as [string, ...string[]]),
+    status: memoryStatusSchema,
     origin: z.enum([...MEMORY_ORIGINS] as [string, ...string[]]),
     confidence: z.number().finite().min(0).max(1),
     evidence: z.array(evidenceSchema).optional(),
-    importance,
+    importance: memoryImportanceSchema,
     pinned: z.boolean(),
-    source: sourceSchema.optional(),
+    source: memorySourceSchema.optional(),
     supersedes: z.string().min(1).optional(),
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -59,19 +71,20 @@ export const memoryItemSchema = z
     useCount: z.number().int().nonnegative(),
     expiresAt: expiry.optional(),
     confirmedAt: timestamp.optional(),
+    dismissedReason: z.string().min(1).optional(),
   })
   .strict() as unknown as z.ZodType<MemoryItem>;
 
 export const memoryDraftSchema = z
   .object({
-    kind: z.enum([...MEMORY_KINDS] as [string, ...string[]]),
+    kind: memoryKindSchema,
     statement,
     detail: z.string().optional(),
     tags: z.array(z.string().trim().min(1)).optional(),
     subject: z.string().optional(),
-    importance: importance.optional(),
+    importance: memoryImportanceSchema.optional(),
     expiresAt: expiry.optional(),
-    source: sourceSchema.optional(),
+    source: memorySourceSchema.optional(),
     supersedes: z.string().min(1).optional(),
   })
   .strict() as unknown as z.ZodType<MemoryDraft>;
@@ -80,10 +93,10 @@ export const memoryPatchSchema = z
   .object({
     statement: statement.optional(),
     detail: z.string().nullable().optional(),
-    kind: z.enum([...MEMORY_KINDS] as [string, ...string[]]).optional(),
+    kind: memoryKindSchema.optional(),
     tags: z.array(z.string().trim().min(1)).optional(),
     subject: z.string().nullable().optional(),
-    importance: importance.optional(),
+    importance: memoryImportanceSchema.optional(),
     expiresAt: expiry.nullable().optional(),
     pinned: z.boolean().optional(),
   })

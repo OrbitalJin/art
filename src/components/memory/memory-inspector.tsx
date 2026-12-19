@@ -38,7 +38,7 @@ export const MemoryInspector = ({
   return (
     <aside
       aria-label="Memory details"
-      className="overflow-hidden rounded-xl border border-border/50 bg-card"
+      className="overflow-hidden rounded-xl border border-border bg-card"
     >
       <div className="border-b border-border/50 px-3 py-2.5">
         <div className="flex items-center justify-between gap-2">
@@ -160,7 +160,7 @@ export const MemoryInspector = ({
 };
 
 export const MemoryInspectorEmpty = () => (
-  <div className="rounded-xl border border-dashed border-border/50 px-4 py-8 text-center">
+  <div className="rounded-xl border border-dashed border-border px-4 py-8 text-center">
     <p className="text-sm text-muted-foreground">
       Select a memory to see where it came from, how it is used, and the exact
       line Art sees.

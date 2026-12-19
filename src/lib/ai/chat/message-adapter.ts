@@ -2,7 +2,10 @@ import type { InferUITools, UIDataTypes, UIMessage } from "ai";
 import type { ModelId } from "@/lib/ai/models";
 import type { JournalRef } from "@/lib/journal/ref";
 import type { ChatTools } from "./chat-tools";
-import type { MemoryTurn } from "@/lib/memory/prompt";
+import type {
+  MemoryReceiptEntry,
+  MemoryTurn,
+} from "@/lib/memory/prompt";
 import type {
   ChatAttachment,
   MessageStatus,
@@ -24,6 +27,8 @@ export interface ChatMetadata {
   refs?: JournalRef[];
   /** Non-core memory ids injected into this turn, for the recall footer. */
   memoryRefs?: string[];
+  /** The receipt snapshot as injected; legacy messages fall back to `memoryRefs`. */
+  memoryReceipt?: MemoryReceiptEntry[];
   /** The memory snapshot that started this turn, restored on a resumed approval. */
   memory?: MemoryTurn;
   /** The rich attachment records; file parts carry the model-facing URLs. */
@@ -145,6 +150,11 @@ export const modelIdOf = (message: ChatUIMessage): ModelId | undefined =>
 /** Non-core memory ids injected into the turn; empty for core-only or off. */
 export const memoryRefsOf = (message: ChatUIMessage): string[] =>
   message.metadata?.memoryRefs ?? [];
+
+/** The persisted receipt snapshot; legacy messages have none. */
+export const memoryReceiptOf = (
+  message: ChatUIMessage,
+): MemoryReceiptEntry[] | undefined => message.metadata?.memoryReceipt;
 
 export interface PendingApprovalRequest {
   toolCallId: string;

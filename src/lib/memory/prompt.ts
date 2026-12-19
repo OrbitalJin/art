@@ -1,7 +1,20 @@
 import type { AccessMode } from "@/lib/store/session/types";
 import { memoryPermissions } from "./mode";
 import { selectMemory } from "./retrieval";
-import type { MemoryItem, MemoryMode } from "./types";
+import type {
+  MemoryItem,
+  MemoryKind,
+  MemoryMode,
+  MemorySource,
+} from "./types";
+
+/** One non-core memory as it was when injected, for the historical receipt. */
+export interface MemoryReceiptEntry {
+  id: string;
+  kind: MemoryKind;
+  statement: string;
+  source?: MemorySource;
+}
 
 /**
  * Everything the turn seam needs to know about memory, computed once when the
@@ -19,11 +32,14 @@ export interface MemoryTurn {
   refs: string[];
   /** Pinned and high-importance ids injected as ambient context. */
   coreIds: string[];
-  /** The user text the turn was scored against. */
-  text: string;
-  title: string;
-  recent: string[];
+  /** The non-core receipt snapshot, captured at selection time. */
+  receipt: MemoryReceiptEntry[];
 }
+
+/** Every id injected into a turn: ambient core items plus relevant refs. */
+export const recalledMemoryIds = (
+  memory: Pick<MemoryTurn, "coreIds" | "refs">,
+): string[] => [...new Set([...memory.coreIds, ...memory.refs])];
 
 /** What the model may do with the notebook, appended beside the section. */
 export const CAPTURE_RULES: string = [
@@ -74,9 +90,7 @@ export const buildMemoryTurn = (input: {
       prompt: "",
       refs: [],
       coreIds: [],
-      text: input.text,
-      title: input.title,
-      recent: input.recent,
+      receipt: [],
     };
   }
 
@@ -92,9 +106,12 @@ export const buildMemoryTurn = (input: {
     prompt: selection.prompt,
     refs: selection.refs,
     coreIds: selection.core.map((item) => item.id),
-    text: input.text,
-    title: input.title,
-    recent: input.recent,
+    receipt: selection.relevant.map((item) => ({
+      id: item.id,
+      kind: item.kind,
+      statement: item.statement,
+      ...(item.source ? { source: item.source } : {}),
+    })),
   };
 };
 

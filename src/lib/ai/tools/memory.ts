@@ -1,16 +1,17 @@
 import { tool, type ToolSet } from "ai";
 import { z } from "zod";
-import { memoryItemSchema } from "@/lib/memory/schema";
-import { ensureMemoryReady, useMemoryStore } from "@/lib/memory/store";
 import {
-  MEMORY_KINDS,
-  MEMORY_STATUSES,
-  type MemoryDraft,
-  type MemoryItem,
-  type MemoryKind,
-  type MemoryMode,
-  type MemoryPatch,
-  type MemoryStatus,
+  memoryImportanceSchema,
+  memoryItemSchema,
+  memoryKindSchema,
+  memoryStatusSchema,
+} from "@/lib/memory/schema";
+import { ensureMemoryReady, useMemoryStore } from "@/lib/memory/store";
+import type {
+  MemoryDraft,
+  MemoryItem,
+  MemoryMode,
+  MemoryPatch,
 } from "@/lib/memory/types";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { writeTool } from "./define";
@@ -21,13 +22,9 @@ export const MEMORY_SAVE_TOOL_NAME = "memory_save";
 export const MEMORY_UPDATE_TOOL_NAME = "memory_update";
 export const MEMORY_FORGET_TOOL_NAME = "memory_forget";
 
-const kindSchema = z.enum(
-  MEMORY_KINDS as unknown as [MemoryKind, ...MemoryKind[]],
-);
-const statusSchema = z.enum(
-  MEMORY_STATUSES as unknown as [MemoryStatus, ...MemoryStatus[]],
-);
-const importanceSchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+const kindSchema = memoryKindSchema;
+const statusSchema = memoryStatusSchema;
+const importanceSchema = memoryImportanceSchema;
 
 const item = memoryItemSchema;
 
@@ -268,7 +265,7 @@ export const memoryTools = (options: MemoryToolOptions = {}): ToolSet => ({
       if (memoryDisabled(options)) return { ok: false, error: offError };
 
       const draft: MemoryDraft = {
-        kind: input.kind as MemoryKind,
+        kind: input.kind,
         statement: input.statement,
         detail: input.detail,
         tags: input.tags,
