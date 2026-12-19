@@ -4,7 +4,7 @@ import { Spinner } from "@/components/ui/spinner";
 import type { MemoryFilter } from "@/lib/memory/query";
 
 const FRAME =
-  "flex flex-col items-center justify-center gap-3 rounded-xl border border-border/50 bg-card px-6 py-14 text-center";
+  "flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card px-6 py-14 text-center";
 
 interface MemoryEmptyLibraryProps {
   onAdd: () => void;

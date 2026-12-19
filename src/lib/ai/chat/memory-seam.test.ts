@@ -48,9 +48,14 @@ const turn = (overrides: Partial<MemoryTurn> = {}): MemoryTurn => ({
   prompt: "# MEMORY\nThings you know about the user.\n\n- [M-01][fact] Lives in Kyoto.",
   refs: ["M-01"],
   coreIds: [],
-  text: "Where should I go?",
-  title: "Dinner",
-  recent: [],
+  receipt: [
+    {
+      id: "M-01",
+      kind: "fact",
+      statement: "Lives in Kyoto.",
+      source: { sessionId: "s-1" },
+    },
+  ],
   ...overrides,
 });
 
@@ -144,7 +149,15 @@ describe("memory turn seam", () => {
   });
 
   test("the snapshot rides the turn and stamps only non-core refs", async () => {
-    const snapshot = turn({ coreIds: ["M-01"], refs: ["M-02"] });
+    const receipt = [
+      {
+        id: "M-02",
+        kind: "preference" as const,
+        statement: "Prefers trains.",
+        source: { manual: true },
+      },
+    ];
+    const snapshot = turn({ coreIds: ["M-01"], refs: ["M-02"], receipt });
     const { chat, agent } = transportChat([textScript("Kyoto is lovely.")]);
     const pausedTurn: TurnOptions = {
       quick: false,
@@ -159,10 +172,11 @@ describe("memory turn seam", () => {
 
     expect(agent.calls[0].options).toEqual(pausedTurn);
     expect(lastAssistant(chat).metadata?.memoryRefs).toEqual(["M-02"]);
+    expect(lastAssistant(chat).metadata?.memoryReceipt).toEqual(receipt);
   });
 
-  test("a core-only turn stamps no refs", async () => {
-    const snapshot = turn({ refs: [], coreIds: ["M-01"] });
+  test("a core-only turn stamps no refs or receipt", async () => {
+    const snapshot = turn({ refs: [], coreIds: ["M-01"], receipt: [] });
     const { chat } = transportChat([textScript("Sure.")]);
 
     await chat.sendMessage(
@@ -176,10 +190,19 @@ describe("memory turn seam", () => {
     );
 
     expect(lastAssistant(chat).metadata?.memoryRefs).toBeUndefined();
+    expect(lastAssistant(chat).metadata?.memoryReceipt).toBeUndefined();
   });
 
-  test("memoryRefs survives a JSON reload", async () => {
-    const snapshot = turn({ refs: ["M-02"] });
+  test("memoryRefs and the receipt snapshot survive a JSON reload", async () => {
+    const receipt = [
+      {
+        id: "M-02",
+        kind: "fact" as const,
+        statement: "Lives in Kyoto.",
+        source: { sessionId: "s-1" },
+      },
+    ];
+    const snapshot = turn({ refs: ["M-02"], receipt });
     const { chat } = transportChat([textScript("Sure.")]);
 
     await chat.sendMessage(
@@ -196,6 +219,7 @@ describe("memory turn seam", () => {
       JSON.parse(JSON.stringify(lastAssistant(chat))) as ChatUIMessage,
     );
     expect(reloaded.metadata?.memoryRefs).toEqual(["M-02"]);
+    expect(reloaded.metadata?.memoryReceipt).toEqual(receipt);
   });
 
   test("a resumed turn recovers the snapshot from the user message", async () => {

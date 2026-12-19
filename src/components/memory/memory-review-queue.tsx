@@ -25,7 +25,7 @@ export const MemoryReviewQueue = ({
   return (
     <section
       aria-labelledby="memory-review-heading"
-      className="rounded-xl border border-border/50 bg-card"
+      className="rounded-xl border border-border bg-card"
     >
       <div className="border-b border-border/50 px-3 py-2.5">
         <h2 id="memory-review-heading" className="text-sm font-medium">

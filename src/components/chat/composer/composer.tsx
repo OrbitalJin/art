@@ -8,6 +8,7 @@ import {
   useKeysLoading,
   useSettingsStore,
 } from "@/lib/store/use-settings-store";
+import { memoryOn as memoryOnFor } from "@/lib/memory/mode";
 import { useMemoryStore } from "@/lib/memory/store";
 import { useChatInput } from "@/contexts/chat-context";
 import { useChatStream } from "@/hooks/use-chat-stream";
@@ -77,8 +78,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const acts = session ? sessionActs(session) : false;
-  const memoryOn =
-    memoryMode !== "off" && session?.memoryEnabled !== false;
+  const memoryOn = memoryOnFor(memoryMode, session?.memoryEnabled);
   const hasAttachments = attachments.length > 0;
   const hasText = Boolean(prompt.trim());
   const uploading = attachments.some((a) => a.status === "uploading");
@@ -334,7 +334,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
                 <>
                   <span
                     aria-hidden
-                    className="mx-1 h-3 w-px shrink-0 bg-border/60"
+                    className="mx-1 h-3 w-px shrink-0 bg-border/50"
                   />
                   <ReadoutButton
                     label="Tools in scope"
@@ -352,7 +352,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
                   {toolCount > 0 && (
                     <span
                       aria-hidden
-                      className="mx-1 h-3 w-px shrink-0 bg-border/60"
+                      className="mx-1 h-3 w-px shrink-0 bg-border/50"
                     />
                   )}
                   <ReadoutButton

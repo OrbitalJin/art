@@ -1,6 +1,7 @@
 import { useState, type FC } from "react";
 import { NotebookPen } from "lucide-react";
 import { KIND_LABELS } from "@/components/memory/labels";
+import { sourceLabel } from "@/lib/memory/query";
 import { useMemoryStore } from "@/lib/memory/store";
 import type {
   MemoryItem,
@@ -95,12 +96,8 @@ const stateLabel = (entry: CaptureEntry, undone: boolean): string => {
   return "Saved";
 };
 
-const sourceOf = (source?: MemorySource): string => {
-  if (source?.journalId) return "Journal entry";
-  if (source?.sessionId) return "Chat session";
-  if (source?.manual) return "Added manually";
-  return "This chat";
-};
+const sourceOf = (source?: MemorySource): string =>
+  source ? sourceLabel({ source }) : "This chat";
 
 const CaptureRow: FC<{
   entry: CaptureEntry;
@@ -206,7 +203,7 @@ export const MemoryCaptureGroup: FC<Props> = ({ blocks, defaultOpen }) => {
       />
       {open ? (
         <CardBody>
-          <div className="flex flex-col divide-y divide-border/40">
+          <div className="flex flex-col divide-y divide-border/50">
             {entries.map((entry) => {
               const request = approvals[entry.block.id];
               const approval = entry.block.approval;

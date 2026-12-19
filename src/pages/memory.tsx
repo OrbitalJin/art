@@ -155,7 +155,9 @@ export const Memory = () => {
   };
 
   const dismiss = (item: MemoryItem) => {
-    useMemoryStore.getState().dismiss(item.id, Date.now());
+    useMemoryStore
+      .getState()
+      .dismiss(item.id, Date.now(), "Dismissed in review");
     toast("Pending memory dismissed");
   };
 

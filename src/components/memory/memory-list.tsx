@@ -35,7 +35,7 @@ export const MemoryList = ({
   onPin,
   onForget,
 }: MemoryListProps) => (
-  <ul className="divide-y divide-border/50 overflow-hidden rounded-xl border border-border/50 bg-card">
+  <ul className="divide-y divide-border/50 overflow-hidden rounded-xl border border-border bg-card">
     {items.map((item) => {
       const selected = item.id === selectedId;
       return (

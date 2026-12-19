@@ -65,6 +65,7 @@ export interface MemoryItem {
   useCount: number;
   expiresAt?: number;
   confirmedAt?: number;
+  dismissedReason?: string;
 }
 
 export interface MemoryDraft {

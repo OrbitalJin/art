@@ -13,7 +13,11 @@ import { tasksTools } from "./tasks";
 import { memoryTools } from "./memory";
 import { applyPolicy } from "./policy";
 import { isMutating } from "./define";
-import { memoryPermissions, toolAllowedByMemory } from "@/lib/memory/mode";
+import {
+  memoryOn,
+  memoryPermissions,
+  toolAllowedByMemory,
+} from "@/lib/memory/mode";
 import type { MemoryTurn } from "@/lib/memory/prompt";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
@@ -56,16 +60,10 @@ export const toolsFor = async (
         // the user toggles memory off, so the write path re-checks live state.
         sessionEnabled: () => {
           const live = useSessionIndex.getState().getMeta(session.id);
-          if (!live) {
-            return (
-              session.memoryEnabled ??
-              useSettingsStore.getState().memoryNewSessions
-            );
-          }
-          return (
-            live.memoryEnabled ??
-            useSettingsStore.getState().memoryNewSessions
-          );
+          const stored = useSettingsStore.getState();
+          const sessionEnabled =
+            (live ?? session).memoryEnabled ?? stored.memoryNewSessions;
+          return memoryOn(memory?.mode ?? stored.memoryMode, sessionEnabled);
         },
       }),
     ).filter(

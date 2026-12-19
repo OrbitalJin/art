@@ -8,7 +8,7 @@ import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { appendMessage } from "@/lib/store/session/commands";
 import { isModelIdAllowed } from "@/lib/ai/models";
-import { buildMemoryTurn } from "@/lib/memory/prompt";
+import { buildMemoryTurn, recalledMemoryIds } from "@/lib/memory/prompt";
 import { useMemoryStore } from "@/lib/memory/store";
 import { ensureMemoryReady } from "@/lib/ai/tools/memory";
 import type { ChatAttachment, SessionMeta } from "@/lib/store/session/types";
@@ -132,9 +132,10 @@ export const sendToChat = async (
   state.lastStatus = null;
   usePlanStore.getState().clear(sessionId);
 
-  // One ledger entry per recalled item for the turn that is actually sent.
-  if (memory.refs.length) {
-    useMemoryStore.getState().markUsed(memory.refs, startedAt);
+  // One ledger entry per injected item (core and non-core) for the turn sent.
+  const recalled = recalledMemoryIds(memory);
+  if (recalled.length) {
+    useMemoryStore.getState().markUsed(recalled, startedAt);
   }
 
   try {

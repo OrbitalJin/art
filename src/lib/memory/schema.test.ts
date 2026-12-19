@@ -59,8 +59,11 @@ describe("memoryItemSchema", () => {
     const item = baseItem({
       evidence: [{ quote: "I live in Kyoto", messageId: "msg-1" }],
       confirmedAt: 1_700_000_100_000,
+      dismissedReason: "Dismissed in review",
     });
-    expect(memoryItemSchema.safeParse(item).success).toBe(true);
+    const parsed = parseMemoryItem(item);
+    expect(parsed.confirmedAt).toBe(1_700_000_100_000);
+    expect(parsed.dismissedReason).toBe("Dismissed in review");
   });
 
   test("rejects an unknown kind", () => {

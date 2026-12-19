@@ -26,7 +26,7 @@ export const MemorySettingsStrip = ({
 }: MemorySettingsStripProps) => (
   <section
     aria-label="Memory settings summary"
-    className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-border/50 bg-card px-3 py-2"
+    className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-border bg-card px-3 py-2"
   >
     <Cell label="Capture" value={MODE_LABELS[mode]} />
     <Cell

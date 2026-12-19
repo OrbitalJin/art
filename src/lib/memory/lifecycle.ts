@@ -13,6 +13,46 @@ export const EVENT_GRACE_MS = 30 * 24 * 60 * 60 * 1000;
 const CHANGE_MARKERS =
   /\b(?:now|no longer|moved|moves|moving|switched|switches|changed|changes|not anymore|instead|anymore)\b/i;
 
+/**
+ * Conservative shared slots. Auto-supersede needs either the same explicit
+ * subject, or the same slot (home, work, study, partner, name) plus a change
+ * marker. A bare "changed" must not replace an unrelated fact.
+ */
+const SLOTS: ReadonlyArray<{ name: string; pattern: RegExp }> = [
+  {
+    name: "location",
+    pattern:
+      /\b(?:live|lives|living|moved|moves|moving|city|town|country|home|address|reside|resides|located|based)\b/i,
+  },
+  {
+    name: "work",
+    pattern:
+      /\b(?:work|works|working|worked|job|jobs|employer|employed|company|role|career)\b/i,
+  },
+  {
+    name: "study",
+    pattern:
+      /\b(?:study|studies|studying|school|university|college|degree|major|student)\b/i,
+  },
+  {
+    name: "relationship",
+    pattern:
+      /\b(?:partner|wife|husband|spouse|girlfriend|boyfriend|married|marriage|dating|divorced|engaged|relationship)\b/i,
+  },
+  {
+    name: "name",
+    pattern: /\b(?:name|named|called)\b/i,
+  },
+];
+
+/** The first slot both statements share, or null when they share none. */
+const sharedSlot = (a: string, b: string): string | null => {
+  for (const slot of SLOTS) {
+    if (slot.pattern.test(a) && slot.pattern.test(b)) return slot.name;
+  }
+  return null;
+};
+
 export interface LifecycleContext {
   mode: MemoryMode;
   now: number;
@@ -107,13 +147,15 @@ const findSupersedeTarget = (
       ) ?? null
     );
   }
-  if (!CHANGE_MARKERS.test(draft.statement)) return null;
+
+  const change = CHANGE_MARKERS.test(draft.statement);
   return (
     items.find(
       (item) =>
         item.status === "active" &&
         item.kind === draft.kind &&
-        sameExplicitSubject(item, draft),
+        (sameExplicitSubject(item, draft) ||
+          (change && sharedSlot(item.statement, draft.statement) !== null)),
     ) ?? null
   );
 };
@@ -176,7 +218,10 @@ export const saveMemory = (
   }
 
   const status = captureStatus(draft, ctx);
-  const target = status === "active" ? findSupersedeTarget(items, draft) : null;
+  const target = findSupersedeTarget(items, draft);
+  // Explicit supersession wins over dedupe; otherwise a restatement is an
+  // in-place update, not a contradiction.
+  const duplicate = target ? null : findNearDuplicate(items, draft);
 
   if (target) {
     const item = makeMemoryItem(draft, {
@@ -185,9 +230,15 @@ export const saveMemory = (
       status,
       supersedes: target.id,
     });
+    // A pending replacement waits for review: it names the target, but the old
+    // active wording stays retrievable until the user keeps the new one.
+    const itemsAfter =
+      status === "active"
+        ? [...withStatus(items, target.id, "superseded", ctx.now), item]
+        : [...items, item];
     return {
       ok: true,
-      items: [...withStatus(items, target.id, "superseded", ctx.now), item],
+      items: itemsAfter,
       item,
       outcome: "superseded",
       previous: target,
@@ -195,7 +246,6 @@ export const saveMemory = (
     };
   }
 
-  const duplicate = findNearDuplicate(items, draft);
   if (duplicate) {
     const updated = updatedFromDuplicate(duplicate, draft, ctx.now);
     // A sensitive or ask-mode capture must never inherit an active status just
@@ -304,18 +354,41 @@ export const promoteMemory = (
 ): MemoryItem[] => {
   const result = updateMemory(items, id, patch ?? {}, now);
   if (!result.ok) return items;
-  return result.items.map((item) =>
-    item.id === id
-      ? { ...item, status: "active", confirmedAt: now, updatedAt: now }
-      : item,
-  );
+  const promoted = result.items.find((item) => item.id === id);
+  if (!promoted) return result.items;
+
+  const targetId = promoted.supersedes;
+  return result.items.map((item) => {
+    if (item.id === id) {
+      return { ...item, status: "active", confirmedAt: now, updatedAt: now };
+    }
+    if (
+      targetId !== undefined &&
+      item.id === targetId &&
+      (item.status === "active" || item.status === "pending")
+    ) {
+      return { ...item, status: "superseded", updatedAt: now };
+    }
+    return item;
+  });
 };
 
 export const dismissMemory = (
   items: MemoryItem[],
   id: string,
   now: number,
-): MemoryItem[] => withStatus(items, id, "archived", now);
+  reason?: string,
+): MemoryItem[] =>
+  items.map((item) =>
+    item.id === id
+      ? {
+          ...item,
+          status: "archived",
+          updatedAt: now,
+          ...(reason ? { dismissedReason: reason } : {}),
+        }
+      : item,
+  );
 
 export const expireMemories = (items: MemoryItem[], now: number): MemoryItem[] => {
   let changed = false;

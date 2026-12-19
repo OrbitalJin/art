@@ -235,7 +235,7 @@ describe("saveMemory", () => {
     expect(result.item.supersedes).toBe("M-02");
   });
 
-  test("a pending contradiction does not supersede the active item", () => {
+  test("a pending contradiction links the target but leaves it active", () => {
     const existing = [
       item({ id: "M-01", statement: "Lives in Tokyo.", subject: "home city" }),
     ];
@@ -247,7 +247,47 @@ describe("saveMemory", () => {
       ),
     );
     expect(result.item.status).toBe("pending");
-    expect(result.item.supersedes).toBeUndefined();
+    expect(result.item.supersedes).toBe("M-01");
+    expect(byId(result.items, "M-01").status).toBe("active");
+  });
+
+  test("a sensitive contradiction is pending and links the target", () => {
+    const existing = [item({ id: "M-01", statement: "Lives in Tokyo." })];
+    const result = ok(
+      saveMemory(
+        existing,
+        draft({ statement: "Moved to Kyoto after the surgery." }),
+        ctx(),
+      ),
+    );
+    expect(result.item.status).toBe("pending");
+    expect(result.item.supersedes).toBe("M-01");
+    expect(byId(result.items, "M-01").status).toBe("active");
+  });
+
+  test("a same-slot move supersedes the old home without a subject", () => {
+    const existing = [item({ id: "M-01", statement: "Lives in Tokyo." })];
+    const result = ok(
+      saveMemory(existing, draft({ statement: "I moved to Kyoto." }), ctx()),
+    );
+
+    expect(result.outcome).toBe("superseded");
+    expect(result.item.supersedes).toBe("M-01");
+    expect(byId(result.items, "M-01").status).toBe("superseded");
+    expect(byId(result.items, "M-01").statement).toBe("Lives in Tokyo.");
+  });
+
+  test("a different slot with a change marker does not supersede", () => {
+    const existing = [item({ id: "M-01", statement: "Works at a bank." })];
+    const result = ok(
+      saveMemory(
+        existing,
+        draft({ statement: "Changed to a new coffee order." }),
+        ctx(),
+      ),
+    );
+
+    expect(result.outcome).toBe("created");
     expect(byId(result.items, "M-01").status).toBe("active");
   });
 
@@ -330,10 +370,32 @@ describe("pending review", () => {
     });
   });
 
-  test("dismiss archives a pending item", () => {
+  test("promoting a pending contradiction supersedes its target", () => {
+    const items = [
+      item({ id: "M-01", statement: "Lives in Tokyo.", status: "active" }),
+      item({
+        id: "M-02",
+        statement: "Moved to Kyoto.",
+        status: "pending",
+        supersedes: "M-01",
+      }),
+    ];
+    const next = promoteMemory(items, "M-02", undefined, NOW);
+
+    expect(byId(next, "M-01").status).toBe("superseded");
+    expect(byId(next, "M-02")).toMatchObject({
+      status: "active",
+      confirmedAt: NOW,
+    });
+  });
+
+  test("dismiss archives a pending item and records the reason", () => {
     const items = [item({ id: "M-01", status: "pending" })];
-    const next = dismissMemory(items, "M-01", NOW);
-    expect(byId(next, "M-01").status).toBe("archived");
+    const next = dismissMemory(items, "M-01", NOW, "Dismissed in review");
+    expect(byId(next, "M-01")).toMatchObject({
+      status: "archived",
+      dismissedReason: "Dismissed in review",
+    });
   });
 });
 

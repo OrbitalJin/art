@@ -33,7 +33,7 @@ export interface MemoryState {
   /** Undo support: put a forgotten snapshot back. */
   restore: (items: MemoryItem[]) => void;
   promote: (id: string, patch: MemoryPatch | undefined, now: number) => void;
-  dismiss: (id: string, now: number) => void;
+  dismiss: (id: string, now: number, reason?: string) => void;
   markUsed: (ids: string[], now: number) => void;
   /** Import/backup replacement, preserving ids used by `memoryRefs`. */
   replaceAll: (items: MemoryItem[]) => void;
@@ -84,8 +84,8 @@ export const useMemoryStore = create<MemoryState>()(
       promote: (id, patch, now) =>
         set((state) => ({ items: promoteMemory(state.items, id, patch, now) })),
 
-      dismiss: (id, now) =>
-        set((state) => ({ items: dismissMemory(state.items, id, now) })),
+      dismiss: (id, now, reason) =>
+        set((state) => ({ items: dismissMemory(state.items, id, now, reason) })),
 
       markUsed: (ids, now) =>
         set((state) => ({ items: markUsed(state.items, ids, now) })),
