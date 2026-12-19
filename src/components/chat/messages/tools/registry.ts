@@ -25,13 +25,17 @@ import {
   FETCH_FOOD_MACROS_TOOL_NAME,
 } from "@/lib/ai/tools/nutrition";
 import {
-  MEMORY_FORGET_TOOL_NAME,
-  MEMORY_READ_TOOL_NAME,
-  MEMORY_SAVE_TOOL_NAME,
-  MEMORY_SEARCH_TOOL_NAME,
-  MEMORY_UPDATE_TOOL_NAME,
+  LEGACY_MEMORY_FORGET_TOOL_NAME,
+  LEGACY_MEMORY_READ_TOOL_NAME,
+  LEGACY_MEMORY_SAVE_TOOL_NAME,
+  LEGACY_MEMORY_SEARCH_TOOL_NAME,
+  LEGACY_MEMORY_UPDATE_TOOL_NAME,
+  SHARD_FORGET_TOOL_NAME,
+  SHARD_READ_TOOL_NAME,
+  SHARD_SAVE_TOOL_NAME,
+  SHARD_SEARCH_TOOL_NAME,
+  SHARD_UPDATE_TOOL_NAME,
 } from "@/lib/ai/tools/memory";
-import type { MemoryToolName } from "@/lib/ai/tools/memory";
 import type { ToolRendererEntry, ToolSurface } from "./types";
 import { renderer as copyPath } from "./renderers/files/copy-path";
 import { renderer as editFile } from "./renderers/files/edit-file";
@@ -131,13 +135,22 @@ const taskRenderers = {
   [DELETE_TASKS_TOOL_NAME]: deleteTasks,
 } satisfies Record<TaskToolName, ToolRendererEntry>;
 
+/**
+ * Both the active `shard_*` names and the retired `memory_*` names resolve to
+ * the same renderer, so a historical transcript shows one card, not two.
+ */
 const memoryRenderers = {
-  [MEMORY_SEARCH_TOOL_NAME]: memorySearch,
-  [MEMORY_READ_TOOL_NAME]: memoryRead,
-  [MEMORY_UPDATE_TOOL_NAME]: memoryUpdate,
-  [MEMORY_FORGET_TOOL_NAME]: memoryForget,
-  [MEMORY_SAVE_TOOL_NAME]: memorySave,
-} satisfies Record<MemoryToolName, ToolRendererEntry>;
+  [SHARD_SEARCH_TOOL_NAME]: memorySearch,
+  [LEGACY_MEMORY_SEARCH_TOOL_NAME]: memorySearch,
+  [SHARD_READ_TOOL_NAME]: memoryRead,
+  [LEGACY_MEMORY_READ_TOOL_NAME]: memoryRead,
+  [SHARD_UPDATE_TOOL_NAME]: memoryUpdate,
+  [LEGACY_MEMORY_UPDATE_TOOL_NAME]: memoryUpdate,
+  [SHARD_FORGET_TOOL_NAME]: memoryForget,
+  [LEGACY_MEMORY_FORGET_TOOL_NAME]: memoryForget,
+  [SHARD_SAVE_TOOL_NAME]: memorySave,
+  [LEGACY_MEMORY_SAVE_TOOL_NAME]: memorySave,
+} satisfies Record<string, ToolRendererEntry>;
 
 /**
  * The single tool-name → renderer map. `satisfies Record<string, …>` checks

@@ -12,11 +12,11 @@ import { DEFAULT_PERSONA } from "@/lib/ai/prompts/personas";
 import { system } from "@/lib/ai/prompts/system";
 import { isMutating } from "@/lib/ai/tools/define";
 import {
-  MEMORY_FORGET_TOOL_NAME,
-  MEMORY_READ_TOOL_NAME,
-  MEMORY_SAVE_TOOL_NAME,
-  MEMORY_SEARCH_TOOL_NAME,
-  MEMORY_UPDATE_TOOL_NAME,
+  SHARD_FORGET_TOOL_NAME,
+  SHARD_READ_TOOL_NAME,
+  SHARD_SAVE_TOOL_NAME,
+  SHARD_SEARCH_TOOL_NAME,
+  SHARD_UPDATE_TOOL_NAME,
 } from "@/lib/ai/tools/memory";
 import { toolsFor } from "@/lib/ai/tools/tools";
 import {
@@ -25,7 +25,7 @@ import {
   turnMemory,
   type MemoryTurn,
 } from "@/lib/memory/prompt";
-import type { MemoryItem } from "@/lib/memory/types";
+import type { Shard } from "@/lib/memory/types";
 import { useMemoryStore } from "@/lib/memory/store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import type { SessionMeta } from "@/lib/store/session/types";
@@ -131,16 +131,16 @@ const lastAssistant = (chat: Chat<ChatUIMessage>) =>
 
 const names = (tools: ToolSet): string[] => Object.keys(tools).sort();
 
-const memoryNames = [
-  MEMORY_FORGET_TOOL_NAME,
-  MEMORY_READ_TOOL_NAME,
-  MEMORY_SAVE_TOOL_NAME,
-  MEMORY_SEARCH_TOOL_NAME,
-  MEMORY_UPDATE_TOOL_NAME,
+const shardNames = [
+  SHARD_FORGET_TOOL_NAME,
+  SHARD_READ_TOOL_NAME,
+  SHARD_SAVE_TOOL_NAME,
+  SHARD_SEARCH_TOOL_NAME,
+  SHARD_UPDATE_TOOL_NAME,
 ].sort();
 
-const memoryToolNamesOnly = (tools: ToolSet): string[] =>
-  names(tools).filter((name) => name.startsWith("memory_"));
+const shardToolNamesOnly = (tools: ToolSet): string[] =>
+  names(tools).filter((name) => name.startsWith("shard_"));
 
 describe("memory turn seam", () => {
   beforeEach(() => {
@@ -171,8 +171,8 @@ describe("memory turn seam", () => {
     );
 
     expect(agent.calls[0].options).toEqual(pausedTurn);
-    expect(lastAssistant(chat).metadata?.memoryRefs).toEqual(["M-02"]);
-    expect(lastAssistant(chat).metadata?.memoryReceipt).toEqual(receipt);
+    expect(lastAssistant(chat).metadata?.shardRefs).toEqual(["M-02"]);
+    expect(lastAssistant(chat).metadata?.shardReceipt).toEqual(receipt);
   });
 
   test("a core-only turn stamps no refs or receipt", async () => {
@@ -189,11 +189,11 @@ describe("memory turn seam", () => {
       },
     );
 
-    expect(lastAssistant(chat).metadata?.memoryRefs).toBeUndefined();
-    expect(lastAssistant(chat).metadata?.memoryReceipt).toBeUndefined();
+    expect(lastAssistant(chat).metadata?.shardRefs).toBeUndefined();
+    expect(lastAssistant(chat).metadata?.shardReceipt).toBeUndefined();
   });
 
-  test("memoryRefs and the receipt snapshot survive a JSON reload", async () => {
+  test("shardRefs and the receipt snapshot survive a JSON reload", async () => {
     const receipt = [
       {
         id: "M-02",
@@ -218,8 +218,8 @@ describe("memory turn seam", () => {
     const reloaded = sanitizeUIMessage(
       JSON.parse(JSON.stringify(lastAssistant(chat))) as ChatUIMessage,
     );
-    expect(reloaded.metadata?.memoryRefs).toEqual(["M-02"]);
-    expect(reloaded.metadata?.memoryReceipt).toEqual(receipt);
+    expect(reloaded.metadata?.shardRefs).toEqual(["M-02"]);
+    expect(reloaded.metadata?.shardReceipt).toEqual(receipt);
   });
 
   test("a resumed turn recovers the snapshot from the user message", async () => {
@@ -296,8 +296,8 @@ describe("memory turn seam", () => {
     });
 
     const full = await toolsFor(session(), false, false, enabled);
-    expect(memoryToolNamesOnly(full)).toEqual(memoryNames);
-    for (const name of memoryNames) {
+    expect(shardToolNamesOnly(full)).toEqual(shardNames);
+    for (const name of shardNames) {
       expect(Boolean((full[name] as { description?: string }).description)).toBe(true);
     }
 
@@ -307,21 +307,21 @@ describe("memory turn seam", () => {
       false,
       enabled,
     );
-    expect(memoryToolNamesOnly(readonly)).toEqual(
-      [MEMORY_READ_TOOL_NAME, MEMORY_SEARCH_TOOL_NAME].sort(),
+    expect(shardToolNamesOnly(readonly)).toEqual(
+      [SHARD_READ_TOOL_NAME, SHARD_SEARCH_TOOL_NAME].sort(),
     );
     for (const [name, entry] of Object.entries(readonly)) {
-      if (name.startsWith("memory_")) expect(isMutating(entry)).toBe(false);
+      if (name.startsWith("shard_")) expect(isMutating(entry)).toBe(false);
     }
 
     const quick = await toolsFor(session(), true, false, enabled);
-    expect(memoryToolNamesOnly(quick)).toEqual(
-      [MEMORY_READ_TOOL_NAME, MEMORY_SEARCH_TOOL_NAME].sort(),
+    expect(shardToolNamesOnly(quick)).toEqual(
+      [SHARD_READ_TOOL_NAME, SHARD_SEARCH_TOOL_NAME].sort(),
     );
 
     // Reads are genuinely executable in both restricted turns.
     for (const tools of [readonly, quick]) {
-      const search = tools[MEMORY_SEARCH_TOOL_NAME] as {
+      const search = tools[SHARD_SEARCH_TOOL_NAME] as {
         execute: (input: unknown, options: never) => Promise<unknown>;
       };
       const result = (await search.execute({}, {} as never)) as {
@@ -335,10 +335,10 @@ describe("memory turn seam", () => {
       false,
       false,
     );
-    expect(memoryToolNamesOnly(privateSession)).toEqual([]);
+    expect(shardToolNamesOnly(privateSession)).toEqual([]);
 
     const offTools = await toolsFor(session(), false, false, off);
-    expect(memoryToolNamesOnly(offTools)).toEqual([]);
+    expect(shardToolNamesOnly(offTools)).toEqual([]);
   });
 
   test("private and off turns carry no section, no tools, and no footer", async () => {
@@ -368,7 +368,7 @@ describe("memory turn seam", () => {
       expect(turnMemory(snapshot)).toBeUndefined();
 
       const tools = await toolsFor(session(), false, false, snapshot);
-      expect(memoryToolNamesOnly(tools)).toEqual([]);
+      expect(shardToolNamesOnly(tools)).toEqual([]);
 
       const { chat } = transportChat([textScript("Sure.")]);
       await chat.sendMessage(
@@ -380,14 +380,14 @@ describe("memory turn seam", () => {
           ),
         },
       );
-      expect(lastAssistant(chat).metadata?.memoryRefs).toBeUndefined();
+      expect(lastAssistant(chat).metadata?.shardRefs).toBeUndefined();
     }
   });
 
   test("auto saves active, ask saves pending through the turn's tool set", async () => {
     const executeSave = async (mode: "auto" | "ask") => {
       const tools = await toolsFor(session(), false, false, turn({ mode }));
-      const entry = tools[MEMORY_SAVE_TOOL_NAME] as {
+      const entry = tools[SHARD_SAVE_TOOL_NAME] as {
         execute: (input: unknown, options: never) => Promise<unknown>;
       };
       return entry.execute(
@@ -411,7 +411,7 @@ describe("memory turn seam", () => {
   test("the turn's captured mode decides its capture status, not a later switch", async () => {
     const executeSave = async (snapshot: MemoryTurn) => {
       const tools = await toolsFor(session(), false, false, snapshot);
-      const entry = tools[MEMORY_SAVE_TOOL_NAME] as {
+      const entry = tools[SHARD_SAVE_TOOL_NAME] as {
         execute: (input: unknown, options: never) => Promise<unknown>;
       };
       return entry.execute(
@@ -438,7 +438,7 @@ describe("memory turn seam", () => {
 
   test("captures carry the session id from the turn's tool set", async () => {
     const tools = await toolsFor(session({ id: "session-42" }), false, false, turn());
-    const entry = tools[MEMORY_SAVE_TOOL_NAME] as {
+    const entry = tools[SHARD_SAVE_TOOL_NAME] as {
       execute: (input: unknown, options: never) => Promise<unknown>;
     };
 
@@ -496,7 +496,7 @@ describe("memory turn seam", () => {
 
     // The already-computed snapshot still gates this turn off.
     const current = await toolsFor(session(), false, false, inFlight);
-    expect(memoryToolNamesOnly(current)).toEqual([]);
+    expect(shardToolNamesOnly(current)).toEqual([]);
 
     const next = buildMemoryTurn({
       items: [],
@@ -509,7 +509,7 @@ describe("memory turn seam", () => {
       recent: [],
     });
     const following = await toolsFor(session(), false, false, next);
-    expect(memoryToolNamesOnly(following)).toEqual(memoryNames);
+    expect(shardToolNamesOnly(following)).toEqual(shardNames);
   });
 
   test("capture in one session, recall in a second, then absent after forget", async () => {
@@ -533,13 +533,13 @@ describe("memory turn seam", () => {
       false,
       first,
     );
-    const save = captureTools[MEMORY_SAVE_TOOL_NAME] as {
+    const save = captureTools[SHARD_SAVE_TOOL_NAME] as {
       execute: (input: unknown, options: never) => Promise<unknown>;
     };
     const saved = (await save.execute(
       { kind: "fact", statement: "Lives in Kyoto.", subject: "home" },
       {} as never,
-    )) as { ok: boolean; item?: MemoryItem; status?: string };
+    )) as { ok: boolean; item?: Shard; status?: string };
     expect(saved).toMatchObject({ ok: true, status: "active" });
     expect(saved.item?.source).toEqual({ sessionId: "session-a" });
 
@@ -562,7 +562,7 @@ describe("memory turn seam", () => {
       false,
       second,
     );
-    const forget = recallTools[MEMORY_FORGET_TOOL_NAME] as {
+    const forget = recallTools[SHARD_FORGET_TOOL_NAME] as {
       execute: (input: unknown, options: never) => Promise<unknown>;
     };
     const forgotten = (await forget.execute(

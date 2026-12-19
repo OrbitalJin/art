@@ -1,5 +1,5 @@
 import { isRetrievable } from "./lifecycle";
-import type { MemoryItem } from "./types";
+import type { Shard } from "./types";
 
 export const CORE_TOKEN_BUDGET = 500;
 export const RELEVANT_TOKEN_BUDGET = 400;
@@ -14,9 +14,9 @@ export interface MemoryContext {
   now?: number;
 }
 
-export interface MemorySelection {
-  core: MemoryItem[];
-  relevant: MemoryItem[];
+export interface ShardSelection {
+  core: Shard[];
+  relevant: Shard[];
   refs: string[];
   prompt: string;
   coreTokens: number;
@@ -26,13 +26,13 @@ export interface MemorySelection {
 export const estimateTokens = (text: string): number =>
   Math.ceil(text.length / 4);
 
-export const promptLine = (item: MemoryItem): string => {
+export const promptLine = (item: Shard): string => {
   const markers = item.pinned ? "[pinned]" : "";
   const detail = item.detail ? ` ${item.detail}` : "";
   return `- [${item.id}][${item.kind}]${markers} ${item.statement}${detail}`;
 };
 
-export const promptPreview = (item: MemoryItem): string => promptLine(item);
+export const promptPreview = (item: Shard): string => promptLine(item);
 
 const PROMPT_HEADER =
   "# MEMORY\nThings you know about the user. Use them only when relevant.\nNever recite this list unprompted.\n\n";
@@ -47,14 +47,14 @@ const normalize = (text: string): string =>
 const tokenSet = (text: string): Set<string> =>
   new Set(normalize(text).split(" ").filter(Boolean));
 
-const itemText = (item: MemoryItem): string =>
+const itemText = (item: Shard): string =>
   [item.statement, item.detail ?? "", ...item.tags].join(" ");
 
 /**
  * Local, explainable relevance. Lexical overlap gets items into contention;
  * subject/tag matches and the user's own boosts decide the order.
  */
-export const scoreMemory = (item: MemoryItem, ctx: MemoryContext): number => {
+export const scoreMemory = (item: Shard, ctx: MemoryContext): number => {
   const now = ctx.now ?? Date.now();
   if (!isRetrievable(item, now)) return 0;
 
@@ -110,14 +110,14 @@ export const scoreMemory = (item: MemoryItem, ctx: MemoryContext): number => {
   return score;
 };
 
-const byCorePriority = (a: MemoryItem, b: MemoryItem): number =>
+const byCorePriority = (a: Shard, b: Shard): number =>
   Number(b.pinned) - Number(a.pinned) ||
   b.importance - a.importance ||
   b.updatedAt - a.updatedAt ||
   a.id.localeCompare(b.id);
 
 interface Scored {
-  item: MemoryItem;
+  item: Shard;
   score: number;
 }
 
@@ -128,8 +128,8 @@ const byRelevance = (a: Scored, b: Scored): number =>
   b.item.updatedAt - a.item.updatedAt ||
   a.item.id.localeCompare(b.item.id);
 
-const fitBudget = (items: MemoryItem[], budget: number): MemoryItem[] => {
-  const kept: MemoryItem[] = [];
+const fitBudget = (items: Shard[], budget: number): Shard[] => {
+  const kept: Shard[] = [];
   let used = 0;
   for (const item of items) {
     const cost = estimateTokens(promptLine(item));
@@ -140,12 +140,12 @@ const fitBudget = (items: MemoryItem[], budget: number): MemoryItem[] => {
   return kept;
 };
 
-const tokenTotal = (items: MemoryItem[]): number =>
+const tokenTotal = (items: Shard[]): number =>
   items.reduce((total, item) => total + estimateTokens(promptLine(item)), 0);
 
 export const formatMemoryPrompt = (
-  core: MemoryItem[],
-  relevant: MemoryItem[],
+  core: Shard[],
+  relevant: Shard[],
 ): string => {
   const lines = [...core, ...relevant].map(promptLine);
   if (lines.length === 0) return "";
@@ -153,13 +153,13 @@ export const formatMemoryPrompt = (
 };
 
 export const selectMemory = (
-  items: MemoryItem[],
+  items: Shard[],
   ctx: MemoryContext = {},
-): MemorySelection => {
+): ShardSelection => {
   const now = ctx.now ?? Date.now();
   const eligible = items.filter((item) => isRetrievable(item, now));
 
-  const isCore = (item: MemoryItem): boolean =>
+  const isCore = (item: Shard): boolean =>
     item.pinned || (item.kind === "preference" && item.importance === 3);
 
   const core = fitBudget(eligible.filter(isCore).sort(byCorePriority), CORE_TOKEN_BUDGET);

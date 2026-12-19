@@ -2,8 +2,8 @@ import type { FC } from "react";
 import { Search } from "lucide-react";
 import type { z } from "zod";
 import {
-  MEMORY_SEARCH_TOOL_NAME,
-  memoryToolSchemas,
+  SHARD_SEARCH_TOOL_NAME,
+  shardToolSchemas,
 } from "@/lib/ai/tools/memory";
 import {
   EmptyNote,
@@ -20,7 +20,7 @@ import {
 import { defineRenderer, type RendererProps } from "../../types";
 import { MemoryItemLine } from "./parts";
 
-const schema = memoryToolSchemas[MEMORY_SEARCH_TOOL_NAME];
+const schema = shardToolSchemas[SHARD_SEARCH_TOOL_NAME];
 type Input = z.infer<(typeof schema)["input"]>;
 type Output = z.infer<(typeof schema)["output"]>;
 
@@ -41,7 +41,7 @@ const Summary: FC<RendererProps<Input, Output>> = ({
           <ResultBadge>
             {count === 0
               ? "nothing found"
-              : formatCount(count, "memory", "memories")}
+              : formatCount(count, "shard", "shards")}
           </ResultBadge>
         ) : null}
       </SummaryStatus>

@@ -1,13 +1,13 @@
 import type {
-  MemoryDraft,
-  MemoryItem,
-  MemoryKind,
-  MemoryPatch,
+  ShardDraft,
+  Shard,
+  ShardKind,
+  ShardPatch,
 } from "@/lib/memory/types";
 
 /** The add/edit dialog's flat string form. */
 export interface MemoryFormValues {
-  kind: MemoryKind;
+  kind: ShardKind;
   statement: string;
   detail: string;
   tags: string;
@@ -27,7 +27,7 @@ export const emptyForm = (statement = ""): MemoryFormValues => ({
   expires: "",
 });
 
-export const formFromItem = (item: MemoryItem): MemoryFormValues => ({
+export const formFromItem = (item: Shard): MemoryFormValues => ({
   kind: item.kind,
   statement: item.statement,
   detail: item.detail ?? "",
@@ -38,7 +38,7 @@ export const formFromItem = (item: MemoryItem): MemoryFormValues => ({
 });
 
 export const validateForm = (values: MemoryFormValues): string | null => {
-  if (!values.statement.trim()) return "A memory needs a statement.";
+  if (!values.statement.trim()) return "A shard needs a statement.";
   if (values.expires.trim() && expiryOf(values.expires) === undefined) {
     return "Use a valid date for the expiry.";
   }
@@ -74,7 +74,7 @@ const tagsOf = (value: string): string[] =>
     .map((tag) => tag.trim())
     .filter(Boolean);
 
-export const draftFromForm = (values: MemoryFormValues): MemoryDraft => ({
+export const draftFromForm = (values: MemoryFormValues): ShardDraft => ({
   kind: values.kind,
   statement: values.statement.trim(),
   detail: values.detail.trim() || undefined,
@@ -84,7 +84,7 @@ export const draftFromForm = (values: MemoryFormValues): MemoryDraft => ({
   expiresAt: values.expires.trim() ? expiryOf(values.expires) : undefined,
 });
 
-export const patchFromForm = (values: MemoryFormValues): MemoryPatch => ({
+export const patchFromForm = (values: MemoryFormValues): ShardPatch => ({
   kind: values.kind,
   statement: values.statement.trim(),
   detail: values.detail.trim() || null,

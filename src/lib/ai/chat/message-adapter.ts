@@ -1,9 +1,21 @@
 import type { InferUITools, UIDataTypes, UIMessage } from "ai";
 import type { ModelId } from "@/lib/ai/models";
 import type { JournalRef } from "@/lib/journal/ref";
+import {
+  LEGACY_MEMORY_FORGET_TOOL_NAME,
+  LEGACY_MEMORY_READ_TOOL_NAME,
+  LEGACY_MEMORY_SAVE_TOOL_NAME,
+  LEGACY_MEMORY_SEARCH_TOOL_NAME,
+  LEGACY_MEMORY_UPDATE_TOOL_NAME,
+  SHARD_FORGET_TOOL_NAME,
+  SHARD_READ_TOOL_NAME,
+  SHARD_SAVE_TOOL_NAME,
+  SHARD_SEARCH_TOOL_NAME,
+  SHARD_UPDATE_TOOL_NAME,
+} from "@/lib/ai/tools/memory";
 import type { ChatTools } from "./chat-tools";
 import type {
-  MemoryReceiptEntry,
+  ShardReceiptEntry,
   MemoryTurn,
 } from "@/lib/memory/prompt";
 import type {
@@ -25,10 +37,14 @@ export interface ChatMetadata {
   quick?: boolean;
   /** Journal entries the user referenced when sending this message. */
   refs?: JournalRef[];
-  /** Non-core memory ids injected into this turn, for the recall footer. */
+  /** Non-core shard ids injected into this turn, for the recall footer. */
+  shardRefs?: string[];
+  /** The receipt snapshot as injected; legacy messages fall back to `shardRefs`. */
+  shardReceipt?: ShardReceiptEntry[];
+  /** Retired name for `shardRefs`; read only for messages from older installs. */
   memoryRefs?: string[];
-  /** The receipt snapshot as injected; legacy messages fall back to `memoryRefs`. */
-  memoryReceipt?: MemoryReceiptEntry[];
+  /** Retired name for `shardReceipt`; read only for messages from older installs. */
+  memoryReceipt?: ShardReceiptEntry[];
   /** The memory snapshot that started this turn, restored on a resumed approval. */
   memory?: MemoryTurn;
   /** The rich attachment records; file parts carry the model-facing URLs. */
@@ -52,6 +68,28 @@ export const toolNameOfPart = (part: AnyPart): string | null => {
 
 const isToolPart = (part: AnyPart): boolean =>
   toolNameOfPart(part) !== null;
+
+/**
+ * A pending approval from a session written before the rename still names a
+ * `memory_*` tool. Resolve it under the active `shard_*` name so the resumed
+ * turn finds an executable tool, without putting retired names in any per-turn
+ * tool set.
+ */
+const ACTIVE_TOOL_NAME: Readonly<Record<string, string>> = {
+  [LEGACY_MEMORY_SEARCH_TOOL_NAME]: SHARD_SEARCH_TOOL_NAME,
+  [LEGACY_MEMORY_READ_TOOL_NAME]: SHARD_READ_TOOL_NAME,
+  [LEGACY_MEMORY_SAVE_TOOL_NAME]: SHARD_SAVE_TOOL_NAME,
+  [LEGACY_MEMORY_UPDATE_TOOL_NAME]: SHARD_UPDATE_TOOL_NAME,
+  [LEGACY_MEMORY_FORGET_TOOL_NAME]: SHARD_FORGET_TOOL_NAME,
+};
+
+const withActiveToolName = (part: AnyPart): AnyPart => {
+  const name = toolNameOfPart(part);
+  const active = name ? ACTIVE_TOOL_NAME[name] : undefined;
+  if (!active) return part;
+  if (part.type === "dynamic-tool") return { ...part, toolName: active };
+  return { ...part, type: `tool-${active}` } as AnyPart;
+};
 
 interface ToolPartShape {
   toolCallId: string;
@@ -147,14 +185,15 @@ export const createdAtOf = (message: ChatUIMessage): number | undefined =>
 export const modelIdOf = (message: ChatUIMessage): ModelId | undefined =>
   message.metadata?.modelId;
 
-/** Non-core memory ids injected into the turn; empty for core-only or off. */
-export const memoryRefsOf = (message: ChatUIMessage): string[] =>
-  message.metadata?.memoryRefs ?? [];
+/** Non-core shard ids injected into the turn; empty for core-only or off. */
+export const shardRefsOf = (message: ChatUIMessage): string[] =>
+  message.metadata?.shardRefs ?? message.metadata?.memoryRefs ?? [];
 
-/** The persisted receipt snapshot; legacy messages have none. */
-export const memoryReceiptOf = (
+/** The persisted receipt snapshot; legacy messages fall back to the old field. */
+export const shardReceiptOf = (
   message: ChatUIMessage,
-): MemoryReceiptEntry[] | undefined => message.metadata?.memoryReceipt;
+): ShardReceiptEntry[] | undefined =>
+  message.metadata?.shardReceipt ?? message.metadata?.memoryReceipt;
 
 export interface PendingApprovalRequest {
   toolCallId: string;
@@ -205,16 +244,25 @@ const KEPT_TOOL_STATES = new Set([  "output-available",
 export const sanitizeUIMessage = (
   message: ChatUIMessage,
 ): ChatUIMessage => {
-  const parts = message.parts.filter((part) => {
-    if (toolNameOfPart(part) === null) return true;
-    const state = (part as unknown as ToolPartShape).state;
-    return KEPT_TOOL_STATES.has(state);
-  });
+  let renamed = false;
+  const parts = message.parts
+    .filter((part) => {
+      if (toolNameOfPart(part) === null) return true;
+      const state = (part as unknown as ToolPartShape).state;
+      return KEPT_TOOL_STATES.has(state);
+    })
+    .map((part) => {
+      const next = withActiveToolName(part);
+      if (next !== part) renamed = true;
+      return next;
+    });
   const staleStatus =
     message.metadata?.status === "streaming" ||
     message.metadata?.status === "thinking";
 
-  if (!staleStatus && parts.length === message.parts.length) return message;
+  if (!staleStatus && !renamed && parts.length === message.parts.length) {
+    return message;
+  }
 
   return {
     ...message,

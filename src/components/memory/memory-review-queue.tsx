@@ -1,13 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { sourceLabel } from "@/lib/memory/query";
-import type { MemoryItem } from "@/lib/memory/types";
+import type { Shard } from "@/lib/memory/types";
 import { KIND_LABELS } from "./labels";
 
 interface MemoryReviewQueueProps {
-  items: MemoryItem[];
-  onKeep: (item: MemoryItem) => void;
-  onEdit: (item: MemoryItem) => void;
-  onDismiss: (item: MemoryItem) => void;
+  items: Shard[];
+  onKeep: (item: Shard) => void;
+  onEdit: (item: Shard) => void;
+  onDismiss: (item: Shard) => void;
 }
 
 /**
@@ -35,7 +35,7 @@ export const MemoryReviewQueue = ({
           </span>
         </h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          Keep what is right, edit the wording, or dismiss it. Pending memories
+          Keep what is right, edit the wording, or dismiss it. Pending shards
           are never used until you keep them.
         </p>
       </div>

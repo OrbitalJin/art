@@ -3,15 +3,15 @@ import { useCopy } from "@/hooks/use-copy";
 import { Check, Copy, GitBranch } from "lucide-react";
 import {
   createdAtOf,
-  memoryReceiptOf,
-  memoryRefsOf,
+  shardReceiptOf,
+  shardRefsOf,
   modelIdOf,
   textOf,
   usageOf,
   type ChatUIMessage,
 } from "@/lib/ai/chat/message-adapter";
 import { MessageBody } from "./parts";
-import { MemoryReceipt } from "./tools/renderers/memory/receipt";
+import { ShardReceipt } from "./tools/renderers/memory/receipt";
 import { cn, formatDate, formatMessageTime } from "@/lib/utils";
 import { modelDisplayOf } from "@/lib/ai/model-display";
 import { useModelCatalog } from "@/lib/store/use-model-catalog-store";
@@ -64,8 +64,8 @@ export const AssistantMessage: React.FC<ChatUIMessage> = (message) => {
   const content = textOf(message);
   const { copied, copy } = useCopy(content);
   const catalogModels = useModelCatalog();
-  const memoryRefs = memoryRefsOf(message);
-  const memoryReceipt = memoryReceiptOf(message);
+  const shardRefs = shardRefsOf(message);
+  const shardReceipt = shardReceiptOf(message);
 
   const model = modelId ? modelDisplayOf(modelId, catalogModels) : null;
   const premium = model?.premium ?? false;
@@ -97,7 +97,7 @@ export const AssistantMessage: React.FC<ChatUIMessage> = (message) => {
         <MessageBody message={message} streaming={isStreamingMessage} />
 
         {/* The receipt is always visible, unlike the hover-only action row. */}
-        <MemoryReceipt refs={memoryRefs} receipt={memoryReceipt} />
+        <ShardReceipt refs={shardRefs} receipt={shardReceipt} />
 
         {shouldRenderFooter && (
           <div className={footerClasses}>

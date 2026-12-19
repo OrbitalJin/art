@@ -30,7 +30,7 @@ import {
   type MemoryFilter,
 } from "@/lib/memory/query";
 import { useMemoryStore } from "@/lib/memory/store";
-import type { MemoryItem } from "@/lib/memory/types";
+import type { Shard } from "@/lib/memory/types";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 
@@ -54,9 +54,9 @@ export const Memory = () => {
   const [filter, setFilter] = useState<MemoryFilter>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editing, setEditing] = useState<MemoryItem | null>(null);
+  const [editing, setEditing] = useState<Shard | null>(null);
   const [prefill, setPrefill] = useState("");
-  const [forgetTarget, setForgetTarget] = useState<MemoryItem | null>(null);
+  const [forgetTarget, setForgetTarget] = useState<Shard | null>(null);
   const [showLoading, setShowLoading] = useState(false);
   const searchRef = useRef<HTMLInputElement | null>(null);
 
@@ -114,7 +114,7 @@ export const Memory = () => {
     setDialogOpen(true);
   };
 
-  const openEdit = (item: MemoryItem) => {
+  const openEdit = (item: Shard) => {
     setEditing(item);
     setPrefill("");
     setDialogOpen(true);
@@ -142,23 +142,23 @@ export const Memory = () => {
     return null;
   };
 
-  const togglePin = (item: MemoryItem) => {
+  const togglePin = (item: Shard) => {
     const result = useMemoryStore
       .getState()
       .update(item.id, { pinned: !item.pinned }, Date.now());
     if (!result.ok) toast.error(result.error);
   };
 
-  const keep = (item: MemoryItem) => {
+  const keep = (item: Shard) => {
     useMemoryStore.getState().promote(item.id, undefined, Date.now());
-    toast("Memory kept");
+    toast("Shard kept");
   };
 
-  const dismiss = (item: MemoryItem) => {
+  const dismiss = (item: Shard) => {
     useMemoryStore
       .getState()
       .dismiss(item.id, Date.now(), "Dismissed in review");
-    toast("Pending memory dismissed");
+    toast("Pending shard dismissed");
   };
 
   const confirmForget = () => {
@@ -167,7 +167,7 @@ export const Memory = () => {
     useMemoryStore.getState().forget(snapshot.id);
     if (selectedId === snapshot.id) setSelectedId(null);
     setForgetTarget(null);
-    toast("Memory forgotten", {
+    toast("Shard forgotten", {
       action: {
         label: "Undo",
         onClick: () => useMemoryStore.getState().restore([snapshot]),
@@ -276,7 +276,7 @@ export const Memory = () => {
         onOpenChange={(open) => {
           if (!open) setForgetTarget(null);
         }}
-        title="Forget this memory?"
+        title="Forget this shard?"
         description={
           forgetTarget
             ? `Art will stop using “${forgetTarget.statement}”. You can undo this right after.`

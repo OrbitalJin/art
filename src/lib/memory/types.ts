@@ -1,4 +1,4 @@
-export type MemoryKind =
+export type ShardKind =
   | "fact"
   | "preference"
   | "person"
@@ -6,13 +6,13 @@ export type MemoryKind =
   | "event"
   | "rule";
 
-export type MemoryStatus = "active" | "pending" | "superseded" | "archived";
+export type ShardStatus = "active" | "pending" | "superseded" | "archived";
 
-export type MemoryOrigin = "stated" | "inferred";
+export type ShardOrigin = "stated" | "inferred";
 
 export type MemoryMode = "auto" | "ask" | "off";
 
-export const MEMORY_KINDS: readonly MemoryKind[] = [
+export const SHARD_KINDS: readonly ShardKind[] = [
   "fact",
   "preference",
   "person",
@@ -21,43 +21,43 @@ export const MEMORY_KINDS: readonly MemoryKind[] = [
   "rule",
 ];
 
-export const MEMORY_STATUSES: readonly MemoryStatus[] = [
+export const SHARD_STATUSES: readonly ShardStatus[] = [
   "active",
   "pending",
   "superseded",
   "archived",
 ];
 
-export const MEMORY_ORIGINS: readonly MemoryOrigin[] = ["stated", "inferred"];
+export const SHARD_ORIGINS: readonly ShardOrigin[] = ["stated", "inferred"];
 
 export const MEMORY_MODES: readonly MemoryMode[] = ["auto", "ask", "off"];
 
-export interface MemoryEvidence {
+export interface ShardEvidence {
   quote?: string;
   messageId?: string;
 }
 
-export interface MemorySource {
+export interface ShardSource {
   sessionId?: string;
   messageId?: string;
   journalId?: string;
   manual?: boolean;
 }
 
-export interface MemoryItem {
+export interface Shard {
   id: string;
-  kind: MemoryKind;
+  kind: ShardKind;
   statement: string;
   detail?: string;
   tags: string[];
   subject?: string;
-  status: MemoryStatus;
-  origin: MemoryOrigin;
+  status: ShardStatus;
+  origin: ShardOrigin;
   confidence: number;
-  evidence?: MemoryEvidence[];
+  evidence?: ShardEvidence[];
   importance: 1 | 2 | 3;
   pinned: boolean;
-  source?: MemorySource;
+  source?: ShardSource;
   supersedes?: string;
   createdAt: number;
   updatedAt: number;
@@ -68,22 +68,22 @@ export interface MemoryItem {
   dismissedReason?: string;
 }
 
-export interface MemoryDraft {
-  kind: MemoryKind;
+export interface ShardDraft {
+  kind: ShardKind;
   statement: string;
   detail?: string;
   tags?: string[];
   subject?: string;
   importance?: 1 | 2 | 3;
   expiresAt?: number;
-  source?: MemorySource;
+  source?: ShardSource;
   supersedes?: string;
 }
 
-export interface MemoryPatch {
+export interface ShardPatch {
   statement?: string;
   detail?: string | null;
-  kind?: MemoryKind;
+  kind?: ShardKind;
   tags?: string[];
   subject?: string | null;
   importance?: 1 | 2 | 3;

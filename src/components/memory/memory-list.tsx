@@ -10,19 +10,19 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { formatDateAsAgo } from "@/lib/utils";
 import { sourceLabel } from "@/lib/memory/query";
-import type { MemoryItem } from "@/lib/memory/types";
+import type { Shard } from "@/lib/memory/types";
 import { KIND_LABELS } from "./labels";
 
 interface MemoryListProps {
-  items: MemoryItem[];
+  items: Shard[];
   selectedId: string | null;
-  onSelect: (item: MemoryItem) => void;
-  onEdit: (item: MemoryItem) => void;
-  onPin: (item: MemoryItem) => void;
-  onForget: (item: MemoryItem) => void;
+  onSelect: (item: Shard) => void;
+  onEdit: (item: Shard) => void;
+  onPin: (item: Shard) => void;
+  onForget: (item: Shard) => void;
 }
 
-const usageLabel = (item: MemoryItem): string => {
+const usageLabel = (item: Shard): string => {
   if (item.useCount === 0 || item.lastUsedAt === undefined) return "Never used";
   return `Used ${item.useCount}× · ${formatDateAsAgo(item.lastUsedAt)}`;
 };

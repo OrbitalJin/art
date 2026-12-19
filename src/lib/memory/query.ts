@@ -1,7 +1,7 @@
-import type { MemoryItem, MemoryKind, MemorySource } from "./types";
+import type { Shard, ShardKind, ShardSource } from "./types";
 
 /** The filter row on the Memory page. `pending` is a status, the rest are kinds. */
-export type MemoryFilter = "all" | MemoryKind | "pending";
+export type MemoryFilter = "all" | ShardKind | "pending";
 
 export interface MemoryFilterOptions {
   query?: string;
@@ -20,23 +20,23 @@ export interface MemoryCounts {
 }
 
 /** Superseded and archived items stay out of the library list. */
-const inLibrary = (item: MemoryItem): boolean =>
+const inLibrary = (item: Shard): boolean =>
   item.status === "active" || item.status === "pending";
 
 const normalize = (text: string): string => text.trim().toLowerCase();
 
-const haystack = (item: MemoryItem): string =>
+const haystack = (item: Shard): string =>
   normalize(
     [item.statement, item.detail ?? "", item.subject ?? "", ...item.tags].join(" "),
   );
 
-const matchesFilter = (item: MemoryItem, filter: MemoryFilter): boolean => {
+const matchesFilter = (item: Shard, filter: MemoryFilter): boolean => {
   if (filter === "all") return true;
   if (filter === "pending") return item.status === "pending";
   return item.kind === filter;
 };
 
-const matchesQuery = (item: MemoryItem, query: string): boolean => {
+const matchesQuery = (item: Shard, query: string): boolean => {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return true;
   const text = haystack(item);
@@ -45,12 +45,12 @@ const matchesQuery = (item: MemoryItem, query: string): boolean => {
 
 /**
  * Search and kind/status filtering for the library list. Pinned items lead,
- * then the most recently updated, so the list reads like a working notebook.
+ * then the most recently updated, so the list reads like a working memory.
  */
 export const filterMemories = (
-  items: MemoryItem[],
+  items: Shard[],
   options: MemoryFilterOptions = {},
-): MemoryItem[] => {
+): Shard[] => {
   const filter = options.filter ?? "all";
   const query = options.query ?? "";
   return items
@@ -66,9 +66,9 @@ export const filterMemories = (
     );
 };
 
-export const memoryCounts = (items: MemoryItem[]): MemoryCounts => {
+export const memoryCounts = (items: Shard[]): MemoryCounts => {
   const visible = items.filter(inLibrary);
-  const ofKind = (kind: MemoryKind): number =>
+  const ofKind = (kind: ShardKind): number =>
     visible.filter((item) => item.kind === kind).length;
   return {
     all: visible.length,
@@ -82,7 +82,7 @@ export const memoryCounts = (items: MemoryItem[]): MemoryCounts => {
   };
 };
 
-const sharedTags = (a: MemoryItem, b: MemoryItem): number => {
+const sharedTags = (a: Shard, b: Shard): number => {
   const tags = new Set(a.tags.map(normalize));
   return b.tags.filter((tag) => tags.has(normalize(tag))).length;
 };
@@ -92,10 +92,10 @@ const sharedTags = (a: MemoryItem, b: MemoryItem): number => {
  * then same kind. Only active items are related; pending is not in play yet.
  */
 export const relatedMemories = (
-  items: MemoryItem[],
-  target: MemoryItem,
+  items: Shard[],
+  target: Shard,
   limit = 4,
-): MemoryItem[] => {
+): Shard[] => {
   const subject = target.subject ? normalize(target.subject) : "";
   return items
     .filter(
@@ -125,7 +125,7 @@ export const relatedMemories = (
     .map((entry) => entry.item);
 };
 
-export const sourceLabel = (item: { source?: MemorySource }): string => {
+export const sourceLabel = (item: { source?: ShardSource }): string => {
   if (item.source?.journalId) return "Journal entry";
   if (item.source?.sessionId) return "Chat session";
   if (item.source?.manual) return "Added manually";
@@ -133,7 +133,7 @@ export const sourceLabel = (item: { source?: MemorySource }): string => {
 };
 
 /** Where the inspector's source link should go, if the source has a page. */
-export const sourceHref = (item: MemoryItem): string | null => {
+export const sourceHref = (item: Shard): string | null => {
   if (item.source?.sessionId) return `/session/${item.source.sessionId}`;
   if (item.source?.journalId) return `/journal/${item.source.journalId}`;
   return null;

@@ -4,17 +4,17 @@ import { KIND_LABELS } from "@/components/memory/labels";
 import { sourceLabel } from "@/lib/memory/query";
 import { useMemoryStore } from "@/lib/memory/store";
 import type {
-  MemoryItem,
-  MemoryKind,
-  MemorySource,
-  MemoryStatus,
+  Shard,
+  ShardKind,
+  ShardSource,
+  ShardStatus,
 } from "@/lib/memory/types";
 import { useApprovalStore } from "@/lib/store/use-approval-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import type { ToolCallBlock } from "@/lib/store/session/types";
 import {
-  memorySaveInputSchema,
-  memorySaveOutputSchema,
+  shardSaveInputSchema,
+  shardSaveOutputSchema,
 } from "@/lib/ai/tools/memory";
 import { ApprovalCard } from "@/components/chat/prompts/approval-card";
 import {
@@ -30,23 +30,23 @@ import {
 interface CaptureEntry {
   block: ToolCallBlock;
   statement: string;
-  kind?: MemoryKind;
-  source?: MemorySource;
-  status?: MemoryStatus;
+  kind?: ShardKind;
+  source?: ShardSource;
+  status?: ShardStatus;
   itemId?: string;
   /** What the save did, so Undo reverses a creation or an in-place update. */
   outcome?: "created" | "updated" | "superseded";
-  previous?: MemoryItem;
+  previous?: Shard;
   error?: string;
   saving: boolean;
 }
 
 const parseSave = (block: ToolCallBlock): CaptureEntry => {
-  const input = memorySaveInputSchema.safeParse(block.input);
+  const input = shardSaveInputSchema.safeParse(block.input);
   const base = {
     block,
     statement:
-      (input.success && input.data.statement) || "Memory",
+      (input.success && input.data.statement) || "Shard",
     kind: input.success ? input.data.kind : undefined,
     saving: false,
   } as const;
@@ -55,13 +55,13 @@ const parseSave = (block: ToolCallBlock): CaptureEntry => {
     return { ...base, saving: true };
   }
 
-  const output = memorySaveOutputSchema.safeParse(block.output);
+  const output = shardSaveOutputSchema.safeParse(block.output);
   if (output.success) {
     const data = output.data;
     if (!data.ok) {
       return {
         ...base,
-        error: data.error ?? "This memory could not be saved.",
+        error: data.error ?? "This shard could not be saved.",
       };
     }
     if (data.item) {
@@ -76,7 +76,7 @@ const parseSave = (block: ToolCallBlock): CaptureEntry => {
         previous: data.previous,
       };
     }
-    return { ...base, error: "This memory could not be saved." };
+    return { ...base, error: "This shard could not be saved." };
   }
 
   const raw =
@@ -84,7 +84,7 @@ const parseSave = (block: ToolCallBlock): CaptureEntry => {
     typeof block.output === "string" &&
     block.output.trim()
       ? block.output
-      : "This memory could not be saved.";
+      : "This shard could not be saved.";
   return { ...base, error: raw };
 };
 
@@ -96,7 +96,7 @@ const stateLabel = (entry: CaptureEntry, undone: boolean): string => {
   return "Saved";
 };
 
-const sourceOf = (source?: MemorySource): string =>
+const sourceOf = (source?: ShardSource): string =>
   source ? sourceLabel({ source }) : "This chat";
 
 const CaptureRow: FC<{
@@ -137,7 +137,7 @@ interface Props {
 }
 
 /**
- * Every `memory_save` in a message, as one row. The flow collects the calls
+ * Every `shard_save` in a message, as one row. The flow collects the calls
  * (consecutive or not) and renders this at the first save's position, so a turn
  * that remembers several things leaves one row instead of a stack.
  */
@@ -168,12 +168,12 @@ export const MemoryCaptureGroup: FC<Props> = ({ blocks, defaultOpen }) => {
     if (saved.length === 0 && failures.length === 0) return "Remembering…";
     if (pending.length > 0) return "Pending review";
     if (saved.length === 0) return "Couldn't save";
-    return `Remembered ${plural(saved.length, "thing")}`;
+    return `Remembered ${plural(saved.length, "shard")}`;
   })();
 
   const meta = (() => {
     const parts: string[] = [];
-    if (pending.length > 0) parts.push(plural(saved.length, "thing"));
+    if (pending.length > 0) parts.push(plural(saved.length, "shard"));
     if (failures.length > 0) parts.push(plural(failures.length, "failed"));
     if (live.some((entry) => entry.saving)) parts.push("saving");
     return parts.join(" · ");

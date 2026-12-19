@@ -6,11 +6,11 @@ import {
   sourceHref,
   sourceLabel,
 } from "./query";
-import type { MemoryItem } from "./types";
+import type { Shard } from "./types";
 
 const NOW = 1_700_000_000_000;
 
-const item = (overrides: Partial<MemoryItem> = {}): MemoryItem => ({
+const item = (overrides: Partial<Shard> = {}): Shard => ({
   id: "M-01",
   kind: "fact",
   statement: "Lives in Kyoto.",

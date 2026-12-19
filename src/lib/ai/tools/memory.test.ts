@@ -2,18 +2,18 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { useMemoryStore } from "@/lib/memory/store";
 import {
-  MEMORY_FORGET_TOOL_NAME,
-  MEMORY_READ_TOOL_NAME,
-  MEMORY_SAVE_TOOL_NAME,
-  MEMORY_SEARCH_TOOL_NAME,
-  MEMORY_UPDATE_TOOL_NAME,
-  memoryTools,
+  SHARD_FORGET_TOOL_NAME,
+  SHARD_READ_TOOL_NAME,
+  SHARD_SAVE_TOOL_NAME,
+  SHARD_SEARCH_TOOL_NAME,
+  SHARD_UPDATE_TOOL_NAME,
+  shardTools,
 } from "./memory";
 
 type Runner = (input: unknown) => Promise<unknown>;
 
 const tool = (name: string): Runner => {
-  const entry = memoryTools()[name] as {
+  const entry = shardTools()[name] as {
     execute?: (input: unknown, options: never) => Promise<unknown>;
   };
   if (!entry?.execute) throw new Error(`missing tool ${name}`);
@@ -22,9 +22,9 @@ const tool = (name: string): Runner => {
 
 const runner = (
   name: string,
-  options: Parameters<typeof memoryTools>[0],
+  options: Parameters<typeof shardTools>[0],
 ): Runner => {
-  const entry = memoryTools(options)[name] as {
+  const entry = shardTools(options)[name] as {
     execute?: (input: unknown, options: never) => Promise<unknown>;
   };
   if (!entry?.execute) throw new Error(`missing tool ${name}`);
@@ -32,7 +32,7 @@ const runner = (
 };
 
 const save = (input: Record<string, unknown>) =>
-  tool(MEMORY_SAVE_TOOL_NAME)(input) as Promise<{
+  tool(SHARD_SAVE_TOOL_NAME)(input) as Promise<{
     ok: boolean;
     item?: { id: string; status: string };
     status?: string;
@@ -48,14 +48,14 @@ describe("memory tools", () => {
   beforeEach(reset);
 
   test("each tool is registered with a title and schema", () => {
-    const tools = memoryTools();
+    const tools = shardTools();
 
     expect(Object.keys(tools).sort()).toEqual([
-      MEMORY_FORGET_TOOL_NAME,
-      MEMORY_READ_TOOL_NAME,
-      MEMORY_SAVE_TOOL_NAME,
-      MEMORY_SEARCH_TOOL_NAME,
-      MEMORY_UPDATE_TOOL_NAME,
+      SHARD_FORGET_TOOL_NAME,
+      SHARD_READ_TOOL_NAME,
+      SHARD_SAVE_TOOL_NAME,
+      SHARD_SEARCH_TOOL_NAME,
+      SHARD_UPDATE_TOOL_NAME,
     ]);
     for (const entry of Object.values(tools)) {
       expect((entry as { description?: string }).description).toBeTruthy();
@@ -113,13 +113,13 @@ describe("memory tools", () => {
     await save({ kind: "fact", statement: "Lives in Kyoto." });
     await save({ kind: "preference", statement: "Prefers tea." });
 
-    const byText = (await tool(MEMORY_SEARCH_TOOL_NAME)({
+    const byText = (await tool(SHARD_SEARCH_TOOL_NAME)({
       query: "kyoto",
     })) as { items: Array<{ statement: string }>; count: number };
     expect(byText.count).toBe(1);
     expect(byText.items[0].statement).toBe("Lives in Kyoto.");
 
-    const byKind = (await tool(MEMORY_SEARCH_TOOL_NAME)({
+    const byKind = (await tool(SHARD_SEARCH_TOOL_NAME)({
       kind: "preference",
     })) as { count: number };
     expect(byKind.count).toBe(1);
@@ -130,7 +130,7 @@ describe("memory tools", () => {
       await save({ kind: "fact", statement, subject: statement });
     }
 
-    const result = (await tool(MEMORY_SEARCH_TOOL_NAME)({
+    const result = (await tool(SHARD_SEARCH_TOOL_NAME)({
       limit: 2,
     })) as { items: unknown[]; count: number };
 
@@ -141,13 +141,13 @@ describe("memory tools", () => {
   test("memory_read returns one item by id and reports a miss", async () => {
     const created = await save({ kind: "fact", statement: "Lives in Kyoto." });
 
-    const found = (await tool(MEMORY_READ_TOOL_NAME)({
+    const found = (await tool(SHARD_READ_TOOL_NAME)({
       id: created.item!.id,
     })) as { found: boolean; item?: { statement: string } };
     expect(found.found).toBe(true);
     expect(found.item?.statement).toBe("Lives in Kyoto.");
 
-    const missing = (await tool(MEMORY_READ_TOOL_NAME)({
+    const missing = (await tool(SHARD_READ_TOOL_NAME)({
       id: "M-99",
     })) as { found: boolean };
     expect(missing.found).toBe(false);
@@ -156,7 +156,7 @@ describe("memory tools", () => {
   test("memory_update edits in place", async () => {
     const created = await save({ kind: "fact", statement: "Lives in Kyoto." });
 
-    const result = (await tool(MEMORY_UPDATE_TOOL_NAME)({
+    const result = (await tool(SHARD_UPDATE_TOOL_NAME)({
       id: created.item!.id,
       statement: "Lives in Osaka.",
     })) as { ok: boolean; item?: { statement: string } };
@@ -169,7 +169,7 @@ describe("memory tools", () => {
   test("memory_forget removes the item and returns it for undo", async () => {
     const created = await save({ kind: "fact", statement: "Lives in Kyoto." });
 
-    const result = (await tool(MEMORY_FORGET_TOOL_NAME)({
+    const result = (await tool(SHARD_FORGET_TOOL_NAME)({
       id: created.item!.id,
     })) as { ok: boolean; item?: { id: string; statement: string } };
 
@@ -179,7 +179,7 @@ describe("memory tools", () => {
   });
 
   test("memory_forget is always approved first", () => {
-    const forget = memoryTools()[MEMORY_FORGET_TOOL_NAME] as {
+    const forget = shardTools()[SHARD_FORGET_TOOL_NAME] as {
       needsApproval?: boolean;
       mutates?: boolean;
     };
@@ -189,7 +189,7 @@ describe("memory tools", () => {
   });
 
   test("unknown forget ids fail without changing the store", async () => {
-    const result = (await tool(MEMORY_FORGET_TOOL_NAME)({
+    const result = (await tool(SHARD_FORGET_TOOL_NAME)({
       id: "M-99",
     })) as { ok: boolean; error?: string };
 
@@ -199,7 +199,7 @@ describe("memory tools", () => {
   });
 
   test("a capture records the session that produced it", async () => {
-    const result = (await runner(MEMORY_SAVE_TOOL_NAME, {
+    const result = (await runner(SHARD_SAVE_TOOL_NAME, {
       sessionId: "s-42",
     })({ kind: "fact", statement: "Lives in Kyoto." })) as {
       ok: boolean;
@@ -214,7 +214,7 @@ describe("memory tools", () => {
   });
 
   test("saves and forgets re-check the session switch at execution", async () => {
-    const runSave = runner(MEMORY_SAVE_TOOL_NAME, {
+    const runSave = runner(SHARD_SAVE_TOOL_NAME, {
       sessionEnabled: () => false,
     });
     const refused = (await runSave({

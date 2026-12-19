@@ -31,13 +31,13 @@ const MODES: { mode: MemoryMode; label: string; description: string }[] = [
     mode: "ask",
     label: "Ask first",
     description:
-      "Every new memory waits in review before Art can use it.",
+      "Every new shard waits in review before Art can use it.",
   },
   {
     mode: "off",
     label: "Off",
     description:
-      "Art reads and writes no memory. Existing memories stay until you clear them.",
+      "Art reads and writes no memory. Existing shards stay until you clear them.",
   },
 ];
 
@@ -92,7 +92,7 @@ export const MemorySettingsTab = () => {
       const { count: restored } = await importMemoryFile(picked.text);
       toast.success("Memory imported", {
         description:
-          restored === 1 ? "1 memory restored." : `${restored} memories restored.`,
+          restored === 1 ? "1 shard restored." : `${restored} shards restored.`,
       });
     } catch (error) {
       importFailed(error);
@@ -110,8 +110,8 @@ export const MemorySettingsTab = () => {
     pending > 0
       ? `${count} saved · ${pending} pending review`
       : count === 1
-        ? "1 memory saved"
-        : `${count} memories saved`;
+        ? "1 shard saved"
+        : `${count} shards saved`;
 
   return (
     <SettingsPage
@@ -206,11 +206,11 @@ export const MemorySettingsTab = () => {
         </SettingsCard>
       </SettingsSection>
 
-      <SettingsSection title="Your notebook" description={summary}>
+      <SettingsSection title="Your memory" description={summary}>
         <SettingsCard>
           <SettingRow
             title="Export memory"
-            description="Save a JSON file of every memory, with ids intact."
+            description="Save a JSON file of every shard, with ids intact."
           >
             <Button
               type="button"
@@ -224,7 +224,7 @@ export const MemorySettingsTab = () => {
 
           <SettingRow
             title="Import memory"
-            description="Restore a memory file. Replaces the notebook on this machine."
+            description="Restore a memory file. Replaces the memory on this machine."
           >
             <Button
               type="button"
@@ -254,7 +254,7 @@ export const MemorySettingsTab = () => {
                 </Button>
               }
               title="Clear all memory?"
-              description="Every memory will be permanently deleted. This can't be undone."
+              description="Every shard will be permanently deleted. This can't be undone."
               confirmLabel="Clear all"
               onConfirm={handleClear}
             />
@@ -270,7 +270,7 @@ export const MemorySettingsTab = () => {
               to a memory service.
             </p>
             <p>
-              Only memories relevant to a turn are sent to the gateway, as part
+              Only shards relevant to a turn are sent to the gateway, as part
               of the normal prompt. Private sessions and sessions with memory off
               send none.
             </p>

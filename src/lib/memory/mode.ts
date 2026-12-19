@@ -57,8 +57,21 @@ export const memoryToolNames: {
   read: ReadonlySet<string>;
   write: ReadonlySet<string>;
 } = {
-  read: new Set(["memory_search", "memory_read"]),
-  write: new Set(["memory_save", "memory_update", "memory_forget"]),
+  read: new Set([
+    "shard_search",
+    "shard_read",
+    // Retired names stay permitted so a pending legacy approval can finish.
+    "memory_search",
+    "memory_read",
+  ]),
+  write: new Set([
+    "shard_save",
+    "shard_update",
+    "shard_forget",
+    "memory_save",
+    "memory_update",
+    "memory_forget",
+  ]),
 };
 
 /** Whether a tool may run under the current memory permissions. */

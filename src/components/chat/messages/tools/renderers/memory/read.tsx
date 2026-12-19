@@ -2,8 +2,8 @@ import type { FC } from "react";
 import { BookOpen } from "lucide-react";
 import type { z } from "zod";
 import {
-  MEMORY_READ_TOOL_NAME,
-  memoryToolSchemas,
+  SHARD_READ_TOOL_NAME,
+  shardToolSchemas,
 } from "@/lib/ai/tools/memory";
 import {
   DetailGate,
@@ -16,7 +16,7 @@ import {
 import { defineRenderer, type RendererProps } from "../../types";
 import { MemoryItemDetail } from "./parts";
 
-const schema = memoryToolSchemas[MEMORY_READ_TOOL_NAME];
+const schema = shardToolSchemas[SHARD_READ_TOOL_NAME];
 type Input = z.infer<(typeof schema)["input"]>;
 type Output = z.infer<(typeof schema)["output"]>;
 
@@ -38,9 +38,9 @@ const Detail: FC<RendererProps<Input, Output>> = ({ block, output }) => {
   const item = output?.item ?? null;
 
   return (
-    <DetailGate block={block} executingLabel="Reading memory…">
+    <DetailGate block={block} executingLabel="Reading shard…">
       {!item ? (
-        <EmptyNote>{output?.error ?? "This memory no longer exists."}</EmptyNote>
+        <EmptyNote>{output?.error ?? "This shard no longer exists."}</EmptyNote>
       ) : (
         <MemoryItemDetail item={item} />
       )}
@@ -50,10 +50,10 @@ const Detail: FC<RendererProps<Input, Output>> = ({ block, output }) => {
 
 export const renderer = defineRenderer<Input, Output>({
   icon: BookOpen,
-  title: "Read memory",
+  title: "Read shard",
   consequence: "read",
   verb: "Read",
-  executingTitle: "Reading memory",
+  executingTitle: "Reading shard",
   inputSchema: schema.input,
   outputSchema: schema.output,
   Summary,

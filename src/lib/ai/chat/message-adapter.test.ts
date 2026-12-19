@@ -3,7 +3,8 @@ import {
   attachmentsOf,
   blocksOf,
   createdAtOf,
-  memoryRefsOf,
+  shardReceiptOf,
+  shardRefsOf,
   modelIdOf,
   sanitizeUIMessage,
   statusOf,
@@ -88,19 +89,67 @@ describe("view functions", () => {
     expect(modelIdOf(filled)).toBe("model-2");
   });
 
-  test("memoryRefsOf reads the receipt ids, empty when absent", () => {
-    expect(memoryRefsOf(uiMessage())).toEqual([]);
+  test("shardRefsOf reads the receipt ids, empty when absent", () => {
+    expect(shardRefsOf(uiMessage())).toEqual([]);
     expect(
-      memoryRefsOf(uiMessage({ metadata: { memoryRefs: ["M-02", "M-05"] } })),
+      shardRefsOf(uiMessage({ metadata: { shardRefs: ["M-02", "M-05"] } })),
     ).toEqual(["M-02", "M-05"]);
   });
 
-  test("memoryRefs survives a JSON reload", () => {
-    const message = uiMessage({ metadata: { memoryRefs: ["M-02"] } });
+  test("shardRefs survives a JSON reload", () => {
+    const message = uiMessage({ metadata: { shardRefs: ["M-02"] } });
     const reloaded = sanitizeUIMessage(
       JSON.parse(JSON.stringify(message)) as ChatUIMessage,
     );
-    expect(memoryRefsOf(reloaded)).toEqual(["M-02"]);
+    expect(shardRefsOf(reloaded)).toEqual(["M-02"]);
+  });
+
+  test("legacy memoryRefs and memoryReceipt are read when the new fields are absent", () => {
+    const receipt = [
+      {
+        id: "M-02",
+        kind: "fact" as const,
+        statement: "Lives in Kyoto.",
+      },
+    ];
+    const legacy = uiMessage({
+      metadata: { memoryRefs: ["M-02"], memoryReceipt: receipt },
+    });
+    expect(shardRefsOf(legacy)).toEqual(["M-02"]);
+    expect(shardReceiptOf(legacy)).toEqual(receipt);
+
+    const both = uiMessage({
+      metadata: {
+        shardRefs: ["M-03"],
+        shardReceipt: [{ id: "M-03", kind: "fact", statement: "Prefers trains." }],
+        memoryRefs: ["M-02"],
+        memoryReceipt: receipt,
+      },
+    });
+    expect(shardRefsOf(both)).toEqual(["M-03"]);
+    expect(shardReceiptOf(both)?.[0]?.statement).toBe("Prefers trains.");
+  });
+
+  test("a pending legacy memory approval resumes under the shard name", () => {
+    const message = uiMessage({
+      parts: uiParts({
+        type: "tool-memory_forget",
+        toolCallId: "c1",
+        state: "approval-requested",
+        input: { id: "M-01" },
+        approval: { id: "approval-1" },
+      }),
+    });
+
+    const migrated = sanitizeUIMessage(message);
+    const part = migrated.parts[0] as {
+      type: string;
+      approval?: { id: string };
+      state: string;
+    };
+    expect(part.type).toBe("tool-shard_forget");
+    expect(part.state).toBe("approval-requested");
+    expect(part.approval?.id).toBe("approval-1");
   });
 
   test("attachmentsOf prefers metadata records over file parts", () => {

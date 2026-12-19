@@ -13,16 +13,16 @@ import { z } from "zod";
 import type { ModelId } from "@/lib/ai/models";
 import type { MemoryTurn } from "@/lib/memory/prompt";
 import {
-  memoryKindSchema,
-  memorySourceSchema,
+  shardKindSchema,
+  shardSourceSchema,
 } from "@/lib/memory/schema";
 import type { ChatMetadata, ChatUIMessage } from "./message-adapter";
 
-const memoryReceiptEntrySchema = z.object({
+const shardReceiptEntrySchema = z.object({
   id: z.string().min(1),
-  kind: memoryKindSchema,
+  kind: shardKindSchema,
   statement: z.string(),
-  source: memorySourceSchema.optional(),
+  source: shardSourceSchema.optional(),
 });
 
 /** The serializable memory snapshot carried by one turn. */
@@ -33,8 +33,8 @@ export const memoryTurnSchema = z.object({
   refs: z.array(z.string()),
   coreIds: z.array(z.string()),
   // Snapshots sent before the receipt existed carry no entries; they fall back
-  // to resolving `memoryRefs` against the live store.
-  receipt: z.array(memoryReceiptEntrySchema).default([]),
+  // to resolving `shardRefs` against the live store.
+  receipt: z.array(shardReceiptEntrySchema).default([]),
 }) as z.ZodType<MemoryTurn>;
 
 /** Per-turn inputs the transport hands to the agent's `prepareCall`. */
@@ -91,9 +91,9 @@ const metadataOf = (
         output: part.totalUsage.outputTokens ?? 0,
       },
       // The receipt is the list that was actually injected, not a recompute.
-      ...(turn.memory?.refs.length ? { memoryRefs: turn.memory.refs } : {}),
+      ...(turn.memory?.refs.length ? { shardRefs: turn.memory.refs } : {}),
       ...(turn.memory?.receipt.length
-        ? { memoryReceipt: turn.memory.receipt }
+        ? { shardReceipt: turn.memory.receipt }
         : {}),
     };
   }

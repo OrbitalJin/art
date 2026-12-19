@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import type { MemoryItem } from "@/lib/memory/types";
+import type { Shard } from "@/lib/memory/types";
 import { MemoryList } from "./memory-list";
 import { MemoryInspector } from "./memory-inspector";
 import { MemoryReviewQueue } from "./memory-review-queue";
@@ -14,7 +14,7 @@ import {
 
 const NOW = 1_700_000_000_000;
 
-const item = (overrides: Partial<MemoryItem> = {}): MemoryItem => ({
+const item = (overrides: Partial<Shard> = {}): Shard => ({
   id: "M-01",
   kind: "fact",
   statement: "Lives in Kyoto.",
@@ -120,7 +120,7 @@ describe("memory inspector", () => {
     expect(markup).toContain("- [M-01][fact] Lives in Kyoto. Moved from Tokyo in Dec.");
   });
 
-  test("shows related memories", () => {
+  test("shows related shards", () => {
     expect(markup).toContain("Related");
     expect(markup).toContain("Visiting Kyoto in spring.");
   });
@@ -180,7 +180,7 @@ describe("memory empty and error states", () => {
   test("the empty library explains how memory fills", () => {
     const markup = renderToStaticMarkup(<MemoryEmptyLibrary onAdd={noop} />);
     expect(markup).toContain("Nothing remembered yet");
-    expect(markup).toContain("Add a memory");
+    expect(markup).toContain("Add a shard");
     expect(markup).toContain("tell Art something worth keeping");
   });
 
@@ -188,7 +188,7 @@ describe("memory empty and error states", () => {
     const markup = renderToStaticMarkup(
       <MemoryFilteredEmpty filter="all" query="kyoto" onClear={noop} />,
     );
-    expect(markup).toContain("No memories match");
+    expect(markup).toContain("No shards match");
     expect(markup).toContain("kyoto");
     expect(markup).toContain("Clear filters");
   });

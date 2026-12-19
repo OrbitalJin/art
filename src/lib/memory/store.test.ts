@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { ensureMemoryReady, memoryItems, useMemoryStore } from "./store";
-import type { MemoryDraft } from "./types";
+import { ensureMemoryReady, shards, useMemoryStore } from "./store";
+import type { ShardDraft } from "./types";
 
 const NOW = 1_700_000_000_000;
 const ctx = { mode: "auto" as const, now: NOW };
 
-const draft = (overrides: Partial<MemoryDraft> = {}): MemoryDraft => ({
+const draft = (overrides: Partial<ShardDraft> = {}): ShardDraft => ({
   kind: "fact",
   statement: "Lives in Kyoto.",
   ...overrides,
@@ -22,9 +22,9 @@ describe("memory store", () => {
   test("saves and exposes the new item", () => {
     const result = state().save(draft({ source: { manual: true } }), ctx);
     expect(result.ok).toBe(true);
-    expect(memoryItems()).toHaveLength(1);
-    expect(memoryItems()[0].statement).toBe("Lives in Kyoto.");
-    expect(memoryItems()[0].source).toEqual({ manual: true });
+    expect(shards()).toHaveLength(1);
+    expect(shards()[0].statement).toBe("Lives in Kyoto.");
+    expect(shards()[0].source).toEqual({ manual: true });
   });
 
   test("save in ask mode stores pending", () => {
@@ -36,37 +36,37 @@ describe("memory store", () => {
   test("save rejects a secret and leaves the store untouched", () => {
     const result = state().save(draft({ statement: "password=hunter2" }), ctx);
     expect(result.ok).toBe(false);
-    expect(memoryItems()).toHaveLength(0);
+    expect(shards()).toHaveLength(0);
   });
 
   test("update edits in place", () => {
     state().save(draft(), ctx);
     const result = state().update("M-01", { statement: "Lives in Osaka." }, NOW + 1);
     expect(result.ok).toBe(true);
-    expect(memoryItems()).toHaveLength(1);
-    expect(memoryItems()[0].statement).toBe("Lives in Osaka.");
+    expect(shards()).toHaveLength(1);
+    expect(shards()[0].statement).toBe("Lives in Osaka.");
   });
 
   test("forget removes and restore brings it back for undo", () => {
     state().save(draft(), ctx);
-    const [saved] = memoryItems();
+    const [saved] = shards();
     state().forget("M-01");
-    expect(memoryItems()).toHaveLength(0);
+    expect(shards()).toHaveLength(0);
     state().restore([saved]);
-    expect(memoryItems()).toHaveLength(1);
-    expect(memoryItems()[0].id).toBe("M-01");
+    expect(shards()).toHaveLength(1);
+    expect(shards()[0].id).toBe("M-01");
   });
 
   test("restore replaces an updated item by id instead of appending", () => {
     state().save(draft(), ctx);
-    const [original] = memoryItems();
+    const [original] = shards();
     state().update("M-01", { statement: "Lives in Osaka." }, NOW + 1);
-    expect(memoryItems()[0].statement).toBe("Lives in Osaka.");
+    expect(shards()[0].statement).toBe("Lives in Osaka.");
 
     state().restore([original]);
 
-    expect(memoryItems()).toHaveLength(1);
-    expect(memoryItems()[0]).toMatchObject({
+    expect(shards()).toHaveLength(1);
+    expect(shards()[0]).toMatchObject({
       id: "M-01",
       statement: "Lives in Kyoto.",
     });
@@ -75,12 +75,12 @@ describe("memory store", () => {
   test("restore re-adds a forgotten item and leaves unrelated items alone", () => {
     state().save(draft(), ctx);
     state().save(draft({ statement: "Prefers tea.", kind: "preference" }), ctx);
-    const [forgotten] = memoryItems();
+    const [forgotten] = shards();
     state().forget("M-01");
 
     state().restore([forgotten]);
 
-    expect(memoryItems().map((entry) => entry.id)).toEqual(["M-02", "M-01"]);
+    expect(shards().map((entry) => entry.id)).toEqual(["M-02", "M-01"]);
   });
 
   test("boot hydration sweeps expired events even without opening the page", async () => {
@@ -95,22 +95,22 @@ describe("memory store", () => {
 
     await ensureMemoryReady();
 
-    expect(memoryItems()[0].status).toBe("archived");
+    expect(shards()[0].status).toBe("archived");
   });
 
   test("expire leaves the item array untouched when nothing is due", () => {
     state().save(draft(), ctx);
-    const before = memoryItems();
+    const before = shards();
 
     state().expire(NOW);
 
-    expect(memoryItems()).toBe(before);
+    expect(shards()).toBe(before);
   });
 
   test("promote and dismiss handle pending review", () => {
     state().save(draft(), { ...ctx, mode: "ask" });
     state().promote("M-01", { statement: "Lives in Nara." }, NOW + 2);
-    expect(memoryItems()[0]).toMatchObject({
+    expect(shards()[0]).toMatchObject({
       status: "active",
       statement: "Lives in Nara.",
       confirmedAt: NOW + 2,
@@ -124,27 +124,27 @@ describe("memory store", () => {
   test("markUsed records recall", () => {
     state().save(draft(), ctx);
     state().markUsed(["M-01"], NOW + 4);
-    expect(memoryItems()[0]).toMatchObject({ useCount: 1, lastUsedAt: NOW + 4 });
+    expect(shards()[0]).toMatchObject({ useCount: 1, lastUsedAt: NOW + 4 });
   });
 
   test("expire archives old events", () => {
     state().save(draft({ kind: "event", statement: "Has an exam.", expiresAt: NOW - 31 * 24 * 60 * 60 * 1000 }), ctx);
     state().expire(NOW);
-    expect(memoryItems()[0].status).toBe("archived");
+    expect(shards()[0].status).toBe("archived");
   });
 
   test("replaceAll imports and preserves ids", () => {
     state().save(draft(), ctx);
-    const imported = { ...memoryItems()[0], id: "M-09", statement: "Imported." };
+    const imported = { ...shards()[0], id: "M-09", statement: "Imported." };
     state().replaceAll([imported]);
-    expect(memoryItems()).toEqual([imported]);
+    expect(shards()).toEqual([imported]);
     expect(state().selectors.byId("M-09")?.statement).toBe("Imported.");
   });
 
-  test("clear empties the notebook", () => {
+  test("clear empties the memory", () => {
     state().save(draft(), ctx);
     state().clear();
-    expect(memoryItems()).toEqual([]);
+    expect(shards()).toEqual([]);
     expect(state().selectors.count()).toBe(0);
   });
 

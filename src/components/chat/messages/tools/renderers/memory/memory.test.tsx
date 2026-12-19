@@ -2,22 +2,23 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
-  MEMORY_FORGET_TOOL_NAME,
-  MEMORY_SAVE_TOOL_NAME,
-  MEMORY_SEARCH_TOOL_NAME,
+  LEGACY_MEMORY_SAVE_TOOL_NAME,
+  SHARD_FORGET_TOOL_NAME,
+  SHARD_SAVE_TOOL_NAME,
+  SHARD_SEARCH_TOOL_NAME,
 } from "@/lib/ai/tools/memory";
 import { useMemoryStore } from "@/lib/memory/store";
-import type { MemoryItem, MemoryStatus } from "@/lib/memory/types";
+import type { Shard, ShardStatus } from "@/lib/memory/types";
 import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
 import type { ToolCallBlock } from "@/lib/store/session/types";
 import { resolveTool, type ResolvedTool } from "../../registry";
 import { MessageBody } from "../../../parts";
 import { MemoryCaptureGroup } from "./capture";
-import { MemoryReceipt } from "./receipt";
+import { ShardReceipt } from "./receipt";
 
 const NOW = 1_700_000_000_000;
 
-const item = (overrides: Partial<MemoryItem> = {}): MemoryItem => ({
+const item = (overrides: Partial<Shard> = {}): Shard => ({
   id: "M-01",
   kind: "fact",
   statement: "Lives in Kyoto.",
@@ -35,13 +36,13 @@ const item = (overrides: Partial<MemoryItem> = {}): MemoryItem => ({
 
 const saveBlock = (options: {
   id: string;
-  item?: MemoryItem;
-  status?: MemoryStatus;
+  item?: Shard;
+  status?: ShardStatus;
   error?: string;
   state?: ToolCallBlock["state"];
 }): ToolCallBlock => ({
   id: options.id,
-  toolName: MEMORY_SAVE_TOOL_NAME,
+  toolName: SHARD_SAVE_TOOL_NAME,
   input: { kind: "fact", statement: options.item?.statement ?? "Lives in Kyoto." },
   state: options.state ?? "result",
   output: options.error
@@ -75,7 +76,7 @@ const messageWithSaves = (): ChatUIMessage =>
     role: "assistant",
     parts: [
       {
-        type: `tool-${MEMORY_SAVE_TOOL_NAME}`,
+        type: `tool-${SHARD_SAVE_TOOL_NAME}`,
         toolCallId: "c1",
         state: "output-available",
         input: { kind: "fact", statement: "Lives in Kyoto." },
@@ -83,7 +84,7 @@ const messageWithSaves = (): ChatUIMessage =>
       },
       { type: "text", text: "Noted." },
       {
-        type: `tool-${MEMORY_SAVE_TOOL_NAME}`,
+        type: `tool-${SHARD_SAVE_TOOL_NAME}`,
         toolCallId: "c2",
         state: "output-available",
         input: { kind: "preference", statement: "Prefers trains." },
@@ -127,8 +128,8 @@ describe("grouped capture row", () => {
       />,
     );
 
-    expect(markup).toContain("Remembered 2 things");
-    expect(markup.match(/Remembered 2 things/g)).toHaveLength(1);
+    expect(markup).toContain("Remembered 2 shards");
+    expect(markup.match(/Remembered 2 shards/g)).toHaveLength(1);
     expect(markup).toContain("Lives in Kyoto.");
     expect(markup).toContain("Prefers trains.");
     expect(markup).toContain("Fact");
@@ -142,8 +143,8 @@ describe("grouped capture row", () => {
       <MessageBody message={messageWithSaves()} />,
     );
 
-    expect(markup.match(/Remembered 2 things/g)).toHaveLength(1);
-    expect(markup).not.toContain("Remembered 1 thing");
+    expect(markup.match(/Remembered 2 shards/g)).toHaveLength(1);
+    expect(markup).not.toContain("Remembered 1 shard");
   });
 
   test("a pending save says Pending review", () => {
@@ -182,13 +183,35 @@ describe("grouped capture row", () => {
     expect(markup).toContain("This looks like a secret");
   });
 
+  test("a legacy memory_save block still renders the capture row", () => {
+    const legacyMessage = {
+      id: "legacy-a1",
+      role: "assistant",
+      parts: [
+        {
+          type: `tool-${LEGACY_MEMORY_SAVE_TOOL_NAME}`,
+          toolCallId: "legacy-c1",
+          state: "output-available",
+          input: { kind: "fact", statement: "Lives in Kyoto." },
+          output: { ok: true, item: item(), status: "active" },
+        },
+      ],
+    } as unknown as ChatUIMessage;
+
+    const markup = renderToStaticMarkup(
+      <MessageBody message={legacyMessage} />,
+    );
+
+    expect(markup).toContain("Remembered 1 shard");
+  });
+
   test("a row with no result yet is still one remembering row", () => {
     const markup = renderToStaticMarkup(
       <MemoryCaptureGroup
         blocks={[
           {
             id: "c1",
-            toolName: MEMORY_SAVE_TOOL_NAME,
+            toolName: SHARD_SAVE_TOOL_NAME,
             input: { kind: "fact", statement: "Lives in Kyoto." },
             state: "executing",
           },
@@ -202,9 +225,9 @@ describe("grouped capture row", () => {
 });
 
 describe("From memory card", () => {
-  const block = (items: MemoryItem[]): ToolCallBlock => ({
+  const block = (items: Shard[]): ToolCallBlock => ({
     id: "search-1",
-    toolName: MEMORY_SEARCH_TOOL_NAME,
+    toolName: SHARD_SEARCH_TOOL_NAME,
     input: { query: "kyoto" },
     state: "result",
     output: { items, count: items.length },
@@ -216,7 +239,7 @@ describe("From memory card", () => {
     );
 
     expect(resolved.entry.title).toBe("From memory");
-    expect(summary).toContain("1 memory");
+    expect(summary).toContain("1 shard");
     expect(detail).toContain("Lives in Kyoto.");
     expect(detail).toContain("Fact");
     expect(detail).toContain("Added manually");
@@ -238,25 +261,25 @@ describe("recall receipt", () => {
     ];
 
     const markup = renderToStaticMarkup(
-      <MemoryReceipt refs={["M-02"]} items={items} defaultOpen />,
+      <ShardReceipt refs={["M-02"]} items={items} defaultOpen />,
     );
 
-    expect(markup).toContain("1 memory in context");
-    expect(markup).not.toContain("2 memories in context");
+    expect(markup).toContain("1 shard in context");
+    expect(markup).not.toContain("2 shards in context");
     expect(markup).toContain("Lives in Kyoto.");
     expect(markup).toContain("Chat session");
   });
 
   test("a core-only turn has no receipt", () => {
-    expect(renderToStaticMarkup(<MemoryReceipt refs={[]} />)).toBe("");
+    expect(renderToStaticMarkup(<ShardReceipt refs={[]} />)).toBe("");
   });
 
   test("a legacy receipt with a forgotten id still counts it", () => {
     const markup = renderToStaticMarkup(
-      <MemoryReceipt refs={["M-99"]} defaultOpen />,
+      <ShardReceipt refs={["M-99"]} defaultOpen />,
     );
 
-    expect(markup).toContain("1 memory in context");
+    expect(markup).toContain("1 shard in context");
     expect(markup).toContain("no longer in memory");
   });
 
@@ -269,13 +292,13 @@ describe("recall receipt", () => {
         source: { sessionId: "s-1" },
       },
     ];
-    // The live notebook has been edited and no longer keeps the old wording.
+    // The live memory has been edited and no longer keeps the old wording.
     const items = [
       item({ id: "M-02", statement: "Lives in Kyoto." }),
     ];
 
     const edited = renderToStaticMarkup(
-      <MemoryReceipt
+      <ShardReceipt
         refs={["M-02"]}
         receipt={receipt}
         items={items}
@@ -287,10 +310,10 @@ describe("recall receipt", () => {
     expect(edited).toContain("Chat session");
 
     const forgotten = renderToStaticMarkup(
-      <MemoryReceipt refs={["M-02"]} receipt={receipt} items={[]} defaultOpen />,
+      <ShardReceipt refs={["M-02"]} receipt={receipt} items={[]} defaultOpen />,
     );
     expect(forgotten).toContain("Lives in Tokyo.");
-    expect(forgotten).toContain("1 memory in context");
+    expect(forgotten).toContain("1 shard in context");
   });
 });
 
@@ -298,7 +321,7 @@ describe("forget memory card", () => {
   test("says the removal can be undone", () => {
     const { detail } = surfaces({
       id: "forget-1",
-      toolName: MEMORY_FORGET_TOOL_NAME,
+      toolName: SHARD_FORGET_TOOL_NAME,
       input: { id: "M-01" },
       state: "result",
       output: { ok: true, item: item() },

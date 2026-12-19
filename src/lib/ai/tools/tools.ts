@@ -10,7 +10,7 @@ import { youtubeTools } from "./youtube";
 import { fetchMacrosTools, nutritionTools } from "./nutrition";
 import { journalTools } from "./journal";
 import { tasksTools } from "./tasks";
-import { memoryTools } from "./memory";
+import { shardTools } from "./memory";
 import { applyPolicy } from "./policy";
 import { isMutating } from "./define";
 import {
@@ -53,7 +53,7 @@ export const toolsFor = async (
 
   const memoryEntries = Object.fromEntries(
     Object.entries(
-      memoryTools({
+      shardTools({
         sessionId: session.id,
         mode: memory?.mode,
         // The tool set was assembled for a turn, but a write can execute after

@@ -1,20 +1,20 @@
 import { describe, expect, test } from "bun:test";
 import {
   EVENT_GRACE_MS,
-  dismissMemory,
-  expireMemories,
-  forgetMemory,
+  dismissShard,
+  expireShards,
+  forgetShard,
   isRetrievable,
   markUsed,
-  nextMemoryId,
+  nextShardId,
   normalizeStatement,
-  promoteMemory,
-  saveMemory,
-  updateMemory,
+  promoteShard,
+  saveShard,
+  updateShard,
   type LifecycleContext,
   type SaveResult,
 } from "./lifecycle";
-import type { MemoryDraft, MemoryItem } from "./types";
+import type { ShardDraft, Shard } from "./types";
 
 const NOW = 1_700_000_000_000;
 const HOUR = 60 * 60 * 1000;
@@ -26,7 +26,7 @@ const ctx = (overrides: Partial<LifecycleContext> = {}): LifecycleContext => ({
   ...overrides,
 });
 
-const draft = (overrides: Partial<MemoryDraft> = {}): MemoryDraft => ({
+const draft = (overrides: Partial<ShardDraft> = {}): ShardDraft => ({
   kind: "fact",
   statement: "Lives in Kyoto.",
   ...overrides,
@@ -37,7 +37,7 @@ const ok = (result: SaveResult) => {
   return result;
 };
 
-const item = (overrides: Partial<MemoryItem> = {}): MemoryItem => ({
+const item = (overrides: Partial<Shard> = {}): Shard => ({
   id: "M-01",
   kind: "fact",
   statement: "Lives in Kyoto.",
@@ -53,29 +53,29 @@ const item = (overrides: Partial<MemoryItem> = {}): MemoryItem => ({
   ...overrides,
 });
 
-const byId = (items: MemoryItem[], id: string): MemoryItem => {
+const byId = (items: Shard[], id: string): Shard => {
   const found = items.find((entry) => entry.id === id);
   if (!found) throw new Error(`missing ${id}`);
   return found;
 };
 
-describe("normalizeStatement / nextMemoryId", () => {
+describe("normalizeStatement / nextShardId", () => {
   test("normalizes case, whitespace, and trailing punctuation", () => {
     expect(normalizeStatement("  Lives   in KYOTO. ")).toBe("lives in kyoto");
   });
 
   test("starts ids at M-01 and increments the highest", () => {
-    expect(nextMemoryId([])).toBe("M-01");
-    expect(nextMemoryId([item({ id: "M-01" }), item({ id: "M-04" })])).toBe(
+    expect(nextShardId([])).toBe("M-01");
+    expect(nextShardId([item({ id: "M-01" }), item({ id: "M-04" })])).toBe(
       "M-05",
     );
   });
 });
 
-describe("saveMemory", () => {
+describe("saveShard", () => {
   test("saves a stated fact as active with source and timestamps", () => {
     const result = ok(
-      saveMemory([], draft({ source: { sessionId: "s1", messageId: "m1" } }), ctx()),
+      saveShard([], draft({ source: { sessionId: "s1", messageId: "m1" } }), ctx()),
     );
     expect(result.outcome).toBe("created");
     expect(result.status).toBe("active");
@@ -95,26 +95,26 @@ describe("saveMemory", () => {
   });
 
   test("saves as pending in ask mode", () => {
-    const result = ok(saveMemory([], draft(), ctx({ mode: "ask" })));
+    const result = ok(saveShard([], draft(), ctx({ mode: "ask" })));
     expect(result.status).toBe("pending");
     expect(result.item.status).toBe("pending");
   });
 
   test("saves a sensitive fact as pending even in auto", () => {
     const result = ok(
-      saveMemory([], draft({ statement: "Was diagnosed with diabetes." }), ctx()),
+      saveShard([], draft({ statement: "Was diagnosed with diabetes." }), ctx()),
     );
     expect(result.item.status).toBe("pending");
   });
 
   test("honours an explicit sensitive flag", () => {
-    const result = ok(saveMemory([], draft(), ctx({ sensitive: true })));
+    const result = ok(saveShard([], draft(), ctx({ sensitive: true })));
     expect(result.item.status).toBe("pending");
   });
 
   test("rejects a secret without changing items", () => {
     const existing = [item()];
-    const result = saveMemory(
+    const result = saveShard(
       existing,
       draft({ statement: "My key is sk-abcdefghijklmnopqrstuvwx" }),
       ctx(),
@@ -128,7 +128,7 @@ describe("saveMemory", () => {
   test("updates a near-duplicate instead of adding one", () => {
     const existing = [item({ statement: "Lives in Kyoto." })];
     const result = ok(
-      saveMemory(existing, draft({ statement: "lives in kyoto" }), ctx()),
+      saveShard(existing, draft({ statement: "lives in kyoto" }), ctx()),
     );
     expect(result.outcome).toBe("updated");
     expect(result.items).toHaveLength(1);
@@ -139,7 +139,7 @@ describe("saveMemory", () => {
 
   test("does not dedupe across different kinds", () => {
     const existing = [item({ kind: "preference" })];
-    const result = ok(saveMemory(existing, draft({ kind: "fact" }), ctx()));
+    const result = ok(saveShard(existing, draft({ kind: "fact" }), ctx()));
     expect(result.items).toHaveLength(2);
   });
 
@@ -148,7 +148,7 @@ describe("saveMemory", () => {
       item({ id: "M-01", statement: "Works at a bank.", kind: "fact" }),
     ];
     const result = ok(
-      saveMemory(
+      saveShard(
         existing,
         draft({ statement: "Changed to a new coffee order.", kind: "fact" }),
         ctx(),
@@ -163,7 +163,7 @@ describe("saveMemory", () => {
   test("does not supersede when only the draft has a subject", () => {
     const existing = [item({ id: "M-01", statement: "Works at a bank." })];
     const result = ok(
-      saveMemory(
+      saveShard(
         existing,
         draft({ statement: "Changed to a new coffee order.", subject: "coffee" }),
         ctx(),
@@ -179,7 +179,7 @@ describe("saveMemory", () => {
       item({ id: "M-01", statement: "Was diagnosed with diabetes." }),
     ];
     const result = ok(
-      saveMemory(
+      saveShard(
         existing,
         draft({ statement: "Was diagnosed with diabetes" }),
         ctx(),
@@ -203,7 +203,7 @@ describe("saveMemory", () => {
       }),
     ];
     const result = ok(
-      saveMemory(
+      saveShard(
         existing,
         draft({ statement: "Moved to Kyoto now.", subject: "home city" }),
         ctx(),
@@ -224,7 +224,7 @@ describe("saveMemory", () => {
       item({ id: "M-02", statement: "Works at a bank.", kind: "fact" }),
     ];
     const result = ok(
-      saveMemory(
+      saveShard(
         existing,
         draft({ statement: "Lives in Osaka.", supersedes: "M-02" }),
         ctx(),
@@ -240,7 +240,7 @@ describe("saveMemory", () => {
       item({ id: "M-01", statement: "Lives in Tokyo.", subject: "home city" }),
     ];
     const result = ok(
-      saveMemory(
+      saveShard(
         existing,
         draft({ statement: "Moved to Kyoto.", subject: "home city" }),
         ctx({ mode: "ask" }),
@@ -254,7 +254,7 @@ describe("saveMemory", () => {
   test("a sensitive contradiction is pending and links the target", () => {
     const existing = [item({ id: "M-01", statement: "Lives in Tokyo." })];
     const result = ok(
-      saveMemory(
+      saveShard(
         existing,
         draft({ statement: "Moved to Kyoto after the surgery." }),
         ctx(),
@@ -268,7 +268,7 @@ describe("saveMemory", () => {
   test("a same-slot move supersedes the old home without a subject", () => {
     const existing = [item({ id: "M-01", statement: "Lives in Tokyo." })];
     const result = ok(
-      saveMemory(existing, draft({ statement: "I moved to Kyoto." }), ctx()),
+      saveShard(existing, draft({ statement: "I moved to Kyoto." }), ctx()),
     );
 
     expect(result.outcome).toBe("superseded");
@@ -280,7 +280,7 @@ describe("saveMemory", () => {
   test("a different slot with a change marker does not supersede", () => {
     const existing = [item({ id: "M-01", statement: "Works at a bank." })];
     const result = ok(
-      saveMemory(
+      saveShard(
         existing,
         draft({ statement: "Changed to a new coffee order." }),
         ctx(),
@@ -292,17 +292,17 @@ describe("saveMemory", () => {
   });
 
   test("rejects an empty statement", () => {
-    const result = saveMemory([], draft({ statement: "  " }), ctx());
+    const result = saveShard([], draft({ statement: "  " }), ctx());
     expect(result.ok).toBe(false);
   });
 });
 
-describe("updateMemory", () => {
+describe("updateShard", () => {
   test("preserves id, source, and createdAt", () => {
     const existing = [
       item({ source: { sessionId: "s1" }, createdAt: NOW - DAY }),
     ];
-    const result = ok(updateMemory(existing, "M-01", { statement: "Lives in Osaka." }, NOW));
+    const result = ok(updateShard(existing, "M-01", { statement: "Lives in Osaka." }, NOW));
     expect(result.outcome).toBe("updated");
     expect(result.item).toMatchObject({
       id: "M-01",
@@ -317,19 +317,19 @@ describe("updateMemory", () => {
   test("clears optional fields with null", () => {
     const existing = [item({ detail: "Old detail", subject: "home" })];
     const result = ok(
-      updateMemory(existing, "M-01", { detail: null, subject: null }, NOW),
+      updateShard(existing, "M-01", { detail: null, subject: null }, NOW),
     );
     expect(result.item.detail).toBeUndefined();
     expect(result.item.subject).toBeUndefined();
   });
 
   test("rejects an empty statement", () => {
-    const result = updateMemory([item()], "M-01", { statement: "  " }, NOW);
+    const result = updateShard([item()], "M-01", { statement: "  " }, NOW);
     expect(result.ok).toBe(false);
   });
 
   test("rejects a secret statement", () => {
-    const result = updateMemory(
+    const result = updateShard(
       [item()],
       "M-01",
       { statement: "password=hunter2" },
@@ -339,20 +339,20 @@ describe("updateMemory", () => {
   });
 
   test("reports a missing id", () => {
-    const result = updateMemory([item()], "M-99", { statement: "New." }, NOW);
+    const result = updateShard([item()], "M-99", { statement: "New." }, NOW);
     expect(result.ok).toBe(false);
   });
 
   test("toggles pinned", () => {
-    const result = ok(updateMemory([item()], "M-01", { pinned: true }, NOW));
+    const result = ok(updateShard([item()], "M-01", { pinned: true }, NOW));
     expect(result.item.pinned).toBe(true);
   });
 });
 
-describe("forgetMemory", () => {
+describe("forgetShard", () => {
   test("removes the item and leaves others", () => {
     const items = [item({ id: "M-01" }), item({ id: "M-02" })];
-    const next = forgetMemory(items, "M-01");
+    const next = forgetShard(items, "M-01");
     expect(next.map((entry) => entry.id)).toEqual(["M-02"]);
     expect(items).toHaveLength(2);
   });
@@ -361,7 +361,7 @@ describe("forgetMemory", () => {
 describe("pending review", () => {
   test("promote makes a pending item active and confirmed", () => {
     const items = [item({ id: "M-01", status: "pending" })];
-    const next = promoteMemory(items, "M-01", { statement: "Lives in Nara." }, NOW);
+    const next = promoteShard(items, "M-01", { statement: "Lives in Nara." }, NOW);
     expect(byId(next, "M-01")).toMatchObject({
       status: "active",
       statement: "Lives in Nara.",
@@ -380,7 +380,7 @@ describe("pending review", () => {
         supersedes: "M-01",
       }),
     ];
-    const next = promoteMemory(items, "M-02", undefined, NOW);
+    const next = promoteShard(items, "M-02", undefined, NOW);
 
     expect(byId(next, "M-01").status).toBe("superseded");
     expect(byId(next, "M-02")).toMatchObject({
@@ -391,7 +391,7 @@ describe("pending review", () => {
 
   test("dismiss archives a pending item and records the reason", () => {
     const items = [item({ id: "M-01", status: "pending" })];
-    const next = dismissMemory(items, "M-01", NOW, "Dismissed in review");
+    const next = dismissShard(items, "M-01", NOW, "Dismissed in review");
     expect(byId(next, "M-01")).toMatchObject({
       status: "archived",
       dismissedReason: "Dismissed in review",
@@ -400,7 +400,7 @@ describe("pending review", () => {
 });
 
 describe("expiry", () => {
-  const event = (overrides: Partial<MemoryItem> = {}) =>
+  const event = (overrides: Partial<Shard> = {}) =>
     item({ kind: "event", statement: "Has an exam.", ...overrides });
 
   test("is retrievable before the grace window and archived after", () => {
@@ -410,18 +410,18 @@ describe("expiry", () => {
     const after = [event({ expiresAt: NOW - 31 * DAY })];
     expect(isRetrievable(after[0], NOW)).toBe(false);
 
-    const next = expireMemories(after, NOW);
+    const next = expireShards(after, NOW);
     expect(next[0].status).toBe("archived");
   });
 
   test("keeps an event through the grace window", () => {
     const items = [event({ expiresAt: NOW - EVENT_GRACE_MS + 1000 })];
-    expect(expireMemories(items, NOW)[0].status).toBe("active");
+    expect(expireShards(items, NOW)[0].status).toBe("active");
   });
 
   test("does not expire facts", () => {
     const items = [item({ expiresAt: NOW - 100 * DAY })];
-    expect(expireMemories(items, NOW)[0].status).toBe("active");
+    expect(expireShards(items, NOW)[0].status).toBe("active");
   });
 
   test("non-active items are never retrievable", () => {

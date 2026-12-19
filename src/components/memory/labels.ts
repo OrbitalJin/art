@@ -1,12 +1,12 @@
 import type { MemoryFilter } from "@/lib/memory/query";
 import {
-  MEMORY_KINDS,
-  type MemoryKind,
-  type MemoryStatus,
+  SHARD_KINDS,
+  type ShardKind,
+  type ShardStatus,
   type MemoryMode,
 } from "@/lib/memory/types";
 
-export const KIND_LABELS: Record<MemoryKind, string> = {
+export const KIND_LABELS: Record<ShardKind, string> = {
   fact: "Fact",
   preference: "Preference",
   person: "Person",
@@ -15,8 +15,8 @@ export const KIND_LABELS: Record<MemoryKind, string> = {
   rule: "Rule",
 };
 
-export const KIND_OPTIONS: { value: MemoryKind; label: string }[] =
-  MEMORY_KINDS.map((kind) => ({ value: kind, label: KIND_LABELS[kind] }));
+export const KIND_OPTIONS: { value: ShardKind; label: string }[] =
+  SHARD_KINDS.map((kind) => ({ value: kind, label: KIND_LABELS[kind] }));
 
 export const FILTERS: { value: MemoryFilter; label: string }[] = [
   { value: "all", label: "All" },
@@ -28,7 +28,7 @@ export const FILTERS: { value: MemoryFilter; label: string }[] = [
   { value: "pending", label: "Pending" },
 ];
 
-export const STATUS_LABELS: Record<MemoryStatus, string> = {
+export const STATUS_LABELS: Record<ShardStatus, string> = {
   active: "Active",
   pending: "Pending review",
   superseded: "Superseded",

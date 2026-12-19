@@ -12,7 +12,7 @@ describe("turn scope", () => {
     expect(sessionActs(session())).toBe(false);
   });
 
-  test("an enabled memory notebook makes a bare session act", () => {
+  test("an enabled memory memory makes a bare session act", () => {
     expect(turnActs(session(), true)).toBe(true);
   });
 

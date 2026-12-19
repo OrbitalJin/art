@@ -125,7 +125,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
         return;
       }
       // A session with nothing in scope has no tools to act with, unless its
-      // memory notebook is on: capture is an action of its own.
+      // memory memory is on: capture is an action of its own.
       const settings = useSettingsStore.getState();
       const memoryEnabled = memoryOn(
         settings.memoryMode,
