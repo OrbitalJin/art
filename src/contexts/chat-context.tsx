@@ -19,7 +19,7 @@ import {
 } from "@/lib/journal/ref";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { quickTurnFor } from "@/lib/store/session/scope";
-import { memoryOn } from "@/lib/memory/mode";
+import { memoryOn, sessionMemoryEnabled } from "@/lib/memory/mode";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { useDraft, useDraftStore } from "@/lib/store/use-draft-store";
 import {
@@ -129,7 +129,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
       const settings = useSettingsStore.getState();
       const memoryEnabled = memoryOn(
         settings.memoryMode,
-        activeMeta.memoryEnabled ?? settings.memoryNewSessions,
+        sessionMemoryEnabled(activeMeta, settings.memoryNewSessions),
       );
       const quickTurn = quickTurnFor(quick, activeMeta, memoryEnabled);
       const messageAttachments = sendAttachments
@@ -172,7 +172,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
       const settings = useSettingsStore.getState();
       const memoryEnabled = memoryOn(
         settings.memoryMode,
-        activeMeta.memoryEnabled ?? settings.memoryNewSessions,
+        sessionMemoryEnabled(activeMeta, settings.memoryNewSessions),
       );
       const quickTurn = quickTurnFor(quick, activeMeta, memoryEnabled);
 

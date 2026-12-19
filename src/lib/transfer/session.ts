@@ -45,12 +45,18 @@ const validPersona = (value: unknown): PersonaId | null => {
   return id && id in PERSONAS ? (id as PersonaId) : null;
 };
 
-const readGroups = (value: unknown): SessionMeta["groups"] => {
+export const readGroups = (
+  value: unknown,
+  memoryFallback = true,
+): SessionMeta["groups"] => {
   const groups = defaultGroups();
   const raw = isRecord(value) ? value : {};
   for (const key of Object.keys(groups) as (keyof typeof groups)[]) {
     groups[key] = asBoolean(raw[key]);
   }
+  // Files exported before memory became a group only carry `memoryEnabled`;
+  // undefined meant on. An explicit group in the file wins.
+  groups.memory = typeof raw.memory === "boolean" ? raw.memory : memoryFallback;
   return groups;
 };
 
@@ -166,7 +172,7 @@ export const importSessionFile = async (
     title: (asString(raw.title) ?? "").trim() || "Imported session",
     accessMode:
       accessMode && ACCESS_MODES.includes(accessMode) ? accessMode : "confirm",
-    groups: readGroups(raw.groups),
+    groups: readGroups(raw.groups, raw.memoryEnabled !== false),
     modelId: validModel(raw.modelId) ?? useSettingsStore.getState().defaultModel,
     persona: validPersona(raw.persona) ?? DEFAULT_PERSONA,
     branchOf:

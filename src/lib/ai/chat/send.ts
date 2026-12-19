@@ -9,6 +9,7 @@ import { useSessionIndex } from "@/lib/store/session/index-store";
 import { appendMessage } from "@/lib/store/session/commands";
 import { isModelIdAllowed } from "@/lib/ai/models";
 import { buildMemoryTurn, recalledMemoryIds } from "@/lib/memory/prompt";
+import { sessionMemoryEnabled } from "@/lib/memory/mode";
 import { useMemoryStore } from "@/lib/memory/store";
 import { ensureMemoryReady } from "@/lib/ai/tools/memory";
 import type { ChatAttachment, SessionMeta } from "@/lib/store/session/types";
@@ -97,7 +98,7 @@ export const sendToChat = async (
   const memory = buildMemoryTurn({
     items: useMemoryStore.getState().items,
     mode: settings.memoryMode,
-    sessionEnabled: liveMeta.memoryEnabled ?? settings.memoryNewSessions,
+    sessionEnabled: sessionMemoryEnabled(liveMeta, settings.memoryNewSessions),
     accessMode: liveMeta.accessMode,
     quick: input.quick,
     text: input.text,

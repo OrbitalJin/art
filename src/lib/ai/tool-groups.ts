@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Brain,
   FolderClosed,
   ListTodo,
   MessageCircleQuestion,
@@ -48,6 +49,13 @@ export const TOOL_GROUPS = [
     description: "Ask clarifying questions with choices",
     source: "local",
     icon: MessageCircleQuestion,
+  },
+  {
+    key: "memory",
+    label: "Memory",
+    description: "Recall & save shards",
+    source: "local",
+    icon: Brain,
   },
   {
     key: "youtube",
