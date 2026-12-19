@@ -13,6 +13,7 @@ import { CHAT_TOOLS } from "./chat-tools";
 const fullyEnabled = (id: string): SessionMeta => ({
   id,
   title: "Everything on",
+  memoryEnabled: true,
   accessMode: "autonomous",
   folders: [{ id: `${id}-root`, name: "alpha", path: "/home/alpha" }],
   groups: {
@@ -81,7 +82,11 @@ const folderScoped = async (): Promise<string[]> => {
 let scoped: string[] = [];
 
 beforeAll(async () => {
-  useSettingsStore.setState({ keys: { gateway: "t", exa: "t", usda: "t" } });
+  useSettingsStore.setState({
+    keys: { gateway: "t", exa: "t", usda: "t" },
+    memoryMode: "auto",
+    memoryNewSessions: true,
+  });
   scoped = await folderScoped();
 });
 

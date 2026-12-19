@@ -10,25 +10,58 @@ import { youtubeTools } from "./youtube";
 import { fetchMacrosTools, nutritionTools } from "./nutrition";
 import { journalTools } from "./journal";
 import { tasksTools } from "./tasks";
+import { memoryTools } from "./memory";
 import { applyPolicy } from "./policy";
 import { isMutating } from "./define";
+import { memoryPermissions, toolAllowedByMemory } from "@/lib/memory/mode";
+import type { MemoryTurn } from "@/lib/memory/prompt";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 
 /**
  * Search is a built-in read capability, not scope. A quick turn keeps every
  * read tool but drops planning, clarifying questions, writes, and `done`.
+ *
+ * Memory has its own switch. When the turn carries a snapshot, that snapshot's
+ * `enabled` decides memory access so the prompt and the tools agree; a direct
+ * call without one falls back to the live settings/session matrix.
  */
 export const toolsFor = async (
   session: SessionMeta,
   quick: boolean,
   web: boolean,
+  memory?: MemoryTurn,
 ): Promise<ToolSet> => {
   const on = session.groups;
+  const settings = useSettingsStore.getState();
+  const permissions = memory
+    ? memoryPermissions({
+        mode: memory.enabled ? "auto" : "off",
+        accessMode: session.accessMode,
+        quick,
+      })
+    : memoryPermissions({
+        mode: settings.memoryMode,
+        sessionEnabled: session.memoryEnabled ?? settings.memoryNewSessions,
+        accessMode: session.accessMode,
+        quick,
+      });
+
+  const memoryEntries = Object.fromEntries(
+    Object.entries(memoryTools()).filter(
+      ([name, entry]) =>
+        toolAllowedByMemory(name, permissions) &&
+        // Readonly and quick are already reflected in `permissions`; keep the
+        // write marker as the last line of defence.
+        !(isMutating(entry) && !permissions.writes),
+    ),
+  );
+
   const tools: ToolSet = {
     ...(web ? searchTools() : {}),
     ...nutritionTools(),
     ...(useSettingsStore.getState().keys?.usda ? fetchMacrosTools() : {}),
     ...journalTools(),
+    ...memoryEntries,
     ...(on.tasks ? tasksTools() : {}),
     ...(quick
       ? {}

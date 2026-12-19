@@ -11,6 +11,7 @@ import {
 } from "@/lib/store/use-chat-runtime-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import type { ModelId } from "@/lib/ai/models";
+import type { MemoryTurn } from "@/lib/memory/prompt";
 import type { MessageStatus, SessionMeta } from "@/lib/store/session/types";
 import { createSessionAgent } from "./agent";
 import {
@@ -45,6 +46,15 @@ export interface SessionChat {
 const quickOf = (messages: ChatUIMessage[]): boolean =>
   [...messages].reverse().find((message) => message.role === "user")?.metadata
     ?.quick ?? false;
+
+/**
+ * The memory snapshot of the turn in flight. Like `quick`, it is read from the
+ * user message that started the turn so a resumed approval keeps the exact
+ * prompt and refs the turn was sent with.
+ */
+const memoryOf = (messages: ChatUIMessage[]): MemoryTurn | undefined =>
+  [...messages].reverse().find((message) => message.role === "user")?.metadata
+    ?.memory;
 
 /** The message model the next send will use: the session's live model. */
 export const liveModelId = (sessionId: string, fallback: ModelId): ModelId =>
@@ -219,11 +229,11 @@ export const resyncSessionChat = async (sessionId: string): Promise<void> => {
  * The options a resumed turn carries. The SDK re-passes the previous request
  * body on an automatic continuation, but answering a pending approval starts
  * from the transcript, so the paused turn is read back from its own messages:
- * the creation time from the message waiting on the approval, the mode from the
- * user message that started it. A quick turn cannot request an approval at all
- * — it drops every mutating tool and carries no approval policy — so a paused
- * approval is always a confirm-mode turn and resumes with the mode it paused
- * with, reloaded or not.
+ * the creation time from the message waiting on the approval, the mode and
+ * memory snapshot from the user message that started it. A quick turn cannot
+ * request an approval at all — it drops every mutating tool and carries no
+ * approval policy — so a paused approval is always a confirm-mode turn and
+ * resumes with the mode it paused with, reloaded or not.
  */
 export const resumedTurn = (messages: ChatUIMessage[]): TurnOptions => {
   const paused = [...messages]
@@ -231,10 +241,12 @@ export const resumedTurn = (messages: ChatUIMessage[]): TurnOptions => {
     .find(
       (message) => message.role === "assistant" && hasPendingApproval(message),
     );
+  const memory = memoryOf(messages);
 
   return {
     quick: quickOf(messages),
     startedAt: paused?.metadata?.createdAt ?? Date.now(),
+    ...(memory ? { memory } : {}),
   };
 };
 

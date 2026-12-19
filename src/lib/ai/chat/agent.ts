@@ -36,7 +36,12 @@ export const createSessionAgent = (
         ...rest,
         model: turnModel,
         ...(await presetFor(
-          { session, profiles: { user: userProfile, agent: agentProfile }, web },
+          {
+            session,
+            profiles: { user: userProfile, agent: agentProfile },
+            web,
+            memory: options.memory,
+          },
           options.quick,
         )),
       };

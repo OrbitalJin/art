@@ -7,8 +7,15 @@ import { usePlanStore } from "@/lib/store/use-plan-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { appendMessage } from "@/lib/store/session/commands";
 import { isModelIdAllowed } from "@/lib/ai/models";
+import { buildMemoryTurn } from "@/lib/memory/prompt";
+import { useMemoryStore } from "@/lib/memory/store";
+import { ensureMemoryReady } from "@/lib/ai/tools/memory";
 import type { ChatAttachment, SessionMeta } from "@/lib/store/session/types";
-import { hasPendingApproval, type ChatUIMessage } from "./message-adapter";
+import {
+  hasPendingApproval,
+  textOf,
+  type ChatUIMessage,
+} from "./message-adapter";
 import { modelTextOf } from "./persistence";
 import { ensureSessionChat, isBusy, liveModelId } from "./session-chat";
 import { turnBody } from "./transport";
@@ -73,6 +80,26 @@ export const sendToChat = async (
 
   const id = input.id ?? crypto.randomUUID();
 
+  // Compute the turn's memory snapshot before the user message is persisted:
+  // this is the only retrieval for the turn, and both the user metadata and
+  // the agent body must carry the same answer.
+  const settings = useSettingsStore.getState();
+  await ensureMemoryReady();
+  const recent = (sessionDataStore.getState().cache[sessionId]?.messages ?? [])
+    .map(textOf)
+    .filter((text) => text.trim())
+    .slice(-6);
+  const memory = buildMemoryTurn({
+    items: useMemoryStore.getState().items,
+    mode: settings.memoryMode,
+    sessionEnabled: meta.memoryEnabled ?? settings.memoryNewSessions,
+    accessMode: meta.accessMode,
+    quick: input.quick,
+    text: input.text,
+    title: meta.title,
+    recent,
+  });
+
   if (!input.id) {
     await appendMessage(sessionId, {
       id,
@@ -83,6 +110,7 @@ export const sendToChat = async (
         displayText: input.text,
         attachments: input.attachments,
         refs: input.refs,
+        memory,
       },
     });
   }
@@ -99,6 +127,11 @@ export const sendToChat = async (
   state.lastStatus = null;
   usePlanStore.getState().clear(sessionId);
 
+  // One ledger entry per recalled item for the turn that is actually sent.
+  if (memory.refs.length) {
+    useMemoryStore.getState().markUsed(memory.refs, startedAt);
+  }
+
   try {
     await chat.sendMessage(
       {
@@ -111,10 +144,11 @@ export const sendToChat = async (
           quick: input.quick,
           attachments: input.attachments,
           refs: input.refs,
+          memory,
         },
       },
       {
-        body: turnBody({ quick: input.quick, startedAt }, modelId),
+        body: turnBody({ quick: input.quick, startedAt, memory }, modelId),
       },
     );
   } catch (error) {

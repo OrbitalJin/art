@@ -2,6 +2,7 @@ import type { InferUITools, UIDataTypes, UIMessage } from "ai";
 import type { ModelId } from "@/lib/ai/models";
 import type { JournalRef } from "@/lib/journal/ref";
 import type { ChatTools } from "./chat-tools";
+import type { MemoryTurn } from "@/lib/memory/prompt";
 import type {
   ChatAttachment,
   MessageStatus,
@@ -23,6 +24,8 @@ export interface ChatMetadata {
   refs?: JournalRef[];
   /** Non-core memory ids injected into this turn, for the recall footer. */
   memoryRefs?: string[];
+  /** The memory snapshot that started this turn, restored on a resumed approval. */
+  memory?: MemoryTurn;
   /** The rich attachment records; file parts carry the model-facing URLs. */
   attachments?: ChatAttachment[];
 }
