@@ -1,5 +1,4 @@
 import { useChangelog, type ChangelogEntry } from "@/hooks/use-changelog";
-import { ScrollArea } from "../ui/scroll-area";
 import { cn } from "@/lib/utils";
 
 type VersionGroup = ReturnType<typeof useChangelog>["versionGroups"][number];
@@ -121,7 +120,7 @@ const StateMessage: React.FC<{
   children: React.ReactNode;
   tone?: "default" | "error";
 }> = ({ children, tone = "default" }) => (
-  <div className="flex items-center justify-center py-20">
+  <div className="flex items-center justify-center py-8">
     <p
       className={cn(
         "text-sm",
@@ -205,29 +204,27 @@ const VersionBlock: React.FC<{ group: VersionGroup }> = ({ group }) => {
   );
 };
 
-export const ChangelogTab: React.FC<{ enabled: boolean }> = ({ enabled }) => {
+export const Changelog: React.FC<{ enabled: boolean }> = ({ enabled }) => {
   const { versionGroups, loading, error } = useChangelog(enabled);
 
   return (
-    <ScrollArea className="scroll-fade-y min-h-0 flex-1 [&>[data-slot=scroll-area-viewport]>div]:block!">
-      <div className="min-w-0 px-5 py-5">
-        {loading ? (
-          <StateMessage>Loading changelog…</StateMessage>
-        ) : error ? (
-          <StateMessage tone="error">{error}</StateMessage>
-        ) : versionGroups.length === 0 ? (
-          <StateMessage>No changelog entries found.</StateMessage>
-        ) : (
-          <div className="flex flex-col divide-y divide-border/40">
-            {versionGroups.map((group) => (
-              <VersionBlock
-                key={`${group.version}-${group.date}`}
-                group={group}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    </ScrollArea>
+    <div className="min-w-0">
+      {loading ? (
+        <StateMessage>Loading changelog…</StateMessage>
+      ) : error ? (
+        <StateMessage tone="error">{error}</StateMessage>
+      ) : versionGroups.length === 0 ? (
+        <StateMessage>No changelog entries found.</StateMessage>
+      ) : (
+        <div className="flex flex-col divide-y divide-border/40">
+          {versionGroups.map((group) => (
+            <VersionBlock
+              key={`${group.version}-${group.date}`}
+              group={group}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 };

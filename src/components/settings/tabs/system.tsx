@@ -33,8 +33,8 @@ export const SystemSettingsTab = () => {
   const setSettingsOpen = useUIStateStore(
     (state) => state.setSettingsDialogOpen,
   );
-  const setUpdateDialogOpen = useUIStateStore(
-    (state) => state.setUpdateDialogOpen,
+  const setSettingsSection = useUIStateStore(
+    (state) => state.setSettingsSection,
   );
   const navigate = useNavigate();
 
@@ -311,10 +311,7 @@ export const SystemSettingsTab = () => {
               size="sm"
               variant="outline"
               disabled={!version}
-              onClick={() => {
-                setSettingsOpen(false);
-                setUpdateDialogOpen(true);
-              }}
+              onClick={() => setSettingsSection("updates")}
             >
               Check for updates
             </Button>

@@ -16,6 +16,7 @@ import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { cn } from "@/lib/utils";
 import {
   Brain,
+  CloudDownload,
   DatabaseBackup,
   Globe,
   RotateCcw,
@@ -29,12 +30,14 @@ import {
 } from "lucide-react";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useAppUpdater } from "@/hooks/use-app-updater";
 import { AccessSettingsTab } from "./tabs/access";
 import { AppearanceSettingTab } from "./tabs/appearance";
 import { IdentitiesSettingsTab } from "./tabs/identities";
 import { KeysSettingsTab } from "./tabs/keys";
 import { MemorySettingsTab } from "./tabs/memory";
 import { SystemSettingsTab } from "./tabs/system";
+import { UpdatesSettingsTab } from "./tabs/updates";
 import {
   SettingsChromeContext,
   type SettingsSectionId,
@@ -98,6 +101,14 @@ const SECTIONS: SettingsSectionDef[] = [
     keywords: "backup export import session page history reset about",
     component: SystemSettingsTab,
   },
+  {
+    id: "updates",
+    label: "Updates",
+    group: "Data",
+    icon: CloudDownload,
+    keywords: "update version changelog release download install restart",
+    component: UpdatesSettingsTab,
+  },
 ];
 
 const GROUPS = ["Assistant", "Experience", "Data"] as const;
@@ -125,11 +136,15 @@ export const SettingsDialog = () => {
   const defaultModel = useSettingsStore((state) => state.defaultModel);
   const setDefaultModel = useSettingsStore((state) => state.setDefaultModel);
   const resetSettings = useSettingsStore((state) => state.resetSettings);
+  const activeId = useUIStateStore((state) => state.settingsSection);
+  const setActiveId = useUIStateStore((state) => state.setSettingsSection);
+  const setUpdateAvailable = useUIStateStore(
+    (state) => state.setUpdateAvailable,
+  );
   const memoryPending = useMemoryStore(
     (state) => state.items.filter((entry) => entry.status === "pending").length,
   );
 
-  const [activeId, setActiveId] = useState<SettingsSectionId>("keys");
   const [trail, setTrail] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
@@ -138,10 +153,23 @@ export const SettingsDialog = () => {
 
   const active = SECTIONS.find((entry) => entry.id === activeId) ?? SECTIONS[0];
 
-  const openSection = useCallback((id: SettingsSectionId) => {
-    setActiveId(id);
-    setTrail([]);
-  }, []);
+  const openSection = useCallback(
+    (id: SettingsSectionId) => {
+      setActiveId(id);
+      setTrail([]);
+    },
+    [setActiveId],
+  );
+
+  // Check at launch even while Settings is closed; when an update turns up,
+  // flag it for the menu badge and open Settings on Updates.
+  const onUpdateAvailable = useCallback(() => {
+    setUpdateAvailable(true);
+    setActiveId("updates");
+    setSettingsOpen(true);
+  }, [setActiveId, setSettingsOpen, setUpdateAvailable]);
+
+  useAppUpdater(true, onUpdateAvailable);
 
   const chrome = useMemo(
     () => ({ openSection, setTrail }),

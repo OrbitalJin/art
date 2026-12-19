@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, CloudDownload, Music, Settings } from "lucide-react";
+import { ChevronDown, Music, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { overlaySurfaceClassName } from "@/components/ui/overlay";
 import {
@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Player } from "@/components/interval/player";
 import { SettingsDialog } from "@/components/settings/settings-dialog";
-import { UpdaterDialog } from "@/components/updater-dialog";
 import { useIntervalStore } from "@/lib/store/use-interval-store";
 import { Command } from "@/components/command";
 import {
@@ -87,6 +86,7 @@ interface MenuRowProps {
 const SettingsMenuItem = ({ onOpen }: MenuRowProps) => {
   const open = useUIStateStore((state) => state.settingsDialogOpen);
   const setOpen = useUIStateStore((state) => state.setSettingsDialogOpen);
+  const updateAvailable = useUIStateStore((state) => state.updateAvailable);
 
   return (
     <PanelRow
@@ -97,29 +97,6 @@ const SettingsMenuItem = ({ onOpen }: MenuRowProps) => {
       active={open}
       label="Settings"
       icon={<Settings strokeWidth={1.75} className="size-4 shrink-0" />}
-    />
-  );
-};
-
-const UpdatesMenuItem = ({ onOpen }: MenuRowProps) => {
-  const open = useUIStateStore((state) => state.updateDialogOpen);
-  const setOpen = useUIStateStore((state) => state.setUpdateDialogOpen);
-  const updateAvailable = useUIStateStore((state) => state.updateAvailable);
-
-  const iconClassName = cn(
-    "size-4 shrink-0",
-    updateAvailable && "text-green-400",
-  );
-
-  return (
-    <PanelRow
-      onClick={() => {
-        setOpen(true);
-        onOpen();
-      }}
-      active={open}
-      label="Updates"
-      icon={<CloudDownload strokeWidth={1.75} className={iconClassName} />}
       trailing={updateAvailable ? <UpdateBadge /> : null}
     />
   );
@@ -286,7 +263,6 @@ const Cluster = ({ items, isSelected, revealed }: ClusterProps) => {
             <DropdownMenuSeparator className="mx-1 my-1.5 h-px bg-border/50" />
 
             <div className="flex flex-col gap-0.5">
-              <UpdatesMenuItem onOpen={() => setOpen(false)} />
               <SettingsMenuItem onOpen={() => setOpen(false)} />
             </div>
 
@@ -337,7 +313,6 @@ export const Chrome = () => {
         <Cluster items={items} isSelected={isSelected} revealed={!concealed} />
       </div>
       <SettingsDialog />
-      <UpdaterDialog />
       <Command items={items} />
     </>
   );

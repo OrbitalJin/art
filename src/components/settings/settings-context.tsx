@@ -1,12 +1,7 @@
 import { createContext, useContext } from "react";
+import type { SettingsSectionId } from "@/lib/settings-sections";
 
-export type SettingsSectionId =
-  | "keys"
-  | "memory"
-  | "access"
-  | "identities"
-  | "appearance"
-  | "data";
+export type { SettingsSectionId };
 
 interface SettingsChromeValue {
   /** Jump to another section inside the settings sheet. */

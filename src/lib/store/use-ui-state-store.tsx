@@ -5,6 +5,7 @@ import {
   type IntervalState,
 } from "@/lib/interval/layout";
 import type { SessionFilter } from "@/lib/session-filter";
+import type { SettingsSectionId } from "@/lib/settings-sections";
 import type { TaskFilter, View } from "@/lib/store/tasks/types";
 import type { Workspace } from "@/lib/store/journal/types";
 
@@ -69,7 +70,8 @@ interface SettingsState {
   settingsDialogOpen: boolean;
   /** The default-model picker opens above the app, not inside Settings. */
   settingsModelPickerOpen: boolean;
-  updateDialogOpen: boolean;
+  /** The section Settings is showing; it opens here next time. */
+  settingsSection: SettingsSectionId;
   updateAvailable: boolean;
   setChatState: (partial: Partial<ChatState>) => void;
   setJournalState: (partial: Partial<JournalState>) => void;
@@ -78,7 +80,7 @@ interface SettingsState {
   setIntervalState: (partial: Partial<IntervalUIState>) => void;
   setSettingsDialogOpen: (open: boolean) => void;
   setSettingsModelPickerOpen: (open: boolean) => void;
-  setUpdateDialogOpen: (open: boolean) => void;
+  setSettingsSection: (section: SettingsSectionId) => void;
   setUpdateAvailable: (available: boolean) => void;
 }
 
@@ -132,7 +134,7 @@ export const useUIStateStore = create<SettingsState>()(
       intervalState: normalizeIntervalState(null),
       settingsDialogOpen: false,
       settingsModelPickerOpen: false,
-      updateDialogOpen: false,
+      settingsSection: "keys",
       updateAvailable: false,
       setChatState: (partial: Partial<ChatState>) =>
         set((state) => ({ chatState: { ...state.chatState, ...partial } })),
@@ -154,7 +156,8 @@ export const useUIStateStore = create<SettingsState>()(
         })),
       setSettingsModelPickerOpen: (open: boolean) =>
         set({ settingsModelPickerOpen: open }),
-      setUpdateDialogOpen: (open: boolean) => set({ updateDialogOpen: open }),
+      setSettingsSection: (section: SettingsSectionId) =>
+        set({ settingsSection: section }),
       setUpdateAvailable: (available: boolean) =>
         set({ updateAvailable: available }),
     }),
