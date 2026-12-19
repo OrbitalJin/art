@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Cpu, Wrench } from "lucide-react";
+import { Brain, Cpu, Lock, Wrench } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   useHasKey,
   useKeysLoading,
   useSettingsStore,
 } from "@/lib/store/use-settings-store";
+import { useMemoryStore } from "@/lib/memory/store";
 import { useChatInput } from "@/contexts/chat-context";
 import { useChatStream } from "@/hooks/use-chat-stream";
 import { useSessionAttention } from "@/hooks/use-session-attention";
@@ -59,6 +60,8 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const globalModelPicker = useSettingsStore(
     (state) => state.globalModelPicker,
   );
+  const memoryMode = useSettingsStore((state) => state.memoryMode);
+  const memoryCount = useMemoryStore((state) => state.items.length);
   const catalogModels = useModelCatalog();
   const setModel = useSessionIndex((state) => state.setModel);
   const hasKey = useHasKey("gateway");
@@ -74,6 +77,8 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const acts = session ? sessionActs(session) : false;
+  const memoryOn =
+    memoryMode !== "off" && session?.memoryEnabled !== false;
   const hasAttachments = attachments.length > 0;
   const hasText = Boolean(prompt.trim());
   const uploading = attachments.some((a) => a.status === "uploading");
@@ -338,6 +343,29 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
                     <Wrench className="size-3 shrink-0 text-muted-foreground/50" />
                     <span className="tabular-nums">
                       {toolCount} {toolCount === 1 ? "tool" : "tools"}
+                    </span>
+                  </ReadoutButton>
+                </>
+              )}
+              {memoryMode !== "off" && (
+                <>
+                  {toolCount > 0 && (
+                    <span
+                      aria-hidden
+                      className="mx-1 h-3 w-px shrink-0 bg-border/60"
+                    />
+                  )}
+                  <ReadoutButton
+                    label="Memory"
+                    onClick={() => navigate("/memory")}
+                  >
+                    {memoryOn ? (
+                      <Brain className="size-3 shrink-0 text-muted-foreground/50" />
+                    ) : (
+                      <Lock className="size-3 shrink-0 text-muted-foreground/50" />
+                    )}
+                    <span className="tabular-nums">
+                      {memoryOn ? `Memory on · ${memoryCount}` : "Memory off"}
                     </span>
                   </ReadoutButton>
                 </>

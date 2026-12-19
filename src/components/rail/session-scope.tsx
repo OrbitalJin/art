@@ -1,5 +1,6 @@
 import {
   Book,
+  Brain,
   Check,
   Cpu,
   FolderClosed,
@@ -17,6 +18,8 @@ import { PERSONAS } from "@/lib/ai/prompts/personas";
 import { useModelCatalog } from "@/lib/store/use-model-catalog-store";
 import { TOOL_GROUPS } from "@/lib/ai/tool-groups";
 import { useSessionIndex } from "@/lib/store/session/index-store";
+import { useSettingsStore } from "@/lib/store/use-settings-store";
+import { useMemoryStore } from "@/lib/memory/store";
 import { recordScopeEvent } from "@/lib/store/session/commands";
 import {
   ACCESS_MODE_TONES,
@@ -261,6 +264,72 @@ export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
             Turn all off
           </button>
         </div>
+      )}
+    </RailDisclosure>
+  );
+};
+
+export const MemorySection: React.FC<{ session: SessionMeta }> = ({
+  session,
+}) => {
+  const mode = useSettingsStore((state) => state.memoryMode);
+  const setMemoryEnabled = useSessionIndex((state) => state.setMemoryEnabled);
+  const count = useMemoryStore(
+    (state) => state.items.filter((entry) => entry.status === "active").length,
+  );
+
+  const globallyOff = mode === "off";
+  const sessionOn = session.memoryEnabled !== false;
+  const on = !globallyOff && sessionOn;
+
+  const summary = globallyOff
+    ? "Off in Settings"
+    : on
+      ? `On · ${count}`
+      : "Off · private";
+
+  const description = globallyOff
+    ? "Memory is turned off for every session in Settings."
+    : on
+      ? "Art can recall and save facts for this session."
+      : "This session is private.";
+
+  return (
+    <RailDisclosure
+      id="memory"
+      icon={on ? Brain : Lock}
+      label="Memory"
+      summary={summary}
+    >
+      <div className="flex min-h-9 items-center gap-2 rounded-[5px] px-2 py-1.5">
+        <Brain
+          size={12}
+          aria-hidden
+          className="shrink-0 text-muted-foreground"
+        />
+        <span className="flex min-w-0 flex-1 flex-col gap-px">
+          <span className="truncate text-xs text-foreground/80">Memory</span>
+          <span className="truncate text-3xs leading-snug text-muted-foreground">
+            {description}
+          </span>
+        </span>
+        <Switch
+          size="sm"
+          checked={on}
+          disabled={globallyOff}
+          aria-label="Memory for this session"
+          onCheckedChange={(value) => setMemoryEnabled(session.id, value)}
+        />
+      </div>
+
+      {!globallyOff && !sessionOn && (
+        <p className="flex items-start gap-1.5 px-2 pt-1 text-2xs leading-snug text-muted-foreground">
+          <Lock className="mt-px size-3 shrink-0" aria-hidden />
+          <span>
+            Private session. Art reads and writes no memory. Existing memories
+            are kept.
+          </span>
+        </p>
       )}
     </RailDisclosure>
   );
