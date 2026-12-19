@@ -9,9 +9,12 @@ import { ThinkingSection } from "./thinking-section";
 import { resolveTool, type ResolvedTool } from "./tools/registry";
 import { ToolCard } from "./tools/card";
 import { fallbackSummaryText } from "./tools/shared";
+import { MemoryCaptureGroup } from "./tools/renderers/memory/capture";
 import { Ledger } from "./ledger/ledger";
 import { AskUserCard } from "@/components/chat/prompts/ask-user-card";
 import { useQuestionStore } from "@/lib/store/use-question-store";
+import { MEMORY_SAVE_TOOL_NAME } from "@/lib/ai/tools/memory";
+import type { ToolCallBlock } from "@/lib/store/session/types";
 import { splitMarkdownBlocks } from "@/lib/ai/stream/split-blocks";
 
 // Renders streaming markdown one top-level block at a time so completed blocks
@@ -65,6 +68,17 @@ export const MessageBody: React.FC<Props> = ({ message, streaming }) => {
   const nodes: React.ReactNode[] = [];
   let run: ResolvedTool[] = [];
 
+  // Every capture in the message, wherever it sits, becomes one row at the
+  // first save's position. The per-block renderer cannot see its siblings, so
+  // grouping lives here.
+  const captures: ToolCallBlock[] = parts
+    .map((part) => toolBlockOfPart(part))
+    .filter(
+      (block): block is ToolCallBlock =>
+        block?.toolName === MEMORY_SAVE_TOOL_NAME,
+    );
+  const firstCaptureId = captures[0]?.id;
+
   // One ledger per run of consecutive tool calls. Text, thinking, cards, and
   // questions break the run.
   const flush = () => {
@@ -104,6 +118,20 @@ export const MessageBody: React.FC<Props> = ({ message, streaming }) => {
     // Everything else (files, step boundaries) is not part of the prose flow.
     const block = toolBlockOfPart(part);
     if (!block) return;
+
+    // Saves are grouped into one capture row; the remaining saves are skipped.
+    if (block.toolName === MEMORY_SAVE_TOOL_NAME) {
+      if (block.id === firstCaptureId) {
+        flush();
+        nodes.push(
+          <MemoryCaptureGroup
+            key={`memory-capture-${block.id}`}
+            blocks={captures}
+          />,
+        );
+      }
+      return;
+    }
 
     const resolved = resolveTool(block);
     const { entry } = resolved;

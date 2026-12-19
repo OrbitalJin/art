@@ -142,6 +142,10 @@ export const createdAtOf = (message: ChatUIMessage): number | undefined =>
 export const modelIdOf = (message: ChatUIMessage): ModelId | undefined =>
   message.metadata?.modelId;
 
+/** Non-core memory ids injected into the turn; empty for core-only or off. */
+export const memoryRefsOf = (message: ChatUIMessage): string[] =>
+  message.metadata?.memoryRefs ?? [];
+
 export interface PendingApprovalRequest {
   toolCallId: string;
   approvalId: string;
