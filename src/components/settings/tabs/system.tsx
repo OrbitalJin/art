@@ -15,6 +15,7 @@ import { flushPersistedWrites } from "@/lib/store/persisted-storage";
 import { pickJsonFile } from "@/lib/transfer/file";
 import { importPageFile } from "@/lib/transfer/page";
 import { importSessionFile } from "@/lib/transfer/session";
+import { importMemoryFile } from "@/lib/transfer/memory";
 import { getVersion } from "@tauri-apps/api/app";
 import {
   SettingRow,
@@ -26,7 +27,9 @@ import {
 export const SystemSettingsTab = () => {
   const [includeKeys, setIncludeKeys] = useState(false);
   const { exporting, backup } = useBackupExport();
-  const [importing, setImporting] = useState<"session" | "page" | null>(null);
+  const [importing, setImporting] = useState<
+    "session" | "page" | "memory" | null
+  >(null);
   const setSettingsOpen = useUIStateStore(
     (state) => state.setSettingsDialogOpen,
   );
@@ -118,6 +121,24 @@ export const SystemSettingsTab = () => {
     }
   };
 
+  const handleImportMemory = async () => {
+    setImporting("memory");
+    try {
+      const picked = await pickJsonFile();
+      if (!picked) return;
+
+      const { count } = await importMemoryFile(picked.text);
+      toast.success("Memory imported", {
+        description:
+          count === 1 ? "1 memory restored." : `${count} memories restored.`,
+      });
+    } catch (error) {
+      importFailed(error);
+    } finally {
+      setImporting(null);
+    }
+  };
+
   const handleExport = async () => {
     await backup(includeKeys);
   };
@@ -129,7 +150,7 @@ export const SystemSettingsTab = () => {
     >
       <SettingsSection
         title="Backup"
-        description="One zip with your sessions, journal, tasks, prompts and settings. Caches, cookies, logs and attachment files are left out."
+        description="One zip with your sessions, journal, tasks, prompts, memory and settings. Caches, cookies, logs and attachment files are left out."
       >
         <SettingsCard>
           <SettingRow
@@ -194,6 +215,22 @@ export const SystemSettingsTab = () => {
             >
               {importing === "page" ? <Spinner /> : null}
               {importing === "page" ? "Importing…" : "Choose file"}
+            </Button>
+          </SettingRow>
+
+          <SettingRow
+            title="Import memory"
+            description="Restores a memory file. Replaces the notebook on this machine."
+          >
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={importing !== null}
+              onClick={() => void handleImportMemory()}
+            >
+              {importing === "memory" ? <Spinner /> : null}
+              {importing === "memory" ? "Importing…" : "Choose file"}
             </Button>
           </SettingRow>
         </SettingsCard>
