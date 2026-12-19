@@ -220,10 +220,13 @@ export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
           const disabled = isMemory
             ? memoryOffGlobally
             : group.source === "files" && fileGroupDisabled;
-          const description =
-            isMemory && memoryOffGlobally
+          const description = isMemory
+            ? memoryOffGlobally
               ? "Off in Settings"
-              : group.description;
+              : enabled
+                ? group.description
+                : "Private session · no recall or saves"
+            : group.description;
 
           return (
             <div

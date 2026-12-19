@@ -25,7 +25,13 @@ import { turnBody } from "./transport";
 export interface SendTurnInput {
   /** Display text, without journal context. */
   text: string;
+  /** The turn runs without agent tools (a chat-style answer). */
   quick: boolean;
+  /**
+   * The user explicitly asked for a quick one-off (`?`). Distinct from a chat
+   * turn that is quick only because no tools are in scope.
+   */
+  explicitQuick?: boolean;
   attachments?: ChatAttachment[];
   refs?: JournalRef[];
   /** The user message id when it was already persisted (edit/regenerate). */
@@ -100,7 +106,8 @@ export const sendToChat = async (
     mode: settings.memoryMode,
     sessionEnabled: sessionMemoryEnabled(liveMeta, settings.memoryNewSessions),
     accessMode: liveMeta.accessMode,
-    quick: input.quick,
+    // An auto-quick chat still writes memory; only an explicit `?` drops it.
+    quick: input.explicitQuick ?? input.quick,
     text: input.text,
     title: liveMeta.title,
     recent,

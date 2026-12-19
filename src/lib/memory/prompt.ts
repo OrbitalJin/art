@@ -32,6 +32,11 @@ export interface MemoryTurn {
   refs: string[];
   /** Pinned and high-importance ids injected as ambient context. */
   coreIds: string[];
+  /**
+   * Whether this turn may write memory. Chat turns keep this even though they
+   * are quick: saving a stated shard is not agent work.
+   */
+  writes: boolean;
   /** The non-core receipt snapshot, captured at selection time. */
   receipt: ShardReceiptEntry[];
 }
@@ -91,6 +96,7 @@ export const buildMemoryTurn = (input: {
       refs: [],
       coreIds: [],
       receipt: [],
+      writes: false,
     };
   }
 
@@ -106,6 +112,7 @@ export const buildMemoryTurn = (input: {
     prompt: selection.prompt,
     refs: selection.refs,
     coreIds: selection.core.map((item) => item.id),
+    writes: permissions.writes,
     receipt: selection.relevant.map((item) => ({
       id: item.id,
       kind: item.kind,
@@ -117,21 +124,20 @@ export const buildMemoryTurn = (input: {
 
 /**
  * Re-applies the write rules to a snapshot. `Enabled` comes from the snapshot;
- * read-only and quick gating comes from the turn that is actually running.
+ * only a live access-mode change can still take writes away. A quick chat turn
+ * keeps memory writes because saving a shard is not agent work.
  */
 export const turnMemory = (
   memory: MemoryTurn | undefined,
-  options: { accessMode?: AccessMode; quick?: boolean },
-): { prompt: string; rules: string } | undefined => {
+  options: { accessMode?: AccessMode },
+): { prompt: string; rules: string; writes: boolean } | undefined => {
   if (!memory?.enabled) return undefined;
 
-  // `auto` here only represents "memory is on"; captureStatus is not used for
-  // rules. Reads/writes are what matter and depend on access and quick mode.
-  const permissions = memoryPermissions({
-    mode: "auto",
-    accessMode: options.accessMode,
-    quick: options.quick,
-  });
+  // Legacy snapshots predate the `writes` field; treat them as a full turn.
+  const requested =
+    memory.writes ??
+    memoryPermissions({ mode: "auto", accessMode: options.accessMode }).writes;
+  const writes = requested && options.accessMode !== "readonly";
 
-  return { prompt: memory.prompt, rules: memoryRules(permissions.writes) };
+  return { prompt: memory.prompt, rules: memoryRules(writes), writes };
 };

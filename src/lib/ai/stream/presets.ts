@@ -22,7 +22,6 @@ export const presetFor = async (ctx: RequestContext, quick: boolean) => {
   const tools = await toolsFor(session, quick, ctx.web, ctx.memory);
   const memory = turnMemory(ctx.memory, {
     accessMode: session.accessMode,
-    quick,
   });
 
   if (!quick) {

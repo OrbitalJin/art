@@ -48,6 +48,7 @@ const turn = (overrides: Partial<MemoryTurn> = {}): MemoryTurn => ({
   prompt: "# MEMORY\nThings you know about the user.\n\n- [M-01][fact] Lives in Kyoto.",
   refs: ["M-01"],
   coreIds: [],
+  writes: true,
   receipt: [
     {
       id: "M-01",
@@ -314,8 +315,19 @@ describe("memory turn seam", () => {
       if (name.startsWith("shard_")) expect(isMutating(entry)).toBe(false);
     }
 
+    // A chat-style quick turn keeps memory writes: saving a shard is not
+    // agent work.
     const quick = await toolsFor(session(), true, false, enabled);
-    expect(shardToolNamesOnly(quick)).toEqual(
+    expect(shardToolNamesOnly(quick)).toEqual(shardNames);
+
+    // An explicit `?` one-off keeps reads only.
+    const explicit = await toolsFor(
+      session(),
+      true,
+      false,
+      turn({ writes: false }),
+    );
+    expect(shardToolNamesOnly(explicit)).toEqual(
       [SHARD_READ_TOOL_NAME, SHARD_SEARCH_TOOL_NAME].sort(),
     );
 

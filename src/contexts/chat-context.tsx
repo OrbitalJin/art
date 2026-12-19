@@ -18,9 +18,7 @@ import {
   type JournalRef,
 } from "@/lib/journal/ref";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
-import { quickTurnFor } from "@/lib/store/session/scope";
-import { memoryOn, sessionMemoryEnabled } from "@/lib/memory/mode";
-import { useSettingsStore } from "@/lib/store/use-settings-store";
+import { sessionActs } from "@/lib/store/session/scope";
 import { useDraft, useDraftStore } from "@/lib/store/use-draft-store";
 import {
   IDLE_CHAT,
@@ -124,14 +122,9 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
         toast.warning("Please enter a message");
         return;
       }
-      // A session with nothing in scope has no tools to act with, unless its
-      // memory memory is on: capture is an action of its own.
-      const settings = useSettingsStore.getState();
-      const memoryEnabled = memoryOn(
-        settings.memoryMode,
-        sessionMemoryEnabled(activeMeta, settings.memoryNewSessions),
-      );
-      const quickTurn = quickTurnFor(quick, activeMeta, memoryEnabled);
+      // A session with nothing in scope is a chat, not an agent. Memory tools
+      // still run there; they do not turn the turn into agent work.
+      const quickTurn = quick || !sessionActs(activeMeta);
       const messageAttachments = sendAttachments
         ?.filter((a) => a.status === undefined || a.status === "done")
         .map(toPersistedAttachment);
@@ -143,6 +136,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
       await sendToChat(activeId, activeMeta, {
         text: body,
         quick: quickTurn,
+        explicitQuick: quick,
         attachments: persistedAttachments,
         refs: refs.length ? refs : undefined,
       });
@@ -169,12 +163,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
         toast.warning("Please enter a message");
         return;
       }
-      const settings = useSettingsStore.getState();
-      const memoryEnabled = memoryOn(
-        settings.memoryMode,
-        sessionMemoryEnabled(activeMeta, settings.memoryNewSessions),
-      );
-      const quickTurn = quickTurnFor(quick, activeMeta, memoryEnabled);
+      const quickTurn = quick || !sessionActs(activeMeta);
 
       const existing = sessionDataStore
         .getState()
@@ -204,6 +193,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
         id,
         text: body,
         quick: quickTurn,
+        explicitQuick: quick,
         attachments: existingAttachments,
         refs: existingRefs,
       });

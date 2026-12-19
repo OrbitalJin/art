@@ -122,6 +122,20 @@ describe("recalledMemoryIds", () => {
   });
 });
 
+describe("memory write policy", () => {
+  test("a chat turn carries memory writes", () => {
+    expect(turn({ quick: false }).writes).toBe(true);
+  });
+
+  test("an explicit one-off quick turn drops memory writes", () => {
+    expect(turn({ quick: true }).writes).toBe(false);
+  });
+
+  test("read-only access drops memory writes", () => {
+    expect(turn({ accessMode: "readonly" }).writes).toBe(false);
+  });
+});
+
 describe("memory rules", () => {
   test("writable turns carry the capture policy", () => {
     const rules = memoryRules(true);

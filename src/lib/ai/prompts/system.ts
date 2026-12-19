@@ -37,7 +37,7 @@ interface Opts {
   /** Whether a search key resolved for this turn. */
   web?: boolean;
   /** The MEMORY section and capture rules, already gated for this turn. */
-  memory?: { prompt: string; rules: string };
+  memory?: { prompt: string; rules: string; writes?: boolean };
 }
 
 const list = (entries: [string, string | undefined][]): string =>
@@ -70,18 +70,29 @@ const ROLE_RULES = {
   quick:
     "You answer directly. You can search and read what is in scope, but you " +
     "do not plan, ask clarifying questions, or change anything.",
+  quickMemory:
+    "You answer directly. You can search, read what is in scope, and keep " +
+    "memory, but you do not plan, ask clarifying questions, or take other " +
+    "actions.",
 };
 
-const QUICK_RULES: string = [
-  "- Lead with the answer. No preamble and no step-by-step plan.",
-  "- Do not ask clarifying questions. If the request is ambiguous, answer the " +
-    "most likely reading and state the assumption in one line.",
-  "- Do not create, edit, or delete anything.",
-  "- Use at most one round of read or search tools, then answer.",
-  "- If the task needs more than that, say what is left in one line and offer " +
-    "to take it further.",
-  "- These rules override the persona's protocol.",
-].join("\n");
+const quickRules = (memoryWrites: boolean): string =>
+  [
+    "- Lead with the answer. No preamble and no step-by-step plan.",
+    "- Do not ask clarifying questions. If the request is ambiguous, answer the " +
+      "most likely reading and state the assumption in one line.",
+    "- Do not create, edit, or delete anything.",
+    "- Use at most one round of read or search tools, then answer.",
+    "- If the task needs more than that, say what is left in one line and offer " +
+      "to take it further.",
+    ...(memoryWrites
+      ? [
+          "- The one exception is memory: save or update a shard when the user " +
+            "states something durable. This is not task work.",
+        ]
+      : []),
+    "- These rules override the persona's protocol.",
+  ].join("\n");
 
 const ACCESS_MODE_RULES: Record<AccessMode, string> = {
   readonly:
@@ -125,7 +136,13 @@ export const system = ({
       "ROLE",
       `You are ${AGENT.name}, an adaptive assistant and companion for ` +
         `${userName}, developed by ${AGENT.developer}.\n` +
-        (quick ? ROLE_RULES.quick : acts ? ROLE_RULES.acts : ROLE_RULES.answers),
+        (quick
+          ? memory?.writes
+            ? ROLE_RULES.quickMemory
+            : ROLE_RULES.quick
+          : acts
+            ? ROLE_RULES.acts
+            : ROLE_RULES.answers),
     ),
     section(
       "PERSONA",
@@ -157,7 +174,7 @@ export const system = ({
       "BEHAVIOR",
       personaDef?.prompt ?? "Provide standard, helpful assistance.",
     ),
-    section("QUICK", quick ? QUICK_RULES : ""),
+    section("QUICK", quick ? quickRules(Boolean(memory?.writes)) : ""),
     section(
       "WEB",
       web === false

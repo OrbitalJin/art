@@ -32,6 +32,7 @@ export const memoryTurnSchema = z.object({
   prompt: z.string(),
   refs: z.array(z.string()),
   coreIds: z.array(z.string()),
+  writes: z.boolean().optional(),
   // Snapshots sent before the receipt existed carry no entries; they fall back
   // to resolving `shardRefs` against the live store.
   receipt: z.array(shardReceiptEntrySchema).default([]),

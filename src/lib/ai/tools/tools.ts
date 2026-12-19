@@ -16,8 +16,10 @@ import { isMutating } from "./define";
 import {
   memoryOn,
   memoryPermissions,
+  memoryToolNames,
   sessionMemoryEnabled,
   toolAllowedByMemory,
+  type MemoryPermissions,
 } from "@/lib/memory/mode";
 import type { MemoryTurn } from "@/lib/memory/prompt";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
@@ -39,12 +41,27 @@ export const toolsFor = async (
 ): Promise<ToolSet> => {
   const on = session.groups;
   const settings = useSettingsStore.getState();
-  const permissions = memory
-    ? memoryPermissions({
-        mode: memory.enabled ? "auto" : "off",
-        accessMode: session.accessMode,
-        quick,
-      })
+  // A memory snapshot carries its own write decision: a quick chat turn keeps
+  // memory writes because saving a shard is not agent work. Only the live
+  // access mode can still take writes away.
+  const snapshotWrites =
+    memory?.writes ??
+    memoryPermissions({
+      mode: "auto",
+      accessMode: session.accessMode,
+      quick: false,
+    }).writes;
+  const permissions: MemoryPermissions = memory
+    ? {
+        enabled: memory.enabled,
+        prompt: memory.enabled,
+        reads: memory.enabled,
+        writes:
+          memory.enabled &&
+          snapshotWrites &&
+          session.accessMode !== "readonly",
+        captureStatus: memory.mode === "ask" ? "pending" : "active",
+      }
     : memoryPermissions({
         mode: settings.memoryMode,
         sessionEnabled: sessionMemoryEnabled(session, settings.memoryNewSessions),
@@ -103,7 +120,11 @@ export const toolsFor = async (
 
   const reads: ToolSet = {};
   for (const [name, entry] of Object.entries(tools)) {
-    if (!isMutating(entry)) reads[name] = entry;
+    // Memory writes survive a quick chat turn; every other write does not.
+    const memoryWrite = memoryToolNames.write.has(name);
+    if (!isMutating(entry) || (memoryWrite && permissions.writes)) {
+      reads[name] = entry;
+    }
   }
   return reads;
 };
