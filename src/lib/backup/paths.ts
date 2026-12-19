@@ -10,6 +10,7 @@ export const BACKUP_FILES = [
   "tasks.json",
   "intervals.json",
   "prompts.json",
+  "memory.json",
   "sessions/index.json",
 ] as const;
 

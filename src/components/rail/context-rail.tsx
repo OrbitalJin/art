@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from "react";
 import {
   Activity,
   Book,
+  Brain,
   Cpu,
   FolderClosed,
   Layers,
@@ -21,6 +22,7 @@ import { usePendingCount } from "./use-pending-prompts";
 import {
   AccessSection,
   FoldersSection,
+  MemorySection,
   ModelSection,
   PersonaSection,
   ToolsSection,
@@ -42,9 +44,12 @@ export const ContextRail = () => {
   const globalModelPicker = useSettingsStore(
     (state) => state.globalModelPicker,
   );
+  const memoryMode = useSettingsStore((state) => state.memoryMode);
 
   const hasPlan = Boolean(plan && plan.steps.length > 0);
   const accessTone = ACCESS_MODE_TONES[session?.accessMode ?? "confirm"].text;
+  const memoryOn =
+    memoryMode !== "off" && (session?.memoryEnabled !== false);
 
   const targets = useMemo<RailTarget[]>(() => {
     const items: RailTarget[] = [];
@@ -70,13 +75,18 @@ export const ContextRail = () => {
     }
     items.push(
       { id: "tools", label: "Tools", icon: Wrench },
+      {
+        id: "memory",
+        label: memoryOn ? "Memory" : "Memory off",
+        icon: memoryOn ? Brain : Lock,
+      },
       { id: "folders", label: "Folders", icon: FolderClosed },
       { id: "access", label: "Access", icon: Lock, tone: accessTone },
       { id: "sources", label: "Sources", icon: Layers },
       { id: "budget", label: "Budget", icon: Activity },
     );
     return items;
-  }, [pending, hasPlan, accessTone, globalModelPicker]);
+  }, [pending, hasPlan, accessTone, globalModelPicker, memoryOn]);
 
   if (!session) return null;
 
@@ -102,6 +112,12 @@ export const ContextRail = () => {
       label: "Tools",
       icon: Wrench,
       node: <ToolsSection session={session} />,
+    },
+    {
+      id: "memory",
+      label: "Memory",
+      icon: memoryOn ? Brain : Lock,
+      node: <MemorySection session={session} />,
     },
     {
       id: "folders",
