@@ -1,9 +1,9 @@
-import type { MemoryDraft } from "./types";
+import type { ShardDraft } from "./types";
 
 /**
  * Patterns for material that must never become durable memory. Kept generous:
  * a false positive costs one rejected save, a false negative leaks a credential
- * into a local notebook that is later sent to the gateway as prompt context.
+ * into a local memory that is later sent to the gateway as prompt context.
  */
 export const SECRET_PATTERNS: readonly RegExp[] = [
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/i,
@@ -49,7 +49,7 @@ export const isSensitive = (text: string, tags: string[] = []): boolean => {
 };
 
 /** The readable reason a draft may not be stored, secret checks first. */
-export const rejectReason = (draft: MemoryDraft): string | null => {
+export const rejectReason = (draft: ShardDraft): string | null => {
   const text = [draft.statement, draft.detail ?? "", ...(draft.tags ?? [])].join(
     "\n",
   );

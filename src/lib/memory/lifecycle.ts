@@ -1,11 +1,11 @@
 import { isSecretLike, isSensitive, rejectReason } from "./filters";
-import { makeMemoryItem, parseMemoryPatch } from "./schema";
+import { makeShard, parseShardPatch } from "./schema";
 import type {
-  MemoryDraft,
-  MemoryItem,
+  ShardDraft,
+  Shard,
   MemoryMode,
-  MemoryPatch,
-  MemoryStatus,
+  ShardPatch,
+  ShardStatus,
 } from "./types";
 
 export const EVENT_GRACE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -65,13 +65,13 @@ export type SaveOutcome = "created" | "updated" | "superseded";
 export type SaveResult =
   | {
       ok: true;
-      items: MemoryItem[];
-      item: MemoryItem;
+      items: Shard[];
+      item: Shard;
       outcome: SaveOutcome;
-      previous: MemoryItem | null;
-      status: MemoryStatus;
+      previous: Shard | null;
+      status: ShardStatus;
     }
-  | { ok: false; items: MemoryItem[]; error: string };
+  | { ok: false; items: Shard[]; error: string };
 
 /** Lowercase, strip punctuation, and collapse whitespace for comparisons. */
 export const normalizeStatement = (statement: string): string =>
@@ -96,7 +96,7 @@ const normalizedSubject = (item: { subject?: string }): string =>
   item.subject ? normalizeStatement(item.subject) : "";
 
 /** "M-01" style ids, padded to at least two digits. */
-export const nextMemoryId = (items: MemoryItem[]): string => {
+export const nextShardId = (items: Shard[]): string => {
   let highest = 0;
   for (const item of items) {
     const match = /^M-(\d+)$/.exec(item.id);
@@ -109,11 +109,11 @@ const secretIn = (statement: string, detail?: string): boolean =>
   isSecretLike(statement) || (detail ? isSecretLike(detail) : false);
 
 const withStatus = (
-  items: MemoryItem[],
+  items: Shard[],
   id: string,
-  status: MemoryStatus,
+  status: ShardStatus,
   now: number,
-): MemoryItem[] =>
+): Shard[] =>
   items.map((item) =>
     item.id === id ? { ...item, status, updatedAt: now } : item,
   );
@@ -123,20 +123,20 @@ const withStatus = (
  * is *not* a match: without a subject, every item of a kind would look like the
  * same thing, and a single "now" could supersede an unrelated fact.
  */
-const sameExplicitSubject = (a: MemoryItem, b: MemoryDraft): boolean => {
+const sameExplicitSubject = (a: Shard, b: ShardDraft): boolean => {
   const left = normalizedSubject(a);
   const right = normalizedSubject(b);
   return right !== "" && left === right;
 };
 
 /** Dedupe is deliberately looser: both absent still means "same space". */
-const sameSubject = (a: MemoryItem, b: MemoryDraft): boolean =>
+const sameSubject = (a: Shard, b: ShardDraft): boolean =>
   normalizedSubject(a) === normalizedSubject(b);
 
 const findSupersedeTarget = (
-  items: MemoryItem[],
-  draft: MemoryDraft,
-): MemoryItem | null => {
+  items: Shard[],
+  draft: ShardDraft,
+): Shard | null => {
   if (draft.supersedes) {
     return (
       items.find(
@@ -161,9 +161,9 @@ const findSupersedeTarget = (
 };
 
 const findNearDuplicate = (
-  items: MemoryItem[],
-  draft: MemoryDraft,
-): MemoryItem | null => {
+  items: Shard[],
+  draft: ShardDraft,
+): Shard | null => {
   const draftTokens = tokens(draft.statement);
   return (
     items.find(
@@ -177,10 +177,10 @@ const findNearDuplicate = (
 };
 
 const updatedFromDuplicate = (
-  existing: MemoryItem,
-  draft: MemoryDraft,
+  existing: Shard,
+  draft: ShardDraft,
   now: number,
-): MemoryItem => ({
+): Shard => ({
   ...existing,
   statement: draft.statement.trim(),
   detail: draft.detail ?? existing.detail,
@@ -193,9 +193,9 @@ const updatedFromDuplicate = (
 });
 
 const captureStatus = (
-  draft: MemoryDraft,
+  draft: ShardDraft,
   ctx: LifecycleContext,
-): MemoryStatus => {
+): ShardStatus => {
   if (ctx.sensitive || isSensitive(`${draft.statement} ${draft.detail ?? ""}`, draft.tags)) {
     return "pending";
   }
@@ -203,18 +203,18 @@ const captureStatus = (
 };
 
 /**
- * Saves a stated memory. Dedupe and supersede run before insert so the notebook
+ * Saves a stated memory. Dedupe and supersede run before insert so the memory
  * stays a set of current statements rather than an append-only log.
  */
-export const saveMemory = (
-  items: MemoryItem[],
-  draft: MemoryDraft,
+export const saveShard = (
+  items: Shard[],
+  draft: ShardDraft,
   ctx: LifecycleContext,
 ): SaveResult => {
   const rejection = rejectReason(draft);
   if (rejection) return { ok: false, items, error: rejection };
   if (!draft.statement.trim()) {
-    return { ok: false, items, error: "A memory needs a statement." };
+    return { ok: false, items, error: "A shard needs a statement." };
   }
 
   const status = captureStatus(draft, ctx);
@@ -224,8 +224,8 @@ export const saveMemory = (
   const duplicate = target ? null : findNearDuplicate(items, draft);
 
   if (target) {
-    const item = makeMemoryItem(draft, {
-      id: ctx.id ?? nextMemoryId(items),
+    const item = makeShard(draft, {
+      id: ctx.id ?? nextShardId(items),
       now: ctx.now,
       status,
       supersedes: target.id,
@@ -264,8 +264,8 @@ export const saveMemory = (
     };
   }
 
-  const item = makeMemoryItem(draft, {
-    id: ctx.id ?? nextMemoryId(items),
+  const item = makeShard(draft, {
+    id: ctx.id ?? nextShardId(items),
     now: ctx.now,
     status,
   });
@@ -280,11 +280,11 @@ export const saveMemory = (
 };
 
 const applyPatch = (
-  item: MemoryItem,
-  patch: MemoryPatch,
+  item: Shard,
+  patch: ShardPatch,
   now: number,
-): MemoryItem => {
-  const next: MemoryItem = { ...item };
+): Shard => {
+  const next: Shard = { ...item };
   if (patch.statement !== undefined) next.statement = patch.statement.trim();
   if (patch.detail !== undefined) {
     next.detail = patch.detail === null ? undefined : patch.detail;
@@ -303,26 +303,26 @@ const applyPatch = (
   return next;
 };
 
-export const updateMemory = (
-  items: MemoryItem[],
+export const updateShard = (
+  items: Shard[],
   id: string,
-  patch: MemoryPatch,
+  patch: ShardPatch,
   now: number,
 ): SaveResult => {
   const existing = items.find((item) => item.id === id);
   if (!existing) {
-    return { ok: false, items, error: "That memory no longer exists." };
+    return { ok: false, items, error: "That shard no longer exists." };
   }
 
-  let parsed: MemoryPatch;
+  let parsed: ShardPatch;
   try {
-    parsed = parseMemoryPatch(patch);
+    parsed = parseShardPatch(patch);
   } catch {
-    return { ok: false, items, error: "That memory change is not valid." };
+    return { ok: false, items, error: "That shard change is not valid." };
   }
 
   if (parsed.statement !== undefined && !parsed.statement.trim()) {
-    return { ok: false, items, error: "A memory needs a statement." };
+    return { ok: false, items, error: "A shard needs a statement." };
   }
   if (secretIn(parsed.statement ?? existing.statement, parsed.detail ?? existing.detail)) {
     return {
@@ -343,16 +343,16 @@ export const updateMemory = (
   };
 };
 
-export const forgetMemory = (items: MemoryItem[], id: string): MemoryItem[] =>
+export const forgetShard = (items: Shard[], id: string): Shard[] =>
   items.filter((item) => item.id !== id);
 
-export const promoteMemory = (
-  items: MemoryItem[],
+export const promoteShard = (
+  items: Shard[],
   id: string,
-  patch: MemoryPatch | undefined,
+  patch: ShardPatch | undefined,
   now: number,
-): MemoryItem[] => {
-  const result = updateMemory(items, id, patch ?? {}, now);
+): Shard[] => {
+  const result = updateShard(items, id, patch ?? {}, now);
   if (!result.ok) return items;
   const promoted = result.items.find((item) => item.id === id);
   if (!promoted) return result.items;
@@ -373,12 +373,12 @@ export const promoteMemory = (
   });
 };
 
-export const dismissMemory = (
-  items: MemoryItem[],
+export const dismissShard = (
+  items: Shard[],
   id: string,
   now: number,
   reason?: string,
-): MemoryItem[] =>
+): Shard[] =>
   items.map((item) =>
     item.id === id
       ? {
@@ -390,7 +390,7 @@ export const dismissMemory = (
       : item,
   );
 
-export const expireMemories = (items: MemoryItem[], now: number): MemoryItem[] => {
+export const expireShards = (items: Shard[], now: number): Shard[] => {
   let changed = false;
   const next = items.map((item) => {
     if (
@@ -405,11 +405,11 @@ export const expireMemories = (items: MemoryItem[], now: number): MemoryItem[] =
     return item;
   });
   // Same array when nothing expired, so a hydration sweep never schedules an
-  // empty write over the notebook.
+  // empty write over the memory.
   return changed ? next : items;
 };
 
-export const isRetrievable = (item: MemoryItem, now: number): boolean => {
+export const isRetrievable = (item: Shard, now: number): boolean => {
   if (item.status !== "active") return false;
   if (
     item.kind === "event" &&
@@ -422,10 +422,10 @@ export const isRetrievable = (item: MemoryItem, now: number): boolean => {
 };
 
 export const markUsed = (
-  items: MemoryItem[],
+  items: Shard[],
   ids: string[],
   now: number,
-): MemoryItem[] => {
+): Shard[] => {
   const used = new Set(ids);
   return items.map((item) =>
     used.has(item.id)

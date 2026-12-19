@@ -130,7 +130,7 @@ export const SystemSettingsTab = () => {
       const { count } = await importMemoryFile(picked.text);
       toast.success("Memory imported", {
         description:
-          count === 1 ? "1 memory restored." : `${count} memories restored.`,
+          count === 1 ? "1 shard restored." : `${count} shards restored.`,
       });
     } catch (error) {
       importFailed(error);
@@ -220,7 +220,7 @@ export const SystemSettingsTab = () => {
 
           <SettingRow
             title="Import memory"
-            description="Restores a memory file. Replaces the notebook on this machine."
+            description="Restores a memory file. Replaces the memory on this machine."
           >
             <Button
               type="button"

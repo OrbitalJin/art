@@ -2,8 +2,8 @@ import type { FC } from "react";
 import { NotebookPen } from "lucide-react";
 import type { z } from "zod";
 import {
-  MEMORY_SAVE_TOOL_NAME,
-  memoryToolSchemas,
+  SHARD_SAVE_TOOL_NAME,
+  shardToolSchemas,
 } from "@/lib/ai/tools/memory";
 import {
   EmptyNote,
@@ -17,7 +17,7 @@ import {
 import { defineRenderer, type RendererProps } from "../../types";
 import { MemoryItemDetail } from "./parts";
 
-const schema = memoryToolSchemas[MEMORY_SAVE_TOOL_NAME];
+const schema = shardToolSchemas[SHARD_SAVE_TOOL_NAME];
 type Input = z.infer<(typeof schema)["input"]>;
 type Output = z.infer<(typeof schema)["output"]>;
 
@@ -49,7 +49,7 @@ const Detail: FC<RendererProps<Input, Output>> = ({ block, input, output }) => {
   if (block.state === "executing") {
     return (
       <EmptyNote>
-        {input?.statement ? `Saving “${input.statement}”…` : "Saving memory…"}
+        {input?.statement ? `Saving “${input.statement}”…` : "Saving shard…"}
       </EmptyNote>
     );
   }
@@ -57,13 +57,13 @@ const Detail: FC<RendererProps<Input, Output>> = ({ block, input, output }) => {
   if (output === null) return <EmptyNote>Waiting…</EmptyNote>;
 
   if (!output.ok) {
-    return <ErrorNote>{output.error ?? "This memory could not be saved."}</ErrorNote>;
+    return <ErrorNote>{output.error ?? "This shard could not be saved."}</ErrorNote>;
   }
 
   return output.item ? (
     <MemoryItemDetail item={output.item} />
   ) : (
-    <EmptyNote>The memory was saved.</EmptyNote>
+    <EmptyNote>The shard was saved.</EmptyNote>
   );
 };
 

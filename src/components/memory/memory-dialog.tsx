@@ -18,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { MEMORY_KINDS, type MemoryItem, type MemoryKind } from "@/lib/memory/types";
+import { SHARD_KINDS, type Shard, type ShardKind } from "@/lib/memory/types";
 import { IMPORTANCE_LABELS, KIND_LABELS, KIND_OPTIONS } from "./labels";
 import { emptyForm, formFromItem, validateForm, type MemoryFormValues } from "./form";
 
@@ -28,14 +28,14 @@ const IMPORTANCE_OPTIONS: { value: string; label: string }[] = [
   { value: "3", label: IMPORTANCE_LABELS[3] },
 ];
 
-const isKind = (value: string): value is MemoryKind =>
-  MEMORY_KINDS.includes(value as MemoryKind);
+const isKind = (value: string): value is ShardKind =>
+  SHARD_KINDS.includes(value as ShardKind);
 
 interface MemoryDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** When present the dialog edits that item instead of creating one. */
-  item?: MemoryItem | null;
+  item?: Shard | null;
   prefill?: string;
   /** Returns a readable error, or null when the save succeeded. */
   onSubmit: (values: MemoryFormValues) => string | null;
@@ -85,7 +85,7 @@ export const MemoryDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-0 p-0 sm:max-w-xl">
         <DialogHeader className="border-b border-border/50 px-4 py-3">
-          <DialogTitle>{item ? "Edit memory" : "Add a memory"}</DialogTitle>
+          <DialogTitle>{item ? "Edit shard" : "Add a shard"}</DialogTitle>
           <DialogDescription>
             {item
               ? "Change the wording or details. Art uses this the next time it is relevant."
@@ -101,7 +101,7 @@ export const MemoryDialog = ({
               value={values.statement}
               onChange={(event) => set("statement", event.target.value)}
               placeholder="Lives in Kyoto."
-              aria-invalid={error === "A memory needs a statement." || undefined}
+              aria-invalid={error === "A shard needs a statement." || undefined}
               autoFocus
             />
           </div>
@@ -196,7 +196,7 @@ export const MemoryDialog = ({
               aria-invalid={error === "Use a valid date for the expiry." || undefined}
             />
             <p className="text-xs text-muted-foreground">
-              Optional, for events. Leave empty for a memory that stays.
+              Optional, for events. Leave empty for a shard that stays.
             </p>
           </div>
 
@@ -212,7 +212,7 @@ export const MemoryDialog = ({
             Cancel
           </Button>
           <Button type="button" onClick={handleSubmit}>
-            {item ? "Save changes" : "Add memory"}
+            {item ? "Save changes" : "Add shard"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -3,8 +3,29 @@ import { detectToolDrift, fingerprintTools, type ToolSet } from "ai";
 import { DEFAULT_PERSONA } from "@/lib/ai/prompts/personas";
 import type { SessionMeta } from "@/lib/store/session/types";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
+import {
+  LEGACY_MEMORY_FORGET_TOOL_NAME,
+  LEGACY_MEMORY_READ_TOOL_NAME,
+  LEGACY_MEMORY_SAVE_TOOL_NAME,
+  LEGACY_MEMORY_SEARCH_TOOL_NAME,
+  LEGACY_MEMORY_UPDATE_TOOL_NAME,
+} from "../tools/memory";
 import { toolsFor } from "../tools/tools";
 import { CHAT_TOOLS } from "./chat-tools";
+
+const LEGACY_MEMORY_NAMES = new Set([
+  LEGACY_MEMORY_SEARCH_TOOL_NAME,
+  LEGACY_MEMORY_READ_TOOL_NAME,
+  LEGACY_MEMORY_SAVE_TOOL_NAME,
+  LEGACY_MEMORY_UPDATE_TOOL_NAME,
+  LEGACY_MEMORY_FORGET_TOOL_NAME,
+]);
+
+/** The historical aliases are validation-only; the per-turn map holds active names. */
+const activeOnly = (tools: ToolSet): ToolSet =>
+  Object.fromEntries(
+    Object.entries(tools).filter(([name]) => !LEGACY_MEMORY_NAMES.has(name)),
+  ) as ToolSet;
 
 /**
  * A session with every group on, one connected folder, and a normal (non-quick)
@@ -96,7 +117,9 @@ afterAll(() => {
 
 describe("CHAT_TOOLS", () => {
   test("names, schemas, and titles match the fully-enabled per-turn map", async () => {
-    const broad = await fingerprintTools(withoutDescriptions(CHAT_TOOLS));
+    const broad = await fingerprintTools(
+      withoutDescriptions(activeOnly(CHAT_TOOLS)),
+    );
     const enabled = await fingerprintTools(
       withoutDescriptions(
         await toolsFor(fullyEnabled("drift-shape"), false, true),
@@ -104,6 +127,14 @@ describe("CHAT_TOOLS", () => {
     );
 
     expect(report(detectToolDrift(broad, enabled))).toBe("");
+  });
+
+  test("retired memory_* names stay registered as inert descriptors", () => {
+    for (const name of LEGACY_MEMORY_NAMES) {
+      const entry = CHAT_TOOLS[name] as { execute?: unknown } | undefined;
+      expect(entry).toBeDefined();
+      expect(entry?.execute).toBeUndefined();
+    }
   });
 
   test("the folder-list tolerance is not empty", () => {
@@ -114,7 +145,7 @@ describe("CHAT_TOOLS", () => {
 
   test("descriptions match the per-turn map, folder list aside", async () => {
     const [broad, enabled] = await Promise.all([
-      fingerprintTools(CHAT_TOOLS),
+      fingerprintTools(activeOnly(CHAT_TOOLS)),
       turnFingerprints(fullyEnabled("drift-desc")),
     ]);
     const drift = detectToolDrift(broad, enabled);

@@ -1,22 +1,22 @@
 import { describe, expect, test } from "bun:test";
 import {
-  makeMemoryItem,
-  memoryDraftSchema,
+  makeShard,
+  shardDraftSchema,
   memoryFileSchema,
-  memoryItemSchema,
-  memoryPatchSchema,
-  parseMemoryDraft,
-  parseMemoryItem,
-  parseMemoryPatch,
+  shardSchema,
+  shardPatchSchema,
+  parseShardDraft,
+  parseShard,
+  parseShardPatch,
 } from "./schema";
 import {
-  MEMORY_KINDS,
-  MEMORY_STATUSES,
-  type MemoryDraft,
-  type MemoryItem,
+  SHARD_KINDS,
+  SHARD_STATUSES,
+  type ShardDraft,
+  type Shard,
 } from "./types";
 
-const baseItem = (overrides: Partial<MemoryItem> = {}): MemoryItem => ({
+const baseItem = (overrides: Partial<Shard> = {}): Shard => ({
   id: "M-01",
   kind: "fact",
   statement: "Lives in Kyoto.",
@@ -32,17 +32,17 @@ const baseItem = (overrides: Partial<MemoryItem> = {}): MemoryItem => ({
   ...overrides,
 });
 
-const baseDraft = (overrides: Partial<MemoryDraft> = {}): MemoryDraft => ({
+const baseDraft = (overrides: Partial<ShardDraft> = {}): ShardDraft => ({
   kind: "fact",
   statement: "Lives in Kyoto.",
   ...overrides,
 });
 
-describe("memoryItemSchema", () => {
+describe("shardSchema", () => {
   test("accepts every kind and status", () => {
-    for (const kind of MEMORY_KINDS) {
-      for (const status of MEMORY_STATUSES) {
-        expect(memoryItemSchema.safeParse(baseItem({ kind, status })).success).toBe(
+    for (const kind of SHARD_KINDS) {
+      for (const status of SHARD_STATUSES) {
+        expect(shardSchema.safeParse(baseItem({ kind, status })).success).toBe(
           true,
         );
       }
@@ -50,7 +50,7 @@ describe("memoryItemSchema", () => {
   });
 
   test("v1 items are stated with full confidence", () => {
-    const item = parseMemoryItem(baseItem());
+    const item = parseShard(baseItem());
     expect(item.origin).toBe("stated");
     expect(item.confidence).toBe(1);
   });
@@ -61,13 +61,13 @@ describe("memoryItemSchema", () => {
       confirmedAt: 1_700_000_100_000,
       dismissedReason: "Dismissed in review",
     });
-    const parsed = parseMemoryItem(item);
+    const parsed = parseShard(item);
     expect(parsed.confirmedAt).toBe(1_700_000_100_000);
     expect(parsed.dismissedReason).toBe("Dismissed in review");
   });
 
   test("rejects an unknown kind", () => {
-    const result = memoryItemSchema.safeParse({
+    const result = shardSchema.safeParse({
       ...baseItem(),
       kind: "belief",
     });
@@ -75,23 +75,23 @@ describe("memoryItemSchema", () => {
   });
 
   test("rejects an empty or whitespace statement", () => {
-    expect(memoryItemSchema.safeParse(baseItem({ statement: "" })).success).toBe(
+    expect(shardSchema.safeParse(baseItem({ statement: "" })).success).toBe(
       false,
     );
     expect(
-      memoryItemSchema.safeParse(baseItem({ statement: "   " })).success,
+      shardSchema.safeParse(baseItem({ statement: "   " })).success,
     ).toBe(false);
   });
 
   test("rejects malformed source", () => {
     expect(
-      memoryItemSchema.safeParse({
+      shardSchema.safeParse({
         ...baseItem(),
         source: { sessionId: 42 },
       }).success,
     ).toBe(false);
     expect(
-      memoryItemSchema.safeParse({
+      shardSchema.safeParse({
         ...baseItem(),
         source: { browser: "x" },
       }).success,
@@ -100,65 +100,65 @@ describe("memoryItemSchema", () => {
 
   test("rejects invalid confidence, importance, and dates", () => {
     expect(
-      memoryItemSchema.safeParse(baseItem({ confidence: 2 })).success,
+      shardSchema.safeParse(baseItem({ confidence: 2 })).success,
     ).toBe(false);
     expect(
-      memoryItemSchema.safeParse({ ...baseItem(), importance: 4 }).success,
+      shardSchema.safeParse({ ...baseItem(), importance: 4 }).success,
     ).toBe(false);
     expect(
-      memoryItemSchema.safeParse({ ...baseItem(), createdAt: -1 }).success,
+      shardSchema.safeParse({ ...baseItem(), createdAt: -1 }).success,
     ).toBe(false);
     expect(
-      memoryItemSchema.safeParse({ ...baseItem(), updatedAt: Number.NaN })
+      shardSchema.safeParse({ ...baseItem(), updatedAt: Number.NaN })
         .success,
     ).toBe(false);
   });
 
   test("trims the statement", () => {
-    expect(parseMemoryItem(baseItem({ statement: "  Likes tea.  " })).statement).toBe(
+    expect(parseShard(baseItem({ statement: "  Likes tea.  " })).statement).toBe(
       "Likes tea.",
     );
   });
 });
 
-describe("memoryDraftSchema", () => {
+describe("shardDraftSchema", () => {
   test("accepts a minimal draft and applies defaults", () => {
-    const draft = parseMemoryDraft(baseDraft());
+    const draft = parseShardDraft(baseDraft());
     expect(draft.kind).toBe("fact");
     expect(draft.statement).toBe("Lives in Kyoto.");
   });
 
   test("rejects empty statements and invalid importance", () => {
-    expect(memoryDraftSchema.safeParse(baseDraft({ statement: " " })).success).toBe(
+    expect(shardDraftSchema.safeParse(baseDraft({ statement: " " })).success).toBe(
       false,
     );
     expect(
-      memoryDraftSchema.safeParse({ ...baseDraft(), importance: 0 }).success,
+      shardDraftSchema.safeParse({ ...baseDraft(), importance: 0 }).success,
     ).toBe(false);
   });
 
   test("rejects malformed expiry", () => {
     expect(
-      memoryDraftSchema.safeParse({ ...baseDraft(), expiresAt: Number.NaN })
+      shardDraftSchema.safeParse({ ...baseDraft(), expiresAt: Number.NaN })
         .success,
     ).toBe(false);
   });
 });
 
-describe("memoryPatchSchema", () => {
+describe("shardPatchSchema", () => {
   test("accepts null to clear optional fields", () => {
-    const patch = parseMemoryPatch({ detail: null, subject: null, expiresAt: null });
+    const patch = parseShardPatch({ detail: null, subject: null, expiresAt: null });
     expect(patch.detail).toBeNull();
   });
 
   test("rejects an empty statement", () => {
-    expect(memoryPatchSchema.safeParse({ statement: "" }).success).toBe(false);
+    expect(shardPatchSchema.safeParse({ statement: "" }).success).toBe(false);
   });
 });
 
-describe("makeMemoryItem", () => {
+describe("makeShard", () => {
   test("fills v1 defaults and context", () => {
-    const item = makeMemoryItem(baseDraft({ tags: ["home"], importance: 3 }), {
+    const item = makeShard(baseDraft({ tags: ["home"], importance: 3 }), {
       id: "M-04",
       now: 1_700_000_000_000,
       status: "active",

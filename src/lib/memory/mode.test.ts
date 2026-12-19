@@ -110,15 +110,20 @@ describe("memoryPermissions", () => {
 });
 
 describe("memoryToolNames", () => {
-  test("splits the five tools into reads and writes", () => {
+  test("splits the five active tools into reads and writes", () => {
     expect([...memoryToolNames.read].sort()).toEqual([
       "memory_read",
       "memory_search",
+      "shard_read",
+      "shard_search",
     ]);
     expect([...memoryToolNames.write].sort()).toEqual([
       "memory_forget",
       "memory_save",
       "memory_update",
+      "shard_forget",
+      "shard_save",
+      "shard_update",
     ]);
   });
 });
@@ -126,16 +131,20 @@ describe("memoryToolNames", () => {
 describe("toolAllowedByMemory", () => {
   test("gates each tool by the matrix", () => {
     const readonly = memoryPermissions({ mode: "auto", accessMode: "readonly" });
+    expect(toolAllowedByMemory("shard_search", readonly)).toBe(true);
+    expect(toolAllowedByMemory("shard_read", readonly)).toBe(true);
+    expect(toolAllowedByMemory("shard_save", readonly)).toBe(false);
+    expect(toolAllowedByMemory("shard_forget", readonly)).toBe(false);
+    // Retired names still obey the same gate for a pending approval.
     expect(toolAllowedByMemory("memory_search", readonly)).toBe(true);
-    expect(toolAllowedByMemory("memory_read", readonly)).toBe(true);
     expect(toolAllowedByMemory("memory_save", readonly)).toBe(false);
-    expect(toolAllowedByMemory("memory_forget", readonly)).toBe(false);
   });
 
   test("off allows nothing", () => {
     const off = memoryPermissions({ mode: "off" });
+    expect(toolAllowedByMemory("shard_search", off)).toBe(false);
+    expect(toolAllowedByMemory("shard_save", off)).toBe(false);
     expect(toolAllowedByMemory("memory_search", off)).toBe(false);
-    expect(toolAllowedByMemory("memory_save", off)).toBe(false);
   });
 
   test("non-memory tools are unaffected", () => {

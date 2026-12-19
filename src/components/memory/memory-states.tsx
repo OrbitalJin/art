@@ -10,7 +10,7 @@ interface MemoryEmptyLibraryProps {
   onAdd: () => void;
 }
 
-/** No items at all: explain how the notebook fills. */
+/** No items at all: explain how the memory fills. */
 export const MemoryEmptyLibrary = ({ onAdd }: MemoryEmptyLibraryProps) => (
   <div className={FRAME}>
     <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
@@ -19,13 +19,13 @@ export const MemoryEmptyLibrary = ({ onAdd }: MemoryEmptyLibraryProps) => (
     <div>
       <h2 className="text-sm font-medium">Nothing remembered yet</h2>
       <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-        Memories appear here when you tell Art something worth keeping. You can
+        Shards appear here when you tell Art something worth keeping. You can
         also add one yourself.
       </p>
     </div>
     <Button type="button" size="sm" onClick={onAdd}>
       <Plus />
-      Add a memory
+      Add a shard
     </Button>
   </div>
 );
@@ -48,7 +48,7 @@ export const MemoryFilteredEmpty = ({
     </span>
     <div>
       <h2 className="text-sm font-medium">
-        {filter === "pending" ? "Nothing to review" : "No memories match"}
+        {filter === "pending" ? "Nothing to review" : "No shards match"}
       </h2>
       <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
         {filter === "pending"

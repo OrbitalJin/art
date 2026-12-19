@@ -4,11 +4,16 @@ import { ASK_USER_TOOL_NAME } from "@/lib/ai/tools/ask-user";
 import { DONE_TOOL_NAME } from "@/lib/ai/tools/done";
 import { PLAN_TOOL_NAME } from "@/lib/ai/tools/plan";
 import {
-  MEMORY_FORGET_TOOL_NAME,
-  MEMORY_READ_TOOL_NAME,
-  MEMORY_SAVE_TOOL_NAME,
-  MEMORY_SEARCH_TOOL_NAME,
-  MEMORY_UPDATE_TOOL_NAME,
+  LEGACY_MEMORY_FORGET_TOOL_NAME,
+  LEGACY_MEMORY_READ_TOOL_NAME,
+  LEGACY_MEMORY_SAVE_TOOL_NAME,
+  LEGACY_MEMORY_SEARCH_TOOL_NAME,
+  LEGACY_MEMORY_UPDATE_TOOL_NAME,
+  SHARD_FORGET_TOOL_NAME,
+  SHARD_READ_TOOL_NAME,
+  SHARD_SAVE_TOOL_NAME,
+  SHARD_SEARCH_TOOL_NAME,
+  SHARD_UPDATE_TOOL_NAME,
 } from "@/lib/ai/tools/memory";
 import type { ToolSurface } from "./types";
 import { resolveTool } from "./registry";
@@ -147,7 +152,7 @@ describe("resolveTool", () => {
       name: "memory search is a From memory card",
       block: {
         id: "call-m1",
-        toolName: MEMORY_SEARCH_TOOL_NAME,
+        toolName: SHARD_SEARCH_TOOL_NAME,
         input: { query: "kyoto" },
         state: "result",
         output: { items: [], count: 0 },
@@ -158,7 +163,7 @@ describe("resolveTool", () => {
       name: "memory read stays in the ledger",
       block: {
         id: "call-m2",
-        toolName: MEMORY_READ_TOOL_NAME,
+        toolName: SHARD_READ_TOOL_NAME,
         input: { id: "M-01" },
         state: "result",
         output: { found: true },
@@ -169,7 +174,7 @@ describe("resolveTool", () => {
       name: "memory update is a ledger write",
       block: {
         id: "call-m3",
-        toolName: MEMORY_UPDATE_TOOL_NAME,
+        toolName: SHARD_UPDATE_TOOL_NAME,
         input: { id: "M-01", statement: "Lives in Kyoto." },
         state: "result",
         output: { ok: true },
@@ -180,7 +185,7 @@ describe("resolveTool", () => {
       name: "memory forget is a dangerous ledger write",
       block: {
         id: "call-m4",
-        toolName: MEMORY_FORGET_TOOL_NAME,
+        toolName: SHARD_FORGET_TOOL_NAME,
         input: { id: "M-01" },
         state: "result",
         output: { ok: true },
@@ -191,7 +196,7 @@ describe("resolveTool", () => {
       name: "memory save keeps a ledger renderer but is grouped by the flow",
       block: {
         id: "call-m5",
-        toolName: MEMORY_SAVE_TOOL_NAME,
+        toolName: SHARD_SAVE_TOOL_NAME,
         input: { kind: "fact", statement: "Lives in Kyoto." },
         state: "result",
         output: { ok: true, status: "active" },
@@ -265,7 +270,7 @@ describe("memory renderers", () => {
 
   test("the search card is titled From memory and parses its result", () => {
     const resolved = resolveTool(
-      block(MEMORY_SEARCH_TOOL_NAME, { query: "kyoto" }, {
+      block(SHARD_SEARCH_TOOL_NAME, { query: "kyoto" }, {
         items: [],
         count: 0,
       }),
@@ -278,10 +283,10 @@ describe("memory renderers", () => {
 
   test("read, update, forget, and save have their own entries", () => {
     const names = [
-      MEMORY_READ_TOOL_NAME,
-      MEMORY_UPDATE_TOOL_NAME,
-      MEMORY_FORGET_TOOL_NAME,
-      MEMORY_SAVE_TOOL_NAME,
+      SHARD_READ_TOOL_NAME,
+      SHARD_UPDATE_TOOL_NAME,
+      SHARD_FORGET_TOOL_NAME,
+      SHARD_SAVE_TOOL_NAME,
     ];
 
     for (const toolName of names) {
@@ -291,18 +296,34 @@ describe("memory renderers", () => {
     }
   });
 
+  test("retired memory_* names resolve to the same renderers as shard_*", () => {
+    const pairs = [
+      [LEGACY_MEMORY_SEARCH_TOOL_NAME, SHARD_SEARCH_TOOL_NAME],
+      [LEGACY_MEMORY_READ_TOOL_NAME, SHARD_READ_TOOL_NAME],
+      [LEGACY_MEMORY_UPDATE_TOOL_NAME, SHARD_UPDATE_TOOL_NAME],
+      [LEGACY_MEMORY_FORGET_TOOL_NAME, SHARD_FORGET_TOOL_NAME],
+      [LEGACY_MEMORY_SAVE_TOOL_NAME, SHARD_SAVE_TOOL_NAME],
+    ];
+
+    for (const [legacy, active] of pairs) {
+      const legacyEntry = resolveTool(block(legacy, {}, {})).entry;
+      expect(legacyEntry).not.toBe(genericRenderer);
+      expect(legacyEntry).toBe(resolveTool(block(active, {}, {})).entry);
+    }
+  });
+
   test("forget is marked dangerous and every write declares a consequence", () => {
-    expect(resolveTool(block(MEMORY_FORGET_TOOL_NAME, {}, {})).entry).toMatchObject({
+    expect(resolveTool(block(SHARD_FORGET_TOOL_NAME, {}, {})).entry).toMatchObject({
       consequence: "write",
       danger: true,
     });
-    expect(resolveTool(block(MEMORY_UPDATE_TOOL_NAME, {}, {})).entry).toMatchObject({
+    expect(resolveTool(block(SHARD_UPDATE_TOOL_NAME, {}, {})).entry).toMatchObject({
       consequence: "write",
     });
-    expect(resolveTool(block(MEMORY_SAVE_TOOL_NAME, {}, {})).entry).toMatchObject({
+    expect(resolveTool(block(SHARD_SAVE_TOOL_NAME, {}, {})).entry).toMatchObject({
       consequence: "write",
     });
-    expect(resolveTool(block(MEMORY_READ_TOOL_NAME, {}, {})).entry).toMatchObject({
+    expect(resolveTool(block(SHARD_READ_TOOL_NAME, {}, {})).entry).toMatchObject({
       consequence: "read",
     });
   });

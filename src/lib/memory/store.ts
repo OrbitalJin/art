@@ -1,42 +1,42 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import {
-  dismissMemory,
-  expireMemories,
-  forgetMemory,
+  dismissShard,
+  expireShards,
+  forgetShard,
   markUsed,
-  promoteMemory,
-  saveMemory,
-  updateMemory,
+  promoteShard,
+  saveShard,
+  updateShard,
   type LifecycleContext,
   type SaveResult,
 } from "./lifecycle";
 import { createFileStorage } from "@/lib/store/persisted-storage";
-import type { MemoryDraft, MemoryItem, MemoryPatch } from "./types";
+import type { ShardDraft, Shard, ShardPatch } from "./types";
 
 export interface MemorySelectors {
-  active: () => MemoryItem[];
-  pending: () => MemoryItem[];
-  pinned: () => MemoryItem[];
-  byId: (id: string) => MemoryItem | undefined;
+  active: () => Shard[];
+  pending: () => Shard[];
+  pinned: () => Shard[];
+  byId: (id: string) => Shard | undefined;
   count: () => number;
 }
 
 export interface MemoryState {
-  items: MemoryItem[];
+  items: Shard[];
   hydrated: boolean;
   hydrationError: string | null;
 
-  save: (draft: MemoryDraft, ctx: LifecycleContext) => SaveResult;
-  update: (id: string, patch: MemoryPatch, now: number) => SaveResult;
+  save: (draft: ShardDraft, ctx: LifecycleContext) => SaveResult;
+  update: (id: string, patch: ShardPatch, now: number) => SaveResult;
   forget: (id: string) => void;
   /** Undo support: put a forgotten snapshot back. */
-  restore: (items: MemoryItem[]) => void;
-  promote: (id: string, patch: MemoryPatch | undefined, now: number) => void;
+  restore: (items: Shard[]) => void;
+  promote: (id: string, patch: ShardPatch | undefined, now: number) => void;
   dismiss: (id: string, now: number, reason?: string) => void;
   markUsed: (ids: string[], now: number) => void;
-  /** Import/backup replacement, preserving ids used by `memoryRefs`. */
-  replaceAll: (items: MemoryItem[]) => void;
+  /** Import/backup replacement, preserving ids used by `shardRefs`. */
+  replaceAll: (items: Shard[]) => void;
   clear: () => void;
   expire: (now: number) => void;
   selectors: MemorySelectors;
@@ -52,18 +52,18 @@ export const useMemoryStore = create<MemoryState>()(
       hydrationError: null,
 
       save: (draft, ctx) => {
-        const result = saveMemory(get().items, draft, ctx);
+        const result = saveShard(get().items, draft, ctx);
         if (result.ok) set({ items: result.items });
         return result;
       },
 
       update: (id, patch, now) => {
-        const result = updateMemory(get().items, id, patch, now);
+        const result = updateShard(get().items, id, patch, now);
         if (result.ok) set({ items: result.items });
         return result;
       },
 
-      forget: (id) => set((state) => ({ items: forgetMemory(state.items, id) })),
+      forget: (id) => set((state) => ({ items: forgetShard(state.items, id) })),
 
       // Undo replaces any current item with the same id, then appends the rest:
       // a dedupe-update undo must restore the previous wording in place rather
@@ -82,10 +82,10 @@ export const useMemoryStore = create<MemoryState>()(
         }),
 
       promote: (id, patch, now) =>
-        set((state) => ({ items: promoteMemory(state.items, id, patch, now) })),
+        set((state) => ({ items: promoteShard(state.items, id, patch, now) })),
 
       dismiss: (id, now, reason) =>
-        set((state) => ({ items: dismissMemory(state.items, id, now, reason) })),
+        set((state) => ({ items: dismissShard(state.items, id, now, reason) })),
 
       markUsed: (ids, now) =>
         set((state) => ({ items: markUsed(state.items, ids, now) })),
@@ -96,7 +96,7 @@ export const useMemoryStore = create<MemoryState>()(
 
       expire: (now) =>
         set((state) => {
-          const items = expireMemories(state.items, now);
+          const items = expireShards(state.items, now);
           return items === state.items ? state : { items };
         }),
 
@@ -124,7 +124,7 @@ export const useMemoryStore = create<MemoryState>()(
   ),
 );
 
-export const memoryItems = (): MemoryItem[] => useMemoryStore.getState().items;
+export const shards = (): Shard[] => useMemoryStore.getState().items;
 
 /**
  * Read `memory.json` once if it has not hydrated yet, then archive any events

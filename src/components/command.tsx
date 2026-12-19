@@ -238,7 +238,7 @@ export const Command: React.FC<Props> = ({ items }) => {
                 onSelect={handleOpenMemorySearch}
               >
                 <Search className="mr-2 h-4 w-4" />
-                Forget a memory
+                Forget a shard
               </CommandItem>
             </CommandGroup>
 

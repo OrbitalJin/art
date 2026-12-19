@@ -2,8 +2,8 @@ import type { FC } from "react";
 import { PencilLine } from "lucide-react";
 import type { z } from "zod";
 import {
-  MEMORY_UPDATE_TOOL_NAME,
-  memoryToolSchemas,
+  SHARD_UPDATE_TOOL_NAME,
+  shardToolSchemas,
 } from "@/lib/ai/tools/memory";
 import {
   EmptyNote,
@@ -17,7 +17,7 @@ import {
 import { defineRenderer, type RendererProps } from "../../types";
 import { MemoryItemDetail } from "./parts";
 
-const schema = memoryToolSchemas[MEMORY_UPDATE_TOOL_NAME];
+const schema = shardToolSchemas[SHARD_UPDATE_TOOL_NAME];
 type Input = z.infer<(typeof schema)["input"]>;
 type Output = z.infer<(typeof schema)["output"]>;
 
@@ -41,7 +41,7 @@ const Detail: FC<RendererProps<Input, Output>> = ({ block, input, output }) => {
   if (block.state === "executing") {
     return (
       <EmptyNote>
-        {input?.statement ? `Saving “${input.statement}”…` : "Updating memory…"}
+        {input?.statement ? `Saving “${input.statement}”…` : "Updating shard…"}
       </EmptyNote>
     );
   }
@@ -49,24 +49,24 @@ const Detail: FC<RendererProps<Input, Output>> = ({ block, input, output }) => {
   if (output === null) return <EmptyNote>Waiting…</EmptyNote>;
 
   if (!output.ok) {
-    return <ErrorNote>{output.error ?? "This memory could not be updated."}</ErrorNote>;
+    return <ErrorNote>{output.error ?? "This shard could not be updated."}</ErrorNote>;
   }
 
   return output.item ? (
     <MemoryItemDetail item={output.item} />
   ) : (
-    <EmptyNote>The memory was updated.</EmptyNote>
+    <EmptyNote>The shard was updated.</EmptyNote>
   );
 };
 
 export const renderer = defineRenderer<Input, Output>({
   icon: PencilLine,
-  title: "Update memory",
+  title: "Update shard",
   consequence: "write",
   verb: "Update",
-  executingTitle: "Updating memory",
+  executingTitle: "Updating shard",
   intent: (input) =>
-    input.statement ? `Update memory to “${input.statement}”` : `Update ${input.id}`,
+    input.statement ? `Update shard to “${input.statement}”` : `Update ${input.id}`,
   inputSchema: schema.input,
   outputSchema: schema.output,
   Summary,

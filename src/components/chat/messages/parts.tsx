@@ -13,7 +13,10 @@ import { MemoryCaptureGroup } from "./tools/renderers/memory/capture";
 import { Ledger } from "./ledger/ledger";
 import { AskUserCard } from "@/components/chat/prompts/ask-user-card";
 import { useQuestionStore } from "@/lib/store/use-question-store";
-import { MEMORY_SAVE_TOOL_NAME } from "@/lib/ai/tools/memory";
+import {
+  LEGACY_MEMORY_SAVE_TOOL_NAME,
+  SHARD_SAVE_TOOL_NAME,
+} from "@/lib/ai/tools/memory";
 import type { ToolCallBlock } from "@/lib/store/session/types";
 import { splitMarkdownBlocks } from "@/lib/ai/stream/split-blocks";
 
@@ -71,12 +74,12 @@ export const MessageBody: React.FC<Props> = ({ message, streaming }) => {
   // Every capture in the message, wherever it sits, becomes one row at the
   // first save's position. The per-block renderer cannot see its siblings, so
   // grouping lives here.
+  const isCapture = (block: ToolCallBlock): boolean =>
+    block.toolName === SHARD_SAVE_TOOL_NAME ||
+    block.toolName === LEGACY_MEMORY_SAVE_TOOL_NAME;
   const captures: ToolCallBlock[] = parts
     .map((part) => toolBlockOfPart(part))
-    .filter(
-      (block): block is ToolCallBlock =>
-        block?.toolName === MEMORY_SAVE_TOOL_NAME,
-    );
+    .filter((block): block is ToolCallBlock => Boolean(block && isCapture(block)));
   const firstCaptureId = captures[0]?.id;
 
   // One ledger per run of consecutive tool calls. Text, thinking, cards, and
@@ -120,7 +123,7 @@ export const MessageBody: React.FC<Props> = ({ message, streaming }) => {
     if (!block) return;
 
     // Saves are grouped into one capture row; the remaining saves are skipped.
-    if (block.toolName === MEMORY_SAVE_TOOL_NAME) {
+    if (isCapture(block)) {
       if (block.id === firstCaptureId) {
         flush();
         nodes.push(

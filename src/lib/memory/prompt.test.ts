@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { makeMemoryItem } from "./schema";
-import type { MemoryDraft, MemoryItem } from "./types";
+import { makeShard } from "./schema";
+import type { ShardDraft, Shard } from "./types";
 import {
   buildMemoryTurn,
   memoryRules,
@@ -9,8 +9,8 @@ import {
 
 const NOW = 1_700_000_000_000;
 
-const item = (overrides: Partial<MemoryDraft> = {}): MemoryItem =>
-  makeMemoryItem(
+const item = (overrides: Partial<ShardDraft> = {}): Shard =>
+  makeShard(
     {
       kind: "fact",
       statement: "Lives in Kyoto.",
@@ -84,7 +84,7 @@ describe("memory prompt", () => {
   });
 
   test("pinned items are core, not refs", () => {
-    const pinned: MemoryItem = { ...item({ statement: "Lives in Kyoto." }), pinned: true };
+    const pinned: Shard = { ...item({ statement: "Lives in Kyoto." }), pinned: true };
     const built = turn({ items: [pinned] });
 
     expect(built.coreIds).toEqual([pinned.id]);
@@ -92,7 +92,7 @@ describe("memory prompt", () => {
     expect(built.prompt).toContain(`[${pinned.id}][fact][pinned]`);
   });
 
-  test("an empty notebook is enabled with no section", () => {
+  test("an empty memory is enabled with no section", () => {
     const built = turn();
 
     expect(built.enabled).toBe(true);
@@ -101,7 +101,7 @@ describe("memory prompt", () => {
   });
 
   test("a pending item never enters the prompt", () => {
-    const pending: MemoryItem = { ...item(), status: "pending" };
+    const pending: Shard = { ...item(), status: "pending" };
     const built = turn({ items: [pending] });
 
     expect(built.prompt).not.toContain("Lives in Kyoto.");

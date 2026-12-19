@@ -25,7 +25,7 @@ export const sessionActs = (
 };
 
 /**
- * Whether a turn can act on the world. An on memory notebook is itself an
+ * Whether a turn can act on the world. An on memory memory is itself an
  * action: a bare chat with memory enabled must not be treated as a quick turn,
  * or capture would be silently dropped for every session without other tools.
  */

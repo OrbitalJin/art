@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { BACKUP_FILES } from "@/lib/backup/paths";
-import { makeMemoryItem } from "@/lib/memory/schema";
+import { makeShard } from "@/lib/memory/schema";
 import { useMemoryStore } from "@/lib/memory/store";
-import type { MemoryItem } from "@/lib/memory/types";
+import type { Shard } from "@/lib/memory/types";
 import { importMemoryFile, memoryFileOf } from "./memory";
 
 const NOW = 1_700_000_000_000;
 
-const item = (id: string, statement: string): MemoryItem =>
-  makeMemoryItem({ kind: "fact", statement }, { id, now: NOW });
+const item = (id: string, statement: string): Shard =>
+  makeShard({ kind: "fact", statement }, { id, now: NOW });
 
 const fileText = (items: unknown[]): string =>
   JSON.stringify({ version: 1, items });
@@ -69,7 +69,7 @@ describe("memory transfer", () => {
     expect(store().items[0].statement).toBe("Lives in Kyoto.");
   });
 
-  test("accepts an empty notebook so clear/import stays consistent", async () => {
+  test("accepts an empty memory so clear/import stays consistent", async () => {
     store().replaceAll([item("M-01", "Lives in Kyoto.")]);
 
     const result = await importMemoryFile(fileText([]));

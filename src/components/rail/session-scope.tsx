@@ -327,7 +327,7 @@ export const MemorySection: React.FC<{ session: SessionMeta }> = ({
         <p className="flex items-start gap-1.5 px-2 pt-1 text-2xs leading-snug text-muted-foreground">
           <Lock className="mt-px size-3 shrink-0" aria-hidden />
           <span>
-            Private session. Art reads and writes no memory. Existing memories
+            Private session. Art reads and writes no memory. Existing shards
             are kept.
           </span>
         </p>

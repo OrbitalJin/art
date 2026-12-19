@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { isSecretLike, isSensitive, rejectReason, SECRET_PATTERNS } from "./filters";
-import type { MemoryDraft } from "./types";
+import type { ShardDraft } from "./types";
 
-const draft = (overrides: Partial<MemoryDraft> = {}): MemoryDraft => ({
+const draft = (overrides: Partial<ShardDraft> = {}): ShardDraft => ({
   kind: "fact",
   statement: "Lives in Kyoto.",
   ...overrides,

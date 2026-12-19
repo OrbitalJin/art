@@ -1,20 +1,20 @@
 import { z } from "zod";
 import {
-  MEMORY_KINDS,
-  MEMORY_ORIGINS,
-  MEMORY_STATUSES,
-  type MemoryDraft,
-  type MemoryItem,
-  type MemoryKind,
-  type MemoryPatch,
-  type MemorySource,
-  type MemoryStatus,
+  SHARD_KINDS,
+  SHARD_ORIGINS,
+  SHARD_STATUSES,
+  type ShardDraft,
+  type Shard,
+  type ShardKind,
+  type ShardPatch,
+  type ShardSource,
+  type ShardStatus,
 } from "./types";
 
 /** Timestamps are epoch milliseconds: finite and non-negative. */
 const timestamp = z.number().finite().nonnegative();
 
-export const memorySourceSchema = z
+export const shardSourceSchema = z
   .object({
     sessionId: z.string().min(1).optional(),
     messageId: z.string().min(1).optional(),
@@ -34,36 +34,36 @@ const statement = z.string().trim().min(1, "Statement cannot be empty");
 
 const tags = z.array(z.string().trim().min(1)).default([]);
 
-export const memoryImportanceSchema = z.union([
+export const shardImportanceSchema = z.union([
   z.literal(1),
   z.literal(2),
   z.literal(3),
 ]);
 
-export const memoryKindSchema = z.enum(
-  MEMORY_KINDS as unknown as [MemoryKind, ...MemoryKind[]],
+export const shardKindSchema = z.enum(
+  SHARD_KINDS as unknown as [ShardKind, ...ShardKind[]],
 );
-export const memoryStatusSchema = z.enum(
-  MEMORY_STATUSES as unknown as [MemoryStatus, ...MemoryStatus[]],
+export const shardStatusSchema = z.enum(
+  SHARD_STATUSES as unknown as [ShardStatus, ...ShardStatus[]],
 );
 
 const expiry = z.number().finite().nonnegative();
 
-export const memoryItemSchema = z
+export const shardSchema = z
   .object({
     id: z.string().min(1),
-    kind: memoryKindSchema,
+    kind: shardKindSchema,
     statement,
     detail: z.string().optional(),
     tags,
     subject: z.string().optional(),
-    status: memoryStatusSchema,
-    origin: z.enum([...MEMORY_ORIGINS] as [string, ...string[]]),
+    status: shardStatusSchema,
+    origin: z.enum([...SHARD_ORIGINS] as [string, ...string[]]),
     confidence: z.number().finite().min(0).max(1),
     evidence: z.array(evidenceSchema).optional(),
-    importance: memoryImportanceSchema,
+    importance: shardImportanceSchema,
     pinned: z.boolean(),
-    source: memorySourceSchema.optional(),
+    source: shardSourceSchema.optional(),
     supersedes: z.string().min(1).optional(),
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -73,56 +73,56 @@ export const memoryItemSchema = z
     confirmedAt: timestamp.optional(),
     dismissedReason: z.string().min(1).optional(),
   })
-  .strict() as unknown as z.ZodType<MemoryItem>;
+  .strict() as unknown as z.ZodType<Shard>;
 
-export const memoryDraftSchema = z
+export const shardDraftSchema = z
   .object({
-    kind: memoryKindSchema,
+    kind: shardKindSchema,
     statement,
     detail: z.string().optional(),
     tags: z.array(z.string().trim().min(1)).optional(),
     subject: z.string().optional(),
-    importance: memoryImportanceSchema.optional(),
+    importance: shardImportanceSchema.optional(),
     expiresAt: expiry.optional(),
-    source: memorySourceSchema.optional(),
+    source: shardSourceSchema.optional(),
     supersedes: z.string().min(1).optional(),
   })
-  .strict() as unknown as z.ZodType<MemoryDraft>;
+  .strict() as unknown as z.ZodType<ShardDraft>;
 
-export const memoryPatchSchema = z
+export const shardPatchSchema = z
   .object({
     statement: statement.optional(),
     detail: z.string().nullable().optional(),
-    kind: memoryKindSchema.optional(),
+    kind: shardKindSchema.optional(),
     tags: z.array(z.string().trim().min(1)).optional(),
     subject: z.string().nullable().optional(),
-    importance: memoryImportanceSchema.optional(),
+    importance: shardImportanceSchema.optional(),
     expiresAt: expiry.nullable().optional(),
     pinned: z.boolean().optional(),
   })
-  .strict() as unknown as z.ZodType<MemoryPatch>;
+  .strict() as unknown as z.ZodType<ShardPatch>;
 
 export const memoryFileSchema = z
   .object({
     version: z.literal(1),
-    items: z.array(memoryItemSchema),
+    items: z.array(shardSchema),
   })
   .strict();
 
-export const parseMemoryItem = (value: unknown): MemoryItem =>
-  memoryItemSchema.parse(value);
+export const parseShard = (value: unknown): Shard =>
+  shardSchema.parse(value);
 
-export const parseMemoryDraft = (value: unknown): MemoryDraft =>
-  memoryDraftSchema.parse(value);
+export const parseShardDraft = (value: unknown): ShardDraft =>
+  shardDraftSchema.parse(value);
 
-export const parseMemoryPatch = (value: unknown): MemoryPatch =>
-  memoryPatchSchema.parse(value);
+export const parseShardPatch = (value: unknown): ShardPatch =>
+  shardPatchSchema.parse(value);
 
-export interface MakeMemoryItemContext {
+export interface MakeShardContext {
   id: string;
   now: number;
-  status?: MemoryStatus;
-  source?: MemorySource;
+  status?: ShardStatus;
+  source?: ShardSource;
   supersedes?: string;
 }
 
@@ -130,12 +130,12 @@ export interface MakeMemoryItemContext {
  * Builds a validated v1 item from a draft. v1 only stores stated items at full
  * confidence; the forward fields exist so v2 does not need a migration.
  */
-export const makeMemoryItem = (
-  draft: MemoryDraft,
-  ctx: MakeMemoryItemContext,
-): MemoryItem => {
-  const parsed = parseMemoryDraft(draft);
-  return parseMemoryItem({
+export const makeShard = (
+  draft: ShardDraft,
+  ctx: MakeShardContext,
+): Shard => {
+  const parsed = parseShardDraft(draft);
+  return parseShard({
     id: ctx.id,
     kind: parsed.kind,
     statement: parsed.statement,

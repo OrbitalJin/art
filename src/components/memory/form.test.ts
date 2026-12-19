@@ -6,11 +6,11 @@ import {
   patchFromForm,
   validateForm,
 } from "./form";
-import type { MemoryItem } from "@/lib/memory/types";
+import type { Shard } from "@/lib/memory/types";
 
 const NOW = 1_700_000_000_000;
 
-const item = (overrides: Partial<MemoryItem> = {}): MemoryItem => ({
+const item = (overrides: Partial<Shard> = {}): Shard => ({
   id: "M-01",
   kind: "preference",
   statement: "Prefers train routes.",
@@ -30,9 +30,9 @@ const item = (overrides: Partial<MemoryItem> = {}): MemoryItem => ({
 
 describe("memory form", () => {
   test("a statement is required", () => {
-    expect(validateForm(emptyForm())).toBe("A memory needs a statement.");
+    expect(validateForm(emptyForm())).toBe("A shard needs a statement.");
     expect(validateForm({ ...emptyForm(), statement: "   " })).toBe(
-      "A memory needs a statement.",
+      "A shard needs a statement.",
     );
     expect(validateForm({ ...emptyForm(), statement: "Lives in Kyoto." })).toBeNull();
   });
