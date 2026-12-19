@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { blocksOf, type ChatUIMessage } from "@/lib/ai/chat/message-adapter";
-import { readSessionFile } from "./session";
+import { readGroups, readSessionFile } from "./session";
 
 const META = { id: "s1", title: "Session", createdAt: 1, updatedAt: 2 };
 
@@ -52,6 +52,22 @@ const envelope = (file: {
       },
     },
   });
+
+describe("readGroups", () => {
+  test("legacy memory enabled/undefined imports as on", () => {
+    expect(readGroups({}, true).memory).toBe(true);
+    expect(readGroups(undefined, true).memory).toBe(true);
+  });
+
+  test("a legacy private session imports as off", () => {
+    expect(readGroups({}, false).memory).toBe(false);
+  });
+
+  test("a stored memory group wins over the legacy flag", () => {
+    expect(readGroups({ memory: false }, true).memory).toBe(false);
+    expect(readGroups({ memory: true }, false).memory).toBe(true);
+  });
+});
 
 describe("readSessionFile", () => {
   test("envelope v2: keeps the UI messages as written", () => {

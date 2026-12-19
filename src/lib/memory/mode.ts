@@ -1,4 +1,4 @@
-import type { AccessMode } from "@/lib/store/session/types";
+import type { AccessMode, SessionMeta } from "@/lib/store/session/types";
 import type { MemoryMode } from "./types";
 
 export interface MemoryPermissions {
@@ -52,6 +52,31 @@ export const memoryOn = (
   mode: MemoryMode,
   sessionEnabled?: boolean,
 ): boolean => mode !== "off" && (sessionEnabled ?? true);
+
+type MemorySession = {
+  groups?: SessionMeta["groups"];
+  /** @deprecated Older files stored the session switch outside the group map. */
+  memoryEnabled?: boolean;
+};
+
+/**
+ * The single read of a session's memory switch. New sessions carry it in
+ * `groups.memory`; a legacy `memoryEnabled` field still decides until the
+ * index merge moves it over. An untouched session follows the caller's
+ * fallback, which defaults to on.
+ */
+export const sessionMemoryEnabled = (
+  session: MemorySession | undefined | null,
+  fallback = true,
+): boolean =>
+  session?.groups?.memory ?? session?.memoryEnabled ?? fallback;
+
+/** The session switch combined with the global memory mode. */
+export const memoryActive = (
+  session: MemorySession | undefined | null,
+  mode: MemoryMode,
+  fallback = true,
+): boolean => memoryOn(mode, sessionMemoryEnabled(session, fallback));
 
 export const memoryToolNames: {
   read: ReadonlySet<string>;

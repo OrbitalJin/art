@@ -5,6 +5,7 @@ import type { PersonaId } from "@/lib/ai/prompts/personas";
 import type { FsRoot } from "@/lib/fs";
 import { createFileStorage } from "@/lib/store/persisted-storage";
 import { createMeta, defaultGroups } from "./meta";
+import { migrateSessionMeta } from "./migrate";
 import type { AccessMode, SessionMeta } from "./types";
 
 export interface SessionIndexState {
@@ -172,6 +173,8 @@ export const useSessionIndex = create<SessionIndexState>()(
         set((state) => ({
           sessions: mapMeta(state.sessions, id, (meta) => ({
             ...meta,
+            groups: { ...meta.groups, memory: enabled },
+            // Kept for older code paths; new UI writes the group via setGroup.
             memoryEnabled: enabled,
           })),
         })),
@@ -248,8 +251,8 @@ export const useSessionIndex = create<SessionIndexState>()(
         sessions: state.sessions,
         activeId: state.activeId,
       }),
-      // The index used to carry a retired `type` field and could hold a stray
-      // `pendingApproval`; neither may outlive a hydrate.
+      // Hydration sweeps retired fields and moves the legacy memory switch into
+      // the group map; none of it may outlive a hydrate.
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<
           Pick<SessionIndexState, "sessions" | "activeId">
@@ -257,13 +260,7 @@ export const useSessionIndex = create<SessionIndexState>()(
         return {
           ...current,
           ...saved,
-          sessions: (saved.sessions ?? current.sessions).map((meta) => {
-            const next = { ...meta } as SessionMeta & { type?: unknown };
-            delete next.type;
-            next.pendingApproval =
-              next.pendingApproval === true ? true : undefined;
-            return next;
-          }),
+          sessions: (saved.sessions ?? current.sessions).map(migrateSessionMeta),
         };
       },
     },

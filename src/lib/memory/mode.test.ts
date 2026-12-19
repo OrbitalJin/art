@@ -1,7 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import {
+  memoryActive,
+  memoryOn,
   memoryPermissions,
   memoryToolNames,
+  sessionMemoryEnabled,
   toolAllowedByMemory,
 } from "./mode";
 import type { AccessMode } from "@/lib/store/session/types";
@@ -106,6 +109,47 @@ describe("memoryPermissions", () => {
 
   test("a session defaults to enabled", () => {
     expect(memoryPermissions({ mode: "auto" }).enabled).toBe(true);
+  });
+});
+
+describe("sessionMemoryEnabled", () => {
+  test("the group map wins over the legacy flag", () => {
+    expect(
+      sessionMemoryEnabled({ groups: { memory: true }, memoryEnabled: false }),
+    ).toBe(true);
+    expect(
+      sessionMemoryEnabled({ groups: { memory: false }, memoryEnabled: true }),
+    ).toBe(false);
+  });
+
+  test("a legacy flag still decides before migration", () => {
+    expect(sessionMemoryEnabled({ groups: {}, memoryEnabled: false })).toBe(
+      false,
+    );
+    expect(sessionMemoryEnabled({ groups: {}, memoryEnabled: true })).toBe(
+      true,
+    );
+  });
+
+  test("an untouched session falls back, defaulting to on", () => {
+    expect(sessionMemoryEnabled({ groups: {} })).toBe(true);
+    expect(sessionMemoryEnabled({ groups: {} }, false)).toBe(false);
+    expect(sessionMemoryEnabled(undefined, false)).toBe(false);
+  });
+});
+
+describe("memoryActive", () => {
+  test("combines the global mode with the session switch", () => {
+    expect(memoryActive({ groups: { memory: true } }, "off")).toBe(false);
+    expect(memoryActive({ groups: { memory: false } }, "auto")).toBe(false);
+    expect(memoryActive({ groups: { memory: true } }, "auto")).toBe(true);
+    expect(memoryActive({ groups: { memory: true } }, "ask")).toBe(true);
+  });
+
+  test("agrees with memoryOn", () => {
+    expect(memoryActive({ groups: { memory: true } }, "auto")).toBe(
+      memoryOn("auto", true),
+    );
   });
 });
 

@@ -13,6 +13,7 @@ import type { SessionGroups, SessionMeta } from "./types";
 export const defaultGroups = (): SessionGroups => ({
   plan: false,
   askUser: false,
+  memory: false,
   youtube: false,
   files: false,
   tasks: false,
@@ -36,10 +37,9 @@ export const createMeta = ({
     id: crypto.randomUUID(),
     title: title ?? "New Session",
     accessMode: settings.defaultAccessMode,
-    groups: defaultGroups(),
+    groups: { ...defaultGroups(), memory: settings.memoryNewSessions },
     persona: settings.defaultPersona,
     modelId,
-    memoryEnabled: settings.memoryNewSessions,
     createdAt: date,
     updatedAt: date,
   };

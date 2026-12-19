@@ -16,6 +16,7 @@ import { isMutating } from "./define";
 import {
   memoryOn,
   memoryPermissions,
+  sessionMemoryEnabled,
   toolAllowedByMemory,
 } from "@/lib/memory/mode";
 import type { MemoryTurn } from "@/lib/memory/prompt";
@@ -46,7 +47,7 @@ export const toolsFor = async (
       })
     : memoryPermissions({
         mode: settings.memoryMode,
-        sessionEnabled: session.memoryEnabled ?? settings.memoryNewSessions,
+        sessionEnabled: sessionMemoryEnabled(session, settings.memoryNewSessions),
         accessMode: session.accessMode,
         quick,
       });
@@ -61,8 +62,10 @@ export const toolsFor = async (
         sessionEnabled: () => {
           const live = useSessionIndex.getState().getMeta(session.id);
           const stored = useSettingsStore.getState();
-          const sessionEnabled =
-            (live ?? session).memoryEnabled ?? stored.memoryNewSessions;
+          const sessionEnabled = sessionMemoryEnabled(
+            live ?? session,
+            stored.memoryNewSessions,
+          );
           return memoryOn(memory?.mode ?? stored.memoryMode, sessionEnabled);
         },
       }),
