@@ -2,6 +2,8 @@ import { useLocation } from "react-router-dom";
 import {
   Book,
   BookOpen,
+  Brain,
+  BrainCircuit,
   Clock,
   ClockFading,
   MessageCircle,
@@ -55,6 +57,14 @@ export const useNavigation = () => {
       icon: ClockFading,
       activeIcon: Clock,
       shortcut: "4",
+    },
+    {
+      href: "/memory",
+      base: "/memory",
+      label: "Memory",
+      icon: Brain,
+      activeIcon: BrainCircuit,
+      shortcut: "5",
     },
   ];
 
