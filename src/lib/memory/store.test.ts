@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from "bun:test";
-import { memoryItems, useMemoryStore } from "./store";
+import { ensureMemoryReady, memoryItems, useMemoryStore } from "./store";
 import type { MemoryDraft } from "./types";
 
 const NOW = 1_700_000_000_000;
@@ -55,6 +55,56 @@ describe("memory store", () => {
     state().restore([saved]);
     expect(memoryItems()).toHaveLength(1);
     expect(memoryItems()[0].id).toBe("M-01");
+  });
+
+  test("restore replaces an updated item by id instead of appending", () => {
+    state().save(draft(), ctx);
+    const [original] = memoryItems();
+    state().update("M-01", { statement: "Lives in Osaka." }, NOW + 1);
+    expect(memoryItems()[0].statement).toBe("Lives in Osaka.");
+
+    state().restore([original]);
+
+    expect(memoryItems()).toHaveLength(1);
+    expect(memoryItems()[0]).toMatchObject({
+      id: "M-01",
+      statement: "Lives in Kyoto.",
+    });
+  });
+
+  test("restore re-adds a forgotten item and leaves unrelated items alone", () => {
+    state().save(draft(), ctx);
+    state().save(draft({ statement: "Prefers tea.", kind: "preference" }), ctx);
+    const [forgotten] = memoryItems();
+    state().forget("M-01");
+
+    state().restore([forgotten]);
+
+    expect(memoryItems().map((entry) => entry.id)).toEqual(["M-02", "M-01"]);
+  });
+
+  test("boot hydration sweeps expired events even without opening the page", async () => {
+    state().save(
+      draft({
+        kind: "event",
+        statement: "Has an exam.",
+        expiresAt: NOW - 31 * 24 * 60 * 60 * 1000,
+      }),
+      ctx,
+    );
+
+    await ensureMemoryReady();
+
+    expect(memoryItems()[0].status).toBe("archived");
+  });
+
+  test("expire leaves the item array untouched when nothing is due", () => {
+    state().save(draft(), ctx);
+    const before = memoryItems();
+
+    state().expire(NOW);
+
+    expect(memoryItems()).toBe(before);
   });
 
   test("promote and dismiss handle pending review", () => {

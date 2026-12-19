@@ -55,6 +55,9 @@ export const MemoryDialog = ({
 
   useEffect(() => {
     if (!open) return;
+    // Opening the dialog is the external event that seeds its form; resetting
+    // here is intentional, not a render-derived value.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setValues(item ? formFromItem(item) : emptyForm(prefill));
     setError(null);
   }, [open, item, prefill]);

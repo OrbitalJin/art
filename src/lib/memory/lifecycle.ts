@@ -78,11 +78,20 @@ const withStatus = (
     item.id === id ? { ...item, status, updatedAt: now } : item,
   );
 
-const sameSubject = (a: MemoryItem, b: MemoryDraft): boolean => {
+/**
+ * Whether two items share an explicit subject. An absent subject on both sides
+ * is *not* a match: without a subject, every item of a kind would look like the
+ * same thing, and a single "now" could supersede an unrelated fact.
+ */
+const sameExplicitSubject = (a: MemoryItem, b: MemoryDraft): boolean => {
   const left = normalizedSubject(a);
   const right = normalizedSubject(b);
-  return left === right;
+  return right !== "" && left === right;
 };
+
+/** Dedupe is deliberately looser: both absent still means "same space". */
+const sameSubject = (a: MemoryItem, b: MemoryDraft): boolean =>
+  normalizedSubject(a) === normalizedSubject(b);
 
 const findSupersedeTarget = (
   items: MemoryItem[],
@@ -104,7 +113,7 @@ const findSupersedeTarget = (
       (item) =>
         item.status === "active" &&
         item.kind === draft.kind &&
-        sameSubject(item, draft),
+        sameExplicitSubject(item, draft),
     ) ?? null
   );
 };
@@ -189,6 +198,12 @@ export const saveMemory = (
   const duplicate = findNearDuplicate(items, draft);
   if (duplicate) {
     const updated = updatedFromDuplicate(duplicate, draft, ctx.now);
+    // A sensitive or ask-mode capture must never inherit an active status just
+    // because it matched an existing active wording.
+    if (status === "pending") {
+      updated.status = "pending";
+      updated.confirmedAt = undefined;
+    }
     return {
       ok: true,
       items: items.map((item) => (item.id === duplicate.id ? updated : item)),
@@ -302,18 +317,24 @@ export const dismissMemory = (
   now: number,
 ): MemoryItem[] => withStatus(items, id, "archived", now);
 
-export const expireMemories = (items: MemoryItem[], now: number): MemoryItem[] =>
-  items.map((item) => {
+export const expireMemories = (items: MemoryItem[], now: number): MemoryItem[] => {
+  let changed = false;
+  const next = items.map((item) => {
     if (
       item.kind === "event" &&
       item.expiresAt !== undefined &&
       (item.status === "active" || item.status === "pending") &&
       now >= item.expiresAt + EVENT_GRACE_MS
     ) {
-      return { ...item, status: "archived" };
+      changed = true;
+      return { ...item, status: "archived" as const };
     }
     return item;
   });
+  // Same array when nothing expired, so a hydration sweep never schedules an
+  // empty write over the notebook.
+  return changed ? next : items;
+};
 
 export const isRetrievable = (item: MemoryItem, now: number): boolean => {
   if (item.status !== "active") return false;

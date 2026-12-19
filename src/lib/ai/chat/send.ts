@@ -5,6 +5,7 @@ import { resolveAttachmentUrl } from "@/lib/upload/url";
 import { sessionDataStore } from "@/lib/store/session/data-store";
 import { usePlanStore } from "@/lib/store/use-plan-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
+import { useSessionIndex } from "@/lib/store/session/index-store";
 import { appendMessage } from "@/lib/store/session/commands";
 import { isModelIdAllowed } from "@/lib/ai/models";
 import { buildMemoryTurn } from "@/lib/memory/prompt";
@@ -82,9 +83,13 @@ export const sendToChat = async (
 
   // Compute the turn's memory snapshot before the user message is persisted:
   // this is the only retrieval for the turn, and both the user metadata and
-  // the agent body must carry the same answer.
+  // the agent body must carry the same answer. Read the live session meta so a
+  // just-renamed title or just-toggled memory switch is what this turn scores.
   const settings = useSettingsStore.getState();
+  const liveMeta = useSessionIndex.getState().getMeta(sessionId) ?? meta;
   await ensureMemoryReady();
+  // Hydration filled this cache; the current user text is scored separately
+  // from these prior turns, so it is intentionally not in `recent`.
   const recent = (sessionDataStore.getState().cache[sessionId]?.messages ?? [])
     .map(textOf)
     .filter((text) => text.trim())
@@ -92,11 +97,11 @@ export const sendToChat = async (
   const memory = buildMemoryTurn({
     items: useMemoryStore.getState().items,
     mode: settings.memoryMode,
-    sessionEnabled: meta.memoryEnabled ?? settings.memoryNewSessions,
-    accessMode: meta.accessMode,
+    sessionEnabled: liveMeta.memoryEnabled ?? settings.memoryNewSessions,
+    accessMode: liveMeta.accessMode,
     quick: input.quick,
     text: input.text,
-    title: meta.title,
+    title: liveMeta.title,
     recent,
   });
 

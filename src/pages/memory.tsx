@@ -63,10 +63,7 @@ export const Memory = () => {
   // Warm starts hydrate before paint. A spinner that appears for 20ms reads as
   // a flicker, so only show loading once hydration is genuinely slow.
   useEffect(() => {
-    if (hydrated) {
-      setShowLoading(false);
-      return;
-    }
+    if (hydrated) return;
     const timer = setTimeout(() => setShowLoading(true), LOADING_DELAY_MS);
     return () => clearTimeout(timer);
   }, [hydrated]);
@@ -77,6 +74,9 @@ export const Memory = () => {
     const search = searchParams.get("search");
     if (search === "focus") searchRef.current?.focus();
     if (compose === "remember") {
+      // The palette writes its request into the URL; this effect is the
+      // subscription that turns it into dialog state, so it is not derived.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setEditing(null);
       setPrefill(searchParams.get("prefill") ?? "");
       setDialogOpen(true);

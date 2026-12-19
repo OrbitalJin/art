@@ -1,7 +1,7 @@
 import { tool, type ToolSet } from "ai";
 import { z } from "zod";
 import { memoryItemSchema } from "@/lib/memory/schema";
-import { useMemoryStore } from "@/lib/memory/store";
+import { ensureMemoryReady, useMemoryStore } from "@/lib/memory/store";
 import {
   MEMORY_KINDS,
   MEMORY_STATUSES,
@@ -93,6 +93,10 @@ export const memorySaveOutputSchema = z.object({
   ok: z.boolean(),
   item: item.optional(),
   status: statusSchema.optional(),
+  /** "created" | "updated" | "superseded"; lets Undo reverse the right thing. */
+  outcome: z.enum(["created", "updated", "superseded"]).optional(),
+  /** The item as it was before this save, for an exact Undo. */
+  previous: item.optional(),
   error: z.string().optional(),
 });
 
@@ -147,28 +151,35 @@ export const memoryToolSchemas = {
   },
 } as const;
 
-/**
- * Tools run in the same tick as the store import, before the async file
- * hydration has read `memory.json`. Resolve that first so a tool never works
- * from the empty initial state.
- */
-export const ensureMemoryReady = async (): Promise<string | null> => {
-  const state = useMemoryStore.getState();
-  if (state.hydrated || useMemoryStore.persist.hasHydrated()) return null;
-
-  try {
-    await useMemoryStore.persist.rehydrate();
-  } catch (error) {
-    console.error("Memory hydration failed", error);
-    return "Memory is unavailable right now.";
-  }
-
-  return useMemoryStore.getState().hydrationError;
-};
+export { ensureMemoryReady };
 
 const currentMode = (): MemoryMode => useSettingsStore.getState().memoryMode;
 
 const offError = "Memory is off in this session.";
+
+export interface MemoryToolOptions {
+  /** Written to `source.sessionId` on captures so the inspector can link back. */
+  sessionId?: string;
+  /**
+   * The mode captured when the turn was sent. A switch to auto/ask/off while
+   * the turn runs applies to the next turn, not the tool calls already in it.
+   */
+  mode?: MemoryMode;
+  /**
+   * Live per-session check at execution time. A tool can be approved after the
+   * session switched memory off, so the write path re-asks rather than trusting
+   * the tool set that was assembled for the turn.
+   */
+  sessionEnabled?: () => boolean;
+}
+
+const effectiveMode = (options: MemoryToolOptions): MemoryMode =>
+  options.mode ?? currentMode();
+
+const memoryDisabled = (options: MemoryToolOptions): boolean => {
+  if (effectiveMode(options) === "off") return true;
+  return options.sessionEnabled ? !options.sessionEnabled() : false;
+};
 
 const normalize = (text: string): string => text.toLowerCase();
 
@@ -188,7 +199,7 @@ export type MemorySaveOutput = z.infer<typeof memorySaveOutputSchema>;
 export type MemoryUpdateOutput = z.infer<typeof memoryUpdateOutputSchema>;
 export type MemoryForgetOutput = z.infer<typeof memoryForgetOutputSchema>;
 
-export const memoryTools = (): ToolSet => ({
+export const memoryTools = (options: MemoryToolOptions = {}): ToolSet => ({
   [MEMORY_SEARCH_TOOL_NAME]: tool({
     title: "Search memory",
     description:
@@ -253,8 +264,8 @@ export const memoryTools = (): ToolSet => ({
       const hydrationError = await ensureMemoryReady();
       if (hydrationError) return { ok: false, error: hydrationError };
 
-      const mode = currentMode();
-      if (mode === "off") return { ok: false, error: offError };
+      const mode = effectiveMode(options);
+      if (memoryDisabled(options)) return { ok: false, error: offError };
 
       const draft: MemoryDraft = {
         kind: input.kind as MemoryKind,
@@ -265,6 +276,7 @@ export const memoryTools = (): ToolSet => ({
         importance: input.importance,
         expiresAt: input.expiresAt,
         supersedes: input.supersedes,
+        source: options.sessionId ? { sessionId: options.sessionId } : undefined,
       };
 
       const result = useMemoryStore
@@ -272,7 +284,13 @@ export const memoryTools = (): ToolSet => ({
         .save(draft, { mode, now: Date.now() });
 
       if (!result.ok) return { ok: false, error: result.error };
-      return { ok: true, item: result.item, status: result.status };
+      return {
+        ok: true,
+        item: result.item,
+        status: result.status,
+        outcome: result.outcome,
+        previous: result.previous ?? undefined,
+      };
     },
   }),
 
@@ -288,7 +306,7 @@ export const memoryTools = (): ToolSet => ({
       const hydrationError = await ensureMemoryReady();
       if (hydrationError) return { ok: false, error: hydrationError };
 
-      if (currentMode() === "off") return { ok: false, error: offError };
+      if (memoryDisabled(options)) return { ok: false, error: offError };
 
       const patch: MemoryPatch = { ...input };
       const result = useMemoryStore.getState().update(id, patch, Date.now());
@@ -309,7 +327,7 @@ export const memoryTools = (): ToolSet => ({
       const hydrationError = await ensureMemoryReady();
       if (hydrationError) return { ok: false, error: hydrationError };
 
-      if (currentMode() === "off") return { ok: false, error: offError };
+      if (memoryDisabled(options)) return { ok: false, error: offError };
 
       const existing = useMemoryStore.getState().selectors.byId(id);
       if (!existing) return { ok: false, error: `No memory with id ${id}.` };
