@@ -1,4 +1,4 @@
-import { Brain, Plus, SearchX, TriangleAlert } from "lucide-react";
+import { Notebook, Plus, SearchX, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { MemoryFilter } from "@/lib/memory/query";
@@ -14,7 +14,7 @@ interface MemoryEmptyLibraryProps {
 export const MemoryEmptyLibrary = ({ onAdd }: MemoryEmptyLibraryProps) => (
   <div className={FRAME}>
     <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-      <Brain className="size-5" />
+      <Notebook className="size-5" />
     </span>
     <div>
       <h2 className="text-sm font-medium">Nothing remembered yet</h2>

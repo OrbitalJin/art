@@ -10,12 +10,19 @@ import { resolveTool, type ResolvedTool } from "./tools/registry";
 import { ToolCard } from "./tools/card";
 import { fallbackSummaryText } from "./tools/shared";
 import { MemoryCaptureGroup } from "./tools/renderers/memory/capture";
+import { MemoryForgetToast } from "./tools/renderers/memory/forget";
 import { Ledger } from "./ledger/ledger";
 import { AskUserCard } from "@/components/chat/prompts/ask-user-card";
 import { useQuestionStore } from "@/lib/store/use-question-store";
 import {
+  LEGACY_MEMORY_FORGET_TOOL_NAME,
+  LEGACY_MEMORY_READ_TOOL_NAME,
   LEGACY_MEMORY_SAVE_TOOL_NAME,
+  LEGACY_MEMORY_SEARCH_TOOL_NAME,
+  SHARD_FORGET_TOOL_NAME,
+  SHARD_READ_TOOL_NAME,
   SHARD_SAVE_TOOL_NAME,
+  SHARD_SEARCH_TOOL_NAME,
 } from "@/lib/ai/tools/memory";
 import type { ToolCallBlock } from "@/lib/store/session/types";
 import { splitMarkdownBlocks } from "@/lib/ai/stream/split-blocks";
@@ -71,16 +78,23 @@ export const MessageBody: React.FC<Props> = ({ message, streaming }) => {
   const nodes: React.ReactNode[] = [];
   let run: ResolvedTool[] = [];
 
-  // Every capture in the message, wherever it sits, becomes one row at the
-  // first save's position. The per-block renderer cannot see its siblings, so
-  // grouping lives here.
+  // Every capture in the message becomes one whisper at the end of the reply.
+  // The per-block renderer cannot see its siblings, so grouping lives here.
   const isCapture = (block: ToolCallBlock): boolean =>
     block.toolName === SHARD_SAVE_TOOL_NAME ||
     block.toolName === LEGACY_MEMORY_SAVE_TOOL_NAME;
+  const isForget = (block: ToolCallBlock): boolean =>
+    block.toolName === SHARD_FORGET_TOOL_NAME ||
+    block.toolName === LEGACY_MEMORY_FORGET_TOOL_NAME;
+  // Looking something up is invisible. Only the reply and its recall hint stay.
+  const isLookup = (block: ToolCallBlock): boolean =>
+    block.toolName === SHARD_SEARCH_TOOL_NAME ||
+    block.toolName === LEGACY_MEMORY_SEARCH_TOOL_NAME ||
+    block.toolName === SHARD_READ_TOOL_NAME ||
+    block.toolName === LEGACY_MEMORY_READ_TOOL_NAME;
   const captures: ToolCallBlock[] = parts
     .map((part) => toolBlockOfPart(part))
     .filter((block): block is ToolCallBlock => Boolean(block && isCapture(block)));
-  const firstCaptureId = captures[0]?.id;
 
   // One ledger per run of consecutive tool calls. Text, thinking, cards, and
   // questions break the run.
@@ -90,9 +104,28 @@ export const MessageBody: React.FC<Props> = ({ message, streaming }) => {
     run = [];
   };
 
+  // Every run of reasoning parts becomes one fold. Step boundaries and the
+  // memory tools that leave no surface do not break the run, because the
+  // reader never saw a seam there.
+  let reasoning: string[] = [];
+  let reasoningStreaming = false;
+  const flushReasoning = () => {
+    if (reasoning.length === 0) return;
+    nodes.push(
+      <ThinkingSection
+        key={`reason-${nodes.length}`}
+        reasoning={reasoning.join("\n\n")}
+        status={reasoningStreaming ? "streaming" : "done"}
+      />,
+    );
+    reasoning = [];
+    reasoningStreaming = false;
+  };
+
   parts.forEach((part, index) => {
     if (part.type === "text") {
       if (!part.text.trim()) return;
+      flushReasoning();
       flush();
       nodes.push(
         <div key={`text-${index}`} className="opacity-90">
@@ -108,13 +141,8 @@ export const MessageBody: React.FC<Props> = ({ message, streaming }) => {
 
     if (part.type === "reasoning") {
       flush();
-      nodes.push(
-        <ThinkingSection
-          key={`reason-${index}`}
-          reasoning={part.text}
-          status={streaming && index === lastIndex ? "streaming" : "done"}
-        />,
-      );
+      reasoning.push(part.text);
+      if (streaming && index === lastIndex) reasoningStreaming = true;
       return;
     }
 
@@ -122,19 +150,20 @@ export const MessageBody: React.FC<Props> = ({ message, streaming }) => {
     const block = toolBlockOfPart(part);
     if (!block) return;
 
-    // Saves are grouped into one capture row; the remaining saves are skipped.
-    if (isCapture(block)) {
-      if (block.id === firstCaptureId) {
-        flush();
-        nodes.push(
-          <MemoryCaptureGroup
-            key={`memory-capture-${block.id}`}
-            blocks={captures}
-          />,
-        );
-      }
+    // Saves are grouped into one whisper at the end of the reply.
+    if (isCapture(block)) return;
+
+    // A lookup leaves no surface. The recall hint carries what mattered.
+    if (isLookup(block)) return;
+
+    // Forgetting is a toast, not a row in the transcript.
+    if (isForget(block)) {
+      nodes.push(<MemoryForgetToast key={block.id} block={block} />);
       return;
     }
+
+    // Anything the reader can see ends the current reasoning run.
+    flushReasoning();
 
     const resolved = resolveTool(block);
     const { entry } = resolved;
@@ -200,7 +229,17 @@ export const MessageBody: React.FC<Props> = ({ message, streaming }) => {
     }
   });
 
+  flushReasoning();
   flush();
+
+  if (captures.length > 0) {
+    nodes.push(
+      <MemoryCaptureGroup
+        key={`memory-capture-${captures[0].id}`}
+        blocks={captures}
+      />,
+    );
+  }
 
   return <div className="space-y-2">{nodes}</div>;
 };

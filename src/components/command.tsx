@@ -4,7 +4,6 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import {
   ArrowLeft,
   BookPlus,
-  Brain,
   CheckSquare,
   Keyboard,
   MessageCirclePlus,
@@ -215,7 +214,7 @@ export const Command: React.FC<Props> = ({ items }) => {
 
             <CommandGroup heading="Memory">
               <CommandItem value="open memory" onSelect={() => handleNavigate("/memory")}>
-                <Brain className="mr-2 h-4 w-4" />
+                <NotebookPen className="mr-2 h-4 w-4" />
                 Open memory
                 <CommandShortcut>
                   <ShortcutHint

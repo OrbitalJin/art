@@ -31,13 +31,13 @@ const MODES: { mode: MemoryMode; label: string; description: string }[] = [
     mode: "ask",
     label: "Ask first",
     description:
-      "Every new shard waits in review before Art can use it.",
+      "Every new memory waits in review before Art can use it.",
   },
   {
     mode: "off",
     label: "Off",
     description:
-      "Art reads and writes no memory. Existing shards stay until you clear them.",
+      "Art reads and writes no memory. Existing memories stay until you clear them.",
   },
 ];
 

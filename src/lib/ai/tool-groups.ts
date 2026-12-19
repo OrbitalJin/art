@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  Brain,
+  NotebookPen,
   FolderClosed,
   ListTodo,
   MessageCircleQuestion,
@@ -55,7 +55,7 @@ export const TOOL_GROUPS = [
     label: "Memory",
     description: "Recall & save shards",
     source: "local",
-    icon: Brain,
+    icon: NotebookPen,
   },
   {
     key: "youtube",

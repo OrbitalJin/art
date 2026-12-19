@@ -41,6 +41,13 @@ interface JournalState {
   workspace: Workspace;
 }
 
+interface MemoryUIState {
+  sidebarOpen: boolean;
+  reviewOpen: boolean;
+  pinnedOpen: boolean;
+  recentOpen: boolean;
+}
+
 interface TasksUIState {
   sidebarOpen: boolean;
   /** The calendar's day panel on the right; closed gives the grid the width. */
@@ -57,6 +64,7 @@ interface SettingsState {
   chatState: ChatState;
   journalState: JournalState;
   tasksState: TasksUIState;
+  memoryState: MemoryUIState;
   intervalState: IntervalUIState;
   settingsDialogOpen: boolean;
   /** The default-model picker opens above the app, not inside Settings. */
@@ -66,6 +74,7 @@ interface SettingsState {
   setChatState: (partial: Partial<ChatState>) => void;
   setJournalState: (partial: Partial<JournalState>) => void;
   setTasksState: (partial: Partial<TasksUIState>) => void;
+  setMemoryState: (partial: Partial<MemoryUIState>) => void;
   setIntervalState: (partial: Partial<IntervalUIState>) => void;
   setSettingsDialogOpen: (open: boolean) => void;
   setSettingsModelPickerOpen: (open: boolean) => void;
@@ -75,7 +84,7 @@ interface SettingsState {
 
 type PersistedUIState = Pick<
   SettingsState,
-  "chatState" | "journalState" | "tasksState" | "intervalState"
+  "chatState" | "journalState" | "tasksState" | "memoryState" | "intervalState"
 >;
 
 export const useUIStateStore = create<SettingsState>()(
@@ -114,6 +123,12 @@ export const useUIStateStore = create<SettingsState>()(
         view: "stream",
         filter: "none",
       },
+      memoryState: {
+        sidebarOpen: true,
+        reviewOpen: true,
+        pinnedOpen: true,
+        recentOpen: true,
+      },
       intervalState: normalizeIntervalState(null),
       settingsDialogOpen: false,
       settingsModelPickerOpen: false,
@@ -125,6 +140,8 @@ export const useUIStateStore = create<SettingsState>()(
         set((state) => ({ journalState: { ...state.journalState, ...partial } })),
       setTasksState: (partial: Partial<TasksUIState>) =>
         set((state) => ({ tasksState: { ...state.tasksState, ...partial } })),
+      setMemoryState: (partial: Partial<MemoryUIState>) =>
+        set((state) => ({ memoryState: { ...state.memoryState, ...partial } })),
       setIntervalState: (partial: Partial<IntervalUIState>) =>
         set((state) => ({
           intervalState: { ...state.intervalState, ...partial },
@@ -151,6 +168,7 @@ export const useUIStateStore = create<SettingsState>()(
         chatState: state.chatState,
         journalState: state.journalState,
         tasksState: state.tasksState,
+        memoryState: state.memoryState,
         intervalState: state.intervalState,
       }),
       // A saved slice predates fields added here, so fold each one over its
@@ -163,6 +181,7 @@ export const useUIStateStore = create<SettingsState>()(
           chatState: { ...current.chatState, ...saved.chatState },
           journalState: { ...current.journalState, ...saved.journalState },
           tasksState: { ...current.tasksState, ...saved.tasksState },
+          memoryState: { ...current.memoryState, ...saved.memoryState },
           intervalState: normalizeIntervalState(saved.intervalState),
         } as SettingsState;
       },

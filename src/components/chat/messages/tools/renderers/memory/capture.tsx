@@ -1,5 +1,4 @@
 import { useState, type FC } from "react";
-import { NotebookPen } from "lucide-react";
 import { KIND_LABELS } from "@/components/memory/labels";
 import { sourceLabel } from "@/lib/memory/query";
 import { useMemoryStore } from "@/lib/memory/store";
@@ -17,15 +16,8 @@ import {
   shardSaveOutputSchema,
 } from "@/lib/ai/tools/memory";
 import { ApprovalCard } from "@/components/chat/prompts/approval-card";
-import {
-  CardBody,
-  CardHeader,
-  CardShell,
-  EmptyNote,
-  ErrorNote,
-  ResultBadge,
-  plural,
-} from "../../shared";
+import { EmptyNote, ErrorNote } from "../../shared";
+import { MemoryHint } from "./hint";
 
 interface CaptureEntry {
   block: ToolCallBlock;
@@ -46,7 +38,7 @@ const parseSave = (block: ToolCallBlock): CaptureEntry => {
   const base = {
     block,
     statement:
-      (input.success && input.data.statement) || "Shard",
+      (input.success && input.data.statement) || "Memory",
     kind: input.success ? input.data.kind : undefined,
     saving: false,
   } as const;
@@ -61,7 +53,7 @@ const parseSave = (block: ToolCallBlock): CaptureEntry => {
     if (!data.ok) {
       return {
         ...base,
-        error: data.error ?? "This shard could not be saved.",
+        error: data.error ?? "This memory could not be saved.",
       };
     }
     if (data.item) {
@@ -76,7 +68,7 @@ const parseSave = (block: ToolCallBlock): CaptureEntry => {
         previous: data.previous,
       };
     }
-    return { ...base, error: "This shard could not be saved." };
+    return { ...base, error: "This memory could not be saved." };
   }
 
   const raw =
@@ -84,7 +76,7 @@ const parseSave = (block: ToolCallBlock): CaptureEntry => {
     typeof block.output === "string" &&
     block.output.trim()
       ? block.output
-      : "This shard could not be saved.";
+      : "This memory could not be saved.";
   return { ...base, error: raw };
 };
 
@@ -92,7 +84,7 @@ const stateLabel = (entry: CaptureEntry, undone: boolean): string => {
   if (undone) return "Undone";
   if (entry.saving) return "Saving…";
   if (entry.error) return "Not saved";
-  if (entry.status === "pending") return "Pending review";
+  if (entry.status === "pending") return "Waiting for review";
   return "Saved";
 };
 
@@ -104,10 +96,10 @@ const CaptureRow: FC<{
   undone: boolean;
   onUndo: () => void;
 }> = ({ entry, undone, onUndo }) => (
-  <div className="flex min-w-0 items-start gap-2 py-2 first:pt-0 last:pb-0">
-    <div className="flex min-w-0 flex-1 flex-col gap-1">
-      <span className="text-xs text-foreground">{entry.statement}</span>
-      <span className="flex flex-wrap items-center gap-x-1.5 text-2xs text-muted-foreground">
+  <div className="flex min-w-0 items-start gap-2 py-1.5 first:pt-0 last:pb-0">
+    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="text-xs text-foreground/85">{entry.statement}</span>
+      <span className="flex flex-wrap items-center gap-x-1.5 text-2xs text-muted-foreground/65">
         {entry.kind ? <span>{KIND_LABELS[entry.kind]}</span> : null}
         {entry.kind ? <span aria-hidden>·</span> : null}
         <span>{sourceOf(entry.source)}</span>
@@ -126,20 +118,19 @@ const CaptureRow: FC<{
         Undo
       </button>
     ) : null}
-    {undone ? <ResultBadge>undone</ResultBadge> : null}
   </div>
 );
 
 interface Props {
   blocks: ToolCallBlock[];
-  /** Open the row on first render; the flow leaves it collapsed. */
+  /** Open the hint on first render; the flow leaves it collapsed. */
   defaultOpen?: boolean;
 }
 
 /**
- * Every `shard_save` in a message, as one row. The flow collects the calls
- * (consecutive or not) and renders this at the first save's position, so a turn
- * that remembers several things leaves one row instead of a stack.
+ * Every `shard_save` in a message, as one whisper at the end of the reply.
+ * The line folds open to the statements and Undo. Pending approvals and failed
+ * saves open themselves so the reader is never left guessing.
  */
 export const MemoryCaptureGroup: FC<Props> = ({ blocks, defaultOpen }) => {
   const forget = useMemoryStore((state) => state.forget);
@@ -161,22 +152,28 @@ export const MemoryCaptureGroup: FC<Props> = ({ blocks, defaultOpen }) => {
   const awaiting = live.some(
     (entry) => entry.block.approval?.status === "pending",
   );
-  const open = manual ?? awaiting;
+  const open = manual ?? (awaiting || failures.length > 0);
 
-  const title = (() => {
+  const label = (() => {
     if (live.length === 0) return "Undone";
     if (saved.length === 0 && failures.length === 0) return "Remembering…";
-    if (pending.length > 0) return "Pending review";
-    if (saved.length === 0) return "Couldn't save";
-    return `Remembered ${plural(saved.length, "shard")}`;
+    if (pending.length > 0) return "Waiting for review";
+    if (saved.length === 0) return "Couldn't remember";
+    return "Remembered";
   })();
 
-  const meta = (() => {
-    const parts: string[] = [];
-    if (pending.length > 0) parts.push(plural(saved.length, "shard"));
-    if (failures.length > 0) parts.push(plural(failures.length, "failed"));
-    if (live.some((entry) => entry.saving)) parts.push("saving");
-    return parts.join(" · ");
+  const detail = (() => {
+    if (live.length === 0) return "The memory was removed";
+    if (saved.length === 0 && failures.length === 0) return "One moment…";
+    if (pending.length > 0) {
+      return pending.length === 1
+        ? pending[0].statement
+        : `${pending.length} memories need you`;
+    }
+    if (saved.length === 0) return "Nothing was stored";
+    return saved.length === 1
+      ? saved[0].statement
+      : `${saved.length} things`;
   })();
 
   const undo = (entry: CaptureEntry) => {
@@ -191,49 +188,42 @@ export const MemoryCaptureGroup: FC<Props> = ({ blocks, defaultOpen }) => {
   };
 
   return (
-    <CardShell>
-      <CardHeader
-        icon={
-          <NotebookPen className="size-3.5 shrink-0 text-muted-foreground" />
-        }
-        title={title}
-        meta={meta || undefined}
-        open={open}
-        onToggle={() => setManual(!open)}
-      />
-      {open ? (
-        <CardBody>
-          <div className="flex flex-col divide-y divide-border/50">
-            {entries.map((entry) => {
-              const request = approvals[entry.block.id];
-              const approval = entry.block.approval;
+    <MemoryHint
+      label={label}
+      detail={detail}
+      tone={failures.length > 0 && saved.length === 0 ? "error" : "default"}
+      open={open}
+      onToggle={() => setManual(!open)}
+    >
+      <div className="flex flex-col divide-y divide-border/40">
+        {entries.map((entry) => {
+          const request = approvals[entry.block.id];
+          const approval = entry.block.approval;
 
-              return (
-                <div key={entry.block.id} className="min-w-0">
-                  <CaptureRow
-                    entry={entry}
-                    undone={undone.has(entry.block.id)}
-                    onUndo={() => undo(entry)}
+          return (
+            <div key={entry.block.id} className="min-w-0">
+              <CaptureRow
+                entry={entry}
+                undone={undone.has(entry.block.id)}
+                onUndo={() => undo(entry)}
+              />
+              {approval?.status === "pending" ? (
+                <div className="pb-2">
+                  <ApprovalCard
+                    toolCallId={entry.block.id}
+                    sessionId={request?.sessionId ?? activeId ?? ""}
+                    approvalId={approval.id}
+                    toolName={entry.block.toolName}
+                    input={entry.block.input}
+                    status={approval.status}
+                    requestedAt={request?.requestedAt}
                   />
-                  {approval?.status === "pending" ? (
-                    <div className="pb-2">
-                      <ApprovalCard
-                        toolCallId={entry.block.id}
-                        sessionId={request?.sessionId ?? activeId ?? ""}
-                        approvalId={approval.id}
-                        toolName={entry.block.toolName}
-                        input={entry.block.input}
-                        status={approval.status}
-                        requestedAt={request?.requestedAt}
-                      />
-                    </div>
-                  ) : null}
                 </div>
-              );
-            })}
-          </div>
-        </CardBody>
-      ) : null}
-    </CardShell>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </MemoryHint>
   );
 };

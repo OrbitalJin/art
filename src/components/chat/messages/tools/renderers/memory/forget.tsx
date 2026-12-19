@@ -8,6 +8,7 @@ import {
 } from "@/lib/ai/tools/memory";
 import { useMemoryStore } from "@/lib/memory/store";
 import type { Shard } from "@/lib/memory/types";
+import type { ToolCallBlock } from "@/lib/store/session/types";
 import {
   DetailGate,
   EmptyNote,
@@ -37,7 +38,8 @@ const ForgetUndoToast: FC<{ toolCallId: string; item: Shard }> = ({
     if (offeredUndo.has(toolCallId)) return;
     offeredUndo.add(toolCallId);
 
-    toast("Shard forgotten", {
+    toast("Forgotten", {
+      description: "I won't use that again.",
       action: {
         label: "Undo",
         onClick: () => useMemoryStore.getState().restore([item]),
@@ -46,6 +48,16 @@ const ForgetUndoToast: FC<{ toolCallId: string; item: Shard }> = ({
   }, [toolCallId, item]);
 
   return null;
+};
+
+/**
+ * A forget call leaves no card. The toast is the whole surface, so the
+ * transcript stays clean and the undo is still one tap away.
+ */
+export const MemoryForgetToast: FC<{ block: ToolCallBlock }> = ({ block }) => {
+  const output = schema.output.safeParse(block.output);
+  if (!output.success || !output.data.ok || !output.data.item) return null;
+  return <ForgetUndoToast toolCallId={block.id} item={output.data.item} />;
 };
 
 const Summary: FC<RendererProps<Input, Output>> = ({ block, input, output }) => {
@@ -88,12 +100,12 @@ const Detail: FC<RendererProps<Input, Output>> = ({ block, output }) => {
 
 export const renderer = defineRenderer<Input, Output>({
   icon: Trash2,
-  title: "Forget shard",
+  title: "Forget memory",
   consequence: "write",
   verb: "Forget",
   danger: true,
-  executingTitle: "Forgetting shard",
-  intent: (input) => `Forget shard ${input.id}`,
+  executingTitle: "Forgetting memory",
+  intent: (input) => `Forget memory ${input.id}`,
   inputSchema: schema.input,
   outputSchema: schema.output,
   Summary,

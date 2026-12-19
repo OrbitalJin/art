@@ -8,7 +8,7 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 import {
-  Brain,
+  NotebookPen,
   DatabaseBackup,
   Palette,
   UserCircle,
@@ -36,7 +36,7 @@ const TABS = [
   {
     value: "memory",
     label: "Memory",
-    icon: Brain,
+    icon: NotebookPen,
     component: MemorySettingsTab,
   },
   {
@@ -82,8 +82,8 @@ export const SettingsDialog = () => {
       <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
         <DialogContent
           className={cn(
-            "flex flex-col gap-0 overflow-hidden p-0",
-            tab === "appearance" ? "h-[85vh] sm:max-w-2xl" : "max-h-[85vh]",
+            "flex h-[85vh] flex-col gap-0 overflow-hidden p-0",
+            "sm:max-w-2xl",
           )}
         >
           <DialogHeader className="border-b px-6 py-4">
@@ -97,9 +97,13 @@ export const SettingsDialog = () => {
             className="flex min-h-0 flex-1 flex-col gap-0"
           >
             <div className="border-b bg-muted/40 p-2">
-              <TabsList className="w-full justify-start gap-6 bg-transparent p-0">
+              <TabsList className="h-auto w-full flex-wrap justify-start gap-1 bg-transparent p-0">
                 {TABS.map((entry) => (
-                  <TabsTrigger key={entry.value} value={entry.value}>
+                  <TabsTrigger
+                    key={entry.value}
+                    value={entry.value}
+                    className="flex-none px-2.5"
+                  >
                     <div className="flex items-center gap-2">
                       <entry.icon className="h-4 w-4" />
                       {entry.label}
@@ -114,7 +118,7 @@ export const SettingsDialog = () => {
               </TabsList>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="scroll-fade-y min-h-0 flex-1 overflow-y-auto">
               {TABS.map((tab) => (
                 <TabsContent
                   key={tab.value}

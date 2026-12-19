@@ -1,12 +1,10 @@
 import { useMemo, useState, type FC } from "react";
-import { ChevronDown, NotebookPen } from "lucide-react";
 import { KIND_LABELS } from "@/components/memory/labels";
 import type { ShardReceiptEntry } from "@/lib/memory/prompt";
 import { sourceLabel } from "@/lib/memory/query";
 import { useMemoryStore } from "@/lib/memory/store";
 import type { Shard } from "@/lib/memory/types";
-import { formatCount, MetaLine } from "../../shared";
-import { MemoryItemLine } from "./parts";
+import { MemoryHint } from "./hint";
 
 interface Props {
   /** Non-core shard ids persisted on the assistant message. */
@@ -20,20 +18,22 @@ interface Props {
 }
 
 const ReceiptLine: FC<{ entry: ShardReceiptEntry }> = ({ entry }) => (
-  <div className="flex min-w-0 flex-col gap-0.5">
-    <span className="text-xs text-foreground">{entry.statement}</span>
-    <MetaLine
-      items={[KIND_LABELS[entry.kind], sourceLabel(entry)]}
-    />
+  <div className="flex min-w-0 items-baseline gap-2 py-0.5">
+    <span className="min-w-0 flex-1 truncate text-xs text-foreground/80">
+      {entry.statement}
+    </span>
+    <span className="shrink-0 text-2xs text-muted-foreground/60">
+      {KIND_LABELS[entry.kind]} · {sourceLabel(entry)}
+    </span>
   </div>
 );
 
 /**
- * The quiet recall receipt. It is derived from the snapshot persisted on the
- * message, so reload, export, and import show what was actually in context —
- * never a recomputation against the current memory. Legacy messages resolve
- * their ids against the live store. Core-only turns persist no ids and
- * therefore render nothing.
+ * The quiet recall hint. “2 memories shaped this” is the whole headline; the
+ * list behind the fold shows the exact memories that were in context. It is
+ * derived from the snapshot persisted on the message, so reload, export, and
+ * import show what was actually used — never a recomputation against the
+ * current notebook. Legacy messages resolve their ids against the live store.
  */
 export const ShardReceipt: FC<Props> = ({
   refs,
@@ -59,47 +59,45 @@ export const ShardReceipt: FC<Props> = ({
   const open = manual ?? false;
 
   return (
-    <div className="mt-2 flex min-w-0 flex-col gap-1">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setManual(!open)}
-        className="flex w-fit items-center gap-1.5 rounded-sm text-xs text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-      >
-        <NotebookPen aria-hidden className="size-3 shrink-0" />
-        <span>{formatCount(count, "shard", "shards")} in context</span>
-        <ChevronDown
-          aria-hidden
-          className={`size-3 shrink-0 transition-transform ${
-            open ? "" : "-rotate-90"
-          }`}
-        />
-      </button>
-
-      {open ? (
-        <ul className="flex flex-col gap-1.5 border-l border-border/50 pl-2.5">
-          {entries
-            ? entries.map((entry) => (
-                <li key={entry.id} className="min-w-0">
-                  <ReceiptLine entry={entry} />
-                </li>
-              ))
-            : refs.map((id) => {
-                const item = byId.get(id);
-                return (
-                  <li key={id} className="min-w-0">
-                    {item ? (
-                      <MemoryItemLine item={item} />
-                    ) : (
-                      <span className="text-2xs text-muted-foreground">
-                        {id} · no longer in memory
+    <MemoryHint
+      label={
+        count === 1 ? "1 memory shaped this" : `${count} memories shaped this`
+      }
+      open={open}
+      onToggle={() => setManual(!open)}
+    >
+      <div className="mb-1 flex items-center gap-2 text-2xs text-muted-foreground/60">
+        <span>Used in this reply</span>
+      </div>
+      <ul className="flex flex-col gap-0.5">
+        {entries
+          ? entries.map((entry) => (
+              <li key={entry.id} className="min-w-0">
+                <ReceiptLine entry={entry} />
+              </li>
+            ))
+          : refs.map((id) => {
+              const item = byId.get(id);
+              return (
+                <li key={id} className="min-w-0">
+                  {item ? (
+                    <div className="flex min-w-0 items-baseline gap-2 py-0.5">
+                      <span className="min-w-0 flex-1 truncate text-xs text-foreground/80">
+                        {item.statement}
                       </span>
-                    )}
-                  </li>
-                );
-              })}
-        </ul>
-      ) : null}
-    </div>
+                      <span className="shrink-0 text-2xs text-muted-foreground/60">
+                        {KIND_LABELS[item.kind]} · {sourceLabel(item)}
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="text-2xs text-muted-foreground/60">
+                      {id} · no longer in memory
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+      </ul>
+    </MemoryHint>
   );
 };

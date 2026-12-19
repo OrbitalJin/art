@@ -128,8 +128,9 @@ describe("grouped capture row", () => {
       />,
     );
 
-    expect(markup).toContain("Remembered 2 shards");
-    expect(markup.match(/Remembered 2 shards/g)).toHaveLength(1);
+    expect(markup).toContain("Remembered");
+    expect(markup).toContain("2 things");
+    expect(markup.match(/Remembered/g)).toHaveLength(1);
     expect(markup).toContain("Lives in Kyoto.");
     expect(markup).toContain("Prefers trains.");
     expect(markup).toContain("Fact");
@@ -143,8 +144,9 @@ describe("grouped capture row", () => {
       <MessageBody message={messageWithSaves()} />,
     );
 
-    expect(markup.match(/Remembered 2 shards/g)).toHaveLength(1);
-    expect(markup).not.toContain("Remembered 1 shard");
+    expect(markup.match(/Remembered/g)).toHaveLength(1);
+    expect(markup).toContain("2 things");
+    expect(markup).not.toContain("Remembered 1");
   });
 
   test("a pending save says Pending review", () => {
@@ -161,7 +163,7 @@ describe("grouped capture row", () => {
       />,
     );
 
-    expect(markup).toContain("Pending review");
+    expect(markup).toContain("Waiting for review");
     expect(markup).toContain("Has diabetes.");
     expect(markup).toContain("Undo");
   });
@@ -179,7 +181,7 @@ describe("grouped capture row", () => {
       />,
     );
 
-    expect(markup).toContain("Couldn&#x27;t save");
+    expect(markup).toContain("Couldn&#x27;t remember");
     expect(markup).toContain("This looks like a secret");
   });
 
@@ -202,7 +204,8 @@ describe("grouped capture row", () => {
       <MessageBody message={legacyMessage} />,
     );
 
-    expect(markup).toContain("Remembered 1 shard");
+    expect(markup).toContain("Remembered");
+    expect(markup).toContain("Lives in Kyoto.");
   });
 
   test("a row with no result yet is still one remembering row", () => {
@@ -253,6 +256,50 @@ describe("From memory card", () => {
   });
 });
 
+describe("invisible memory tools", () => {
+  test("a lookup leaves no tool surface in the transcript", () => {
+    const message = {
+      id: "lookup-a1",
+      role: "assistant",
+      parts: [
+        { type: "text", text: "Yes — April 16th." },
+        {
+          type: `tool-${SHARD_SEARCH_TOOL_NAME}`,
+          toolCallId: "lookup-c1",
+          state: "output-available",
+          input: { query: "birthday" },
+          output: { items: [item()], count: 1 },
+        },
+      ],
+    } as unknown as ChatUIMessage;
+
+    const markup = renderToStaticMarkup(<MessageBody message={message} />);
+    expect(markup).toContain("Yes — April 16th.");
+    expect(markup).not.toContain("From memory");
+    expect(markup).not.toContain("nothing found");
+  });
+
+  test("a forget call leaves no card in the transcript", () => {
+    const message = {
+      id: "forget-a1",
+      role: "assistant",
+      parts: [
+        {
+          type: `tool-${SHARD_FORGET_TOOL_NAME}`,
+          toolCallId: "forget-c1",
+          state: "output-available",
+          input: { id: "M-01" },
+          output: { ok: true, item: item() },
+        },
+      ],
+    } as unknown as ChatUIMessage;
+
+    const markup = renderToStaticMarkup(<MessageBody message={message} />);
+    expect(markup).not.toContain("Removed from memory");
+    expect(markup).not.toContain("Forgotten");
+  });
+});
+
 describe("recall receipt", () => {
   test("a non-core receipt counts the persisted ids and expands to them", () => {
     const items = [
@@ -264,7 +311,7 @@ describe("recall receipt", () => {
       <ShardReceipt refs={["M-02"]} items={items} defaultOpen />,
     );
 
-    expect(markup).toContain("1 shard in context");
+    expect(markup).toContain("1 memory shaped this");
     expect(markup).not.toContain("2 shards in context");
     expect(markup).toContain("Lives in Kyoto.");
     expect(markup).toContain("Chat session");
@@ -279,7 +326,7 @@ describe("recall receipt", () => {
       <ShardReceipt refs={["M-99"]} defaultOpen />,
     );
 
-    expect(markup).toContain("1 shard in context");
+    expect(markup).toContain("1 memory shaped this");
     expect(markup).toContain("no longer in memory");
   });
 
@@ -313,7 +360,7 @@ describe("recall receipt", () => {
       <ShardReceipt refs={["M-02"]} receipt={receipt} items={[]} defaultOpen />,
     );
     expect(forgotten).toContain("Lives in Tokyo.");
-    expect(forgotten).toContain("1 shard in context");
+    expect(forgotten).toContain("1 memory shaped this");
   });
 });
 

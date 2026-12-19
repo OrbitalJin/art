@@ -6,6 +6,7 @@ import {
   FolderClosed,
   Layers,
   Lock,
+  NotebookPen,
   Route,
   Shield,
   Wrench,
@@ -21,6 +22,7 @@ import { usePendingCount } from "./use-pending-prompts";
 import {
   AccessSection,
   FoldersSection,
+  MemorySection,
   ModelSection,
   PersonaSection,
   ToolsSection,
@@ -69,6 +71,7 @@ export const ContextRail = () => {
       items.push({ id: "model", label: "Model", icon: Cpu });
     }
     items.push(
+      { id: "memory", label: "Memory", icon: NotebookPen },
       { id: "tools", label: "Tools", icon: Wrench },
       { id: "folders", label: "Folders", icon: FolderClosed },
       { id: "access", label: "Access", icon: Lock, tone: accessTone },
@@ -96,6 +99,12 @@ export const ContextRail = () => {
       label: "Persona",
       icon: Book,
       node: <PersonaSection session={session} />,
+    },
+    {
+      id: "memory",
+      label: "Memory",
+      icon: NotebookPen,
+      node: <MemorySection session={session} />,
     },
     {
       id: "tools",

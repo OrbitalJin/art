@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { Brain, Plus, Search } from "lucide-react";
+import { NotebookPen, Plus, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,7 +29,7 @@ export const MemoryHeader = ({
     <div className="flex flex-wrap items-start gap-3">
       <div className="flex min-w-0 flex-1 items-start gap-2">
         <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-          <Brain className="size-4" />
+          <NotebookPen className="size-4" />
         </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
