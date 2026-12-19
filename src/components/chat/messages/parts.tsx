@@ -10,7 +10,6 @@ import { resolveTool, type ResolvedTool } from "./tools/registry";
 import { ToolCard } from "./tools/card";
 import { fallbackSummaryText } from "./tools/shared";
 import { MemoryCaptureGroup } from "./tools/renderers/memory/capture";
-import { MemoryForgetToast } from "./tools/renderers/memory/forget";
 import { Ledger } from "./ledger/ledger";
 import { AskUserCard } from "@/components/chat/prompts/ask-user-card";
 import { useQuestionStore } from "@/lib/store/use-question-store";
@@ -156,11 +155,8 @@ export const MessageBody: React.FC<Props> = ({ message, streaming }) => {
     // A lookup leaves no surface. The recall hint carries what mattered.
     if (isLookup(block)) return;
 
-    // Forgetting is a toast, not a row in the transcript.
-    if (isForget(block)) {
-      nodes.push(<MemoryForgetToast key={block.id} block={block} />);
-      return;
-    }
+    // Forgetting leaves no surface in the transcript.
+    if (isForget(block)) return;
 
     // Anything the reader can see ends the current reasoning run.
     flushReasoning();

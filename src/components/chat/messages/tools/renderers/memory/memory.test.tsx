@@ -365,7 +365,7 @@ describe("recall receipt", () => {
 });
 
 describe("forget memory card", () => {
-  test("says the removal can be undone", () => {
+  test("says the shard was removed", () => {
     const { detail } = surfaces({
       id: "forget-1",
       toolName: SHARD_FORGET_TOOL_NAME,
@@ -374,7 +374,7 @@ describe("forget memory card", () => {
       output: { ok: true, item: item() },
     });
 
-    expect(detail).toContain("Removed from memory. You can undo this.");
-    expect(detail).not.toContain("cannot be undone");
+    expect(detail).toContain("Removed from memory.");
+    expect(detail).not.toContain("undo");
   });
 });
