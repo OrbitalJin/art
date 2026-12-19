@@ -11,6 +11,8 @@ import type { MemoryItem, MemoryMode } from "./types";
  */
 export interface MemoryTurn {
   enabled: boolean;
+  /** The mode this turn was sent with, so a mid-turn switch waits a turn. */
+  mode?: MemoryMode;
   /** The full `# MEMORY` section, or "" when nothing is selected. */
   prompt: string;
   /** Non-core ids injected into this turn, in prompt order. */
@@ -68,6 +70,7 @@ export const buildMemoryTurn = (input: {
   if (!permissions.enabled) {
     return {
       enabled: false,
+      mode: input.mode,
       prompt: "",
       refs: [],
       coreIds: [],
@@ -85,6 +88,7 @@ export const buildMemoryTurn = (input: {
 
   return {
     enabled: true,
+    mode: input.mode,
     prompt: selection.prompt,
     refs: selection.refs,
     coreIds: selection.core.map((item) => item.id),

@@ -10,12 +10,21 @@ import {
   memoryTools,
 } from "./memory";
 
-const NOW = 1_700_000_000_000;
-
 type Runner = (input: unknown) => Promise<unknown>;
 
 const tool = (name: string): Runner => {
   const entry = memoryTools()[name] as {
+    execute?: (input: unknown, options: never) => Promise<unknown>;
+  };
+  if (!entry?.execute) throw new Error(`missing tool ${name}`);
+  return (input) => entry.execute!(input, {} as never);
+};
+
+const runner = (
+  name: string,
+  options: Parameters<typeof memoryTools>[0],
+): Runner => {
+  const entry = memoryTools(options)[name] as {
     execute?: (input: unknown, options: never) => Promise<unknown>;
   };
   if (!entry?.execute) throw new Error(`missing tool ${name}`);
@@ -187,6 +196,54 @@ describe("memory tools", () => {
     expect(result.ok).toBe(false);
     expect(result.error).toBeTruthy();
     expect(useMemoryStore.getState().items).toEqual([]);
+  });
+
+  test("a capture records the session that produced it", async () => {
+    const result = (await runner(MEMORY_SAVE_TOOL_NAME, {
+      sessionId: "s-42",
+    })({ kind: "fact", statement: "Lives in Kyoto." })) as {
+      ok: boolean;
+      item?: { source?: { sessionId?: string } };
+    };
+
+    expect(result.ok).toBe(true);
+    expect(result.item?.source).toEqual({ sessionId: "s-42" });
+    expect(useMemoryStore.getState().items[0].source).toEqual({
+      sessionId: "s-42",
+    });
+  });
+
+  test("saves and forgets re-check the session switch at execution", async () => {
+    const runSave = runner(MEMORY_SAVE_TOOL_NAME, {
+      sessionEnabled: () => false,
+    });
+    const refused = (await runSave({
+      kind: "fact",
+      statement: "Lives in Kyoto.",
+    })) as { ok: boolean; error?: string };
+    expect(refused.ok).toBe(false);
+    expect(refused.error).toContain("off");
+    expect(useMemoryStore.getState().items).toEqual([]);
+  });
+
+  test("a dedupe save reports the previous wording for an exact undo", async () => {
+    await save({ kind: "fact", statement: "Lives in Kyoto." });
+
+    const result = (await save({
+      kind: "fact",
+      statement: "Lives in Kyoto!",
+    })) as {
+      ok: boolean;
+      outcome?: string;
+      item?: { id: string };
+      previous?: { id: string; statement: string };
+    };
+
+    expect(result.outcome).toBe("updated");
+    expect(result.previous).toMatchObject({
+      id: result.item?.id,
+      statement: "Lives in Kyoto.",
+    });
   });
 
   test("saves in off mode are refused", async () => {

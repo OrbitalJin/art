@@ -17,6 +17,7 @@ import type { ChatMetadata, ChatUIMessage } from "./message-adapter";
 /** The serializable memory snapshot carried by one turn. */
 export const memoryTurnSchema = z.object({
   enabled: z.boolean(),
+  mode: z.enum(["auto", "ask", "off"]).optional(),
   prompt: z.string(),
   refs: z.array(z.string()),
   coreIds: z.array(z.string()),

@@ -143,6 +143,57 @@ describe("saveMemory", () => {
     expect(result.items).toHaveLength(2);
   });
 
+  test("does not supersede an unrelated item just because both lack a subject", () => {
+    const existing = [
+      item({ id: "M-01", statement: "Works at a bank.", kind: "fact" }),
+    ];
+    const result = ok(
+      saveMemory(
+        existing,
+        draft({ statement: "Changed to a new coffee order.", kind: "fact" }),
+        ctx(),
+      ),
+    );
+
+    expect(result.outcome).toBe("created");
+    expect(byId(result.items, "M-01").status).toBe("active");
+    expect(result.items).toHaveLength(2);
+  });
+
+  test("does not supersede when only the draft has a subject", () => {
+    const existing = [item({ id: "M-01", statement: "Works at a bank." })];
+    const result = ok(
+      saveMemory(
+        existing,
+        draft({ statement: "Changed to a new coffee order.", subject: "coffee" }),
+        ctx(),
+      ),
+    );
+
+    expect(result.outcome).toBe("created");
+    expect(byId(result.items, "M-01").status).toBe("active");
+  });
+
+  test("a pending near-duplicate never stays active", () => {
+    const existing = [
+      item({ id: "M-01", statement: "Was diagnosed with diabetes." }),
+    ];
+    const result = ok(
+      saveMemory(
+        existing,
+        draft({ statement: "Was diagnosed with diabetes" }),
+        ctx(),
+      ),
+    );
+
+    expect(result.outcome).toBe("updated");
+    expect(result.status).toBe("pending");
+    expect(result.item.status).toBe("pending");
+    expect(result.items).toHaveLength(1);
+    expect(byId(result.items, "M-01").status).toBe("pending");
+    expect(isRetrievable(byId(result.items, "M-01"), NOW)).toBe(false);
+  });
+
   test("supersedes a contradiction and links the replacement", () => {
     const existing = [
       item({
@@ -291,7 +342,6 @@ describe("expiry", () => {
     item({ kind: "event", statement: "Has an exam.", ...overrides });
 
   test("is retrievable before the grace window and archived after", () => {
-    const endsAt = NOW - 10 * DAY;
     const before = [event({ expiresAt: NOW - 1 * DAY })];
     expect(isRetrievable(before[0], NOW)).toBe(true);
 

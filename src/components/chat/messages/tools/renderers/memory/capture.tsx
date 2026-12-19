@@ -3,6 +3,7 @@ import { NotebookPen } from "lucide-react";
 import { KIND_LABELS } from "@/components/memory/labels";
 import { useMemoryStore } from "@/lib/memory/store";
 import type {
+  MemoryItem,
   MemoryKind,
   MemorySource,
   MemoryStatus,
@@ -32,6 +33,9 @@ interface CaptureEntry {
   source?: MemorySource;
   status?: MemoryStatus;
   itemId?: string;
+  /** What the save did, so Undo reverses a creation or an in-place update. */
+  outcome?: "created" | "updated" | "superseded";
+  previous?: MemoryItem;
   error?: string;
   saving: boolean;
 }
@@ -67,6 +71,8 @@ const parseSave = (block: ToolCallBlock): CaptureEntry => {
         source: data.item.source,
         status: data.status ?? data.item.status,
         itemId: data.item.id,
+        outcome: data.outcome,
+        previous: data.previous,
       };
     }
     return { ...base, error: "This memory could not be saved." };
@@ -140,6 +146,7 @@ interface Props {
  */
 export const MemoryCaptureGroup: FC<Props> = ({ blocks, defaultOpen }) => {
   const forget = useMemoryStore((state) => state.forget);
+  const restore = useMemoryStore((state) => state.restore);
   const approvals = useApprovalStore((state) => state.pending);
   const activeId = useSessionIndex((state) => state.activeId);
   const [undone, setUndone] = useState<Set<string>>(() => new Set());
@@ -176,8 +183,13 @@ export const MemoryCaptureGroup: FC<Props> = ({ blocks, defaultOpen }) => {
   })();
 
   const undo = (entry: CaptureEntry) => {
-    if (!entry.itemId) return;
-    forget(entry.itemId);
+    if (!entry.itemId && !entry.previous) return;
+    // A dedupe or supersede save mutated an existing item; put the old wording
+    // back by id before removing whatever new id the save created.
+    if (entry.previous) restore([entry.previous]);
+    if (entry.itemId && entry.itemId !== entry.previous?.id) {
+      forget(entry.itemId);
+    }
     setUndone((current) => new Set(current).add(entry.block.id));
   };
 

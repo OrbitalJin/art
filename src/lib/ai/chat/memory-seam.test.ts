@@ -17,10 +17,14 @@ import {
   MEMORY_SAVE_TOOL_NAME,
   MEMORY_SEARCH_TOOL_NAME,
   MEMORY_UPDATE_TOOL_NAME,
-  memoryTools,
 } from "@/lib/ai/tools/memory";
 import { toolsFor } from "@/lib/ai/tools/tools";
-import { buildMemoryTurn, memoryRules, type MemoryTurn } from "@/lib/memory/prompt";
+import {
+  buildMemoryTurn,
+  memoryRules,
+  turnMemory,
+  type MemoryTurn,
+} from "@/lib/memory/prompt";
 import type { MemoryItem } from "@/lib/memory/types";
 import { useMemoryStore } from "@/lib/memory/store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
@@ -40,6 +44,7 @@ const NOW = 1_700_000_000_000;
 
 const turn = (overrides: Partial<MemoryTurn> = {}): MemoryTurn => ({
   enabled: true,
+  mode: "auto",
   prompt: "# MEMORY\nThings you know about the user.\n\n- [M-01][fact] Lives in Kyoto.",
   refs: ["M-01"],
   coreIds: [],
@@ -118,13 +123,6 @@ const transportChat = (scripts: Array<TextStreamPart<ToolSet>[]>) => {
 
 const lastAssistant = (chat: Chat<ChatUIMessage>) =>
   [...chat.messages].reverse().find((message) => message.role === "assistant")!;
-
-const run = async (name: string, input: unknown): Promise<unknown> => {
-  const entry = memoryTools()[name] as {
-    execute?: (value: unknown, options: never) => Promise<unknown>;
-  };
-  return entry.execute!(input, {} as never);
-};
 
 const names = (tools: ToolSet): string[] => Object.keys(tools).sort();
 
@@ -297,6 +295,17 @@ describe("memory turn seam", () => {
       [MEMORY_READ_TOOL_NAME, MEMORY_SEARCH_TOOL_NAME].sort(),
     );
 
+    // Reads are genuinely executable in both restricted turns.
+    for (const tools of [readonly, quick]) {
+      const search = tools[MEMORY_SEARCH_TOOL_NAME] as {
+        execute: (input: unknown, options: never) => Promise<unknown>;
+      };
+      const result = (await search.execute({}, {} as never)) as {
+        count: number;
+      };
+      expect(result.count).toBe(0);
+    }
+
     const privateSession = await toolsFor(
       session({ memoryEnabled: false }),
       false,
@@ -306,6 +315,117 @@ describe("memory turn seam", () => {
 
     const offTools = await toolsFor(session(), false, false, off);
     expect(memoryToolNamesOnly(offTools)).toEqual([]);
+  });
+
+  test("private and off turns carry no section, no tools, and no footer", async () => {
+    const off = buildMemoryTurn({
+      items: [],
+      mode: "off",
+      sessionEnabled: true,
+      accessMode: "autonomous",
+      quick: false,
+      text: "Hi",
+      title: "Private",
+      recent: [],
+    });
+    const privateSession = buildMemoryTurn({
+      items: [],
+      mode: "auto",
+      sessionEnabled: false,
+      accessMode: "autonomous",
+      quick: false,
+      text: "Hi",
+      title: "Private",
+      recent: [],
+    });
+
+    for (const snapshot of [off, privateSession]) {
+      expect(snapshot.enabled).toBe(false);
+      expect(turnMemory(snapshot)).toBeUndefined();
+
+      const tools = await toolsFor(session(), false, false, snapshot);
+      expect(memoryToolNamesOnly(tools)).toEqual([]);
+
+      const { chat } = transportChat([textScript("Sure.")]);
+      await chat.sendMessage(
+        { text: "Hi" },
+        {
+          body: turnBody(
+            { quick: false, startedAt: NOW, memory: snapshot },
+            "model-2",
+          ),
+        },
+      );
+      expect(lastAssistant(chat).metadata?.memoryRefs).toBeUndefined();
+    }
+  });
+
+  test("auto saves active, ask saves pending through the turn's tool set", async () => {
+    const executeSave = async (mode: "auto" | "ask") => {
+      const tools = await toolsFor(session(), false, false, turn({ mode }));
+      const entry = tools[MEMORY_SAVE_TOOL_NAME] as {
+        execute: (input: unknown, options: never) => Promise<unknown>;
+      };
+      return entry.execute(
+        { kind: "fact", statement: "Lives in Kyoto.", subject: "home" },
+        {} as never,
+      ) as Promise<{ ok: boolean; status?: string }>;
+    };
+
+    expect(await executeSave("auto")).toMatchObject({
+      ok: true,
+      status: "active",
+    });
+
+    useMemoryStore.setState({ items: [] });
+    expect(await executeSave("ask")).toMatchObject({
+      ok: true,
+      status: "pending",
+    });
+  });
+
+  test("the turn's captured mode decides its capture status, not a later switch", async () => {
+    const executeSave = async (snapshot: MemoryTurn) => {
+      const tools = await toolsFor(session(), false, false, snapshot);
+      const entry = tools[MEMORY_SAVE_TOOL_NAME] as {
+        execute: (input: unknown, options: never) => Promise<unknown>;
+      };
+      return entry.execute(
+        { kind: "fact", statement: "Lives in Kyoto.", subject: "home" },
+        {} as never,
+      ) as Promise<{ ok: boolean; status?: string }>;
+    };
+
+    // Sent in auto, then the user switches to ask before the call executes.
+    useSettingsStore.setState({ memoryMode: "ask" });
+    expect(await executeSave(turn({ mode: "auto" }))).toMatchObject({
+      ok: true,
+      status: "active",
+    });
+
+    // Sent in ask, then the user switches to auto before the call executes.
+    useMemoryStore.setState({ items: [] });
+    useSettingsStore.setState({ memoryMode: "auto" });
+    expect(await executeSave(turn({ mode: "ask" }))).toMatchObject({
+      ok: true,
+      status: "pending",
+    });
+  });
+
+  test("captures carry the session id from the turn's tool set", async () => {
+    const tools = await toolsFor(session({ id: "session-42" }), false, false, turn());
+    const entry = tools[MEMORY_SAVE_TOOL_NAME] as {
+      execute: (input: unknown, options: never) => Promise<unknown>;
+    };
+
+    await entry.execute(
+      { kind: "fact", statement: "Lives in Kyoto." },
+      {} as never,
+    );
+
+    expect(useMemoryStore.getState().items[0].source).toEqual({
+      sessionId: "session-42",
+    });
   });
 
   test("the system prompt carries the section and capture rules when on", () => {
@@ -368,7 +488,7 @@ describe("memory turn seam", () => {
     expect(memoryToolNamesOnly(following)).toEqual(memoryNames);
   });
 
-  test("a saved item is recalled in a second session, then absent after forget", async () => {
+  test("capture in one session, recall in a second, then absent after forget", async () => {
     const text = "I live in Kyoto now.";
 
     const first = buildMemoryTurn({
@@ -383,12 +503,21 @@ describe("memory turn seam", () => {
     });
     expect(first.enabled).toBe(true);
 
-    const saved = (await run(MEMORY_SAVE_TOOL_NAME, {
-      kind: "fact",
-      statement: "Lives in Kyoto.",
-      subject: "home",
-    })) as { ok: boolean; item?: MemoryItem; status?: string };
+    const captureTools = await toolsFor(
+      session({ id: "session-a" }),
+      false,
+      false,
+      first,
+    );
+    const save = captureTools[MEMORY_SAVE_TOOL_NAME] as {
+      execute: (input: unknown, options: never) => Promise<unknown>;
+    };
+    const saved = (await save.execute(
+      { kind: "fact", statement: "Lives in Kyoto.", subject: "home" },
+      {} as never,
+    )) as { ok: boolean; item?: MemoryItem; status?: string };
     expect(saved).toMatchObject({ ok: true, status: "active" });
+    expect(saved.item?.source).toEqual({ sessionId: "session-a" });
 
     const second = buildMemoryTurn({
       items: useMemoryStore.getState().items,
@@ -403,9 +532,19 @@ describe("memory turn seam", () => {
     expect(second.refs).toEqual([saved.item!.id]);
     expect(second.prompt).toContain("Lives in Kyoto.");
 
-    const forgotten = (await run(MEMORY_FORGET_TOOL_NAME, {
-      id: saved.item!.id,
-    })) as { ok: boolean };
+    const recallTools = await toolsFor(
+      session({ id: "session-b" }),
+      false,
+      false,
+      second,
+    );
+    const forget = recallTools[MEMORY_FORGET_TOOL_NAME] as {
+      execute: (input: unknown, options: never) => Promise<unknown>;
+    };
+    const forgotten = (await forget.execute(
+      { id: saved.item!.id },
+      {} as never,
+    )) as { ok: boolean };
     expect(forgotten.ok).toBe(true);
     expect(useMemoryStore.getState().items).toEqual([]);
 

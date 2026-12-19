@@ -7,12 +7,16 @@ import { ThemeProvider, initializeTheme } from "@/contexts/theme-context.tsx";
 import { ChatProvider } from "./contexts/chat-context.tsx";
 import { hydrateSessions } from "@/lib/store/session/commands";
 import { hydrateJournal } from "@/lib/store/journal/commands";
+import { ensureMemoryReady } from "@/lib/memory/store";
 import { initTray } from "@/lib/tray";
 import { initToastNotifications } from "@/lib/notifications/toast-bridge";
 import { applyInterfaceScale } from "@/lib/interface-scale";
 
 void hydrateSessions();
 void hydrateJournal();
+// Hydrate once at boot so expired events archive even if the Memory page is
+// never opened. The call is idempotent after the first read.
+void ensureMemoryReady();
 void initTray();
 void initToastNotifications();
 

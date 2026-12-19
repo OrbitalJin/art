@@ -65,11 +65,19 @@ export const useMemoryStore = create<MemoryState>()(
 
       forget: (id) => set((state) => ({ items: forgetMemory(state.items, id) })),
 
-      restore: (items) =>
+      // Undo replaces any current item with the same id, then appends the rest:
+      // a dedupe-update undo must restore the previous wording in place rather
+      // than leave the updated copy behind.
+      restore: (snapshots) =>
         set((state) => {
-          const present = new Set(state.items.map((item) => item.id));
+          const restored = new Map(snapshots.map((item) => [item.id, item]));
+          const items = state.items.map((item) => restored.get(item.id) ?? item);
+          const present = new Set(items.map((item) => item.id));
           return {
-            items: [...state.items, ...items.filter((item) => !present.has(item.id))],
+            items: [
+              ...items,
+              ...snapshots.filter((item) => !present.has(item.id)),
+            ],
           };
         }),
 
@@ -86,7 +94,11 @@ export const useMemoryStore = create<MemoryState>()(
 
       clear: () => set({ items: [] }),
 
-      expire: (now) => set((state) => ({ items: expireMemories(state.items, now) })),
+      expire: (now) =>
+        set((state) => {
+          const items = expireMemories(state.items, now);
+          return items === state.items ? state : { items };
+        }),
 
       selectors: {
         active: () => get().items.filter((item) => item.status === "active"),
@@ -113,3 +125,23 @@ export const useMemoryStore = create<MemoryState>()(
 );
 
 export const memoryItems = (): MemoryItem[] => useMemoryStore.getState().items;
+
+/**
+ * Read `memory.json` once if it has not hydrated yet, then archive any events
+ * past their grace window. Called at app boot and before memory tools run, so
+ * expiry happens even in a session that never opens the Memory page.
+ */
+export const ensureMemoryReady = async (): Promise<string | null> => {
+  const state = useMemoryStore.getState();
+  if (!state.hydrated && !useMemoryStore.persist.hasHydrated()) {
+    try {
+      await useMemoryStore.persist.rehydrate();
+    } catch (error) {
+      console.error("Memory hydration failed", error);
+      return "Memory is unavailable right now.";
+    }
+  }
+
+  useMemoryStore.getState().expire(Date.now());
+  return useMemoryStore.getState().hydrationError;
+};
