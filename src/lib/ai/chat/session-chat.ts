@@ -18,6 +18,7 @@ import {
   approvalRequestsOf,
   blocksOf,
   hasPendingApproval,
+  withRecallReceipt,
   type ChatUIMessage,
 } from "./message-adapter";
 import { readChatMessages, saveFinishedTurn } from "./persistence";
@@ -154,9 +155,19 @@ const createSessionChat = (
           ? "aborted"
           : "complete";
       state.lastStatus = status;
-      // Keep the mark on the message so it survives the next turn.
-      message.metadata = { ...message.metadata, status };
-      void saveFinishedTurn(sessionId, message, status);
+      // Keep the mark on the message so it survives the next turn, and fold
+      // any memory lookup results into the recall receipt.
+      const completed = withRecallReceipt({
+        ...message,
+        metadata: { ...message.metadata, status },
+      });
+      message.metadata = completed.metadata;
+      // Replace the message immutably so the live transcript re-renders with
+      // the receipt, not just the version saved to disk.
+      chat.messages = chat.messages.map((entry) =>
+        entry.id === completed.id ? completed : entry,
+      );
+      void saveFinishedTurn(sessionId, completed, status);
     },
   });
 

@@ -1,4 +1,5 @@
 import { isRetrievable } from "./lifecycle";
+import { matchShard } from "./match";
 import type { Shard } from "./types";
 
 export const CORE_TOKEN_BUDGET = 500;
@@ -37,22 +38,9 @@ export const promptPreview = (item: Shard): string => promptLine(item);
 const PROMPT_HEADER =
   "# MEMORY\nThings you know about the user. Use them only when relevant.\nNever recite this list unprompted.\n\n";
 
-const normalize = (text: string): string =>
-  text
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim()
-    .replace(/\s+/g, " ");
-
-const tokenSet = (text: string): Set<string> =>
-  new Set(normalize(text).split(" ").filter(Boolean));
-
-const itemText = (item: Shard): string =>
-  [item.statement, item.detail ?? "", ...item.tags].join(" ");
-
 /**
- * Local, explainable relevance. Lexical overlap gets items into contention;
- * subject/tag matches and the user's own boosts decide the order.
+ * Local, explainable relevance. The shared matcher gets items into contention;
+ * importance, pinning, event recency, and recent-use penalty decide the order.
  */
 export const scoreMemory = (item: Shard, ctx: MemoryContext): number => {
   const now = ctx.now ?? Date.now();
@@ -61,38 +49,13 @@ export const scoreMemory = (item: Shard, ctx: MemoryContext): number => {
   const queryText = [ctx.text ?? "", ctx.title ?? "", ...(ctx.recent ?? [])].join(
     " ",
   );
-  const query = tokenSet(queryText);
-  const words = tokenSet(itemText(item));
-
-  let score = 0;
-  for (const word of words) if (query.has(word)) score += 2;
-
-  let matched = score > 0;
-
-  if (item.subject) {
-    const subject = normalize(item.subject);
-    const subjectTokens = tokenSet(item.subject);
-    const subjectHit =
-      normalize(queryText).includes(subject) ||
-      [...subjectTokens].some((token) => query.has(token));
-    if (subjectHit) {
-      score += 6;
-      matched = true;
-    }
-  }
-
-  for (const tag of item.tags) {
-    const tagTokens = tokenSet(tag);
-    if ([...tagTokens].some((token) => query.has(token))) {
-      score += 3;
-      matched = true;
-    }
-  }
+  const match = matchShard(item, queryText);
 
   // Importance and pinning order relevant items; they do not make an unrelated
   // item relevant. Core selection handles ambient pinned/important memory.
-  if (!matched) return 0;
+  if (!match.matched) return 0;
 
+  let score = match.score;
   score += (item.importance - 1) * 1;
   if (item.pinned) score += 4;
 

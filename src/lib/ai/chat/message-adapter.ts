@@ -18,6 +18,7 @@ import type {
   ShardReceiptEntry,
   MemoryTurn,
 } from "@/lib/memory/prompt";
+import { SHARD_KINDS, type ShardKind, type ShardSource } from "@/lib/memory/types";
 import type {
   ChatAttachment,
   MessageStatus,
@@ -194,6 +195,91 @@ export const shardReceiptOf = (
   message: ChatUIMessage,
 ): ShardReceiptEntry[] | undefined =>
   message.metadata?.shardReceipt ?? message.metadata?.memoryReceipt;
+
+const RECALL_TOOL_NAMES = new Set<string>([
+  SHARD_SEARCH_TOOL_NAME,
+  SHARD_READ_TOOL_NAME,
+  LEGACY_MEMORY_SEARCH_TOOL_NAME,
+  LEGACY_MEMORY_READ_TOOL_NAME,
+]);
+
+const isShardKind = (value: unknown): value is ShardKind =>
+  typeof value === "string" && (SHARD_KINDS as readonly string[]).includes(value);
+
+const receiptEntryFrom = (raw: unknown): ShardReceiptEntry | null => {
+  if (!raw || typeof raw !== "object") return null;
+  const value = raw as Record<string, unknown>;
+  if (
+    typeof value.id !== "string" ||
+    typeof value.statement !== "string" ||
+    !isShardKind(value.kind)
+  ) {
+    return null;
+  }
+  return {
+    id: value.id,
+    kind: value.kind,
+    statement: value.statement,
+    ...(value.source && typeof value.source === "object"
+      ? { source: value.source as ShardSource }
+      : {}),
+  };
+};
+
+/**
+ * Shards the model pulled into context through a memory lookup tool. Prompt
+ * injection stamps its own receipt at send time; this covers the lookup path
+ * so the recall hint reflects both triggers through one ledger.
+ */
+export const recallEntriesOf = (
+  message: ChatUIMessage,
+): ShardReceiptEntry[] => {
+  const byId = new Map<string, ShardReceiptEntry>();
+  const add = (raw: unknown): void => {
+    const entry = receiptEntryFrom(raw);
+    if (entry && !byId.has(entry.id)) byId.set(entry.id, entry);
+  };
+
+  for (const part of message.parts) {
+    const name = toolNameOfPart(part);
+    if (!name || !RECALL_TOOL_NAMES.has(name)) continue;
+    const p = part as unknown as ToolPartShape;
+    if (p.state !== "output-available") continue;
+
+    if (name === SHARD_SEARCH_TOOL_NAME || name === LEGACY_MEMORY_SEARCH_TOOL_NAME) {
+      const output = p.output as { items?: unknown } | undefined;
+      if (Array.isArray(output?.items)) for (const item of output.items) add(item);
+    } else {
+      const output = p.output as { found?: boolean; item?: unknown } | undefined;
+      if (output?.found) add(output.item);
+    }
+  }
+
+  return [...byId.values()];
+};
+
+/** Merge lookup-recalled shards into the message's persisted receipt. */
+export const withRecallReceipt = (message: ChatUIMessage): ChatUIMessage => {
+  const recalled = recallEntriesOf(message);
+  if (recalled.length === 0) return message;
+
+  const existing = shardReceiptOf(message) ?? [];
+  const seen = new Set(existing.map((entry) => entry.id));
+  const receipt = [
+    ...existing,
+    ...recalled.filter((entry) => !seen.has(entry.id)),
+  ];
+  const refs = [...new Set([...shardRefsOf(message), ...receipt.map((entry) => entry.id)])];
+
+  return {
+    ...message,
+    metadata: {
+      ...message.metadata,
+      shardReceipt: receipt,
+      shardRefs: refs,
+    },
+  };
+};
 
 export interface PendingApprovalRequest {
   toolCallId: string;

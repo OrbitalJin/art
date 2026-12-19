@@ -6,10 +6,10 @@ import {
   shardKindSchema,
   shardStatusSchema,
 } from "@/lib/memory/schema";
+import { matchShard } from "@/lib/memory/match";
 import { ensureMemoryReady, useMemoryStore } from "@/lib/memory/store";
 import type {
   ShardDraft,
-  Shard,
   MemoryMode,
   ShardPatch,
 } from "@/lib/memory/types";
@@ -62,6 +62,7 @@ export const shardSearchInputSchema = z.object({
 export const shardSearchOutputSchema = z.object({
   items: z.array(item),
   count: z.number().int().nonnegative(),
+  error: z.string().optional(),
 });
 
 export const shardReadInputSchema = z.object({
@@ -191,17 +192,6 @@ const memoryDisabled = (options: ShardToolOptions): boolean => {
   return options.sessionEnabled ? !options.sessionEnabled() : false;
 };
 
-const normalize = (text: string): string => text.toLowerCase();
-
-const matchesQuery = (shard: Shard, query: string): boolean => {
-  const needle = normalize(query.trim());
-  if (!needle) return true;
-
-  return [shard.statement, shard.detail ?? "", shard.subject ?? "", ...shard.tags]
-    .map(normalize)
-    .some((field) => field.includes(needle));
-};
-
 export type ShardSearchInput = z.infer<typeof shardSearchInputSchema>;
 export type ShardSearchOutput = z.infer<typeof shardSearchOutputSchema>;
 export type ShardReadOutput = z.infer<typeof shardReadOutputSchema>;
@@ -226,7 +216,7 @@ export const shardTools = (options: ShardToolOptions = {}): ToolSet => ({
       limit = 10,
     }): Promise<ShardSearchOutput> => {
       const hydrationError = await ensureMemoryReady();
-      if (hydrationError) return { items: [], count: 0 };
+      if (hydrationError) return { items: [], count: 0, error: hydrationError };
 
       const wanted = status ?? "active";
       const items = useMemoryStore
@@ -234,11 +224,17 @@ export const shardTools = (options: ShardToolOptions = {}): ToolSet => ({
         .items.filter(
           (entry) =>
             entry.status === wanted &&
-            (kind === undefined || entry.kind === kind) &&
-            (query === undefined || matchesQuery(entry, query)),
+            (kind === undefined || entry.kind === kind),
         )
-        .sort((a, b) => b.updatedAt - a.updatedAt)
-        .slice(0, limit);
+        .map((entry) => ({ entry, match: matchShard(entry, query ?? "") }))
+        .filter(({ match }) => match.matched)
+        .sort(
+          (a, b) =>
+            b.match.score - a.match.score ||
+            b.entry.updatedAt - a.entry.updatedAt,
+        )
+        .slice(0, limit)
+        .map(({ entry }) => entry);
 
       return { items, count: items.length };
     },

@@ -125,6 +125,37 @@ describe("memory tools", () => {
     expect(byKind.count).toBe(1);
   });
 
+  test("memory_search matches any term in a synonym-bag query", async () => {
+    await save({
+      kind: "fact",
+      statement: "My birthday is April 16, 2001.",
+      subject: "birthday",
+    });
+    await save({ kind: "fact", statement: "Lives in Kyoto." });
+
+    const result = (await tool(SHARD_SEARCH_TOOL_NAME)({
+      query: "age birthday born birthdate",
+    })) as { items: Array<{ statement: string }>; count: number };
+    expect(result.count).toBe(1);
+    expect(result.items[0].statement).toBe("My birthday is April 16, 2001.");
+  });
+
+  test("memory_search ranks shards matching more terms first", async () => {
+    await save({ kind: "fact", statement: "Likes coffee." });
+    await save({
+      kind: "fact",
+      statement: "Drinks coffee in the morning, never tea.",
+    });
+
+    const result = (await tool(SHARD_SEARCH_TOOL_NAME)({
+      query: "coffee morning",
+    })) as { items: Array<{ statement: string }>; count: number };
+    expect(result.count).toBe(2);
+    expect(result.items[0].statement).toBe(
+      "Drinks coffee in the morning, never tea.",
+    );
+  });
+
   test("memory_search honours the limit", async () => {
     for (const statement of ["Lives in Kyoto.", "Lives in Osaka.", "Lives in Nara."]) {
       await save({ kind: "fact", statement, subject: statement });

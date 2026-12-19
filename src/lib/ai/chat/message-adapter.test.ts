@@ -3,8 +3,10 @@ import {
   attachmentsOf,
   blocksOf,
   createdAtOf,
+  recallEntriesOf,
   shardReceiptOf,
   shardRefsOf,
+  withRecallReceipt,
   modelIdOf,
   sanitizeUIMessage,
   statusOf,
@@ -128,6 +130,76 @@ describe("view functions", () => {
     });
     expect(shardRefsOf(both)).toEqual(["M-03"]);
     expect(shardReceiptOf(both)?.[0]?.statement).toBe("Prefers trains.");
+  });
+
+  test("recallEntriesOf collects shards returned by search and read lookups", () => {
+    const shard = {
+      id: "M-01",
+      kind: "fact",
+      statement: "My birthday is April 16, 2001.",
+      source: { sessionId: "s-1" },
+    };
+    const message = uiMessage({
+      parts: uiParts(
+        {
+          type: "tool-shard_search",
+          toolCallId: "c1",
+          state: "output-available",
+          input: { query: "age birthday born" },
+          output: { items: [shard], count: 1 },
+        },
+        {
+          type: "tool-shard_read",
+          toolCallId: "c2",
+          state: "output-available",
+          input: { id: "M-01" },
+          output: { found: true, item: shard },
+        },
+        {
+          type: "tool-shard_search",
+          toolCallId: "c3",
+          state: "output-available",
+          input: {},
+          output: { items: [], count: 0 },
+        },
+      ),
+    });
+
+    expect(recallEntriesOf(message)).toEqual([
+      {
+        id: "M-01",
+        kind: "fact",
+        statement: "My birthday is April 16, 2001.",
+        source: { sessionId: "s-1" },
+      },
+    ]);
+  });
+
+  test("withRecallReceipt merges lookup shards with the prompt receipt once", () => {
+    const injected = {
+      id: "M-01",
+      kind: "fact" as const,
+      statement: "Lives in Kyoto.",
+    };
+    const lookedUp = {
+      id: "M-02",
+      kind: "preference" as const,
+      statement: "Prefers trains.",
+    };
+    const message = uiMessage({
+      metadata: { shardReceipt: [injected], shardRefs: ["M-01"] },
+      parts: uiParts({
+        type: "tool-shard_search",
+        toolCallId: "c1",
+        state: "output-available",
+        input: { query: "trains" },
+        output: { items: [injected, lookedUp], count: 2 },
+      }),
+    });
+
+    const merged = withRecallReceipt(message);
+    expect(merged.metadata?.shardReceipt).toEqual([injected, lookedUp]);
+    expect(merged.metadata?.shardRefs).toEqual(["M-01", "M-02"]);
   });
 
   test("a pending legacy memory approval resumes under the shard name", () => {

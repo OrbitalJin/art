@@ -1,3 +1,4 @@
+import { matchShard, normalizeText } from "./match";
 import type { Shard, ShardKind, ShardSource } from "./types";
 
 /** The filter row on the Memory page. `pending` is a status, the rest are kinds. */
@@ -23,24 +24,10 @@ export interface MemoryCounts {
 const inLibrary = (item: Shard): boolean =>
   item.status === "active" || item.status === "pending";
 
-const normalize = (text: string): string => text.trim().toLowerCase();
-
-const haystack = (item: Shard): string =>
-  normalize(
-    [item.statement, item.detail ?? "", item.subject ?? "", ...item.tags].join(" "),
-  );
-
 const matchesFilter = (item: Shard, filter: MemoryFilter): boolean => {
   if (filter === "all") return true;
   if (filter === "pending") return item.status === "pending";
   return item.kind === filter;
-};
-
-const matchesQuery = (item: Shard, query: string): boolean => {
-  const words = normalize(query).split(/\s+/).filter(Boolean);
-  if (words.length === 0) return true;
-  const text = haystack(item);
-  return words.every((word) => text.includes(word));
 };
 
 /**
@@ -58,7 +45,7 @@ export const filterMemories = (
       (item) =>
         inLibrary(item) &&
         matchesFilter(item, filter) &&
-        matchesQuery(item, query),
+        matchShard(item, query, { mode: "all" }).matched,
     )
     .sort(
       (a, b) =>
@@ -83,8 +70,8 @@ export const memoryCounts = (items: Shard[]): MemoryCounts => {
 };
 
 const sharedTags = (a: Shard, b: Shard): number => {
-  const tags = new Set(a.tags.map(normalize));
-  return b.tags.filter((tag) => tags.has(normalize(tag))).length;
+  const tags = new Set(a.tags.map(normalizeText));
+  return b.tags.filter((tag) => tags.has(normalizeText(tag))).length;
 };
 
 /**
@@ -96,19 +83,19 @@ export const relatedMemories = (
   target: Shard,
   limit = 4,
 ): Shard[] => {
-  const subject = target.subject ? normalize(target.subject) : "";
+  const subject = target.subject ? normalizeText(target.subject) : "";
   return items
     .filter(
       (item) =>
         item.id !== target.id &&
         item.status === "active" &&
-        ((subject !== "" && item.subject !== undefined && normalize(item.subject) === subject) ||
+        ((subject !== "" && item.subject !== undefined && normalizeText(item.subject) === subject) ||
           sharedTags(target, item) > 0 ||
           item.kind === target.kind),
     )
     .map((item) => {
       let score = 0;
-      if (subject !== "" && item.subject !== undefined && normalize(item.subject) === subject) {
+      if (subject !== "" && item.subject !== undefined && normalizeText(item.subject) === subject) {
         score += 3;
       }
       score += sharedTags(target, item) * 2;

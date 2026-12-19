@@ -20,7 +20,12 @@ import {
 } from "@/components/ui/select";
 import { SHARD_KINDS, type Shard, type ShardKind } from "@/lib/memory/types";
 import { IMPORTANCE_LABELS, KIND_LABELS, KIND_OPTIONS } from "./labels";
-import { emptyForm, formFromItem, validateForm, type MemoryFormValues } from "./form";
+import {
+  emptyForm,
+  formFromItem,
+  validateForm,
+  type MemoryFormValues,
+} from "./form";
 
 const IMPORTANCE_OPTIONS: { value: string; label: string }[] = [
   { value: "1", label: IMPORTANCE_LABELS[1] },
@@ -49,7 +54,7 @@ export const MemoryDialog = ({
   onSubmit,
 }: MemoryDialogProps) => {
   const [values, setValues] = useState<MemoryFormValues>(() =>
-    item ? formFromItem(item) : emptyForm(prefill),
+    item ? formFromItem(item) : emptyForm(prefill)
   );
   const [error, setError] = useState<string | null>(null);
 
@@ -64,7 +69,7 @@ export const MemoryDialog = ({
 
   const set = <K extends keyof MemoryFormValues>(
     key: K,
-    value: MemoryFormValues[K],
+    value: MemoryFormValues[K]
   ) => setValues((current) => ({ ...current, [key]: value }));
 
   const handleSubmit = () => {
@@ -100,7 +105,7 @@ export const MemoryDialog = ({
               id="memory-statement"
               value={values.statement}
               onChange={(event) => set("statement", event.target.value)}
-              placeholder="Lives in Kyoto."
+              placeholder="Lives in Manila."
               aria-invalid={error === "A shard needs a statement." || undefined}
               autoFocus
             />
@@ -113,7 +118,8 @@ export const MemoryDialog = ({
                 value={values.kind}
                 items={KIND_OPTIONS}
                 onValueChange={(value) => {
-                  if (typeof value === "string" && isKind(value)) set("kind", value);
+                  if (typeof value === "string" && isKind(value))
+                    set("kind", value);
                 }}
               >
                 <SelectTrigger id="memory-kind" className="w-full">
@@ -171,7 +177,7 @@ export const MemoryDialog = ({
                 id="memory-subject"
                 value={values.subject}
                 onChange={(event) => set("subject", event.target.value)}
-                placeholder="Kyoto"
+                placeholder="Manila"
               />
             </div>
 
@@ -181,7 +187,7 @@ export const MemoryDialog = ({
                 id="memory-tags"
                 value={values.tags}
                 onChange={(event) => set("tags", event.target.value)}
-                placeholder="home, japan"
+                placeholder="home, food"
               />
             </div>
           </div>
@@ -193,7 +199,9 @@ export const MemoryDialog = ({
               type="date"
               value={values.expires}
               onChange={(event) => set("expires", event.target.value)}
-              aria-invalid={error === "Use a valid date for the expiry." || undefined}
+              aria-invalid={
+                error === "Use a valid date for the expiry." || undefined
+              }
             />
             <p className="text-xs text-muted-foreground">
               Optional, for events. Leave empty for a shard that stays.
@@ -208,7 +216,11 @@ export const MemoryDialog = ({
         </div>
 
         <DialogFooter className="border-t border-border/50 px-4 py-3">
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
             Cancel
           </Button>
           <Button type="button" onClick={handleSubmit}>
