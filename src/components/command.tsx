@@ -4,9 +4,12 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import {
   ArrowLeft,
   BookPlus,
+  Brain,
   CheckSquare,
   Keyboard,
   MessageCirclePlus,
+  NotebookPen,
+  Search,
   Settings2,
 } from "lucide-react";
 import {
@@ -84,6 +87,20 @@ export const Command: React.FC<Props> = ({ items }) => {
     setOpen(false);
   };
 
+  // Remember this: carry any selected text in as the statement. The Memory
+  // page opens the add dialog from the query string, so a palette action can
+  // hand off without a cross-page store.
+  const handleRememberThis = () => {
+    const selection = window.getSelection()?.toString().trim().slice(0, 500) ?? "";
+    const params = new URLSearchParams({ compose: "remember" });
+    if (selection) params.set("prefill", selection);
+    handleNavigate(`/memory?${params.toString()}`);
+  };
+
+  const handleForgetMemory = () => {
+    handleNavigate("/memory?search=focus");
+  };
+
   const handleNavigate = (path: string) => {
     navigate(path);
     setOpen(false);
@@ -122,6 +139,15 @@ export const Command: React.FC<Props> = ({ items }) => {
     sectionShortcut(4).keys,
     () => {
       const item = items[3];
+      if (item) handleNavigate(item.href);
+    },
+    { ignoreInputs: false },
+  );
+
+  useHotkey(
+    sectionShortcut(5).keys,
+    () => {
+      const item = items[4];
       if (item) handleNavigate(item.href);
     },
     { ignoreInputs: false },
@@ -182,6 +208,37 @@ export const Command: React.FC<Props> = ({ items }) => {
                     className="scale-80"
                   />
                 </CommandShortcut>
+              </CommandItem>
+            </CommandGroup>
+
+            <CommandSeparator />
+
+            <CommandGroup heading="Memory">
+              <CommandItem value="open memory" onSelect={() => handleNavigate("/memory")}>
+                <Brain className="mr-2 h-4 w-4" />
+                Open memory
+                <CommandShortcut>
+                  <ShortcutHint
+                    tokens={sectionShortcut(5).tokens}
+                    className="scale-80"
+                  />
+                </CommandShortcut>
+              </CommandItem>
+
+              <CommandItem
+                value="remember this add memory new memory"
+                onSelect={handleRememberThis}
+              >
+                <NotebookPen className="mr-2 h-4 w-4" />
+                Remember this
+              </CommandItem>
+
+              <CommandItem
+                value="forget memory search find memory"
+                onSelect={handleForgetMemory}
+              >
+                <Search className="mr-2 h-4 w-4" />
+                Forget a memory
               </CommandItem>
             </CommandGroup>
 
