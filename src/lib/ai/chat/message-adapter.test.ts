@@ -3,6 +3,7 @@ import {
   attachmentsOf,
   blocksOf,
   createdAtOf,
+  memoryRefsOf,
   modelIdOf,
   sanitizeUIMessage,
   statusOf,
@@ -85,6 +86,21 @@ describe("view functions", () => {
     expect(statusOf(filled)).toBe("complete");
     expect(createdAtOf(filled)).toBe(7);
     expect(modelIdOf(filled)).toBe("model-2");
+  });
+
+  test("memoryRefsOf reads the receipt ids, empty when absent", () => {
+    expect(memoryRefsOf(uiMessage())).toEqual([]);
+    expect(
+      memoryRefsOf(uiMessage({ metadata: { memoryRefs: ["M-02", "M-05"] } })),
+    ).toEqual(["M-02", "M-05"]);
+  });
+
+  test("memoryRefs survives a JSON reload", () => {
+    const message = uiMessage({ metadata: { memoryRefs: ["M-02"] } });
+    const reloaded = sanitizeUIMessage(
+      JSON.parse(JSON.stringify(message)) as ChatUIMessage,
+    );
+    expect(memoryRefsOf(reloaded)).toEqual(["M-02"]);
   });
 
   test("attachmentsOf prefers metadata records over file parts", () => {

@@ -24,6 +24,14 @@ import {
   SHOW_NUTRITION_TOOL_NAME,
   FETCH_FOOD_MACROS_TOOL_NAME,
 } from "@/lib/ai/tools/nutrition";
+import {
+  MEMORY_FORGET_TOOL_NAME,
+  MEMORY_READ_TOOL_NAME,
+  MEMORY_SAVE_TOOL_NAME,
+  MEMORY_SEARCH_TOOL_NAME,
+  MEMORY_UPDATE_TOOL_NAME,
+} from "@/lib/ai/tools/memory";
+import type { MemoryToolName } from "@/lib/ai/tools/memory";
 import type { ToolRendererEntry, ToolSurface } from "./types";
 import { renderer as copyPath } from "./renderers/files/copy-path";
 import { renderer as editFile } from "./renderers/files/edit-file";
@@ -55,6 +63,11 @@ import { renderer as getTask } from "./renderers/tasks/get-task";
 import { renderer as createTasks } from "./renderers/tasks/create-tasks";
 import { renderer as updateTask } from "./renderers/tasks/update-task";
 import { renderer as deleteTasks } from "./renderers/tasks/delete-tasks";
+import { renderer as memorySearch } from "./renderers/memory/search";
+import { renderer as memoryRead } from "./renderers/memory/read";
+import { renderer as memoryUpdate } from "./renderers/memory/update";
+import { renderer as memoryForget } from "./renderers/memory/forget";
+import { renderer as memorySave } from "./renderers/memory/save";
 import { renderer as done } from "./renderers/done";
 import { genericRenderer } from "./renderers/generic";
 
@@ -118,6 +131,14 @@ const taskRenderers = {
   [DELETE_TASKS_TOOL_NAME]: deleteTasks,
 } satisfies Record<TaskToolName, ToolRendererEntry>;
 
+const memoryRenderers = {
+  [MEMORY_SEARCH_TOOL_NAME]: memorySearch,
+  [MEMORY_READ_TOOL_NAME]: memoryRead,
+  [MEMORY_UPDATE_TOOL_NAME]: memoryUpdate,
+  [MEMORY_FORGET_TOOL_NAME]: memoryForget,
+  [MEMORY_SAVE_TOOL_NAME]: memorySave,
+} satisfies Record<MemoryToolName, ToolRendererEntry>;
+
 /**
  * The single tool-name → renderer map. `satisfies Record<string, …>` checks
  * every value is a renderer entry.
@@ -130,6 +151,7 @@ const TOOL_RENDERERS = {
   ...googlesheetsRenderers,
   ...journalRenderers,
   ...taskRenderers,
+  ...memoryRenderers,
   ...youtubeRenderers,
   ...nutritionRenderers,
   ...fetchMacrosRenderers,

@@ -3,6 +3,13 @@ import type { ToolCallBlock } from "@/lib/store/session/types";
 import { ASK_USER_TOOL_NAME } from "@/lib/ai/tools/ask-user";
 import { DONE_TOOL_NAME } from "@/lib/ai/tools/done";
 import { PLAN_TOOL_NAME } from "@/lib/ai/tools/plan";
+import {
+  MEMORY_FORGET_TOOL_NAME,
+  MEMORY_READ_TOOL_NAME,
+  MEMORY_SAVE_TOOL_NAME,
+  MEMORY_SEARCH_TOOL_NAME,
+  MEMORY_UPDATE_TOOL_NAME,
+} from "@/lib/ai/tools/memory";
 import type { ToolSurface } from "./types";
 import { resolveTool } from "./registry";
 import { genericRenderer } from "./renderers/generic";
@@ -136,6 +143,61 @@ describe("resolveTool", () => {
       },
       surface: "card",
     },
+    {
+      name: "memory search is a From memory card",
+      block: {
+        id: "call-m1",
+        toolName: MEMORY_SEARCH_TOOL_NAME,
+        input: { query: "kyoto" },
+        state: "result",
+        output: { items: [], count: 0 },
+      },
+      surface: "card",
+    },
+    {
+      name: "memory read stays in the ledger",
+      block: {
+        id: "call-m2",
+        toolName: MEMORY_READ_TOOL_NAME,
+        input: { id: "M-01" },
+        state: "result",
+        output: { found: true },
+      },
+      surface: "ledger",
+    },
+    {
+      name: "memory update is a ledger write",
+      block: {
+        id: "call-m3",
+        toolName: MEMORY_UPDATE_TOOL_NAME,
+        input: { id: "M-01", statement: "Lives in Kyoto." },
+        state: "result",
+        output: { ok: true },
+      },
+      surface: "ledger",
+    },
+    {
+      name: "memory forget is a dangerous ledger write",
+      block: {
+        id: "call-m4",
+        toolName: MEMORY_FORGET_TOOL_NAME,
+        input: { id: "M-01" },
+        state: "result",
+        output: { ok: true },
+      },
+      surface: "ledger",
+    },
+    {
+      name: "memory save keeps a ledger renderer but is grouped by the flow",
+      block: {
+        id: "call-m5",
+        toolName: MEMORY_SAVE_TOOL_NAME,
+        input: { kind: "fact", statement: "Lives in Kyoto." },
+        state: "result",
+        output: { ok: true, status: "active" },
+      },
+      surface: "ledger",
+    },
   ];
 
   for (const { name, block, surface } of surfaceCases) {
@@ -185,5 +247,63 @@ describe("resolveTool", () => {
 
     expect(resolved.entry).toBe(genericRenderer);
     expect(resolved.surface).toBe("ledger");
+  });
+});
+
+describe("memory renderers", () => {
+  const block = (
+    toolName: string,
+    input: unknown,
+    output: unknown,
+  ): ToolCallBlock => ({
+    id: `call-${toolName}`,
+    toolName,
+    input,
+    state: "result",
+    output,
+  });
+
+  test("the search card is titled From memory and parses its result", () => {
+    const resolved = resolveTool(
+      block(MEMORY_SEARCH_TOOL_NAME, { query: "kyoto" }, {
+        items: [],
+        count: 0,
+      }),
+    );
+
+    expect(resolved.entry).not.toBe(genericRenderer);
+    expect(resolved.entry.title).toBe("From memory");
+    expect(resolved.output).toEqual({ items: [], count: 0 });
+  });
+
+  test("read, update, forget, and save have their own entries", () => {
+    const names = [
+      MEMORY_READ_TOOL_NAME,
+      MEMORY_UPDATE_TOOL_NAME,
+      MEMORY_FORGET_TOOL_NAME,
+      MEMORY_SAVE_TOOL_NAME,
+    ];
+
+    for (const toolName of names) {
+      expect(resolveTool(block(toolName, {}, {})).entry).not.toBe(
+        genericRenderer,
+      );
+    }
+  });
+
+  test("forget is marked dangerous and every write declares a consequence", () => {
+    expect(resolveTool(block(MEMORY_FORGET_TOOL_NAME, {}, {})).entry).toMatchObject({
+      consequence: "write",
+      danger: true,
+    });
+    expect(resolveTool(block(MEMORY_UPDATE_TOOL_NAME, {}, {})).entry).toMatchObject({
+      consequence: "write",
+    });
+    expect(resolveTool(block(MEMORY_SAVE_TOOL_NAME, {}, {})).entry).toMatchObject({
+      consequence: "write",
+    });
+    expect(resolveTool(block(MEMORY_READ_TOOL_NAME, {}, {})).entry).toMatchObject({
+      consequence: "read",
+    });
   });
 });
