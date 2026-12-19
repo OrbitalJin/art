@@ -262,7 +262,10 @@ export const MemorySettingsTab = () => {
         </SettingsCard>
       </SettingsSection>
 
-      <SettingsSection title="Privacy" description="Where memory lives and when it leaves.">
+      <SettingsSection
+        title="Privacy"
+        description="Where memory lives and when it leaves."
+      >
         <SettingsCard>
           <div className="flex flex-col gap-2 px-4 py-3.5 text-xs leading-relaxed text-muted-foreground">
             <p>
@@ -271,8 +274,8 @@ export const MemorySettingsTab = () => {
             </p>
             <p>
               Only shards relevant to a turn are sent to the gateway, as part
-              of the normal prompt. Private sessions and sessions with memory off
-              send none.
+              of the normal prompt. Private sessions and sessions with memory
+              off send none.
             </p>
             <p>
               Secret-like input is rejected. Sensitive topics wait for your

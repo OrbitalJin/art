@@ -4,14 +4,10 @@ import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { cn } from "@/lib/utils";
 import {
   INPUT_CLASSES,
-  SettingsCard,
   SettingsPage,
   SettingsSection,
   TEXTAREA_CLASSES,
 } from "./settings-layout";
-
-const PROFILE_GRID_CLASSES =
-  "grid grid-cols-1 gap-px bg-border/50 sm:grid-cols-2";
 
 const PROFILE_AREA_CLASSES = cn(
   TEXTAREA_CLASSES,
@@ -42,12 +38,7 @@ const ProfileField: React.FC<ProfileFieldSpec> = ({
   kind = "input",
   wide,
 }) => (
-  <div
-    className={cn(
-      "min-w-0 bg-card px-3.5 pt-2.5 pb-2.5",
-      wide && "sm:col-span-2"
-    )}
-  >
+  <div className={cn("min-w-0", wide && "sm:col-span-2")}>
     <label
       htmlFor={id}
       className="mb-1.5 block text-xs leading-[1.3] font-medium text-foreground"
@@ -78,14 +69,11 @@ const ProfileField: React.FC<ProfileFieldSpec> = ({
   </div>
 );
 
-const ProfileHeader: React.FC<{
-  name: string;
-  count: number;
-}> = ({ count }) => (
-  <div className="flex items-center gap-2.5 px-3.5 py-2.5">
-    <span className="flex-none text-2xs font-medium tracking-[0.01em] text-muted-foreground tabular-nums">
-      {count} {count === 1 ? "field" : "fields"}
-    </span>
+const ProfileFields: React.FC<{ fields: ProfileFieldSpec[] }> = ({ fields }) => (
+  <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+    {fields.map((field) => (
+      <ProfileField key={field.id} {...field} />
+    ))}
   </div>
 );
 
@@ -172,8 +160,6 @@ export const IdentitiesSettingsTab = () => {
     },
   ];
 
-  const displayName = userProfile.name.trim() || "You";
-
   return (
     <SettingsPage
       title="Identities"
@@ -183,31 +169,15 @@ export const IdentitiesSettingsTab = () => {
       <SettingsSection
         title="You"
         description="Help Art know who you are."
-        className="gap-2"
       >
-        <SettingsCard>
-          <ProfileHeader name={displayName} count={userFields.length} />
-          <div className={PROFILE_GRID_CLASSES}>
-            {userFields.map((field) => (
-              <ProfileField key={field.id} {...field} />
-            ))}
-          </div>
-        </SettingsCard>
+        <ProfileFields fields={userFields} />
       </SettingsSection>
 
       <SettingsSection
         title="Art"
         description="Shape Art's personality and communication style."
-        className="gap-2"
       >
-        <SettingsCard>
-          <ProfileHeader name="Art" count={agentFields.length} />
-          <div className={PROFILE_GRID_CLASSES}>
-            {agentFields.map((field) => (
-              <ProfileField key={field.id} {...field} />
-            ))}
-          </div>
-        </SettingsCard>
+        <ProfileFields fields={agentFields} />
       </SettingsSection>
     </SettingsPage>
   );

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -5,7 +6,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { ModelGlyph } from "@/components/models/model-mark";
 import { modelDisplayOf } from "@/lib/ai/model-display";
@@ -16,11 +16,12 @@ import {
   useModelCatalogStore,
 } from "@/lib/store/use-model-catalog-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
-import { ACCESS_MODE_TONES } from "@/lib/store/session/types";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
 import React from "react";
+import { RadioOption } from "./chat-radio";
+import { SecretKeyField } from "./chat-keys";
 import {
   CARD_CLASSES,
   SELECT_TRIGGER_CLASSES,
@@ -29,29 +30,17 @@ import {
   SettingsPage,
   SettingsSection,
 } from "./settings-layout";
-import { SecretKeyField } from "./chat-keys";
-import { RadioOption } from "./chat-radio";
 
-export const ChatSettingsTab: React.FC = () => {
-  const artKey = useSettingsStore((state) => state.artKey);
-  const setArtKey = useSettingsStore((state) => state.setArtKey);
-  const keySource = useSettingsStore((state) => state.keySource);
-  const setKeySource = useSettingsStore((state) => state.setKeySource);
-  const ownKeys = useSettingsStore((state) => state.ownKeys);
-  const setOwnKey = useSettingsStore((state) => state.setOwnKey);
-  const keysStatus = useSettingsStore((state) => state.keysStatus);
-  const keysError = useSettingsStore((state) => state.keysError);
+/**
+ * New-session defaults live beside the keys that power them, so choosing a
+ * model and choosing where its key comes from are in one place.
+ */
+export const KeysSettingsTab: React.FC = () => {
   const defaultModel = useSettingsStore((state) => state.defaultModel);
   const setDefaultModel = useSettingsStore((state) => state.setDefaultModel);
   const defaultPersona = useSettingsStore((state) => state.defaultPersona);
   const setDefaultPersona = useSettingsStore(
     (state) => state.setDefaultPersona,
-  );
-  const defaultAccessMode = useSettingsStore(
-    (state) => state.defaultAccessMode,
-  );
-  const setDefaultAccessMode = useSettingsStore(
-    (state) => state.setDefaultAccessMode,
   );
   const enterKeySends = useSettingsStore((state) => state.enterKeySends);
   const setEnterKeySends = useSettingsStore((state) => state.setEnterKeySends);
@@ -61,25 +50,21 @@ export const ChatSettingsTab: React.FC = () => {
   const setGlobalModelPicker = useSettingsStore(
     (state) => state.setGlobalModelPicker,
   );
-  const catalogModels = useModelCatalog();
-  const setSettingsOpen = useUIStateStore(
-    (state) => state.setSettingsDialogOpen,
-  );
+
+  const artKey = useSettingsStore((state) => state.artKey);
+  const setArtKey = useSettingsStore((state) => state.setArtKey);
+  const keySource = useSettingsStore((state) => state.keySource);
+  const setKeySource = useSettingsStore((state) => state.setKeySource);
+  const ownKeys = useSettingsStore((state) => state.ownKeys);
+  const setOwnKey = useSettingsStore((state) => state.setOwnKey);
+  const keysStatus = useSettingsStore((state) => state.keysStatus);
+  const keysError = useSettingsStore((state) => state.keysError);
   const setModelPickerOpen = useUIStateStore(
     (state) => state.setSettingsModelPickerOpen,
   );
 
+  const catalogModels = useModelCatalog();
   const globalModel = modelDisplayOf(defaultModel, catalogModels);
-
-  const openDefaultModelPicker = () => {
-    setModelPickerOpen(true);
-    setSettingsOpen(false);
-  };
-
-  const handleGlobalPickerChange = (enabled: boolean) => {
-    setGlobalModelPicker(enabled);
-    if (enabled) void useModelCatalogStore.getState().load();
-  };
 
   const modelOptions = MODELS.map((model) => ({
     value: model.id,
@@ -91,24 +76,20 @@ export const ChatSettingsTab: React.FC = () => {
     label: persona.label,
   }));
 
-  const modelItems = modelOptions.map((model) => (
-    <SelectItem key={model.value} value={model.value}>
-      {model.label}
-    </SelectItem>
-  ));
-
-  const personaItems = personaOptions.map((persona) => (
-    <SelectItem key={persona.value} value={persona.value}>
-      {persona.label}
-    </SelectItem>
-  ));
+  const handleGlobalPickerChange = (enabled: boolean) => {
+    setGlobalModelPicker(enabled);
+    if (enabled) void useModelCatalogStore.getState().load();
+  };
 
   return (
     <SettingsPage
-      title="Assistant"
-      description="Defaults for new sessions."
+      title="Models & keys"
+      description="Where keys come from, plus the defaults for new conversations."
     >
-      <SettingsSection title="Access">
+      <SettingsSection
+        title="Access"
+        description="Choose where keys come from, then set the ones you own."
+      >
         <div className={CARD_CLASSES}>
           <div
             role="radiogroup"
@@ -183,17 +164,17 @@ export const ChatSettingsTab: React.FC = () => {
         )}
       </SettingsSection>
 
-      <SettingsSection title="Chat">
+      <SettingsSection title="Assistant defaults">
         <SettingsCard>
           <SettingRow
             title="Default chat model"
-            description="Model used for new chat sessions."
+            description="Model used when a session starts."
           >
             {globalModelPicker ? (
               <Button
                 type="button"
                 variant="outline"
-                onClick={openDefaultModelPicker}
+                onClick={() => setModelPickerOpen(true)}
                 aria-label="Choose default chat model"
                 className={cn(
                   "h-8 w-60 justify-between px-2.5 text-sm font-normal shadow-none",
@@ -214,7 +195,7 @@ export const ChatSettingsTab: React.FC = () => {
                 value={defaultModel}
                 items={modelOptions}
                 onValueChange={(value) => {
-                  if (value) setDefaultModel(value)
+                  if (value) setDefaultModel(value);
                 }}
               >
                 <SelectTrigger
@@ -224,7 +205,11 @@ export const ChatSettingsTab: React.FC = () => {
                   <SelectValue placeholder="Select a model" />
                 </SelectTrigger>
                 <SelectContent>
-                  {modelItems}
+                  {modelOptions.map((model) => (
+                    <SelectItem key={model.value} value={model.value}>
+                      {model.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             )}
@@ -242,14 +227,14 @@ export const ChatSettingsTab: React.FC = () => {
           </SettingRow>
 
           <SettingRow
-            title="Default chat persona"
+            title="Default persona"
             description="Persona used for new chat sessions."
           >
             <Select
               value={defaultPersona}
               items={personaOptions}
               onValueChange={(value) => {
-                if (value) setDefaultPersona(value)
+                if (value) setDefaultPersona(value);
               }}
             >
               <SelectTrigger
@@ -259,7 +244,11 @@ export const ChatSettingsTab: React.FC = () => {
                 <SelectValue placeholder="Select a persona" />
               </SelectTrigger>
               <SelectContent>
-                {personaItems}
+                {personaOptions.map((persona) => (
+                  <SelectItem key={persona.value} value={persona.value}>
+                    {persona.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </SettingRow>
@@ -277,48 +266,6 @@ export const ChatSettingsTab: React.FC = () => {
         </SettingsCard>
       </SettingsSection>
 
-      <SettingsSection
-        title="Tools & access"
-        description="What the assistant may do in a new session."
-      >
-        <div className={CARD_CLASSES}>
-          <div className="flex flex-col gap-0.5 px-4 py-3.5">
-            <p className="text-sm font-medium text-foreground">
-              Default access mode
-            </p>
-            <p className="text-xs text-muted-foreground">
-              What the agent may do without asking.
-            </p>
-          </div>
-          <div
-            role="radiogroup"
-            aria-label="Default access mode"
-            className="divide-y divide-border/50"
-          >
-            <RadioOption
-              tone={ACCESS_MODE_TONES["readonly"]}
-              label="Read only"
-              description="The agent can read, search, and ask questions, but cannot create, edit, or delete anything."
-              selected={defaultAccessMode === "readonly"}
-              onSelect={() => setDefaultAccessMode("readonly")}
-            />
-            <RadioOption
-              tone={ACCESS_MODE_TONES["confirm"]}
-              label="Ask to write"
-              description="Reads run freely; every create, edit, or delete pauses for your approval first."
-              selected={defaultAccessMode === "confirm"}
-              onSelect={() => setDefaultAccessMode("confirm")}
-            />
-            <RadioOption
-              tone={ACCESS_MODE_TONES["autonomous"]}
-              label="Autonomous"
-              description="The agent runs tools immediately, including writes, without waiting for you."
-              selected={defaultAccessMode === "autonomous"}
-              onSelect={() => setDefaultAccessMode("autonomous")}
-            />
-          </div>
-        </div>
-      </SettingsSection>
     </SettingsPage>
   );
 };

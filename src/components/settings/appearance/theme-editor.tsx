@@ -1,9 +1,17 @@
-import { useState } from "react";
-import { Check, RotateCcw, TriangleAlert } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  Check,
+  Moon,
+  Pencil,
+  RotateCcw,
+  Sun,
+  TriangleAlert,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ThemePreview } from "./theme-visuals";
 import { PREVIEW_TABS, type PreviewTab } from "./preview-tabs";
+import { useSettingsChrome } from "../settings-context";
 import { cn } from "@/lib/utils";
 import { contrastRatio, toHex } from "@/lib/theme/color";
 import { resolveIsDark } from "@/lib/theme/css";
@@ -54,6 +62,7 @@ interface Props {
 }
 
 export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
+  const { setTrail } = useSettingsChrome();
   const [draft, setDraft] = useState<Theme>(initial);
   const [mode, setMode] = useState<PaletteMode>(() =>
     resolveIsDark(useThemeStore.getState().mode) ? "dark" : "light"
@@ -65,6 +74,12 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
   const [previous, setPrevious] = useState<Record<string, string>>({});
 
   const tokens = draft[mode];
+
+  useEffect(() => {
+    setTrail(["Themes", draft.name.trim() || "Untitled theme"]);
+  }, [draft.name, setTrail]);
+
+  useEffect(() => () => setTrail([]), [setTrail]);
 
   const setToken = (token: ThemeTokenKey, value: string) => {
     setDraft((current) => ({
@@ -116,51 +131,80 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
       a: tokens["muted-foreground"],
       b: tokens.background,
     },
-    { label: "On accent", a: tokens["primary-foreground"], b: tokens.primary },
+    {
+      label: "On accent",
+      a: tokens["primary-foreground"],
+      b: tokens.primary,
+    },
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <nav
-        aria-label="Breadcrumb"
-        className="flex min-w-0 items-center gap-1.5"
-      >
-        <button
-          type="button"
-          onClick={onCancel}
-          className="cursor-pointer rounded px-1 py-0.5 font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <Input
+              value={draft.name}
+              onChange={(event) => {
+                setDraft((current) => ({
+                  ...current,
+                  name: event.target.value,
+                }));
+                setError(null);
+              }}
+              aria-label="Theme name"
+              spellCheck={false}
+              className="h-8 w-auto max-w-56 min-w-12 border-transparent bg-transparent px-1 text-lg font-semibold shadow-none hover:border-border focus-visible:bg-background md:text-lg dark:bg-transparent"
+              style={{
+                width: `calc(${Math.max(6, draft.name.length + 1)}ch + 0.5rem)`,
+              }}
+            />
+            {initial.builtin ? null : (
+              <span className="shrink-0 rounded-full border border-border/70 bg-muted/50 px-2 py-0.5 text-[10.5px] font-semibold text-muted-foreground">
+                Custom
+              </span>
+            )}
+            <Pencil
+              aria-hidden
+              className="size-3.5 shrink-0 text-muted-foreground/60"
+            />
+          </div>
+          <p className="mt-1 pl-1 text-xs text-muted-foreground">
+            Saved on this device · Applies when this theme is active
+          </p>
+        </div>
+
+        <div
+          role="radiogroup"
+          aria-label="Palette variant"
+          className="inline-flex shrink-0 items-center gap-0.5 self-start rounded-lg border border-border/70 bg-muted/40 p-0.5"
         >
-          Appearance
-        </button>
-        <span aria-hidden className="text-muted-foreground/50">
-          /
-        </span>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="cursor-pointer rounded px-1 py-0.5 font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-        >
-          Themes
-        </button>
-        <span aria-hidden className="text-muted-foreground/50">
-          /
-        </span>
-        <Input
-          value={draft.name}
-          onChange={(event) => {
-            setDraft((current) => ({
-              ...current,
-              name: event.target.value,
-            }));
-            setError(null);
-          }}
-          aria-label="Theme name"
-          className="h-6 w-auto max-w-56 min-w-8 border-transparent bg-transparent px-1 py-0 font-medium text-muted-foreground shadow-none hover:border-border hover:text-foreground focus-visible:bg-background focus-visible:text-foreground dark:bg-transparent"
-          style={{
-            width: `calc(${Math.max(6, draft.name.length + 1)}ch + 0.5rem)`,
-          }}
-        />
-      </nav>
+          {(["light", "dark"] as const).map((value) => {
+            const selected = mode === value;
+            const Icon = value === "light" ? Sun : Moon;
+
+            return (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setMode(value)}
+                className={cn(
+                  "flex h-7 items-center gap-1.5 rounded-md px-3 text-xs capitalize outline-none",
+                  "transition-colors focus-visible:ring-2 focus-visible:ring-ring/50",
+                  selected
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <Icon className="size-3.5" />
+                {value}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {error ? (
         <p className="rounded-md bg-destructive/10 px-2.5 py-1.5 text-xs text-destructive">
@@ -168,44 +212,29 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
         </p>
       ) : null}
 
-      <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_292px]">
         <div className="flex min-w-0 flex-col gap-4">
-          <div className="inline-flex items-center self-start rounded-lg border border-border/70 bg-muted/50 p-0.5">
-            {(["light", "dark"] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setMode(value)}
-                aria-pressed={mode === value}
-                className={cn(
-                  "h-7 cursor-pointer rounded-md px-3 text-xs capitalize outline-none",
-                  "focus-visible:ring-2 focus-visible:ring-ring/50",
-                  mode === value
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {value}
-              </button>
-            ))}
-          </div>
-
           <section className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-2">
-              <h3 className="text-2xs font-semibold text-muted-foreground">
+              <h3 className="text-[11.5px] font-semibold text-foreground/80">
                 Core colors
               </h3>
-              <span className="text-2xs text-muted-foreground/70">
+              <span className="text-[10.5px] text-muted-foreground/70">
                 background, text, accent
               </span>
             </div>
-            <div className="flex flex-col gap-2 rounded-lg border border-border/60 bg-card p-3">
+            <div className="flex flex-col rounded-lg border border-border/60 bg-card px-2.5">
               {CORE.map((token) => {
                 const value = tokens[token];
                 const hex = toHex(value);
+                const resettable = canReset(token);
+
                 return (
-                  <div key={token} className="flex items-center gap-3">
-                    <label className="relative size-7 shrink-0 cursor-pointer overflow-hidden rounded-md border border-border">
+                  <div
+                    key={token}
+                    className="flex h-10 items-center gap-2.5 border-b border-border/50 last:border-0"
+                  >
+                    <label className="relative size-5 shrink-0 cursor-pointer overflow-hidden rounded border border-border">
                       <span
                         className="absolute inset-0"
                         style={{ background: value }}
@@ -219,31 +248,29 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                           if (event.key === "Enter" || event.key === " ")
                             rememberToken(token);
                         }}
-                        onChange={(event) =>
-                          setToken(token, event.target.value)
-                        }
+                        onChange={(event) => setToken(token, event.target.value)}
                         className="absolute inset-0 size-full cursor-pointer opacity-0"
                       />
                     </label>
                     <span className="min-w-0 flex-1 truncate text-xs">
                       {THEME_TOKEN_LABELS[token]}
                     </span>
-                    <span className="w-16 shrink-0 text-right font-mono text-2xs text-muted-foreground">
+                    <span className="shrink-0 font-mono text-[10.5px] text-muted-foreground">
                       {hex ?? value}
                     </span>
                     <Button
                       variant="ghost"
                       size="icon-xs"
                       onClick={() => resetToken(token)}
-                      disabled={!canReset(token)}
+                      disabled={!resettable}
                       aria-label={`Reset ${THEME_TOKEN_LABELS[token]} to previous color`}
                       title="Reset to previous color"
                       className={cn(
-                        "shrink-0",
-                        !canReset(token) && "invisible"
+                        "shrink-0 text-muted-foreground",
+                        !resettable && "invisible",
                       )}
                     >
-                      <RotateCcw />
+                      <RotateCcw className="size-3" />
                     </Button>
                   </div>
                 );
@@ -254,10 +281,10 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
           {GROUPS.map((group) => (
             <section key={group.title} className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-2xs font-semibold text-muted-foreground">
+                <h3 className="text-[11.5px] font-semibold text-foreground/80">
                   {group.title}
                 </h3>
-                <span className="text-2xs text-muted-foreground/70">
+                <span className="text-[10.5px] text-muted-foreground/70">
                   {group.hint}
                 </span>
               </div>
@@ -266,23 +293,27 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                   const value = tokens[token];
                   const hex = toHex(value);
                   const resettable = canReset(token);
+
                   return (
                     <div
                       key={token}
-                      className="relative flex min-w-0 items-center rounded-md border border-border/70 bg-card hover:border-border"
+                      className="relative flex min-w-0 items-center rounded-md border border-border/60 bg-card hover:border-border"
                     >
                       <label
                         className={cn(
                           "relative flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-2 py-1.5",
-                          resettable && "pr-7"
+                          resettable && "pr-7",
                         )}
                       >
                         <span
                           className="size-3.5 shrink-0 rounded-[3px] border border-border"
                           style={{ background: value }}
                         />
-                        <span className="truncate text-2xs text-muted-foreground">
+                        <span className="truncate text-[11px] text-muted-foreground">
                           {THEME_TOKEN_LABELS[token]}
+                        </span>
+                        <span className="ml-auto shrink-0 font-mono text-[9.5px] text-muted-foreground/60">
+                          {hex ?? ""}
                         </span>
                         <input
                           type="color"
@@ -300,16 +331,15 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                         />
                       </label>
                       {resettable ? (
-                        <Button
-                          variant="ghost"
-                          size="icon-xs"
+                        <button
+                          type="button"
                           onClick={() => resetToken(token)}
                           aria-label={`Reset ${THEME_TOKEN_LABELS[token]} to previous color`}
                           title="Reset to previous color"
-                          className="absolute top-1/2 right-0.5 z-10 -translate-y-1/2"
+                          className="absolute top-1/2 right-0.5 z-10 flex size-5 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground"
                         >
-                          <RotateCcw />
-                        </Button>
+                          <RotateCcw className="size-3" />
+                        </button>
                       ) : null}
                     </div>
                   );
@@ -322,14 +352,15 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
             {contrastChecks.map((check) => {
               const ratio = contrastRatio(check.a, check.b);
               const ok = ratio >= 4.5;
+
               return (
                 <span
                   key={check.label}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-md px-2 py-1 text-2xs font-medium",
+                    "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10.5px] font-medium",
                     ok
                       ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                      : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                      : "bg-amber-500/10 text-amber-600 dark:text-amber-400",
                   )}
                 >
                   {ok ? (
@@ -344,32 +375,39 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-2 sm:sticky sm:top-2 sm:self-start">
-          <div
-            role="tablist"
-            aria-label="Preview surface"
-            className="inline-flex items-center self-end rounded-lg border border-border/70 bg-muted/50 p-0.5"
-          >
-            {PREVIEW_TABS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                role="tab"
-                aria-selected={previewTab === option.value}
-                onClick={() => setPreviewTab(option.value)}
-                className={cn(
-                  "h-6 cursor-pointer rounded-md px-2 text-2xs outline-none",
-                  "focus-visible:ring-2 focus-visible:ring-ring/50",
-                  previewTab === option.value
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {option.label}
-              </button>
-            ))}
+        <div className="flex min-w-0 flex-col gap-2 self-start lg:sticky lg:top-0">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10.5px] text-muted-foreground/70">
+              Preview
+            </span>
+            <div
+              role="tablist"
+              aria-label="Preview surface"
+              className="inline-flex items-center rounded-lg border border-border/70 bg-muted/40 p-0.5"
+            >
+              {PREVIEW_TABS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={previewTab === option.value}
+                  onClick={() => setPreviewTab(option.value)}
+                  className={cn(
+                    "h-6 rounded-md px-2 text-[10.5px] outline-none",
+                    "focus-visible:ring-2 focus-visible:ring-ring/50",
+                    previewTab === option.value
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </div>
+
           <ThemePreview theme={draft} mode={mode} tab={previewTab} />
+
           <div className="flex items-center justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={onCancel}>
               Cancel
@@ -378,6 +416,10 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
               Save theme
             </Button>
           </div>
+          <p className="flex items-center gap-1.5 text-[10.5px] text-muted-foreground/70">
+            <span className="size-1.5 rounded-full bg-emerald-500" />
+            Stored locally, applied to every surface
+          </p>
         </div>
       </div>
     </div>

@@ -145,7 +145,7 @@ export const SystemSettingsTab = () => {
 
   return (
     <SettingsPage
-      title="System"
+      title="Backup &amp; import"
       description="Back up, import or clear what Art stores on this machine."
     >
       <SettingsSection
