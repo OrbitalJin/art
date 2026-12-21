@@ -15,7 +15,6 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
-import { IntervalContextProvider } from "@/contexts/interval-context";
 import { useIntervalLayoutDnd } from "@/hooks/use-interval-layout-dnd";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import {
@@ -273,8 +272,6 @@ const IntervalContent = () => {
   );
 };
 
-export const Interval = () => (
-  <IntervalContextProvider>
-    <IntervalContent />
-  </IntervalContextProvider>
-);
+// The provider lives above the routes (see App.tsx) so a running session
+// survives navigation; this page only renders the timer's view.
+export const Interval = IntervalContent;
