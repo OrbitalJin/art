@@ -11,39 +11,14 @@ import {
 } from "ai";
 import { z } from "zod";
 import type { ModelId } from "@/lib/ai/models";
-import type { MemoryTurn } from "@/lib/memory/prompt";
-import {
-  shardKindSchema,
-  shardSourceSchema,
-} from "@/lib/memory/schema";
 import type { ChatMetadata, ChatUIMessage } from "./message-adapter";
-
-const shardReceiptEntrySchema = z.object({
-  id: z.string().min(1),
-  kind: shardKindSchema,
-  statement: z.string(),
-  source: shardSourceSchema.optional(),
-});
-
-/** The serializable memory snapshot carried by one turn. */
-export const memoryTurnSchema = z.object({
-  enabled: z.boolean(),
-  mode: z.enum(["auto", "ask", "off"]).optional(),
-  prompt: z.string(),
-  refs: z.array(z.string()),
-  coreIds: z.array(z.string()),
-  writes: z.boolean().optional(),
-  // Snapshots sent before the receipt existed carry no entries; they fall back
-  // to resolving `shardRefs` against the live store.
-  receipt: z.array(shardReceiptEntrySchema).default([]),
-}) as z.ZodType<MemoryTurn>;
 
 /** Per-turn inputs the transport hands to the agent's `prepareCall`. */
 export const turnOptionsSchema = z.object({
   quick: z.boolean(),
+  /** Explicit one-off quick turn (`?`), which drops memory capture. */
+  explicitQuick: z.boolean().optional(),
   startedAt: z.number(),
-  /** The snapshot computed once when the user sent; absent before memory shipped. */
-  memory: memoryTurnSchema.optional(),
 });
 
 export type TurnOptions = z.infer<typeof turnOptionsSchema>;
@@ -91,11 +66,6 @@ const metadataOf = (
         input: part.totalUsage.inputTokens ?? 0,
         output: part.totalUsage.outputTokens ?? 0,
       },
-      // The receipt is the list that was actually injected, not a recompute.
-      ...(turn.memory?.refs.length ? { shardRefs: turn.memory.refs } : {}),
-      ...(turn.memory?.receipt.length
-        ? { shardReceipt: turn.memory.receipt }
-        : {}),
     };
   }
   return undefined;

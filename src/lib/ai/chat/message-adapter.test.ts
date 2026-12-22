@@ -3,10 +3,7 @@ import {
   attachmentsOf,
   blocksOf,
   createdAtOf,
-  recallEntriesOf,
-  shardReceiptOf,
-  shardRefsOf,
-  withRecallReceipt,
+  recalledShardsOf,
   modelIdOf,
   sanitizeUIMessage,
   statusOf,
@@ -91,48 +88,36 @@ describe("view functions", () => {
     expect(modelIdOf(filled)).toBe("model-2");
   });
 
-  test("shardRefsOf reads the receipt ids, empty when absent", () => {
-    expect(shardRefsOf(uiMessage())).toEqual([]);
-    expect(
-      shardRefsOf(uiMessage({ metadata: { shardRefs: ["M-02", "M-05"] } })),
-    ).toEqual(["M-02", "M-05"]);
-  });
-
-  test("shardRefs survives a JSON reload", () => {
-    const message = uiMessage({ metadata: { shardRefs: ["M-02"] } });
-    const reloaded = sanitizeUIMessage(
-      JSON.parse(JSON.stringify(message)) as ChatUIMessage,
-    );
-    expect(shardRefsOf(reloaded)).toEqual(["M-02"]);
-  });
-
-  test("legacy memoryRefs and memoryReceipt are read when the new fields are absent", () => {
-    const receipt = [
-      {
-        id: "M-02",
-        kind: "fact" as const,
-        statement: "Lives in Kyoto.",
-      },
-    ];
+  test("legacy memory metadata is ignored without crashing", () => {
     const legacy = uiMessage({
-      metadata: { memoryRefs: ["M-02"], memoryReceipt: receipt },
-    });
-    expect(shardRefsOf(legacy)).toEqual(["M-02"]);
-    expect(shardReceiptOf(legacy)).toEqual(receipt);
-
-    const both = uiMessage({
       metadata: {
-        shardRefs: ["M-03"],
-        shardReceipt: [{ id: "M-03", kind: "fact", statement: "Prefers trains." }],
-        memoryRefs: ["M-02"],
-        memoryReceipt: receipt,
+        shardRefs: ["M-02"],
+        shardReceipt: [
+          { id: "M-02", kind: "fact", statement: "Lives in Kyoto." },
+        ],
+        memoryRefs: ["M-03"],
+        memoryReceipt: [
+          { id: "M-03", kind: "fact", statement: "Prefers trains." },
+        ],
+        memory: {
+          enabled: true,
+          prompt: "# MEMORY\n- [M-02][fact] Lives in Kyoto.",
+          refs: ["M-02"],
+          coreIds: [],
+          receipt: [],
+          writes: true,
+        },
       },
+      parts: uiParts({ type: "text", text: "hello" }),
     });
-    expect(shardRefsOf(both)).toEqual(["M-03"]);
-    expect(shardReceiptOf(both)?.[0]?.statement).toBe("Prefers trains.");
+    const reloaded = sanitizeUIMessage(
+      JSON.parse(JSON.stringify(legacy)) as ChatUIMessage,
+    );
+    expect(textOf(reloaded)).toBe("hello");
+    expect(recalledShardsOf(reloaded)).toEqual([]);
   });
 
-  test("recallEntriesOf collects shards returned by search and read lookups", () => {
+  test("recalledShardsOf collects shards returned by search and read lookups", () => {
     const shard = {
       id: "M-01",
       kind: "fact",
@@ -165,7 +150,7 @@ describe("view functions", () => {
       ),
     });
 
-    expect(recallEntriesOf(message)).toEqual([
+    expect(recalledShardsOf(message)).toEqual([
       {
         id: "M-01",
         kind: "fact",
@@ -173,33 +158,6 @@ describe("view functions", () => {
         source: { sessionId: "s-1" },
       },
     ]);
-  });
-
-  test("withRecallReceipt merges lookup shards with the prompt receipt once", () => {
-    const injected = {
-      id: "M-01",
-      kind: "fact" as const,
-      statement: "Lives in Kyoto.",
-    };
-    const lookedUp = {
-      id: "M-02",
-      kind: "preference" as const,
-      statement: "Prefers trains.",
-    };
-    const message = uiMessage({
-      metadata: { shardReceipt: [injected], shardRefs: ["M-01"] },
-      parts: uiParts({
-        type: "tool-shard_search",
-        toolCallId: "c1",
-        state: "output-available",
-        input: { query: "trains" },
-        output: { items: [injected, lookedUp], count: 2 },
-      }),
-    });
-
-    const merged = withRecallReceipt(message);
-    expect(merged.metadata?.shardReceipt).toEqual([injected, lookedUp]);
-    expect(merged.metadata?.shardRefs).toEqual(["M-01", "M-02"]);
   });
 
   test("a pending legacy memory approval resumes under the shard name", () => {

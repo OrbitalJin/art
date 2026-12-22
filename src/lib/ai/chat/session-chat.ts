@@ -11,14 +11,12 @@ import {
 } from "@/lib/store/use-chat-runtime-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import type { ModelId } from "@/lib/ai/models";
-import type { MemoryTurn } from "@/lib/memory/prompt";
 import type { MessageStatus, SessionMeta } from "@/lib/store/session/types";
 import { createSessionAgent } from "./agent";
 import {
   approvalRequestsOf,
   blocksOf,
   hasPendingApproval,
-  withRecallReceipt,
   type ChatUIMessage,
 } from "./message-adapter";
 import { readChatMessages, saveFinishedTurn } from "./persistence";
@@ -44,18 +42,15 @@ export interface SessionChat {
  * Every other reader of the mode (the runtime mirror, a resumed approval) goes
  * through here, so there is one derivation.
  */
-const quickOf = (messages: ChatUIMessage[]): boolean =>
-  [...messages].reverse().find((message) => message.role === "user")?.metadata
-    ?.quick ?? false;
+const lastUserMetadata = (messages: ChatUIMessage[]) =>
+  [...messages].reverse().find((message) => message.role === "user")
+    ?.metadata;
 
-/**
- * The memory snapshot of the turn in flight. Like `quick`, it is read from the
- * user message that started the turn so a resumed approval keeps the exact
- * prompt and refs the turn was sent with.
- */
-const memoryOf = (messages: ChatUIMessage[]): MemoryTurn | undefined =>
-  [...messages].reverse().find((message) => message.role === "user")?.metadata
-    ?.memory;
+const quickOf = (messages: ChatUIMessage[]): boolean =>
+  lastUserMetadata(messages)?.quick ?? false;
+
+const explicitQuickOf = (messages: ChatUIMessage[]): boolean =>
+  lastUserMetadata(messages)?.explicitQuick ?? false;
 
 /** The message model the next send will use: the session's live model. */
 export const liveModelId = (sessionId: string, fallback: ModelId): ModelId =>
@@ -155,15 +150,15 @@ const createSessionChat = (
           ? "aborted"
           : "complete";
       state.lastStatus = status;
-      // Keep the mark on the message so it survives the next turn, and fold
-      // any memory lookup results into the recall receipt.
-      const completed = withRecallReceipt({
+      // Keep the mark on the message so it survives the next turn. Memory
+      // recall visibility is derived from the tool parts, not metadata.
+      const completed = {
         ...message,
         metadata: { ...message.metadata, status },
-      });
+      };
       message.metadata = completed.metadata;
       // Replace the message immutably so the live transcript re-renders with
-      // the receipt, not just the version saved to disk.
+      // the status, not just the version saved to disk.
       chat.messages = chat.messages.map((entry) =>
         entry.id === completed.id ? completed : entry,
       );
@@ -240,11 +235,10 @@ export const resyncSessionChat = async (sessionId: string): Promise<void> => {
  * The options a resumed turn carries. The SDK re-passes the previous request
  * body on an automatic continuation, but answering a pending approval starts
  * from the transcript, so the paused turn is read back from its own messages:
- * the creation time from the message waiting on the approval, the mode and
- * memory snapshot from the user message that started it. A quick turn cannot
- * request an approval at all — it drops every mutating tool and carries no
- * approval policy — so a paused approval is always a confirm-mode turn and
- * resumes with the mode it paused with, reloaded or not.
+ * the creation time from the message waiting on the approval, and the turn
+ * mode from the user message that started it. Memory access is not recovered
+ * here: it is recomputed from live settings and the live session switch when
+ * the resumed call is prepared.
  */
 export const resumedTurn = (messages: ChatUIMessage[]): TurnOptions => {
   const paused = [...messages]
@@ -252,12 +246,12 @@ export const resumedTurn = (messages: ChatUIMessage[]): TurnOptions => {
     .find(
       (message) => message.role === "assistant" && hasPendingApproval(message),
     );
-  const memory = memoryOf(messages);
+  const explicitQuick = explicitQuickOf(messages);
 
   return {
     quick: quickOf(messages),
+    ...(explicitQuick ? { explicitQuick } : {}),
     startedAt: paused?.metadata?.createdAt ?? Date.now(),
-    ...(memory ? { memory } : {}),
   };
 };
 

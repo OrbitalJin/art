@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { RailSection } from "@/components/rail/section";
 import { formatDate, formatDateAsAgo } from "@/lib/utils";
 import { sourceHref, sourceLabel } from "@/lib/memory/query";
-import { promptPreview } from "@/lib/memory/retrieval";
 import type { Shard } from "@/lib/memory/types";
 import { IMPORTANCE_LABELS, KIND_LABELS, STATUS_LABELS } from "./labels";
 
@@ -134,17 +133,6 @@ const Details: React.FC<{ item: Shard }> = ({ item }) => {
   );
 };
 
-const Prompt: React.FC<{ item: Shard }> = ({ item }) => (
-  <div>
-    <p className="mb-1.5 text-2xs leading-relaxed text-muted-foreground/60">
-      The line Art sees when this memory is in context.
-    </p>
-    <pre className="overflow-x-auto rounded-md bg-foreground/[0.04] p-2 font-mono text-3xs leading-relaxed whitespace-pre-wrap text-foreground/70">
-      {promptPreview(item)}
-    </pre>
-  </div>
-);
-
 const Related: React.FC<{
   related: Shard[];
   onSelect: (item: Shard) => void;
@@ -176,8 +164,8 @@ const Related: React.FC<{
 
 const Empty: React.FC = () => (
   <p className="px-3 py-5 text-xs leading-relaxed text-muted-foreground/65">
-    Select a memory to see where it came from, how it is used, and the exact
-    line Art sees.
+    Select a memory to see where it came from, how it is recalled, and why it
+    is connected to others.
   </p>
 );
 
@@ -188,14 +176,11 @@ const sectionBody = (
   onSelectRelated: (item: Shard) => void,
 ): ReactNode => {
   switch (id) {
-    case "details":
-      return <Details item={item} />;
-    case "prompt":
-      return <Prompt item={item} />;
     case "related":
       return <Related related={related} onSelect={onSelectRelated} />;
+    case "details":
     default:
-      return null;
+      return <Details item={item} />;
   }
 };
 
@@ -225,9 +210,6 @@ export const MemoryRailStack: React.FC<Props> = ({
       <Hero item={item} {...actions} />
       <RailSection label="Details">
         <Details item={item} />
-      </RailSection>
-      <RailSection label="Prompt preview">
-        <Prompt item={item} />
       </RailSection>
       <RailSection label="Related" count={related.length}>
         <Related related={related} onSelect={onSelectRelated} />

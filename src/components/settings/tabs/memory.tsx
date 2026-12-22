@@ -270,12 +270,14 @@ export const MemorySettingsTab = () => {
           <div className="flex flex-col gap-2 px-4 py-3.5 text-xs leading-relaxed text-muted-foreground">
             <p>
               Memory is stored in a local file on this machine. It is never sent
-              to a memory service.
+              to a memory service, never included in the system prompt, and
+              never attached to messages automatically.
             </p>
             <p>
-              Only shards relevant to a turn are sent to the gateway, as part
-              of the normal prompt. Private sessions and sessions with memory
-              off send none.
+              Shard content is sent to the gateway only when the model calls a
+              recall tool and the tool returns shards. Private sessions and
+              sessions with memory off send no memory content and expose no
+              memory tools.
             </p>
             <p>
               Secret-like input is rejected. Sensitive topics wait for your

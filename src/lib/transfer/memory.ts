@@ -30,8 +30,8 @@ export const readMemoryFile = (text: string): MemoryFile => {
 /**
  * Export the memory to a single JSON file.
  *
- * The file carries ids verbatim: transcripts store `shardRefs` as raw ids, so
- * re-keying on export would break every receipt after a restore.
+ * The file carries ids verbatim: transcripts and tool results carry raw shard
+ * ids, so re-keying on export would break references after a restore.
  */
 export const exportMemoryFile = async (): Promise<void> => {
   const path = await saveJsonFile(

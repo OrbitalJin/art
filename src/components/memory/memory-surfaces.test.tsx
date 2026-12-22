@@ -114,10 +114,11 @@ describe("memory inspector", () => {
     expect(markup).toContain('href="/session/s-1"');
   });
 
-  test("shows usage, scope, and the exact prompt line", () => {
+  test("shows usage and scope without a prompt preview", () => {
     expect(markup).toContain("2 times");
     expect(markup).toContain("Global");
-    expect(markup).toContain("- [M-01][fact] Lives in Kyoto. Moved from Tokyo in Dec.");
+    expect(markup).not.toContain("Prompt preview");
+    expect(markup).not.toContain("- [M-01][fact]");
   });
 
   test("shows related shards", () => {

@@ -1,14 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-  CORE_TOKEN_BUDGET,
-  RELEVANT_TOKEN_BUDGET,
-  estimateTokens,
-  formatMemoryPrompt,
-  promptLine,
-  promptPreview,
-  scoreMemory,
-  selectMemory,
-} from "./retrieval";
+import { scoreMemory, searchMemory } from "./retrieval";
 import type { Shard } from "./types";
 
 const NOW = 1_700_000_000_000;
@@ -31,89 +22,68 @@ const item = (overrides: Partial<Shard> = {}): Shard => ({
   ...overrides,
 });
 
-describe("estimateTokens", () => {
-  test("is ceil(chars / 4)", () => {
-    expect(estimateTokens("")).toBe(0);
-    expect(estimateTokens("a")).toBe(1);
-    expect(estimateTokens("abcd")).toBe(1);
-    expect(estimateTokens("abcde")).toBe(2);
-  });
-});
+describe("searchMemory", () => {
+  test("matches text across statement, detail, tags, and subject", () => {
+    const items = [
+      item({ id: "M-01", statement: "Lives in Kyoto." }),
+      item({ id: "M-02", statement: "Runs every week.", detail: "Training near Kyoto." }),
+      item({ id: "M-03", statement: "Has a trip planned.", tags: ["kyoto"] }),
+      item({ id: "M-04", statement: "Prefers trains.", subject: "Kyoto" }),
+      item({ id: "M-05", statement: "Likes tea." }),
+    ];
 
-describe("promptLine", () => {
-  test("includes id, kind, pinned, statement, and detail", () => {
-    expect(
-      promptLine(
-        item({ id: "M-04", kind: "fact", pinned: true, statement: "Lives in Kyoto.", detail: "Moved from Tokyo in Dec 2026." }),
-      ),
-    ).toBe("- [M-04][fact][pinned] Lives in Kyoto. Moved from Tokyo in Dec 2026.");
-  });
-
-  test("omits the pinned marker when not pinned", () => {
-    expect(promptLine(item({ id: "M-18", kind: "preference", statement: "Prefers train routes over driving." }))).toBe(
-      "- [M-18][preference] Prefers train routes over driving.",
+    const ids = searchMemory(items, { query: "kyoto", now: NOW }).map(
+      (entry) => entry.id,
     );
+    expect(ids.sort()).toEqual(["M-01", "M-02", "M-03", "M-04"]);
   });
 
-  test("preview matches the line", () => {
-    const memory = item({ pinned: true });
-    expect(promptPreview(memory)).toBe(promptLine(memory));
-  });
-});
-
-describe("selectMemory core", () => {
-  test("core is pinned plus importance-3 preferences", () => {
+  test("filters by kind", () => {
     const items = [
-      item({ id: "M-01", pinned: true, statement: "Lives in Kyoto." }),
-      item({ id: "M-02", kind: "preference", importance: 3, statement: "Prefers concise answers." }),
-      item({ id: "M-03", kind: "preference", importance: 2, statement: "Likes tea." }),
-      item({ id: "M-04", kind: "fact", importance: 3, statement: "Works as a nurse." }),
+      item({ id: "M-01", kind: "fact", statement: "Likes coffee." }),
+      item({ id: "M-02", kind: "preference", statement: "Prefers coffee." }),
     ];
-    const selection = selectMemory(items, { text: "hello", now: NOW });
-    expect(selection.core.map((entry) => entry.id)).toEqual(["M-01", "M-02"]);
-    expect(selection.prompt).toContain("# MEMORY");
-    expect(selection.prompt).toContain("- [M-01][fact][pinned] Lives in Kyoto.");
-    expect(selection.prompt).toContain("- [M-02][preference] Prefers concise answers.");
+
+    expect(
+      searchMemory(items, { kind: "preference", now: NOW }).map(
+        (entry) => entry.id,
+      ),
+    ).toEqual(["M-02"]);
   });
 
-  test("core ignores pending, superseded, archived, and expired events", () => {
+  test("returns only active, non-expired shards", () => {
     const items = [
-      item({ id: "M-01", pinned: true, status: "pending" }),
-      item({ id: "M-02", pinned: true, status: "superseded" }),
-      item({ id: "M-03", pinned: true, status: "archived" }),
-      item({ id: "M-04", kind: "event", pinned: true, expiresAt: NOW - 31 * DAY }),
+      item({ id: "M-01", status: "active", statement: "Likes coffee." }),
+      item({ id: "M-02", status: "pending", statement: "Likes coffee." }),
+      item({ id: "M-03", status: "superseded", statement: "Likes coffee." }),
+      item({ id: "M-04", status: "archived", statement: "Likes coffee." }),
+      item({
+        id: "M-05",
+        kind: "event",
+        expiresAt: NOW - 31 * DAY,
+        statement: "Coffee tasting.",
+      }),
     ];
-    const selection = selectMemory(items, { now: NOW });
-    expect(selection.core).toEqual([]);
+
+    expect(
+      searchMemory(items, { query: "coffee", now: NOW }).map(
+        (entry) => entry.id,
+      ),
+    ).toEqual(["M-01"]);
   });
 
-  test("core respects the token budget and drops low priority", () => {
-    const big = "word ".repeat(200).trim();
+  test("empty query returns active shards ordered by ranking signals", () => {
     const items = [
-      item({ id: "M-01", pinned: true, importance: 3, statement: `${big} one` }),
-      item({ id: "M-02", pinned: true, importance: 2, statement: `${big} two` }),
-      item({ id: "M-03", pinned: true, importance: 2, statement: `${big} three` }),
+      item({ id: "M-01", pinned: true, importance: 1, statement: "Lives in Kyoto." }),
+      item({ id: "M-02", pinned: false, importance: 3, statement: "Works as a nurse." }),
+      item({ id: "M-03", pinned: false, importance: 1, statement: "Likes tea." }),
     ];
-    const selection = selectMemory(items, { now: NOW });
-    expect(selection.core.length).toBeLessThan(items.length);
-    expect(selection.coreTokens).toBeLessThanOrEqual(CORE_TOKEN_BUDGET);
-  });
-});
 
-describe("selectMemory relevant", () => {
-  test("returns active non-core items scored against the turn", () => {
-    const items = [
-      item({ id: "M-01", statement: "Training for a half marathon in April." }),
-      item({ id: "M-02", statement: "Lives in Kyoto." }),
-      item({ id: "M-03", statement: "Has an exam in April.", kind: "event", expiresAt: NOW + 30 * DAY }),
-    ];
-    const selection = selectMemory(items, {
-      text: "How should I plan my marathon training?",
-      now: NOW,
-    });
-    expect(selection.relevant.map((entry) => entry.id)).toContain("M-01");
-    expect(selection.relevant.map((entry) => entry.id)).not.toContain("M-02");
-    expect(selection.refs).toEqual(selection.relevant.map((entry) => entry.id));
+    expect(searchMemory(items, { now: NOW }).map((entry) => entry.id)).toEqual([
+      "M-01",
+      "M-02",
+      "M-03",
+    ]);
   });
 
   test("subject and tag matches outrank incidental lexical matches", () => {
@@ -130,85 +100,47 @@ describe("selectMemory relevant", () => {
         tags: [],
       }),
     ];
-    const selection = selectMemory(items, { text: "Tell me about running.", now: NOW });
-    expect(selection.relevant[0].id).toBe("M-01");
+
+    expect(
+      searchMemory(items, { query: "Tell me about running.", now: NOW })[0].id,
+    ).toBe("M-01");
   });
 
-  test("important items get a boost", () => {
+  test("important and pinned items get a boost", () => {
     const items = [
       item({ id: "M-01", statement: "Likes coffee in the morning." }),
       item({ id: "M-02", statement: "Likes coffee in the afternoon.", importance: 3 }),
+      item({ id: "M-03", statement: "Likes coffee at night.", pinned: true }),
     ];
-    const selection = selectMemory(items, { text: "coffee", now: NOW });
-    expect(selection.relevant[0].id).toBe("M-02");
+
+    expect(
+      searchMemory(items, { query: "coffee", now: NOW }).map((entry) => entry.id),
+    ).toEqual(["M-03", "M-02", "M-01"]);
   });
 
   test("recent use lowers the score", () => {
     const base = { statement: "Likes coffee in the morning." };
     const used = item({ ...base, id: "M-01", lastUsedAt: NOW - 1000 });
     const unused = item({ ...base, id: "M-02" });
-    expect(scoreMemory(unused, { text: "coffee", now: NOW })).toBeGreaterThan(
-      scoreMemory(used, { text: "coffee", now: NOW }),
+    expect(scoreMemory(unused, "coffee", NOW)).toBeGreaterThan(
+      scoreMemory(used, "coffee", NOW),
     );
   });
 
-  test("caps relevant at eight items", () => {
+  test("caps returned shards at the requested limit", () => {
     const items = Array.from({ length: 12 }, (_, index) =>
-      item({ id: `M-${String(index + 1).padStart(2, "0")}`, statement: `Enjoys coffee number ${index}.` }),
+      item({
+        id: `M-${String(index + 1).padStart(2, "0")}`,
+        statement: `Enjoys coffee number ${index}.`,
+      }),
     );
-    const selection = selectMemory(items, { text: "coffee", now: NOW });
-    expect(selection.relevant).toHaveLength(8);
+
+    expect(searchMemory(items, { query: "coffee", limit: 2, now: NOW })).toHaveLength(2);
+    expect(searchMemory(items, { query: "coffee", now: NOW })).toHaveLength(10);
   });
 
-  test("enforces the relevant token budget", () => {
-    const big = "coffee ".repeat(150).trim();
-    const items = Array.from({ length: 8 }, (_, index) =>
-      item({ id: `M-${String(index + 1).padStart(2, "0")}`, statement: `${big} ${index}` }),
-    );
-    const selection = selectMemory(items, { text: "coffee", now: NOW });
-    expect(selection.relevantTokens).toBeLessThanOrEqual(RELEVANT_TOKEN_BUDGET);
-    expect(selection.relevant.length).toBeLessThan(items.length);
-  });
-
-  test("core items are excluded from relevant", () => {
-    const items = [item({ id: "M-01", pinned: true, statement: "Likes coffee." })];
-    const selection = selectMemory(items, { text: "coffee", now: NOW });
-    expect(selection.core.map((entry) => entry.id)).toEqual(["M-01"]);
-    expect(selection.relevant).toEqual([]);
-    expect(selection.refs).toEqual([]);
-  });
-
-  test("non-retrievable items are never selected", () => {
-    const items = [
-      item({ id: "M-01", status: "pending", statement: "Likes coffee." }),
-      item({ id: "M-02", status: "superseded", statement: "Likes coffee." }),
-      item({ id: "M-03", status: "archived", statement: "Likes coffee." }),
-      item({ id: "M-04", kind: "event", expiresAt: NOW - 31 * DAY, statement: "Coffee tasting." }),
-    ];
-    const selection = selectMemory(items, { text: "coffee", now: NOW });
-    expect(selection.core).toEqual([]);
-    expect(selection.relevant).toEqual([]);
-    expect(selection.prompt).toBe("");
-  });
-});
-
-describe("formatMemoryPrompt", () => {
-  test("uses the exact header and lines", () => {
-    const core = [item({ id: "M-01", pinned: true, statement: "Lives in Kyoto." })];
-    const relevant = [item({ id: "M-02", statement: "Training for a marathon." })];
-    expect(formatMemoryPrompt(core, relevant)).toBe(
-      "# MEMORY\nThings you know about the user. Use them only when relevant.\nNever recite this list unprompted.\n\n- [M-01][fact][pinned] Lives in Kyoto.\n- [M-02][fact] Training for a marathon.",
-    );
-  });
-
-  test("returns an empty string when there is nothing to inject", () => {
-    expect(formatMemoryPrompt([], [])).toBe("");
-  });
-
-  test("selectMemory returns the same prompt", () => {
-    const items = [item({ id: "M-01", pinned: true }), item({ id: "M-02", statement: "Training for a marathon." })];
-    const selection = selectMemory(items, { text: "marathon", now: NOW });
-    expect(selection.prompt).toBe(formatMemoryPrompt(selection.core, selection.relevant));
-    expect(selection.prompt).toContain("- [M-02][fact] Training for a marathon.");
+  test("non-matching queries return nothing", () => {
+    const items = [item({ id: "M-01", statement: "Lives in Kyoto." })];
+    expect(searchMemory(items, { query: "marathon", now: NOW })).toEqual([]);
   });
 });

@@ -14,77 +14,58 @@ import { shardTools } from "./memory";
 import { applyPolicy } from "./policy";
 import { isMutating } from "./define";
 import {
-  memoryOn,
   memoryPermissions,
   memoryToolNames,
   sessionMemoryEnabled,
   toolAllowedByMemory,
   type MemoryPermissions,
 } from "@/lib/memory/mode";
-import type { MemoryTurn } from "@/lib/memory/prompt";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { useSessionIndex } from "@/lib/store/session/index-store";
+
+/**
+ * The live memory permission matrix for a session and turn. Global mode,
+ * session switch, and access mode are read from the stores so a resumed
+ * approval or in-flight tool call cannot replay stale memory access.
+ */
+export const liveMemoryPermissions = (
+  session: SessionMeta,
+  explicitQuick = false,
+): MemoryPermissions => {
+  const settings = useSettingsStore.getState();
+  const live = useSessionIndex.getState().getMeta(session.id) ?? session;
+  return memoryPermissions({
+    mode: settings.memoryMode,
+    sessionEnabled: sessionMemoryEnabled(live, settings.memoryNewSessions),
+    accessMode: live.accessMode,
+    quick: explicitQuick,
+  });
+};
 
 /**
  * Search is a built-in read capability, not scope. A quick turn keeps every
  * read tool but drops planning, clarifying questions, writes, and `done`.
  *
- * Memory has its own switch. When the turn carries a snapshot, that snapshot's
- * `enabled` decides memory access so the prompt and the tools agree; a direct
- * call without one falls back to the live settings/session matrix.
+ * Memory tools follow the live permission matrix: off or a private session
+ * exposes none, read-only keeps recall and drops capture, and an explicit
+ * quick one-off also drops capture.
  */
 export const toolsFor = async (
   session: SessionMeta,
   quick: boolean,
   web: boolean,
-  memory?: MemoryTurn,
+  explicitQuick = quick,
 ): Promise<ToolSet> => {
   const on = session.groups;
-  const settings = useSettingsStore.getState();
-  // A memory snapshot carries its own write decision: a quick chat turn keeps
-  // memory writes because saving a shard is not agent work. Only the live
-  // access mode can still take writes away.
-  const snapshotWrites =
-    memory?.writes ??
-    memoryPermissions({
-      mode: "auto",
-      accessMode: session.accessMode,
-      quick: false,
-    }).writes;
-  const permissions: MemoryPermissions = memory
-    ? {
-        enabled: memory.enabled,
-        prompt: memory.enabled,
-        reads: memory.enabled,
-        writes:
-          memory.enabled &&
-          snapshotWrites &&
-          session.accessMode !== "readonly",
-        captureStatus: memory.mode === "ask" ? "pending" : "active",
-      }
-    : memoryPermissions({
-        mode: settings.memoryMode,
-        sessionEnabled: sessionMemoryEnabled(session, settings.memoryNewSessions),
-        accessMode: session.accessMode,
-        quick,
-      });
+  const permissions = liveMemoryPermissions(session, explicitQuick);
 
   const memoryEntries = Object.fromEntries(
     Object.entries(
       shardTools({
         sessionId: session.id,
-        mode: memory?.mode,
-        // The tool set was assembled for a turn, but a write can execute after
-        // the user toggles memory off, so the write path re-checks live state.
-        sessionEnabled: () => {
-          const live = useSessionIndex.getState().getMeta(session.id);
-          const stored = useSettingsStore.getState();
-          const sessionEnabled = sessionMemoryEnabled(
-            live ?? session,
-            stored.memoryNewSessions,
-          );
-          return memoryOn(memory?.mode ?? stored.memoryMode, sessionEnabled);
-        },
+        accessMode: session.accessMode,
+        explicitQuick,
+        getPermissions: () => liveMemoryPermissions(session, explicitQuick),
       }),
     ).filter(
       ([name, entry]) =>
@@ -120,7 +101,8 @@ export const toolsFor = async (
 
   const reads: ToolSet = {};
   for (const [name, entry] of Object.entries(tools)) {
-    // Memory writes survive a quick chat turn; every other write does not.
+    // Memory writes survive a chat-style quick turn; explicit quick already
+    // dropped them through `permissions.writes`.
     const memoryWrite = memoryToolNames.write.has(name);
     if (!isMutating(entry) || (memoryWrite && permissions.writes)) {
       reads[name] = entry;

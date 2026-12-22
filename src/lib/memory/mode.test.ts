@@ -16,7 +16,7 @@ interface Row {
   sessionEnabled?: boolean;
   accessMode?: AccessMode;
   quick?: boolean;
-  prompt: boolean;
+  enabled: boolean;
   reads: boolean;
   writes: boolean;
   captureStatus: "active" | "pending";
@@ -26,7 +26,7 @@ const rows: Row[] = [
   {
     name: "off has no memory at all",
     mode: "off",
-    prompt: false,
+    enabled: false,
     reads: false,
     writes: false,
     captureStatus: "active",
@@ -35,7 +35,7 @@ const rows: Row[] = [
     name: "session off has no memory at all",
     mode: "auto",
     sessionEnabled: false,
-    prompt: false,
+    enabled: false,
     reads: false,
     writes: false,
     captureStatus: "active",
@@ -44,7 +44,7 @@ const rows: Row[] = [
     name: "auto in autonomous reads and writes",
     mode: "auto",
     accessMode: "autonomous",
-    prompt: true,
+    enabled: true,
     reads: true,
     writes: true,
     captureStatus: "active",
@@ -53,7 +53,7 @@ const rows: Row[] = [
     name: "ask captures pending",
     mode: "ask",
     accessMode: "autonomous",
-    prompt: true,
+    enabled: true,
     reads: true,
     writes: true,
     captureStatus: "pending",
@@ -62,7 +62,7 @@ const rows: Row[] = [
     name: "readonly keeps reads and hides writes",
     mode: "auto",
     accessMode: "readonly",
-    prompt: true,
+    enabled: true,
     reads: true,
     writes: false,
     captureStatus: "active",
@@ -72,7 +72,7 @@ const rows: Row[] = [
     mode: "auto",
     accessMode: "autonomous",
     quick: true,
-    prompt: true,
+    enabled: true,
     reads: true,
     writes: false,
     captureStatus: "active",
@@ -81,7 +81,7 @@ const rows: Row[] = [
     name: "quick ask still reports pending",
     mode: "ask",
     quick: true,
-    prompt: true,
+    enabled: true,
     reads: true,
     writes: false,
     captureStatus: "pending",
@@ -98,8 +98,7 @@ describe("memoryPermissions", () => {
         quick: row.quick,
       });
       expect(permissions).toEqual({
-        enabled: row.prompt,
-        prompt: row.prompt,
+        enabled: row.enabled,
         reads: row.reads,
         writes: row.writes,
         captureStatus: row.captureStatus,

@@ -35,7 +35,7 @@ export interface MemoryState {
   promote: (id: string, patch: ShardPatch | undefined, now: number) => void;
   dismiss: (id: string, now: number, reason?: string) => void;
   markUsed: (ids: string[], now: number) => void;
-  /** Import/backup replacement, preserving ids used by `shardRefs`. */
+  /** Import/backup replacement, preserving ids used by old transcripts. */
   replaceAll: (items: Shard[]) => void;
   clear: () => void;
   expire: (now: number) => void;
