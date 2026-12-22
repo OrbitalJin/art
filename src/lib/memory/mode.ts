@@ -4,8 +4,6 @@ import type { MemoryMode } from "./types";
 export interface MemoryPermissions {
   /** Global and session memory are both on. */
   enabled: boolean;
-  /** Include the MEMORY section in the system prompt. */
-  prompt: boolean;
   /** Expose memory search/read tools. */
   reads: boolean;
   /** Expose memory save/update/forget tools. */
@@ -15,7 +13,7 @@ export interface MemoryPermissions {
 }
 
 /**
- * The single permission matrix. Prompt assembly, tool assembly, and the UI all
+ * The single permission matrix. Prompt guidance, tool assembly, and the UI all
  * read this instead of re-deriving the rules. Sensitivity can still downgrade an
  * `auto` capture to pending inside the lifecycle.
  */
@@ -31,7 +29,6 @@ export const memoryPermissions = (input: {
   if (input.mode === "off" || !sessionEnabled) {
     return {
       enabled: false,
-      prompt: false,
       reads: false,
       writes: false,
       captureStatus,
@@ -40,7 +37,6 @@ export const memoryPermissions = (input: {
 
   return {
     enabled: true,
-    prompt: true,
     reads: true,
     writes: input.accessMode !== "readonly" && input.quick !== true,
     captureStatus,

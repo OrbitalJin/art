@@ -5,7 +5,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatDateAsAgo } from "@/lib/utils";
 import { sourceHref, sourceLabel } from "@/lib/memory/query";
-import { promptPreview } from "@/lib/memory/retrieval";
 import type { Shard } from "@/lib/memory/types";
 import { IMPORTANCE_LABELS, KIND_LABELS, STATUS_LABELS } from "./labels";
 
@@ -103,16 +102,6 @@ export const MemoryInspector = ({
         </dl>
       </div>
 
-      <div className="border-t border-border/50 px-3 py-2">
-        <h3 className="text-xs font-medium">Prompt preview</h3>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          The line Art sees when this shard is in context.
-        </p>
-        <pre className="mt-2 overflow-x-auto rounded-lg bg-muted p-2 font-mono text-xs whitespace-pre-wrap">
-          {promptPreview(item)}
-        </pre>
-      </div>
-
       {related.length > 0 ? (
         <div className="border-t border-border/50 px-3 py-2">
           <h3 className="text-xs font-medium">Related</h3>
@@ -162,8 +151,8 @@ export const MemoryInspector = ({
 export const MemoryInspectorEmpty = () => (
   <div className="rounded-xl border border-dashed border-border px-4 py-8 text-center">
     <p className="text-sm text-muted-foreground">
-      Select a shard to see where it came from, how it is used, and the exact
-      line Art sees.
+      Select a shard to see where it came from, how it is recalled, and why it
+      is connected to others.
     </p>
   </div>
 );

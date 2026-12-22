@@ -40,7 +40,7 @@ export const createSessionAgent = (
             session,
             profiles: { user: userProfile, agent: agentProfile },
             web,
-            memory: options.memory,
+            explicitQuick: options.explicitQuick,
           },
           options.quick,
         )),

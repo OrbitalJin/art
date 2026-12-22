@@ -1,8 +1,6 @@
 import type { SessionMeta } from "@/lib/store/session/types";
-import type { MemoryTurn } from "@/lib/memory/prompt";
-import { turnMemory } from "@/lib/memory/prompt";
 import { system, type Profiles } from "../prompts/system";
-import { toolsFor } from "../tools/tools";
+import { liveMemoryPermissions, toolsFor } from "../tools/tools";
 import { DONE_TOOL_NAME } from "../tools/done";
 import { approvalPolicy } from "../tools/policy";
 import { isStepCount, hasToolCall } from "ai";
@@ -13,16 +11,16 @@ export interface RequestContext {
   profiles: Profiles;
   /** Whether a search key resolved for this turn. */
   web: boolean;
-  /** The snapshot the user's send computed; absent on legacy turns. */
-  memory?: MemoryTurn;
+  /** Explicit one-off quick turn (`?`), which drops memory capture. */
+  explicitQuick?: boolean;
 }
 
 export const presetFor = async (ctx: RequestContext, quick: boolean) => {
   const { session } = ctx;
-  const tools = await toolsFor(session, quick, ctx.web, ctx.memory);
-  const memory = turnMemory(ctx.memory, {
-    accessMode: session.accessMode,
-  });
+  const explicitQuick = ctx.explicitQuick === true;
+  const tools = await toolsFor(session, quick, ctx.web, explicitQuick);
+  const permissions = liveMemoryPermissions(session, explicitQuick);
+  const memory = permissions.enabled ? { writes: permissions.writes } : undefined;
 
   if (!quick) {
     return {

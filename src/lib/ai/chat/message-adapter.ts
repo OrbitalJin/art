@@ -14,10 +14,6 @@ import {
   SHARD_UPDATE_TOOL_NAME,
 } from "@/lib/ai/tools/memory";
 import type { ChatTools } from "./chat-tools";
-import type {
-  ShardReceiptEntry,
-  MemoryTurn,
-} from "@/lib/memory/prompt";
 import { SHARD_KINDS, type ShardKind, type ShardSource } from "@/lib/memory/types";
 import type {
   ChatAttachment,
@@ -38,16 +34,8 @@ export interface ChatMetadata {
   quick?: boolean;
   /** Journal entries the user referenced when sending this message. */
   refs?: JournalRef[];
-  /** Non-core shard ids injected into this turn, for the recall footer. */
-  shardRefs?: string[];
-  /** The receipt snapshot as injected; legacy messages fall back to `shardRefs`. */
-  shardReceipt?: ShardReceiptEntry[];
-  /** Retired name for `shardRefs`; read only for messages from older installs. */
-  memoryRefs?: string[];
-  /** Retired name for `shardReceipt`; read only for messages from older installs. */
-  memoryReceipt?: ShardReceiptEntry[];
-  /** The memory snapshot that started this turn, restored on a resumed approval. */
-  memory?: MemoryTurn;
+  /** Explicit one-off quick turn (`?`) that started this message. */
+  explicitQuick?: boolean;
   /** The rich attachment records; file parts carry the model-facing URLs. */
   attachments?: ChatAttachment[];
 }
@@ -186,15 +174,13 @@ export const createdAtOf = (message: ChatUIMessage): number | undefined =>
 export const modelIdOf = (message: ChatUIMessage): ModelId | undefined =>
   message.metadata?.modelId;
 
-/** Non-core shard ids injected into the turn; empty for core-only or off. */
-export const shardRefsOf = (message: ChatUIMessage): string[] =>
-  message.metadata?.shardRefs ?? message.metadata?.memoryRefs ?? [];
-
-/** The persisted receipt snapshot; legacy messages fall back to the old field. */
-export const shardReceiptOf = (
-  message: ChatUIMessage,
-): ShardReceiptEntry[] | undefined =>
-  message.metadata?.shardReceipt ?? message.metadata?.memoryReceipt;
+/** One shard the model pulled into context through a recall tool call. */
+export interface RecalledShard {
+  id: string;
+  kind: ShardKind;
+  statement: string;
+  source?: ShardSource;
+}
 
 const RECALL_TOOL_NAMES = new Set<string>([
   SHARD_SEARCH_TOOL_NAME,
@@ -206,7 +192,7 @@ const RECALL_TOOL_NAMES = new Set<string>([
 const isShardKind = (value: unknown): value is ShardKind =>
   typeof value === "string" && (SHARD_KINDS as readonly string[]).includes(value);
 
-const receiptEntryFrom = (raw: unknown): ShardReceiptEntry | null => {
+const recalledShardFrom = (raw: unknown): RecalledShard | null => {
   if (!raw || typeof raw !== "object") return null;
   const value = raw as Record<string, unknown>;
   if (
@@ -227,16 +213,15 @@ const receiptEntryFrom = (raw: unknown): ShardReceiptEntry | null => {
 };
 
 /**
- * Shards the model pulled into context through a memory lookup tool. Prompt
- * injection stamps its own receipt at send time; this covers the lookup path
- * so the recall hint reflects both triggers through one ledger.
+ * Shards returned by completed recall tool calls in this message. The recall
+ * hint is derived from these tool parts; legacy metadata receipts are ignored.
  */
-export const recallEntriesOf = (
+export const recalledShardsOf = (
   message: ChatUIMessage,
-): ShardReceiptEntry[] => {
-  const byId = new Map<string, ShardReceiptEntry>();
+): RecalledShard[] => {
+  const byId = new Map<string, RecalledShard>();
   const add = (raw: unknown): void => {
-    const entry = receiptEntryFrom(raw);
+    const entry = recalledShardFrom(raw);
     if (entry && !byId.has(entry.id)) byId.set(entry.id, entry);
   };
 
@@ -256,29 +241,6 @@ export const recallEntriesOf = (
   }
 
   return [...byId.values()];
-};
-
-/** Merge lookup-recalled shards into the message's persisted receipt. */
-export const withRecallReceipt = (message: ChatUIMessage): ChatUIMessage => {
-  const recalled = recallEntriesOf(message);
-  if (recalled.length === 0) return message;
-
-  const existing = shardReceiptOf(message) ?? [];
-  const seen = new Set(existing.map((entry) => entry.id));
-  const receipt = [
-    ...existing,
-    ...recalled.filter((entry) => !seen.has(entry.id)),
-  ];
-  const refs = [...new Set([...shardRefsOf(message), ...receipt.map((entry) => entry.id)])];
-
-  return {
-    ...message,
-    metadata: {
-      ...message.metadata,
-      shardReceipt: receipt,
-      shardRefs: refs,
-    },
-  };
 };
 
 export interface PendingApprovalRequest {

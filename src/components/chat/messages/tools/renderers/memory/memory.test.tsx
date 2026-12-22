@@ -9,12 +9,15 @@ import {
 } from "@/lib/ai/tools/memory";
 import { useMemoryStore } from "@/lib/memory/store";
 import type { Shard, ShardStatus } from "@/lib/memory/types";
-import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
+import {
+  recalledShardsOf,
+  type ChatUIMessage,
+} from "@/lib/ai/chat/message-adapter";
 import type { ToolCallBlock } from "@/lib/store/session/types";
 import { resolveTool, type ResolvedTool } from "../../registry";
 import { MessageBody } from "../../../parts";
 import { MemoryCaptureGroup } from "./capture";
-import { ShardReceipt } from "./receipt";
+import { RecallHint } from "./receipt";
 
 const NOW = 1_700_000_000_000;
 
@@ -300,67 +303,84 @@ describe("invisible memory tools", () => {
   });
 });
 
-describe("recall receipt", () => {
-  test("a non-core receipt counts the persisted ids and expands to them", () => {
-    const items = [
-      item({ id: "M-02", status: "pending", source: { sessionId: "s-1" } }),
-      item({ id: "M-03", statement: "Prefers trains." }),
-    ];
+describe("tool-derived recall hint", () => {
+  test("counts shards returned by completed recall tool calls and expands to them", () => {
+    const message = {
+      id: "recall-a1",
+      role: "assistant",
+      parts: [
+        {
+          type: `tool-${SHARD_SEARCH_TOOL_NAME}`,
+          toolCallId: "recall-c1",
+          state: "output-available",
+          input: { query: "kyoto" },
+          output: {
+            items: [
+              item({ id: "M-02", source: { sessionId: "s-1" } }),
+              item({ id: "M-03", statement: "Prefers trains." }),
+            ],
+            count: 2,
+          },
+        },
+      ],
+    } as unknown as ChatUIMessage;
 
+    const entries = recalledShardsOf(message);
     const markup = renderToStaticMarkup(
-      <ShardReceipt refs={["M-02"]} items={items} defaultOpen />,
+      <RecallHint entries={entries} defaultOpen />,
     );
 
-    expect(markup).toContain("1 memory shaped this");
-    expect(markup).not.toContain("2 shards in context");
+    expect(markup).toContain("Recalled 2 memories");
     expect(markup).toContain("Lives in Kyoto.");
+    expect(markup).toContain("Prefers trains.");
     expect(markup).toContain("Chat session");
   });
 
-  test("a core-only turn has no receipt", () => {
-    expect(renderToStaticMarkup(<ShardReceipt refs={[]} />)).toBe("");
+  test("a message with no recall tool results has no hint", () => {
+    expect(renderToStaticMarkup(<RecallHint entries={[]} />)).toBe("");
   });
 
-  test("a legacy receipt with a forgotten id still counts it", () => {
-    const markup = renderToStaticMarkup(
-      <ShardReceipt refs={["M-99"]} defaultOpen />,
-    );
-
-    expect(markup).toContain("1 memory shaped this");
-    expect(markup).toContain("no longer in memory");
-  });
-
-  test("a receipt snapshot keeps the original wording after an edit or forget", () => {
-    const receipt = [
-      {
-        id: "M-02",
-        kind: "fact" as const,
-        statement: "Lives in Tokyo.",
-        source: { sessionId: "s-1" },
+  test("legacy metadata receipt does not render a hint", () => {
+    const message = {
+      id: "legacy-receipt",
+      role: "assistant",
+      metadata: {
+        shardRefs: ["M-02"],
+        shardReceipt: [
+          { id: "M-02", kind: "fact", statement: "Lives in Tokyo." },
+        ],
       },
-    ];
-    // The live memory has been edited and no longer keeps the old wording.
-    const items = [
-      item({ id: "M-02", statement: "Lives in Kyoto." }),
-    ];
+      parts: [{ type: "text", text: "Sure." }],
+    } as unknown as ChatUIMessage;
 
-    const edited = renderToStaticMarkup(
-      <ShardReceipt
-        refs={["M-02"]}
-        receipt={receipt}
-        items={items}
-        defaultOpen
-      />,
-    );
-    expect(edited).toContain("Lives in Tokyo.");
-    expect(edited).not.toContain("Lives in Kyoto.");
-    expect(edited).toContain("Chat session");
+    expect(recalledShardsOf(message)).toEqual([]);
+    expect(
+      renderToStaticMarkup(
+        <RecallHint entries={recalledShardsOf(message)} defaultOpen />,
+      ),
+    ).toBe("");
+  });
 
-    const forgotten = renderToStaticMarkup(
-      <ShardReceipt refs={["M-02"]} receipt={receipt} items={[]} defaultOpen />,
+  test("a legacy memory_search part still contributes to the hint", () => {
+    const message = {
+      id: "legacy-tool",
+      role: "assistant",
+      parts: [
+        {
+          type: "tool-memory_search",
+          toolCallId: "legacy-c1",
+          state: "output-available",
+          input: { query: "kyoto" },
+          output: { items: [item()], count: 1 },
+        },
+      ],
+    } as unknown as ChatUIMessage;
+
+    const entries = recalledShardsOf(message);
+    expect(entries).toHaveLength(1);
+    expect(renderToStaticMarkup(<RecallHint entries={entries} />)).toContain(
+      "Recalled 1 memory",
     );
-    expect(forgotten).toContain("Lives in Tokyo.");
-    expect(forgotten).toContain("1 memory shaped this");
   });
 });
 
