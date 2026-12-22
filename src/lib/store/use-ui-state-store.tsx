@@ -42,11 +42,9 @@ interface JournalState {
   workspace: Workspace;
 }
 
-interface MemoryUIState {
-  sidebarOpen: boolean;
-  reviewOpen: boolean;
-  pinnedOpen: boolean;
-  recentOpen: boolean;
+export interface MemoryDialogRequest {
+  compose?: "remember";
+  prefill?: string;
 }
 
 interface TasksUIState {
@@ -65,9 +63,12 @@ interface SettingsState {
   chatState: ChatState;
   journalState: JournalState;
   tasksState: TasksUIState;
-  memoryState: MemoryUIState;
   intervalState: IntervalUIState;
   settingsDialogOpen: boolean;
+  /** Memory's browser opens over the workspace instead of owning a page. */
+  memoryDialogOpen: boolean;
+  /** One-shot intent consumed when the Memory dialog mounts. */
+  memoryDialogRequest: MemoryDialogRequest | null;
   /** The default-model picker opens above the app, not inside Settings. */
   settingsModelPickerOpen: boolean;
   /** The section Settings is showing; it opens here next time. */
@@ -76,8 +77,9 @@ interface SettingsState {
   setChatState: (partial: Partial<ChatState>) => void;
   setJournalState: (partial: Partial<JournalState>) => void;
   setTasksState: (partial: Partial<TasksUIState>) => void;
-  setMemoryState: (partial: Partial<MemoryUIState>) => void;
   setIntervalState: (partial: Partial<IntervalUIState>) => void;
+  openMemoryDialog: (request?: MemoryDialogRequest) => void;
+  setMemoryDialogOpen: (open: boolean) => void;
   setSettingsDialogOpen: (open: boolean) => void;
   setSettingsModelPickerOpen: (open: boolean) => void;
   setSettingsSection: (section: SettingsSectionId) => void;
@@ -86,7 +88,7 @@ interface SettingsState {
 
 type PersistedUIState = Pick<
   SettingsState,
-  "chatState" | "journalState" | "tasksState" | "memoryState" | "intervalState"
+  "chatState" | "journalState" | "tasksState" | "intervalState"
 >;
 
 export const useUIStateStore = create<SettingsState>()(
@@ -125,14 +127,10 @@ export const useUIStateStore = create<SettingsState>()(
         view: "stream",
         filter: "none",
       },
-      memoryState: {
-        sidebarOpen: true,
-        reviewOpen: true,
-        pinnedOpen: true,
-        recentOpen: true,
-      },
       intervalState: normalizeIntervalState(null),
       settingsDialogOpen: false,
+      memoryDialogOpen: false,
+      memoryDialogRequest: null,
       settingsModelPickerOpen: false,
       settingsSection: "keys",
       updateAvailable: false,
@@ -142,12 +140,14 @@ export const useUIStateStore = create<SettingsState>()(
         set((state) => ({ journalState: { ...state.journalState, ...partial } })),
       setTasksState: (partial: Partial<TasksUIState>) =>
         set((state) => ({ tasksState: { ...state.tasksState, ...partial } })),
-      setMemoryState: (partial: Partial<MemoryUIState>) =>
-        set((state) => ({ memoryState: { ...state.memoryState, ...partial } })),
       setIntervalState: (partial: Partial<IntervalUIState>) =>
         set((state) => ({
           intervalState: { ...state.intervalState, ...partial },
         })),
+      openMemoryDialog: (request) =>
+        set({ memoryDialogOpen: true, memoryDialogRequest: request ?? null }),
+      setMemoryDialogOpen: (open) =>
+        set({ memoryDialogOpen: open, memoryDialogRequest: null }),
       setSettingsDialogOpen: (open: boolean) =>
         set((state) => ({
           settingsDialogOpen: open,
@@ -171,7 +171,6 @@ export const useUIStateStore = create<SettingsState>()(
         chatState: state.chatState,
         journalState: state.journalState,
         tasksState: state.tasksState,
-        memoryState: state.memoryState,
         intervalState: state.intervalState,
       }),
       // A saved slice predates fields added here, so fold each one over its
@@ -184,7 +183,6 @@ export const useUIStateStore = create<SettingsState>()(
           chatState: { ...current.chatState, ...saved.chatState },
           journalState: { ...current.journalState, ...saved.journalState },
           tasksState: { ...current.tasksState, ...saved.tasksState },
-          memoryState: { ...current.memoryState, ...saved.memoryState },
           intervalState: normalizeIntervalState(saved.intervalState),
         } as SettingsState;
       },

@@ -277,6 +277,105 @@ describe("memory tools", () => {
     });
   });
 
+  test("saving persists the user's supporting quote as evidence", async () => {
+    const result = (await save({
+      kind: "fact",
+      statement: "Lives in Kyoto.",
+      youSaid: "  I live in Kyoto.  ",
+    })) as {
+      ok: boolean;
+      item?: { id: string; evidence?: Array<{ quote?: string }> };
+    };
+
+    expect(result.ok).toBe(true);
+    expect(result.item?.evidence).toEqual([{ quote: "I live in Kyoto." }]);
+    expect(useMemoryStore.getState().items[0].evidence).toEqual([
+      { quote: "I live in Kyoto." },
+    ]);
+  });
+
+  test("updating can replace and clear the supporting quote", async () => {
+    const created = await save({
+      kind: "fact",
+      statement: "Lives in Kyoto.",
+      youSaid: "I live in Kyoto.",
+    });
+    const id = created.item!.id;
+
+    const replaced = (await tool(SHARD_UPDATE_TOOL_NAME)({
+      id,
+      youSaid: "I moved to Kyoto last spring.",
+    })) as {
+      ok: boolean;
+      item?: { evidence?: Array<{ quote?: string }> };
+    };
+    expect(replaced.ok).toBe(true);
+    expect(replaced.item?.evidence).toEqual([
+      { quote: "I moved to Kyoto last spring." },
+    ]);
+
+    const cleared = (await tool(SHARD_UPDATE_TOOL_NAME)({
+      id,
+      youSaid: null,
+    })) as {
+      ok: boolean;
+      item?: { evidence?: Array<{ quote?: string }> };
+    };
+    expect(cleared.ok).toBe(true);
+    expect(cleared.item?.evidence).toBeUndefined();
+    expect(useMemoryStore.getState().items[0].evidence).toBeUndefined();
+  });
+
+  test("a dedupe save replaces the quote only when youSaid is sent", async () => {
+    await save({
+      kind: "fact",
+      statement: "Lives in Kyoto.",
+      youSaid: "I live in Kyoto.",
+    });
+
+    const restated = (await save({
+      kind: "fact",
+      statement: "Lives in Kyoto!",
+    })) as {
+      ok: boolean;
+      item?: { evidence?: Array<{ quote?: string }> };
+    };
+    expect(restated.item?.evidence).toEqual([{ quote: "I live in Kyoto." }]);
+
+    const corrected = (await save({
+      kind: "fact",
+      statement: "Lives in Kyoto!",
+      youSaid: "Kyoto is home now.",
+    })) as {
+      ok: boolean;
+      item?: { evidence?: Array<{ quote?: string }> };
+    };
+    expect(corrected.item?.evidence).toEqual([{ quote: "Kyoto is home now." }]);
+    expect(useMemoryStore.getState().items).toHaveLength(1);
+  });
+
+  test("a secret inside youSaid is rejected before it is stored", async () => {
+    const result = await save({
+      kind: "fact",
+      statement: "Keeps a spare key.",
+      youSaid: "My key is sk-abcdefghijklmnopqrstuvwxyz",
+    });
+
+    expect(result.ok).toBe(false);
+    expect(result.error).toContain("secret");
+    expect(useMemoryStore.getState().items).toEqual([]);
+  });
+
+  test("sensitive words in youSaid still route the capture to review", async () => {
+    const result = await save({
+      kind: "fact",
+      statement: "Has an appointment on Tuesdays.",
+      youSaid: "I see my therapist on Tuesdays.",
+    });
+
+    expect(result).toMatchObject({ ok: true, status: "pending" });
+  });
+
   test("saves in off mode are refused", async () => {
     useSettingsStore.setState({ memoryMode: "off" });
 

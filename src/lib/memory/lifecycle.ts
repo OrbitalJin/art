@@ -188,6 +188,7 @@ const updatedFromDuplicate = (
   subject: draft.subject ?? existing.subject,
   importance: draft.importance ?? existing.importance,
   expiresAt: draft.expiresAt ?? existing.expiresAt,
+  evidence: draft.evidence ?? existing.evidence,
   source: draft.source ?? existing.source,
   updatedAt: now,
 });
@@ -196,7 +197,13 @@ const captureStatus = (
   draft: ShardDraft,
   ctx: LifecycleContext,
 ): ShardStatus => {
-  if (ctx.sensitive || isSensitive(`${draft.statement} ${draft.detail ?? ""}`, draft.tags)) {
+  const quotes = (draft.evidence ?? [])
+    .map((entry) => entry.quote ?? "")
+    .join(" ");
+  if (
+    ctx.sensitive ||
+    isSensitive(`${draft.statement} ${draft.detail ?? ""} ${quotes}`, draft.tags)
+  ) {
     return "pending";
   }
   return ctx.mode === "ask" ? "pending" : "active";
@@ -299,6 +306,12 @@ const applyPatch = (
     next.expiresAt = patch.expiresAt === null ? undefined : patch.expiresAt;
   }
   if (patch.pinned !== undefined) next.pinned = patch.pinned;
+  if (patch.evidence !== undefined) {
+    next.evidence =
+      patch.evidence === null || patch.evidence.length === 0
+        ? undefined
+        : patch.evidence;
+  }
   next.updatedAt = now;
   return next;
 };
@@ -324,7 +337,15 @@ export const updateShard = (
   if (parsed.statement !== undefined && !parsed.statement.trim()) {
     return { ok: false, items, error: "A shard needs a statement." };
   }
-  if (secretIn(parsed.statement ?? existing.statement, parsed.detail ?? existing.detail)) {
+  const quotes = (parsed.evidence ?? existing.evidence ?? [])
+    .map((entry) => entry.quote ?? "")
+    .join("\n");
+  const nextDetail =
+    parsed.detail === null ? undefined : (parsed.detail ?? existing.detail);
+  if (
+    secretIn(parsed.statement ?? existing.statement, nextDetail) ||
+    isSecretLike(quotes)
+  ) {
     return {
       ok: false,
       items,

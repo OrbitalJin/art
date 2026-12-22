@@ -17,7 +17,7 @@ export const ThreadHeader: React.FC = () => {
   );
   const memoryMode = useSettingsStore((state) => state.memoryMode);
   const memoryNewSessions = useSettingsStore((state) => state.memoryNewSessions);
-  const setChatState = useUIStateStore((state) => state.setChatState);
+  const openMemoryDialog = useUIStateStore((state) => state.openMemoryDialog);
 
   if (!session) return null;
 
@@ -40,14 +40,8 @@ export const ThreadHeader: React.FC = () => {
         {isPrivate ? (
           <button
             type="button"
-            onClick={() =>
-              setChatState({
-                railOpen: true,
-                railPinned: false,
-                railSection: "memory",
-              })
-            }
-            title="Private session: memory is off. Open memory settings."
+            onClick={() => openMemoryDialog()}
+            title="Private session: memory is off. Open memory."
             className={cn(
               "shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-2xs font-medium text-muted-foreground",
               "outline-none transition-colors hover:bg-accent hover:text-foreground",

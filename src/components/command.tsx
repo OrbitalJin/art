@@ -45,6 +45,7 @@ export const Command: React.FC<Props> = ({ items }) => {
   const setSettingsDialogOpen = useUIStateStore(
     (state) => state.setSettingsDialogOpen,
   );
+  const openMemoryDialog = useUIStateStore((state) => state.openMemoryDialog);
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<"commands" | "keybinds">("commands");
   const navigate = useNavigate();
@@ -87,17 +88,19 @@ export const Command: React.FC<Props> = ({ items }) => {
   };
 
   // Remember this: carry any selected text in as the statement. The Memory
-  // page opens the add dialog from the query string, so a palette action can
-  // hand off without a cross-page store.
+  // dialog consumes this request once when it mounts.
   const handleRememberThis = () => {
     const selection = window.getSelection()?.toString().trim().slice(0, 500) ?? "";
-    const params = new URLSearchParams({ compose: "remember" });
-    if (selection) params.set("prefill", selection);
-    handleNavigate(`/memory?${params.toString()}`);
+    openMemoryDialog({
+      compose: "remember",
+      prefill: selection || undefined,
+    });
+    setOpen(false);
   };
 
-  const handleOpenMemorySearch = () => {
-    handleNavigate("/memory?search=focus");
+  const handleOpenMemory = () => {
+    openMemoryDialog();
+    setOpen(false);
   };
 
   const handleNavigate = (path: string) => {
@@ -146,8 +149,8 @@ export const Command: React.FC<Props> = ({ items }) => {
   useHotkey(
     sectionShortcut(5).keys,
     () => {
-      const item = items[4];
-      if (item) handleNavigate(item.href);
+      openMemoryDialog();
+      setOpen(false);
     },
     { ignoreInputs: false },
   );
@@ -213,7 +216,7 @@ export const Command: React.FC<Props> = ({ items }) => {
             <CommandSeparator />
 
             <CommandGroup heading="Memory">
-              <CommandItem value="open memory" onSelect={() => handleNavigate("/memory")}>
+              <CommandItem value="open memory" onSelect={handleOpenMemory}>
                 <NotebookPen className="mr-2 h-4 w-4" />
                 Open memory
                 <CommandShortcut>
@@ -234,7 +237,7 @@ export const Command: React.FC<Props> = ({ items }) => {
 
               <CommandItem
                 value="forget memory search find memory"
-                onSelect={handleOpenMemorySearch}
+                onSelect={handleOpenMemory}
               >
                 <Search className="mr-2 h-4 w-4" />
                 Forget a shard

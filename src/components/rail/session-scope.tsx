@@ -4,12 +4,10 @@ import {
   Cpu,
   FolderClosed,
   Lock,
-  NotebookPen,
   Plus,
   Wrench,
   X,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { formatContext } from "@/lib/ai/gateway-catalog";
@@ -19,9 +17,6 @@ import { PERSONAS } from "@/lib/ai/prompts/personas";
 import { useModelCatalog } from "@/lib/store/use-model-catalog-store";
 import { TOOL_GROUPS } from "@/lib/ai/tool-groups";
 import { useSessionIndex } from "@/lib/store/session/index-store";
-import { useSettingsStore } from "@/lib/store/use-settings-store";
-import { memoryOn, sessionMemoryEnabled } from "@/lib/memory/mode";
-import { useMemoryStore } from "@/lib/memory/store";
 import { recordScopeEvent } from "@/lib/store/session/commands";
 import {
   ACCESS_MODE_TONES,
@@ -189,68 +184,6 @@ export const PersonaSection: React.FC<{ session: SessionMeta }> = ({
           />
         ))}
       </div>
-    </RailDisclosure>
-  );
-};
-
-export const MemorySection: React.FC<{ session: SessionMeta }> = ({
-  session,
-}) => {
-  const navigate = useNavigate();
-  const memoryMode = useSettingsStore((state) => state.memoryMode);
-  const memoryNewSessions = useSettingsStore((state) => state.memoryNewSessions);
-  const setMemoryEnabled = useSessionIndex((state) => state.setMemoryEnabled);
-  const count = useMemoryStore((state) => state.items.length);
-  const enabled = memoryOn(
-    memoryMode,
-    sessionMemoryEnabled(session, memoryNewSessions),
-  );
-  const offGlobally = memoryMode === "off";
-
-  const toggle = (value: boolean) => {
-    setMemoryEnabled(session.id, value);
-    recordScopeEvent(session.id, {
-      kind: "tool",
-      title: `Memory turned ${value ? "on" : "off"}`,
-      detail: value ? undefined : "Private session · no recall or saves",
-    });
-  };
-
-  return (
-    <RailDisclosure
-      id="memory"
-      icon={NotebookPen}
-      label="Memory"
-      summary={
-        offGlobally ? "Off in Settings" : enabled ? `On · ${count}` : "Private"
-      }
-    >
-      <div className="flex items-center gap-2 px-1.5 py-1">
-        <span className="min-w-0 flex-1 text-xs text-foreground/80">
-          Memory in this session
-        </span>
-        <Switch
-          size="sm"
-          checked={enabled}
-          disabled={offGlobally}
-          aria-label="Memory in this session"
-          onCheckedChange={toggle}
-        />
-      </div>
-      <p className="px-1.5 text-2xs leading-relaxed text-muted-foreground/60">
-        {offGlobally
-          ? "Memory is off in Settings, so this session stays private."
-          : enabled
-            ? "Art can recall what it knows and save what matters in this chat."
-            : "Private session. Art will not recall or save anything here."}
-      </p>
-      <button
-        type="button"
-        onClick={() => navigate("/memory")}
-        className="mt-1.5 px-1.5 text-2xs text-muted-foreground/70 underline underline-offset-3 decoration-border outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-      >
-        Open memory
-      </button>
     </RailDisclosure>
   );
 };

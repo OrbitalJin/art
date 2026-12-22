@@ -49,7 +49,7 @@ const MEMORY_TOOLS = [
 ].join("\n");
 
 const MEMORY_CAPTURE_RULE =
-  "Only capture durable facts the user stated, and call `shard_search` before saving so you update an existing shard instead of duplicating it.";
+  "Only capture durable facts the user stated, and call `shard_search` before saving so you update an existing shard instead of duplicating it. When saving or updating, copy the user's exact supporting words into `youSaid`.";
 
 const memoryGuidance = (memory: Opts["memory"]): string => {
   if (!memory) return "";

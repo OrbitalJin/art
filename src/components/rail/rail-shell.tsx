@@ -24,6 +24,8 @@ export interface RailTarget {
    * above the disclosures, so they open the rail at the top instead.
    */
   section?: string | null;
+  /** An action target opens its own surface instead of peeking a section. */
+  onClick?: () => void;
 }
 
 interface Props {
@@ -86,7 +88,7 @@ export const RailShell: React.FC<Props> = ({
   }, [railOpen, setChatState]);
 
   const peekTarget = targets.find(
-    (target) => sectionOf(target) === railSection,
+    (target) => !target.onClick && sectionOf(target) === railSection,
   );
   const peekContent = peek && peekTarget ? peek(sectionOf(peekTarget)) : null;
 
@@ -113,24 +115,31 @@ export const RailShell: React.FC<Props> = ({
       <span aria-hidden className="my-[3px] h-px w-4 bg-border/50" />
       {targets.map((target) => {
         const Icon = target.icon;
-        const active = railOpen && sectionOf(target) === railSection;
+        const active = !target.onClick && railOpen && sectionOf(target) === railSection;
         return (
           <button
             key={target.id}
             type="button"
             title={target.label}
             aria-label={target.label}
-            aria-pressed={active}
-            onClick={() =>
+            aria-haspopup={target.onClick ? "dialog" : undefined}
+            aria-pressed={target.onClick ? undefined : active}
+            onClick={() => {
+              if (target.onClick) {
+                target.onClick();
+                return;
+              }
               // First click peeks the section; clicking it again expands.
-              railOpen && !railPinned && sectionOf(target) === railSection
-                ? pin()
-                : setChatState({
-                    railOpen: true,
-                    railPinned: false,
-                    railSection: sectionOf(target),
-                  })
-            }
+              if (railOpen && !railPinned && sectionOf(target) === railSection) {
+                pin();
+                return;
+              }
+              setChatState({
+                railOpen: true,
+                railPinned: false,
+                railSection: sectionOf(target),
+              });
+            }}
             className={cn(
               iconClassName,
               active && "bg-accent",

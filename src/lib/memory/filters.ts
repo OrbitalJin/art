@@ -49,10 +49,16 @@ export const isSensitive = (text: string, tags: string[] = []): boolean => {
 };
 
 /** The readable reason a draft may not be stored, secret checks first. */
+const evidenceText = (evidence: ShardDraft["evidence"]): string =>
+  (evidence ?? []).map((entry) => entry.quote ?? "").join("\n");
+
 export const rejectReason = (draft: ShardDraft): string | null => {
-  const text = [draft.statement, draft.detail ?? "", ...(draft.tags ?? [])].join(
-    "\n",
-  );
+  const text = [
+    draft.statement,
+    draft.detail ?? "",
+    evidenceText(draft.evidence),
+    ...(draft.tags ?? []),
+  ].join("\n");
   if (isSecretLike(text)) {
     return "This looks like a secret or credential, so it was not saved.";
   }

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -42,10 +41,10 @@ const MODES: { mode: MemoryMode; label: string; description: string }[] = [
 ];
 
 export const MemorySettingsTab = () => {
-  const navigate = useNavigate();
   const setSettingsOpen = useUIStateStore(
     (state) => state.setSettingsDialogOpen,
   );
+  const openMemoryDialog = useUIStateStore((state) => state.openMemoryDialog);
   const memoryMode = useSettingsStore((state) => state.memoryMode);
   const setMemoryMode = useSettingsStore((state) => state.setMemoryMode);
   const memorySensitive = useSettingsStore((state) => state.memorySensitive);
@@ -124,7 +123,7 @@ export const MemorySettingsTab = () => {
           variant="outline"
           onClick={() => {
             setSettingsOpen(false);
-            navigate("/memory");
+            openMemoryDialog();
           }}
         >
           Open memory

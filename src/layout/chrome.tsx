@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Player } from "@/components/interval/player";
 import { SettingsDialog } from "@/components/settings/settings-dialog";
+import { MemoryBrowserDialog } from "@/components/memory/memory-browser-dialog";
 import { useIntervalStore } from "@/lib/store/use-interval-store";
 import { Command } from "@/components/command";
 import {
@@ -313,6 +314,7 @@ export const Chrome = () => {
         <Cluster items={items} isSelected={isSelected} revealed={!concealed} />
       </div>
       <SettingsDialog />
+      <MemoryBrowserDialog />
       <Command items={items} />
     </>
   );

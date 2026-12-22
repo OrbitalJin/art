@@ -84,6 +84,7 @@ export const shardDraftSchema = z
     subject: z.string().optional(),
     importance: shardImportanceSchema.optional(),
     expiresAt: expiry.optional(),
+    evidence: z.array(evidenceSchema).optional(),
     source: shardSourceSchema.optional(),
     supersedes: z.string().min(1).optional(),
   })
@@ -99,6 +100,7 @@ export const shardPatchSchema = z
     importance: shardImportanceSchema.optional(),
     expiresAt: expiry.nullable().optional(),
     pinned: z.boolean().optional(),
+    evidence: z.array(evidenceSchema).nullable().optional(),
   })
   .strict() as unknown as z.ZodType<ShardPatch>;
 
@@ -147,6 +149,7 @@ export const makeShard = (
     confidence: 1,
     importance: parsed.importance ?? 2,
     pinned: false,
+    evidence: parsed.evidence,
     source: parsed.source ?? ctx.source,
     supersedes: parsed.supersedes ?? ctx.supersedes,
     createdAt: ctx.now,

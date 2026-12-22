@@ -6,8 +6,6 @@ import {
   ClockFading,
   MessageCircle,
   MessageCircleDashed,
-  Notebook,
-  NotebookPen,
   SquareCheck,
   SquareCheckBig,
   type LucideIcon,
@@ -57,14 +55,6 @@ export const useNavigation = () => {
       icon: ClockFading,
       activeIcon: Clock,
       shortcut: "4",
-    },
-    {
-      href: "/memory",
-      base: "/memory",
-      label: "Memory",
-      icon: Notebook,
-      activeIcon: NotebookPen,
-      shortcut: "5",
     },
   ];
 

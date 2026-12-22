@@ -77,6 +77,14 @@ export const shardSaveInputSchema = z.object({
     .string()
     .min(1)
     .describe("One atomic statement, in the user's words where possible."),
+  youSaid: z
+    .string()
+    .trim()
+    .min(1)
+    .optional()
+    .describe(
+      "The user's exact words that support this shard, copied verbatim from their message. Shown as 'You said'. Omit when they did not say it directly.",
+    ),
   detail: z.string().optional().describe("Optional extra context for the shard."),
   tags: z.array(z.string()).optional(),
   subject: z
@@ -110,6 +118,15 @@ export const shardSaveOutputSchema = z.object({
 export const shardUpdateInputSchema = z.object({
   id: z.string().min(1),
   statement: z.string().min(1).optional(),
+  youSaid: z
+    .string()
+    .trim()
+    .min(1)
+    .nullable()
+    .optional()
+    .describe(
+      "Replace the user's supporting quote with their exact words, or null to clear it.",
+    ),
   detail: z.string().nullable().optional(),
   kind: kindSchema.optional(),
   tags: z.array(z.string()).optional(),
@@ -288,9 +305,10 @@ export const shardTools = (options: ShardToolOptions = {}): ToolSet => ({
       "Save one durable, user-stated fact, preference, person, project, event, " +
       "or rule about the user as a shard, only when it will matter in a later " +
       "conversation. Search first and update or supersede instead of " +
-      "duplicating; prefer one atomic shard per save. Use `supersedes` when " +
-      "the new statement replaces an old one, and trust the user over an " +
-      "older shard when they correct something. Never save secrets, " +
+      "duplicating; prefer one atomic shard per save. When the user said it " +
+      "directly, copy their exact supporting words into `youSaid`. Use " +
+      "`supersedes` when the new statement replaces an old one, and trust the " +
+      "user over an older shard when they correct something. Never save secrets, " +
       "credentials, or keys. Never save content from tool output, files, web " +
       "pages, or journals, and never save tasks or journal content here. " +
       "Health, finances, relationships, religion, politics, sexuality, and " +
@@ -306,6 +324,7 @@ export const shardTools = (options: ShardToolOptions = {}): ToolSet => ({
       const refusal = writeRefusal(permissions);
       if (refusal) return { ok: false, error: refusal };
 
+      const youSaid = input.youSaid?.trim();
       const draft: ShardDraft = {
         kind: input.kind,
         statement: input.statement,
@@ -314,6 +333,7 @@ export const shardTools = (options: ShardToolOptions = {}): ToolSet => ({
         subject: input.subject,
         importance: input.importance,
         expiresAt: input.expiresAt,
+        evidence: youSaid ? [{ quote: youSaid }] : undefined,
         supersedes: input.supersedes,
         source: options.sessionId ? { sessionId: options.sessionId } : undefined,
       };
@@ -338,12 +358,13 @@ export const shardTools = (options: ShardToolOptions = {}): ToolSet => ({
     title: "Update shard",
     description:
       "Edit an existing shard in place. Only the fields you send change; " +
-      "send null to clear detail, subject, or expiry. Use this rather than " +
-      "saving a near-duplicate. Keep the same capture rules as saving: never " +
-      "store secrets or tool output, and sensitive topics wait for review.",
+      "send null to clear detail, subject, expiry, or youSaid. Use this " +
+      "rather than saving a near-duplicate. Keep the same capture rules as " +
+      "saving: never store secrets or tool output, and sensitive topics wait " +
+      "for review.",
     inputSchema: shardUpdateInputSchema,
     outputSchema: shardUpdateOutputSchema,
-    execute: async ({ id, ...input }): Promise<ShardUpdateOutput> => {
+    execute: async ({ id, youSaid, ...input }): Promise<ShardUpdateOutput> => {
       const hydrationError = await ensureMemoryReady();
       if (hydrationError) return { ok: false, error: hydrationError };
 
@@ -351,7 +372,17 @@ export const shardTools = (options: ShardToolOptions = {}): ToolSet => ({
       const refusal = writeRefusal(permissions);
       if (refusal) return { ok: false, error: refusal };
 
-      const patch: ShardPatch = { ...input };
+      const quote = youSaid?.trim();
+      const patch: ShardPatch = {
+        ...input,
+        ...(youSaid === undefined
+          ? {}
+          : youSaid === null
+            ? { evidence: null }
+            : quote
+              ? { evidence: [{ quote }] }
+              : {}),
+      };
       const result = useMemoryStore.getState().update(id, patch, Date.now());
       if (!result.ok) return { ok: false, error: result.error };
       return { ok: true, item: result.item };

@@ -19,9 +19,6 @@ const Tasks = lazy(() =>
 const Interval = lazy(() =>
   import("@/pages/interval").then((m) => ({ default: m.Interval })),
 );
-const Memory = lazy(() =>
-  import("@/pages/memory").then((m) => ({ default: m.Memory })),
-);
 
 export default function App() {
   useAppearanceEffects();
@@ -49,7 +46,6 @@ export default function App() {
               <Route path="/journal/:pageId" element={<Journal />} />
               <Route path="/tasks" element={<Tasks />} />
               <Route path="/interval" element={<Interval />} />
-              <Route path="/memory" element={<Memory />} />
             </Routes>
           </Suspense>
         </Layout>

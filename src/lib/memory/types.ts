@@ -76,6 +76,8 @@ export interface ShardDraft {
   subject?: string;
   importance?: 1 | 2 | 3;
   expiresAt?: number;
+  /** The user's supporting words, persisted with their chat message id. */
+  evidence?: ShardEvidence[];
   source?: ShardSource;
   supersedes?: string;
 }
@@ -89,4 +91,6 @@ export interface ShardPatch {
   importance?: 1 | 2 | 3;
   expiresAt?: number | null;
   pinned?: boolean;
+  /** Replace the supporting quote(s), or null to clear them. */
+  evidence?: ShardEvidence[] | null;
 }
