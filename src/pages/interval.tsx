@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
+import { PageFrame } from "@/layout/frame";
 import type {
   GroupImperativeHandle,
   Layout,
@@ -28,6 +29,10 @@ import {
 } from "@/lib/interval/layout";
 import { useIntervalPrefsStore } from "@/lib/store/use-interval-prefs-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
+import {
+  useIntervalTimer,
+  type SessionVariant,
+} from "@/contexts/interval-context";
 import { cn } from "@/lib/utils";
 
 // The gutter is the separator itself: 8px wide, transparent, tinted on hover.
@@ -35,12 +40,12 @@ import { cn } from "@/lib/utils";
 // as the same step as the gutters.
 const HANDLE = cn(
   "w-2 shrink-0 bg-transparent outline-none transition-colors duration-150",
-  "hover:bg-primary/10 focus-visible:bg-primary/15 focus-visible:ring-1 focus-visible:ring-ring",
+  "hover:bg-accent focus-visible:bg-accent focus-visible:ring-1 focus-visible:ring-ring",
   "aria-[orientation=horizontal]:h-2 aria-[orientation=horizontal]:w-full",
 );
 
 const TILE =
-  "h-full overflow-hidden rounded-xl border border-border/50 bg-card/50 shadow-sm";
+  "h-full overflow-hidden rounded-xl border border-border bg-card";
 
 const EDGE_ZONES: { edge: Edge; label: string; className: string }[] = [
   { edge: "left", label: "← left", className: "inset-y-2 left-2 w-14" },
@@ -272,6 +277,31 @@ const IntervalContent = () => {
   );
 };
 
+const VARIANT_LABEL: Record<SessionVariant, string> = {
+  focus: "Focus",
+  shortBreak: "Short break",
+  longBreak: "Long break",
+};
+
+const TimerContext = () => {
+  const { variant, minutes, seconds } = useIntervalTimer();
+  const clock = `${minutes}:${seconds.toString().padStart(2, "0")}`;
+
+  return (
+    <span className="flex items-center gap-1.5 tabular-nums">
+      <span>{VARIANT_LABEL[variant]}</span>
+      <span aria-hidden className="text-muted-foreground/50">
+        ·
+      </span>
+      <span>{clock}</span>
+    </span>
+  );
+};
+
 // The provider lives above the routes (see App.tsx) so a running session
 // survives navigation; this page only renders the timer's view.
-export const Interval = IntervalContent;
+export const Interval = () => (
+  <PageFrame title={<TimerContext />}>
+    <IntervalContent />
+  </PageFrame>
+);

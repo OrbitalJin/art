@@ -114,7 +114,7 @@ const AddTrackBar: React.FC<{ hasTracks: boolean }> = ({ hasTracks }) => {
 const QueueLabel: React.FC<{ count: number }> = ({ count }) => {
   const labelClassName = cn(
     "flex items-center justify-between px-2 pb-1 pt-2",
-    "text-2xs font-medium uppercase tracking-wider text-muted-foreground/60",
+    "text-2xs font-medium text-muted-foreground",
   );
 
   return (
@@ -172,7 +172,7 @@ const Thumbnail: React.FC<{
 
   return (
     <div className={frameClassName}>
-      {!loaded && <Skeleton className="absolute inset-0 rounded-none" />}
+      {!loaded && <Skeleton className="absolute inset-0 rounded-md" />}
 
       <img
         src={url}

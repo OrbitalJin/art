@@ -49,10 +49,9 @@ const ControlButton: React.FC<ControlButtonProps> = ({
   children,
 }) => {
   const buttonClassName = cn(
-    "size-8 shrink-0 rounded-full text-muted-foreground transition-colors duration-150",
-    "hover:bg-accent hover:text-foreground",
-    active &&
-      "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary",
+    "size-8 shrink-0 rounded-md text-muted-foreground transition-colors duration-150",
+    "hover:bg-accent hover:text-accent-foreground",
+    active && "bg-accent text-primary",
   );
 
   return (
@@ -77,8 +76,8 @@ const PlayButton: React.FC = () => {
   const hasTrack = Boolean(item?.url);
 
   const buttonClassName = cn(
-    "size-9 shrink-0 rounded-full bg-foreground/90 text-background",
-    "transition-colors duration-150 hover:bg-foreground hover:text-background",
+    "size-9 shrink-0 rounded-lg bg-primary text-primary-foreground",
+    "transition-colors duration-150 hover:brightness-110",
     "disabled:opacity-30",
   );
 
@@ -189,8 +188,7 @@ const Artwork: React.FC = () => {
   const thumbnailUrl = getYoutubeThumbnail(item?.url || "");
 
   const frameClassName = cn(
-    "size-21 shrink-0 overflow-hidden rounded-xl bg-muted shadow-md",
-    "ring-1 ring-inset transition-shadow duration-300",
+    "size-21 shrink-0 overflow-hidden rounded-xl bg-muted ring-1 ring-inset transition-shadow duration-300",
     playing ? "ring-primary/40" : "ring-foreground/10",
   );
 
@@ -242,7 +240,7 @@ const PlayerError: React.FC = () => {
   if (!error) return null;
 
   const errorClassName = cn(
-    "rounded-xl border border-destructive/20 bg-destructive/10",
+    "rounded-lg border border-destructive/20 bg-destructive/10",
     "px-2.5 py-1.5 text-xs text-destructive",
   );
 
@@ -259,7 +257,7 @@ const PlayerProgress: React.FC = () => {
   const progress = useProgress();
 
   const timeClassName = cn(
-    "w-9 shrink-0 text-2xs tabular-nums text-muted-foreground/70",
+    "w-9 shrink-0 font-mono text-2xs tabular-nums text-muted-foreground",
   );
 
   return (
@@ -277,9 +275,9 @@ const PlayerProgress: React.FC = () => {
 
 const FloatingPlayer: React.FC = () => {
   const surfaceClassName = cn(
-    "flex w-full max-w-sm flex-col gap-3 overflow-hidden rounded-2xl p-3",
+    "flex w-full max-w-sm flex-col gap-3 overflow-hidden rounded-xl p-3",
     overlaySurfaceClassName,
-    "shadow-xl shadow-black/15 ring-1 ring-inset ring-foreground/5",
+    "shadow-none",
   );
 
   return (
@@ -308,7 +306,7 @@ const FloatingPlayer: React.FC = () => {
 };
 
 const DefaultPlayer: React.FC = () => (
-  <div className="bg-card/50 p-4">
+  <div className="bg-card p-4">
     <div className="flex min-w-0 items-center gap-3">
       <Artwork />
 
