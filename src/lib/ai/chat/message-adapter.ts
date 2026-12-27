@@ -13,6 +13,11 @@ import {
   SHARD_SEARCH_TOOL_NAME,
   SHARD_UPDATE_TOOL_NAME,
 } from "@/lib/ai/tools/memory";
+import {
+  ExaTools,
+  normalizeExaFetchOutput,
+  normalizeExaSearchOutput,
+} from "@/lib/ai/tools/exa";
 import type { ChatTools } from "./chat-tools";
 import { SHARD_KINDS, type ShardKind, type ShardSource } from "@/lib/memory/types";
 import type {
@@ -58,6 +63,9 @@ export const toolNameOfPart = (part: AnyPart): string | null => {
 const isToolPart = (part: AnyPart): boolean =>
   toolNameOfPart(part) !== null;
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
 /**
  * A pending approval from a session written before the rename still names a
  * `memory_*` tool. Resolve it under the active `shard_*` name so the resumed
@@ -78,6 +86,39 @@ const withActiveToolName = (part: AnyPart): AnyPart => {
   if (!active) return part;
   if (part.type === "dynamic-tool") return { ...part, toolName: active };
   return { ...part, type: `tool-${active}` } as AnyPart;
+};
+
+/**
+ * Older search tools were stored under the same names as today's Exa tools
+ * with different output shapes. Normalize those outputs at the read boundary
+ * so history validates and renders with the current schema.
+ */
+const withNormalizedSearchOutput = (part: AnyPart): AnyPart => {
+  const name = toolNameOfPart(part);
+  if (
+    name !== ExaTools.web &&
+    name !== ExaTools.news &&
+    name !== ExaTools.fetch
+  ) {
+    return part;
+  }
+  const p = part as unknown as ToolPartShape;
+  if (p.state !== "output-available" || p.output === undefined) return part;
+
+  const input = isRecord(p.input) ? p.input : {};
+  const output =
+    name === ExaTools.fetch
+      ? normalizeExaFetchOutput(
+          p.output,
+          Array.isArray(input.urls)
+            ? input.urls.filter((url): url is string => typeof url === "string")
+            : [],
+        )
+      : normalizeExaSearchOutput(
+          p.output,
+          typeof input.query === "string" ? input.query : "",
+        );
+  return output === p.output ? part : ({ ...part, output } as AnyPart);
 };
 
 interface ToolPartShape {
@@ -292,7 +333,7 @@ const KEPT_TOOL_STATES = new Set([  "output-available",
 export const sanitizeUIMessage = (
   message: ChatUIMessage,
 ): ChatUIMessage => {
-  let renamed = false;
+  let changed = false;
   const parts = message.parts
     .filter((part) => {
       if (toolNameOfPart(part) === null) return true;
@@ -300,15 +341,15 @@ export const sanitizeUIMessage = (
       return KEPT_TOOL_STATES.has(state);
     })
     .map((part) => {
-      const next = withActiveToolName(part);
-      if (next !== part) renamed = true;
+      const next = withNormalizedSearchOutput(withActiveToolName(part));
+      if (next !== part) changed = true;
       return next;
     });
   const staleStatus =
     message.metadata?.status === "streaming" ||
     message.metadata?.status === "thinking";
 
-  if (!staleStatus && !renamed && parts.length === message.parts.length) {
+  if (!staleStatus && !changed && parts.length === message.parts.length) {
     return message;
   }
 

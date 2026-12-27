@@ -364,6 +364,218 @@ describe("toolBlockOfPart", () => {
 });
 
 describe("sanitizeUIMessage", () => {
+  test("normalizes a legacy raw Exa web_search output", () => {
+    const message = uiMessage({
+      parts: uiParts({
+        type: "tool-web_search",
+        toolCallId: "c1",
+        state: "output-available",
+        input: { query: "emmental light calories", numResults: 6 },
+        output: {
+          costDollars: { search: { neural: 0.007 }, total: 0.007 },
+          results: [
+            {
+              id: "https://example.com/a",
+              title: "Emmental Light",
+              url: "https://example.com/a",
+              highlights: ["250 kcal", "29 g protein"],
+              text: "",
+            },
+            {
+              id: "https://example.com/b",
+              title: "Emmental",
+              url: "https://example.com/b",
+              publishedDate: "2026-03-27",
+              author: "Example",
+              text: "Ground truth",
+            },
+          ],
+        },
+      }),
+    });
+
+    const sanitized = sanitizeUIMessage(message);
+    expect(sanitized.parts[0]).toMatchObject({
+      state: "output-available",
+      output: {
+        query: "emmental light calories",
+        results: [
+          {
+            title: "Emmental Light",
+            url: "https://example.com/a",
+            publishedDate: null,
+            author: null,
+            text: "250 kcal\n\n29 g protein",
+          },
+          {
+            title: "Emmental",
+            url: "https://example.com/b",
+            publishedDate: "2026-03-27",
+            author: "Example",
+            text: "Ground truth",
+          },
+        ],
+      },
+    });
+  });
+
+  test("normalizes legacy normalized and composio news outputs", () => {
+    const legacy = uiMessage({
+      parts: uiParts(
+        {
+          type: "tool-web_search",
+          toolCallId: "c1",
+          state: "output-available",
+          input: { query: "first" },
+          output: {
+            results: [
+              {
+                title: "A",
+                url: "https://a.test",
+                summary: "A summary",
+                publishedDate: "2026-01-01",
+              },
+            ],
+          },
+        },
+        {
+          type: "tool-news_search",
+          toolCallId: "c2",
+          state: "output-available",
+          input: { query: "second" },
+          output: {
+            data: {
+              news_results: [
+                {
+                  title: "B",
+                  link: "https://b.test",
+                  source: "Wire",
+                  date: "2026-02-02",
+                  snippet: "B snippet",
+                },
+              ],
+            },
+            error: null,
+            successful: true,
+            logId: "l1",
+          },
+        },
+        {
+          type: "tool-fetch_page",
+          toolCallId: "c3",
+          state: "output-available",
+          input: { urls: ["https://c.test"] },
+          output: {
+            results: [{ title: "C", url: "https://c.test", text: "C body" }],
+          },
+        },
+      ),
+    });
+
+    const sanitized = sanitizeUIMessage(legacy);
+    const outputs = sanitized.parts.map(
+      (part) => (part as { output?: unknown }).output,
+    );
+    expect(outputs).toEqual([
+      {
+        query: "first",
+        results: [
+          {
+            title: "A",
+            url: "https://a.test",
+            publishedDate: "2026-01-01",
+            author: null,
+            text: "A summary",
+          },
+        ],
+      },
+      {
+        query: "second",
+        results: [
+          {
+            title: "B",
+            url: "https://b.test",
+            publishedDate: "2026-02-02",
+            author: "Wire",
+            text: "B snippet",
+          },
+        ],
+      },
+      {
+        urls: ["https://c.test"],
+        results: [
+          {
+            title: "C",
+            url: "https://c.test",
+            publishedDate: null,
+            author: null,
+            text: "C body",
+          },
+        ],
+      },
+    ]);
+  });
+
+  test("a sanitized legacy search part passes history validation", async () => {
+    const { validateUIMessages } = await import("ai");
+    const { searchTools } = await import("@/lib/ai/tools/exa");
+    const message = sanitizeUIMessage(
+      uiMessage({
+        parts: uiParts(
+          {
+            type: "tool-web_search",
+            toolCallId: "c1",
+            state: "output-available",
+            input: { query: "emmental" },
+            output: {
+              costDollars: { total: 0.007 },
+              results: [{ title: "A", url: "https://a.test" }],
+            },
+          },
+          {
+            type: "tool-fetch_page",
+            toolCallId: "c2",
+            state: "output-available",
+            input: { urls: ["https://b.test"] },
+            output: { results: [{ title: "B", url: "https://b.test" }] },
+          },
+        ),
+      }),
+    );
+
+    await expect(
+      validateUIMessages({
+        messages: [message],
+        tools: searchTools(),
+      }),
+    ).resolves.toBeDefined();
+  });
+
+  test("leaves a current search output untouched", () => {
+    const part = {
+      type: "tool-web_search",
+      toolCallId: "c1",
+      state: "output-available",
+      input: { query: "current" },
+      output: {
+        query: "current",
+        results: [
+          {
+            title: "A",
+            url: "https://a.test",
+            publishedDate: null,
+            author: null,
+            text: "ok",
+          },
+        ],
+      },
+    };
+    const message = uiMessage({ parts: [part as ChatUIMessage["parts"][number]] });
+    const sanitized = sanitizeUIMessage(message);
+    expect(sanitized).toBe(message);
+    expect(sanitized.parts[0]).toBe(part);
+  });
+
   test("sanitizing keeps a pending approval but drops a responded one", () => {
     const pending = {
       id: "a1",
