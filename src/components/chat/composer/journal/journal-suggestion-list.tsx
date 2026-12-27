@@ -1,13 +1,19 @@
-import { forwardRef, useImperativeHandle, useState } from "react";
+import { forwardRef, useImperativeHandle } from "react";
+import {
+  Briefcase,
+  Microscope,
+  Pin,
+  User,
+  type LucideIcon,
+} from "lucide-react";
 import { formatDateAsAgo } from "@/lib/utils";
 import { WORKSPACES, type Workspace } from "@/lib/store/journal/types";
 import {
+  PickerGroup,
+  PickerPanel,
+  PickerRow,
+  PickerScroll,
   SuggestionEmpty,
-  SuggestionListbox,
-  SuggestionPanel,
-  SuggestionRow,
-  SuggestionTab,
-  SuggestionTabBar,
   useSuggestionNavigation,
 } from "@/components/ui/suggestion-list";
 import type { JournalSuggestionItem } from "./journal-suggestion";
@@ -21,14 +27,49 @@ export interface JournalSuggestionListProps {
   command: (item: JournalSuggestionItem) => void;
 }
 
-const MAX_ITEMS = 20;
+const MAX_ITEMS = 24;
 
-type WorkspaceTab = Workspace | "all";
+interface JournalGroup {
+  key: "pinned" | Workspace;
+  label: string;
+  icon: LucideIcon;
+  items: JournalSuggestionItem[];
+}
 
-const TABS: WorkspaceTab[] = ["all", ...WORKSPACES];
+const WORKSPACE_GROUPS: Record<Workspace, { label: string; icon: LucideIcon }> = {
+  work: { label: "Work", icon: Briefcase },
+  personal: { label: "Personal", icon: User },
+  research: { label: "Research", icon: Microscope },
+};
 
-const tabLabel = (tab: WorkspaceTab): string =>
-  tab === "all" ? "All" : tab.charAt(0).toUpperCase() + tab.slice(1);
+const groupItems = (items: JournalSuggestionItem[]): JournalGroup[] => {
+  const pinned = items.filter((item) => item.pinned);
+  const unpinned = items.filter((item) => !item.pinned);
+  const ordered = [...pinned, ...unpinned].slice(0, MAX_ITEMS);
+  const groups: JournalGroup[] = [];
+
+  const pinnedItems = ordered.filter((item) => item.pinned);
+  if (pinnedItems.length > 0) {
+    groups.push({
+      key: "pinned",
+      label: "Pinned",
+      icon: Pin,
+      items: pinnedItems,
+    });
+  }
+
+  for (const workspace of WORKSPACES) {
+    const entries = ordered.filter(
+      (item) => !item.pinned && item.workspace === workspace,
+    );
+    if (entries.length === 0) continue;
+
+    const { label, icon } = WORKSPACE_GROUPS[workspace];
+    groups.push({ key: workspace, label, icon, items: entries });
+  }
+
+  return groups;
+};
 
 const formatWords = (count: number): string => {
   if (count === 0) return "Empty";
@@ -36,122 +77,57 @@ const formatWords = (count: number): string => {
   return `${count.toLocaleString()} ${noun}`;
 };
 
-const metaOf = (item: JournalSuggestionItem): string => {
-  const viewed = formatDateAsAgo(item.lastViewedAt);
-  const words = formatWords(item.wordCount);
-  return `${viewed} · ${words}`;
-};
-
-const WorkspaceTabs: React.FC<{
-  value: WorkspaceTab;
-  onChange: (tab: WorkspaceTab) => void;
-}> = ({ value, onChange }) => (
-  <SuggestionTabBar>
-    {TABS.map((tab) => (
-      <SuggestionTab
-        key={tab}
-        label={tabLabel(tab)}
-        selected={tab === value}
-        onSelect={() => onChange(tab)}
-      />
-    ))}
-  </SuggestionTabBar>
-);
-
-interface JournalRowProps {
-  item: JournalSuggestionItem;
-  selected: boolean;
-  showWorkspace: boolean;
-  rowRef: (element: HTMLDivElement | null) => void;
-  onHover: () => void;
-  onSelect: () => void;
-}
-
-const JournalRow: React.FC<JournalRowProps> = ({
-  item,
-  selected,
-  showWorkspace,
-  rowRef,
-  onHover,
-  onSelect,
-}) => {
-  const meta = metaOf(item);
-
-  return (
-    <SuggestionRow
-      selected={selected}
-      rowRef={rowRef}
-      onHover={onHover}
-      onSelect={onSelect}
-      className="gap-3 py-2"
-    >
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-sm font-medium">{item.label}</span>
-        <span className="truncate text-2xs tabular-nums text-muted-foreground/70">
-          {meta}
-        </span>
-      </span>
-
-      {showWorkspace && (
-        <span className="shrink-0 text-2xs text-muted-foreground/50">
-          {tabLabel(item.workspace)}
-        </span>
-      )}
-    </SuggestionRow>
-  );
-};
+const metaOf = (item: JournalSuggestionItem): string =>
+  `${formatDateAsAgo(item.lastViewedAt)} · ${formatWords(item.wordCount)}`;
 
 /**
  * Inline journal picker for the composer. Positioning/mounting is handled by
- * the Tiptap suggestion plugin (`props.mount`); this owns the workspace tabs
- * and renders the filtered list.
+ * the Tiptap suggestion plugin (`props.mount`); this owns the grouped list.
  */
 export const JournalSuggestionList = forwardRef<
   JournalSuggestionListHandle,
   JournalSuggestionListProps
 >(({ items, command }, ref) => {
-  const [workspace, setWorkspace] = useState<WorkspaceTab>("all");
-
-  const visible = items
-    .filter((item) => workspace === "all" || item.workspace === workspace)
-    .slice(0, MAX_ITEMS);
-
+  const groups = groupItems(items);
+  const visible = groups.flatMap((group) => group.items);
   const navigation = useSuggestionNavigation(visible, command);
 
   useImperativeHandle(ref, () => ({
     onKeyDown: navigation.handleKeyDown,
   }));
 
-  const selectTab = (tab: WorkspaceTab) => {
-    setWorkspace(tab);
-    navigation.setSelectedIndex(0);
-  };
-
-  const hasItems = visible.length > 0;
-  const showWorkspace = workspace === "all";
+  let index = 0;
 
   return (
-    <SuggestionPanel data-journal-suggestion>
-      <WorkspaceTabs value={workspace} onChange={selectTab} />
+    <PickerPanel data-journal-suggestion>
+      {visible.length > 0 ? (
+        <PickerScroll>
+          {groups.map((group) => (
+            <PickerGroup key={group.key} label={group.label}>
+              {group.items.map((item) => {
+                const rowIndex = index;
+                index += 1;
 
-      {hasItems ? (
-        <SuggestionListbox>
-          {visible.map((item, index) => (
-            <JournalRow
-              key={item.id}
-              item={item}
-              selected={index === navigation.activeIndex}
-              showWorkspace={showWorkspace}
-              rowRef={navigation.registerRow(index)}
-              onHover={() => navigation.setSelectedIndex(index)}
-              onSelect={() => navigation.choose(index)}
-            />
+                return (
+                  <PickerRow
+                    key={item.id}
+                    selected={rowIndex === navigation.activeIndex}
+                    rowRef={navigation.registerRow(rowIndex)}
+                    onHover={() => navigation.setSelectedIndex(rowIndex)}
+                    onSelect={() => navigation.choose(rowIndex)}
+                    icon={group.icon}
+                    label={item.label}
+                    meta={metaOf(item)}
+                  />
+                );
+              })}
+            </PickerGroup>
           ))}
-        </SuggestionListbox>
+        </PickerScroll>
       ) : (
         <SuggestionEmpty message="No journal entries match" />
       )}
-    </SuggestionPanel>
+    </PickerPanel>
   );
 });
 

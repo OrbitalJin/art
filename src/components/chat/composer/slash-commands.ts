@@ -11,63 +11,87 @@ import { SlashCommandList, type SlashCommandListProps } from "./slash-command-li
 export const SLASH_COMMANDS = [
   {
     id: "new",
+    group: "Create",
     label: "New session",
     description: "Start a fresh session",
   },
   {
     id: "note",
+    group: "Create",
     label: "New note",
     description: "Create a journal note",
   },
   {
     id: "task",
+    group: "Create",
     label: "New task",
     description: "Add a task to the board",
   },
   {
-    id: "settings",
-    label: "Settings",
-    description: "Open app settings",
-  },
-  {
-    id: "sidebar",
-    label: "Sidebar",
-    description: "Show or hide the session sidebar",
-  },
-  {
-    id: "archive",
-    label: "Archive",
-    description: "Archive or restore this session",
-  },
-  {
-    id: "settle",
-    label: "Settle",
-    description: "Settle or reopen this session",
-  },
-  {
-    id: "pin",
-    label: "Pin",
-    description: "Pin or unpin this session",
-  },
-  {
-    id: "branch",
-    label: "Branch",
-    description: "Branch this session into a copy",
+    id: "file",
+    group: "Create",
+    label: "File",
+    description: "Attach an image or PDF",
   },
   {
     id: "model",
+    group: "Agent",
     label: "Model",
     description: "Open the model picker",
   },
   {
     id: "tools",
+    group: "Agent",
     label: "Tools",
     description: "Open the tools in scope",
   },
   {
     id: "plan",
+    group: "Agent",
     label: "Plan",
     description: "Open the plan rail",
+  },
+  {
+    id: "branch",
+    group: "Session",
+    label: "Branch",
+    description: "Branch this session into a copy",
+  },
+  {
+    id: "pin",
+    group: "Session",
+    label: "Pin",
+    description: "Pin or unpin this session",
+  },
+  {
+    id: "archive",
+    group: "Session",
+    label: "Archive",
+    description: "Archive or restore this session",
+  },
+  {
+    id: "settle",
+    group: "Session",
+    label: "Settle",
+    description: "Settle or reopen this session",
+  },
+  {
+    id: "sidebar",
+    group: "App",
+    label: "Sidebar",
+    description: "Show or hide the session sidebar",
+  },
+  {
+    id: "rail",
+    group: "App",
+    label: "Rail",
+    description: "Show or hide the inspector rail",
+  },
+  {
+    id: "settings",
+    group: "App",
+    label: "Settings",
+    description: "Open app settings",
   },
 ] as const;
 

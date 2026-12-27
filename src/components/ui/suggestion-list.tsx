@@ -5,6 +5,7 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
+import type { LucideIcon } from "lucide-react";
 import { overlaySurfaceClassName } from "@/components/ui/overlay";
 import { cn } from "@/lib/utils";
 
@@ -88,6 +89,98 @@ export const SuggestionPanel: React.FC<ComponentPropsWithoutRef<"div">> = ({
   );
 };
 
+/** Full-width picker surface for the composer's inline "#", "@" and "/" pickers. */
+export const PickerPanel: React.FC<ComponentPropsWithoutRef<"div">> = ({
+  className,
+  children,
+  ...props
+}) => {
+  const panelClassName = cn(
+    "z-50 flex w-full flex-col overflow-hidden rounded-2xl text-popover-foreground",
+    "max-h-[var(--picker-max-height,354px)]",
+    overlaySurfaceClassName,
+    "shadow-lg shadow-black/15",
+    className,
+  );
+
+  return (
+    <div className={panelClassName} {...props}>
+      {children}
+    </div>
+  );
+};
+
+export const PickerScroll: React.FC<{ children: ReactNode }> = ({
+  children,
+}) => (
+  <div
+    role="listbox"
+    className="flex max-h-[318px] min-h-0 shrink flex-col overflow-y-auto py-1.5"
+  >
+    {children}
+  </div>
+);
+
+export const PickerGroup: React.FC<{
+  label: string;
+  children: ReactNode;
+}> = ({ label, children }) => (
+  <div role="group" aria-label={label} className="mt-1 first:mt-0">
+    <div className="px-3.5 pb-1 pt-2 text-2xs font-medium text-muted-foreground/85">
+      {label}
+    </div>
+    {children}
+  </div>
+);
+
+interface PickerRowProps {
+  selected: boolean;
+  rowRef: (element: HTMLDivElement | null) => void;
+  onHover: () => void;
+  onSelect: () => void;
+  icon: LucideIcon;
+  label: ReactNode;
+  meta?: ReactNode;
+}
+
+export const PickerRow: React.FC<PickerRowProps> = ({
+  selected,
+  rowRef,
+  onHover,
+  onSelect,
+  icon: Icon,
+  label,
+  meta,
+}) => (
+  <div
+    ref={rowRef}
+    role="option"
+    aria-selected={selected}
+    onMouseEnter={onHover}
+    onMouseDown={(event) => event.preventDefault()}
+    onClick={onSelect}
+    className={cn(
+      "mx-1.5 flex h-[35px] cursor-default items-center gap-2.5 rounded-lg px-2.5",
+      "text-left text-[13px] outline-none transition-colors duration-150",
+      selected
+        ? "bg-accent text-foreground"
+        : "text-foreground/90 hover:bg-accent/60",
+    )}
+  >
+    <Icon
+      strokeWidth={1.75}
+      className="size-4 shrink-0 text-muted-foreground"
+      aria-hidden
+    />
+    <span className="min-w-0 flex-1 truncate font-medium">{label}</span>
+    {meta ? (
+      <span className="max-w-[62%] min-w-0 shrink truncate text-right text-xs font-normal text-muted-foreground">
+        {meta}
+      </span>
+    ) : null}
+  </div>
+);
+
 const headerBarClassName = cn(
   "flex items-center gap-1 border-b border-border/40 px-3.5 py-2",
 );
@@ -99,41 +192,6 @@ export const SuggestionHeader: React.FC<{ label: string }> = ({ label }) => {
   );
 
   return <div className={labelClassName}>{label}</div>;
-};
-
-export const SuggestionTabBar: React.FC<{ children: ReactNode }> = ({
-  children,
-}) => (
-  <div role="tablist" className={cn(headerBarClassName, "px-2")}>
-    {children}
-  </div>
-);
-
-export const SuggestionTab: React.FC<{
-  label: string;
-  selected: boolean;
-  onSelect: () => void;
-}> = ({ label, selected, onSelect }) => {
-  const tabClassName = cn(
-    "rounded-md px-2 py-0.5 text-2xs font-medium",
-    "transition-colors duration-150",
-    selected
-      ? "bg-accent text-foreground"
-      : "text-muted-foreground/70 hover:text-foreground",
-  );
-
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={selected}
-      onMouseDown={(event) => event.preventDefault()}
-      onClick={onSelect}
-      className={tabClassName}
-    >
-      {label}
-    </button>
-  );
 };
 
 export const SuggestionListbox: React.FC<{ children: ReactNode }> = ({
@@ -189,14 +247,6 @@ export const SuggestionRow: React.FC<SuggestionRowProps> = ({
 export const SuggestionLabel: React.FC<{ children: ReactNode }> = ({
   children,
 }) => <span className="shrink-0 font-medium">{children}</span>;
-
-export const SuggestionMeta: React.FC<{ children: ReactNode }> = ({
-  children,
-}) => (
-  <span className="min-w-0 truncate text-xs text-muted-foreground/60">
-    {children}
-  </span>
-);
 
 export const SuggestionEmpty: React.FC<{ message: string }> = ({ message }) => (
   <p className="px-3.5 py-3 text-xs text-muted-foreground/70">{message}</p>

@@ -1,14 +1,30 @@
 import { forwardRef, useImperativeHandle } from "react";
 import {
+  Archive,
+  CircleCheck,
+  Cpu,
+  GitBranch,
+  Map,
+  NotebookPen,
+  PanelLeft,
+  PanelRight,
+  Paperclip,
+  Pin,
+  Settings,
+  SquareCheck,
+  SquarePen,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  PickerGroup,
+  PickerPanel,
+  PickerRow,
+  PickerScroll,
   SuggestionEmpty,
-  SuggestionHeader,
-  SuggestionListbox,
-  SuggestionMeta,
-  SuggestionPanel,
-  SuggestionRow,
   useSuggestionNavigation,
 } from "@/components/ui/suggestion-list";
-import type { SlashCommand } from "./slash-commands";
+import type { SlashCommand, SlashCommandId } from "./slash-commands";
 
 export interface SlashCommandListHandle {
   onKeyDown: (props: { event: KeyboardEvent }) => boolean;
@@ -19,6 +35,38 @@ export interface SlashCommandListProps {
   command: (item: SlashCommand) => void;
 }
 
+const COMMAND_ICONS: Record<SlashCommandId, LucideIcon> = {
+  new: SquarePen,
+  note: NotebookPen,
+  task: SquareCheck,
+  file: Paperclip,
+  model: Cpu,
+  tools: Wrench,
+  plan: Map,
+  branch: GitBranch,
+  pin: Pin,
+  archive: Archive,
+  settle: CircleCheck,
+  sidebar: PanelLeft,
+  rail: PanelRight,
+  settings: Settings,
+};
+
+const groupCommands = (items: SlashCommand[]) => {
+  const groups: Array<{ label: string; items: SlashCommand[] }> = [];
+
+  for (const item of items) {
+    const existing = groups.find((group) => group.label === item.group);
+    if (existing) {
+      existing.items.push(item);
+    } else {
+      groups.push({ label: item.group, items: [item] });
+    }
+  }
+
+  return groups;
+};
+
 /**
  * Inline command picker for the composer. Positioning/mounting is handled by
  * the Tiptap suggestion plugin (`props.mount`); this is purely the list.
@@ -27,41 +75,46 @@ export const SlashCommandList = forwardRef<
   SlashCommandListHandle,
   SlashCommandListProps
 >(({ items, command }, ref) => {
-  const navigation = useSuggestionNavigation(items, command);
+  const groups = groupCommands(items);
+  const visible = groups.flatMap((group) => group.items);
+  const navigation = useSuggestionNavigation(visible, command);
 
   useImperativeHandle(ref, () => ({
     onKeyDown: navigation.handleKeyDown,
   }));
 
-  const hasItems = items.length > 0;
+  let index = 0;
 
   return (
-    <SuggestionPanel data-slash-command>
-      <SuggestionHeader label="Commands" />
+    <PickerPanel data-slash-command>
+      {visible.length > 0 ? (
+        <PickerScroll>
+          {groups.map((group) => (
+            <PickerGroup key={group.label} label={group.label}>
+              {group.items.map((item) => {
+                const rowIndex = index;
+                index += 1;
 
-      {hasItems ? (
-        <SuggestionListbox>
-          {items.map((item, index) => {
-            const selected = index === navigation.activeIndex;
-
-            return (
-              <SuggestionRow
-                key={item.id}
-                selected={selected}
-                rowRef={navigation.registerRow(index)}
-                onHover={() => navigation.setSelectedIndex(index)}
-                onSelect={() => navigation.choose(index)}
-              >
-                <span className="shrink-0 font-medium">/{item.id}</span>
-                <SuggestionMeta>{item.description}</SuggestionMeta>
-              </SuggestionRow>
-            );
-          })}
-        </SuggestionListbox>
+                return (
+                  <PickerRow
+                    key={item.id}
+                    selected={rowIndex === navigation.activeIndex}
+                    rowRef={navigation.registerRow(rowIndex)}
+                    onHover={() => navigation.setSelectedIndex(rowIndex)}
+                    onSelect={() => navigation.choose(rowIndex)}
+                    icon={COMMAND_ICONS[item.id]}
+                    label={item.label}
+                    meta={item.description}
+                  />
+                );
+              })}
+            </PickerGroup>
+          ))}
+        </PickerScroll>
       ) : (
         <SuggestionEmpty message="No commands match" />
       )}
-    </SuggestionPanel>
+    </PickerPanel>
   );
 });
 

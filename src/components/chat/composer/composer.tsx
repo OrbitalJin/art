@@ -40,7 +40,7 @@ interface Props {
 
 export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const { prompt, setPrompt, attachments, sendMessage } = useChatInput();
-  const { ingest, remove, retry, ingestClipboardImage } = useUpload();
+  const { ingest, remove, retry, pickFiles, ingestClipboardImage } = useUpload();
   const { abortStream, isSending } = useChatStream();
   const navigate = useNavigate();
   const setSettingsDialogOpen = useUIStateStore(
@@ -107,12 +107,20 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
       case "task":
         navigate("/tasks?create=true");
         break;
+      case "file":
+        if (hasUploadKey && !isSending) void pickFiles();
+        break;
       case "settings":
         setSettingsDialogOpen(true);
         break;
       case "sidebar":
         setChatState({
           sidebarOpen: !useUIStateStore.getState().chatState.sidebarOpen,
+        });
+        break;
+      case "rail":
+        setChatState({
+          railOpen: !useUIStateStore.getState().chatState.railOpen,
         });
         break;
       case "archive":
@@ -229,6 +237,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
 
           <div
             className={dockClassName}
+            data-composer-dock
             onDragEnter={handleDragOver}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}

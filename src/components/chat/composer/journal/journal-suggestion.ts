@@ -14,6 +14,7 @@ export interface JournalSuggestionItem {
   id: string;
   label: string;
   workspace: Workspace;
+  pinned: boolean;
   lastViewedAt: number;
   wordCount: number;
 }
@@ -53,6 +54,7 @@ const getItems = (query: string): Item[] => {
       id: page.id,
       label: page.title || "Untitled",
       workspace: page.workspace,
+      pinned: Boolean(page.pinned),
       lastViewedAt: page.lastViewedAt,
       wordCount: page.wordCount,
     }));

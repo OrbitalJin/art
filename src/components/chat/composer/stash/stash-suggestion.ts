@@ -1,6 +1,5 @@
 import { Extension } from "@tiptap/core";
 import { PluginKey } from "@tiptap/pm/state";
-import { ReactRenderer } from "@tiptap/react";
 import Suggestion, {
   type SuggestionOptions,
   type SuggestionProps,
@@ -13,9 +12,9 @@ import {
 import { useStashUiStore } from "@/lib/store/use-stash-ui-store";
 import { hasPlaceholders } from "@/lib/stash/placeholders";
 import { inlineFromText } from "../text-content";
+import { createSuggestionRenderer } from "../suggestion-renderer";
 import {
   StashSuggestionList,
-  type StashSuggestionListHandle,
   type StashSuggestionListProps,
 } from "./stash-suggestion-list";
 
@@ -38,7 +37,6 @@ export interface StashPickerState {
 
 type PickerStateRef = { current: StashPickerState };
 type Item = StashSuggestionItem;
-type Props = SuggestionProps<Item, Item>;
 
 export const STASH_SUGGESTION_CHAR = "@";
 
@@ -93,19 +91,23 @@ const activate: NonNullable<
   else chain.insertContentAt(range, nodes).run();
 };
 
-const renderSuggestion = (
-  stateRef: PickerStateRef,
-): NonNullable<SuggestionOptions<Item, Item>["render"]> => () => {
-  let component: ReactRenderer<
-    StashSuggestionListHandle,
-    StashSuggestionListProps
-  > | null = null;
-  let unmount: (() => void) | null = null;
-  let latest: Props | null = null;
+/**
+ * Inline stash picker for the composer: typing "@" suggests saved prompts,
+ * inserts the chosen snippet in place, and routes templates through the fill
+ * dialog. Edit/delete/new actions open the shared stash dialogs.
+ */
+export const createStashSuggestion = (stateRef: PickerStateRef) => {
+  let latest: SuggestionProps<Item, Item> | null = null;
 
   const consumeQuery = () => {
     if (!latest || latest.editor.isDestroyed) return;
     latest.editor.chain().focus().deleteRange(latest.range).run();
+  };
+
+  const handleCreate = () => {
+    const initialTitle = latest?.query.trim() ?? "";
+    consumeQuery();
+    useStashUiStore.getState().openCreate({ initialTitle });
   };
 
   const handleEdit = (item: Item) => {
@@ -120,50 +122,25 @@ const renderSuggestion = (
     if (entry) useStashUiStore.getState().requestDelete(entry);
   };
 
-  const listProps = (props: Props): StashSuggestionListProps => ({
-    items: props.items,
-    command: props.command,
-    onEdit: handleEdit,
-    onDelete: handleDelete,
-  });
-
-  return {
-    onStart: (props) => {
+  const renderSuggestion = createSuggestionRenderer<
+    Item,
+    StashSuggestionListProps
+  >(
+    StashSuggestionList,
+    (props) => {
       latest = props;
-      stateRef.current = { active: true, count: props.items.length };
-      component = new ReactRenderer<
-        StashSuggestionListHandle,
-        StashSuggestionListProps
-      >(StashSuggestionList, {
-        props: listProps(props),
-        editor: props.editor,
-      });
-      unmount = props.mount(component.element);
+      return {
+        items: props.items,
+        command: props.command,
+        onCreate: handleCreate,
+        onEdit: handleEdit,
+        onDelete: handleDelete,
+      };
     },
-    onUpdate: (props) => {
-      latest = props;
-      stateRef.current = { active: true, count: props.items.length };
-      component?.updateProps(listProps(props));
-    },
-    onExit: () => {
-      latest = null;
-      stateRef.current = { active: false, count: 0 };
-      unmount?.();
-      unmount = null;
-      component?.destroy();
-      component = null;
-    },
-    onKeyDown: (props) => component?.ref?.onKeyDown(props) ?? false,
-  };
-};
+    stateRef,
+  );
 
-/**
- * Inline stash picker for the composer: typing "@" suggests saved prompts,
- * inserts the chosen snippet in place, and routes templates through the fill
- * dialog. Edit/delete/new actions open the shared stash dialogs.
- */
-export const createStashSuggestion = (stateRef: PickerStateRef) =>
-  Extension.create({
+  return Extension.create({
     name: "stashSuggestion",
     addProseMirrorPlugins() {
       return [
@@ -173,8 +150,9 @@ export const createStashSuggestion = (stateRef: PickerStateRef) =>
           pluginKey,
           items: ({ query }) => getItems(query),
           command: activate,
-          render: renderSuggestion(stateRef),
+          render: renderSuggestion,
         }),
       ];
     },
   });
+};
