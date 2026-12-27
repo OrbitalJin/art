@@ -3,9 +3,8 @@ import { cn } from "@/lib/utils";
 import { overlaySurfaceClassName } from "@/components/ui/overlay";
 
 export const menuContentClassName = cn(
-  "w-44 rounded-xl p-1",
+  "w-44 rounded-xl p-1 shadow-none",
   overlaySurfaceClassName,
-  "shadow-lg shadow-black/10",
 );
 
 export const sidebarMenuItemClassName = "rounded-lg";

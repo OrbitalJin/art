@@ -47,16 +47,10 @@ export const SHORTCUTS = {
     tokens: [ALT_TOKEN, "S"],
   },
   rail: {
-    label: "Toggle rail",
+    label: "Toggle inspector",
     group: "Global",
     keys: "Mod+.",
     tokens: [MOD_TOKEN, "."],
-  },
-  hideChrome: {
-    label: "Hide chrome (hold)",
-    group: "Global",
-    keys: { key: "G", ctrl: true },
-    tokens: [CTRL_TOKEN, "G"],
   },
 
   // Quick create: one binding, and the mounted page decides what it makes.

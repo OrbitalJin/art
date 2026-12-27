@@ -1,0 +1,400 @@
+import { useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
+import { useHotkey } from "@tanstack/react-hotkeys";
+import {
+  ChevronDown,
+  Music,
+  PanelLeft,
+  PanelLeftOpen,
+  PanelRight,
+  PanelRightOpen,
+  Settings,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { ShortcutHint } from "@/components/ui/kbd";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Player } from "@/components/interval/player";
+import { FeatureSidebar } from "@/components/ui/feature-sidebar";
+import { WindowControls } from "@/components/layout/window-controls";
+import {
+  useNavigation,
+  type NavigationItem,
+} from "@/components/layout/navigation";
+import { useIntervalStore } from "@/lib/store/use-interval-store";
+import { useUIStateStore } from "@/lib/store/use-ui-state-store";
+import {
+  ALT_TOKEN,
+  MOD_TOKEN,
+  SHIFT_TOKEN,
+  sectionShortcut,
+  shortcutAria,
+  shortcutKeys,
+  shortcutTokens,
+} from "@/lib/shortcuts";
+
+/** Menu shorthand: compact on macOS (⌘1), readable elsewhere (Ctrl+1). */
+const shortcutText = (tokens: readonly string[]) => {
+  const compact = (token: string) =>
+    token === MOD_TOKEN || token === ALT_TOKEN || token === SHIFT_TOKEN;
+  return tokens.reduce(
+    (text, token, index) => {
+      if (index === 0) return token;
+      return compact(tokens[index - 1]) && compact(token)
+        ? text + token
+        : text + "+" + token;
+    },
+    "",
+  );
+};
+
+const iconButtonClassName = cn(
+  "flex size-[30px] shrink-0 items-center justify-center rounded-md",
+  "text-muted-foreground outline-none transition-colors",
+  "hover:bg-accent hover:text-accent-foreground",
+  "focus-visible:ring-2 focus-visible:ring-ring/50",
+);
+
+const MusicMenu = () => {
+  const playing = useIntervalStore((state) => state.playing);
+
+  if (!playing) return null;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <button
+            type="button"
+            aria-label="Music player"
+            title="Music player"
+            className={iconButtonClassName}
+          />
+        }
+      >
+        <Music strokeWidth={1.75} className="size-3.5 animate-pulse text-primary motion-reduce:animate-none" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        side="bottom"
+        align="end"
+        className="w-auto overflow-visible rounded-2xl border-0 bg-transparent p-0 shadow-none ring-0"
+      >
+        <Player variant="floating" />
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+interface SectionRowProps {
+  item: NavigationItem;
+  selected: boolean;
+  onSelect: () => void;
+}
+
+const SectionRow = ({ item, selected, onSelect }: SectionRowProps) => {
+  const Icon = item.activeIcon;
+
+  return (
+    <DropdownMenuItem
+      onClick={onSelect}
+      aria-current={selected ? "page" : undefined}
+      className={cn(
+        "group/row relative flex h-7 w-full cursor-default items-center gap-2 rounded-md px-2 text-xs outline-hidden select-none",
+        "text-foreground transition-colors",
+        "focus:bg-accent focus:text-accent-foreground",
+        "hover:bg-accent hover:text-accent-foreground",
+        selected && "bg-accent text-foreground",
+      )}
+    >
+      <Icon
+        strokeWidth={1.75}
+        className={cn(
+          "size-3 shrink-0",
+          selected ? "text-primary" : "text-muted-foreground",
+        )}
+      />
+      <span className="flex-1 text-left">{item.label}</span>
+      <span className="ml-auto font-mono text-2xs text-muted-foreground">
+        {shortcutText(sectionShortcut(Number(item.shortcut)).tokens)}
+      </span>
+    </DropdownMenuItem>
+  );
+};
+
+const SectionSwitcher = () => {
+  const navigate = useNavigate();
+  const { items, isSelected } = useNavigation();
+  const open = useUIStateStore((state) => state.settingsDialogOpen);
+  const setOpen = useUIStateStore((state) => state.setSettingsDialogOpen);
+  const updateAvailable = useUIStateStore((state) => state.updateAvailable);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const current = items.find(isSelected) ?? items[0];
+  const CurrentIcon = current?.activeIcon ?? current?.icon;
+
+  return (
+    <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+      <DropdownMenuTrigger
+        render={
+          <button
+            type="button"
+            aria-label="Switch section"
+            title="Switch section"
+            className={cn(
+              "flex h-[30px] shrink-0 items-center gap-1.5 rounded-md px-2",
+              "text-[11.5px] font-medium text-foreground outline-none transition-colors",
+              "hover:bg-accent hover:text-accent-foreground",
+              "focus-visible:ring-2 focus-visible:ring-ring/50",
+              menuOpen && "bg-accent text-accent-foreground",
+            )}
+          />
+        }
+      >
+        {CurrentIcon ? (
+          <CurrentIcon
+            strokeWidth={1.75}
+            className="size-3.5 shrink-0 text-primary"
+          />
+        ) : null}
+        <span>{current?.label}</span>
+        <ChevronDown
+          strokeWidth={2}
+          className={cn(
+            "size-3 shrink-0 text-muted-foreground transition-transform duration-150",
+            menuOpen && "rotate-180",
+          )}
+        />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        sideOffset={4}
+        className="w-[232px] rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-none"
+      >
+        <DropdownMenuGroup className="flex flex-col gap-1">
+          {items.map((item) => (
+            <SectionRow
+              key={item.base}
+              item={item}
+              selected={isSelected(item)}
+              onSelect={() => navigate(item.href)}
+            />
+          ))}
+          <DropdownMenuSeparator className="my-1 h-px bg-border" />
+          <DropdownMenuItem
+            onClick={() => setOpen(true)}
+            className={cn(
+              "group/row relative flex h-7 w-full cursor-default items-center gap-2 rounded-md px-2 text-xs outline-hidden select-none",
+              "text-foreground transition-colors",
+              "focus:bg-accent focus:text-accent-foreground",
+              "hover:bg-accent hover:text-accent-foreground",
+              open && "bg-accent text-foreground",
+            )}
+          >
+            <Settings
+              strokeWidth={1.75}
+              className="size-3 shrink-0 text-muted-foreground"
+            />
+            <span className="flex-1 text-left">Settings</span>
+            <span className="ml-auto flex items-center gap-1.5">
+              {updateAvailable ? (
+                <span
+                  aria-label="Update available"
+                  className="size-[5px] shrink-0 rounded-full bg-emerald-500"
+                />
+              ) : null}
+              <span className="font-mono text-2xs text-muted-foreground">
+                {shortcutText(shortcutTokens("settings"))}
+              </span>
+            </span>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
+
+interface TopBarProps {
+  /** The page's context, e.g. the open page's title or today's date. */
+  title?: ReactNode;
+  hasSidebar: boolean;
+  sidebarOpen: boolean;
+  onToggleSidebar: () => void;
+  hasInspector: boolean;
+}
+
+const TopBar = ({
+  title,
+  hasSidebar,
+  sidebarOpen,
+  onToggleSidebar,
+  hasInspector,
+}: TopBarProps) => {
+  const inspectorOpen = useUIStateStore((state) => state.chatState.railOpen);
+  const setChatState = useUIStateStore((state) => state.setChatState);
+
+  return (
+    <header
+      data-tauri-drag-region
+      className={cn(
+        "grid h-[42px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center",
+        "gap-1.5 rounded-none border-b border-border bg-card pr-2.5 pl-1.5",
+      )}
+    >
+      <div className="flex min-w-0 items-center gap-[3px] justify-self-start">
+        {hasSidebar ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label={sidebarOpen ? "Collapse sidebar" : "Open sidebar"}
+                  aria-keyshortcuts={shortcutAria("sidebar")}
+                  onClick={onToggleSidebar}
+                  className={iconButtonClassName}
+                />
+              }
+            >
+              {sidebarOpen ? (
+                <PanelLeft className="size-3.5" strokeWidth={1.75} />
+              ) : (
+                <PanelLeftOpen className="size-3.5" strokeWidth={1.75} />
+              )}
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              <span className="flex items-center gap-2">
+                <span>{sidebarOpen ? "Collapse sidebar" : "Open sidebar"}</span>
+                <ShortcutHint tokens={shortcutTokens("sidebar")} />
+              </span>
+            </TooltipContent>
+          </Tooltip>
+        ) : null}
+      </div>
+
+      <div className="flex min-w-0 max-w-[44vw] items-center justify-center justify-self-center">
+        {title ? (
+          <span
+            title={typeof title === "string" ? title : undefined}
+            className="truncate text-xs font-medium text-foreground"
+          >
+            {title}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="flex min-w-0 items-center gap-[3px] justify-self-end">
+        <MusicMenu />
+        <SectionSwitcher />
+        {hasInspector ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label={
+                    inspectorOpen ? "Collapse inspector" : "Open inspector"
+                  }
+                  aria-pressed={inspectorOpen}
+                  aria-keyshortcuts={shortcutAria("rail")}
+                  onClick={() => setChatState({ railOpen: !inspectorOpen })}
+                  className={iconButtonClassName}
+                />
+              }
+            >
+              {inspectorOpen ? (
+                <PanelRight className="size-3.5" strokeWidth={1.75} />
+              ) : (
+                <PanelRightOpen className="size-3.5" strokeWidth={1.75} />
+              )}
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              <span className="flex items-center gap-2">
+                <span>
+                  {inspectorOpen ? "Collapse inspector" : "Open inspector"}
+                </span>
+                <ShortcutHint tokens={shortcutTokens("rail")} />
+              </span>
+            </TooltipContent>
+          </Tooltip>
+        ) : null}
+        <span aria-hidden className="mx-1 h-[18px] w-px shrink-0 bg-border" />
+        <WindowControls />
+      </div>
+    </header>
+  );
+};
+
+interface PageFrameProps {
+  title?: ReactNode;
+  sidebar?: ReactNode;
+  sidebarOpen?: boolean;
+  onSidebarOpenChange?: (open: boolean) => void;
+  inspector?: ReactNode;
+  children: ReactNode;
+}
+
+/**
+ * The desktop frame: a full-height flat card sidebar owning the top-left
+ * corner, then the right column with the 42px top bar over the flat main pane
+ * and docked inspector. Panes stay edge-to-edge and pick up the theme's
+ * corner radius token.
+ */
+export const PageFrame: React.FC<PageFrameProps> = ({
+  title,
+  sidebar,
+  sidebarOpen = true,
+  onSidebarOpenChange,
+  inspector,
+  children,
+}) => {
+  const hasSidebar = sidebar !== undefined && sidebar !== null;
+  const hasInspector = inspector !== undefined && inspector !== null;
+
+  useHotkey(
+    shortcutKeys("sidebar"),
+    () => {
+      if (!hasSidebar) return;
+      onSidebarOpenChange?.(!sidebarOpen);
+    },
+    { ignoreInputs: false },
+  );
+
+  return (
+    <div className="flex h-full min-h-0 min-w-0 w-full flex-1 overflow-hidden rounded-none bg-background">
+      {hasSidebar ? (
+        <FeatureSidebar
+          isOpen={sidebarOpen}
+          onOpenChange={(open) => onSidebarOpenChange?.(open)}
+        >
+          {sidebar}
+        </FeatureSidebar>
+      ) : null}
+
+      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
+        <TopBar
+          title={title}
+          hasSidebar={hasSidebar}
+          sidebarOpen={sidebarOpen}
+          onToggleSidebar={() => onSidebarOpenChange?.(!sidebarOpen)}
+          hasInspector={hasInspector}
+        />
+        <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
+          <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-none bg-background">
+            {children}
+          </main>
+          {inspector}
+        </div>
+      </div>
+    </div>
+  );
+};

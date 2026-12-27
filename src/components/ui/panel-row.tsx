@@ -15,10 +15,10 @@ interface PanelRowProps extends ComponentPropsWithoutRef<"button"> {
 export const PanelRow = forwardRef<HTMLButtonElement, PanelRowProps>(
   ({ icon, label, trailing, active = false, className, ...props }, ref) => {
     const rowClassName = cn(
-      "group/row relative flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm outline-none",
-      "text-muted-foreground transition-colors duration-150",
-      "hover:bg-accent hover:text-foreground",
-      "focus-visible:bg-accent focus-visible:text-foreground",
+      "group/row relative flex h-7 w-full items-center gap-2 rounded-md px-2 text-xs outline-none transition-colors duration-150",
+      "text-foreground",
+      "hover:bg-accent hover:text-accent-foreground",
+      "focus-visible:bg-accent focus-visible:text-accent-foreground",
       active && "bg-accent text-foreground",
       className,
     );

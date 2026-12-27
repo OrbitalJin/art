@@ -21,11 +21,10 @@ export const SidebarMenu: React.FC<{
   children: ReactNode;
 }> = ({ label, open, onOpenChange, children }) => {
   const triggerClassName = cn(
-    "size-6 rounded-md text-muted-foreground opacity-0 transition-opacity duration-150",
-    "shrink-0",
+    "size-6 shrink-0 rounded-md text-muted-foreground opacity-0 transition-opacity duration-150",
     "group-hover:opacity-100 group-focus-within:opacity-100",
     "focus-visible:opacity-100 data-popup-open:opacity-100",
-    "hover:bg-accent hover:text-foreground",
+    "hover:bg-accent hover:text-accent-foreground",
   );
 
   return (
@@ -52,7 +51,7 @@ export const SidebarMenu: React.FC<{
 };
 
 /**
- * The trailing column of a row: the timestamp fades out while the menu is
+ * The trailing column of a row: the timestamp swaps with the menu when it is
  * open, and the menu stacks on the same grid cell.
  */
 export const SidebarRowTrailing: React.FC<{
@@ -72,9 +71,7 @@ export const SidebarRowTrailing: React.FC<{
   >
     <span
       className={cn(
-        "pointer-events-none col-start-1 row-start-1",
-        "font-mono text-2xs tabular-nums text-muted-foreground",
-        "transition-opacity duration-150",
+        "pointer-events-none col-start-1 row-start-1 font-mono text-3xs tabular-nums text-muted-foreground",
         swapWithMenu && "group-hover:opacity-0 group-focus-within:opacity-0",
         hidden && "opacity-0",
       )}
@@ -110,8 +107,8 @@ export const SidebarTitleInput: React.FC<{
       onBlur={onCancel}
       onKeyDown={handleKeyDown}
       className={cn(
-        "h-6 min-w-0 flex-1 rounded-md bg-background/60 px-1.5",
-        "text-foreground ring-1 ring-ring/40 outline-none",
+        "h-6 min-w-0 flex-1 rounded-md border border-input bg-background px-1.5",
+        "text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         className,
       )}
     />
@@ -143,11 +140,9 @@ export const SidebarRowFrame: React.FC<{
       className={cn(
         "group relative flex w-full max-w-full min-w-0 overflow-hidden",
         "select-none outline-none transition-colors duration-150",
-        "focus-visible:ring-2 focus-visible:ring-ring/50",
+        "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
         canOpen ? "cursor-pointer" : "cursor-default",
-        active
-          ? "bg-accent text-foreground"
-          : "text-foreground/80 hover:bg-accent hover:text-foreground",
+        active ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
         className,
       )}
     >

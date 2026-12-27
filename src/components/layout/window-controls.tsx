@@ -24,14 +24,13 @@ const WindowButton = ({
 
   const dotClassName = cn(
     "flex size-3 items-center justify-center rounded-full",
-    "bg-foreground/15 transition-colors duration-200",
+    "bg-border transition-colors duration-200",
     dotColor,
   );
 
   const glyphClassName = cn(
-    "size-2 text-black/60 opacity-0",
-    "transition-opacity duration-200",
-    "group-hover/controls:opacity-100",
+    "size-2 text-background opacity-0",
+    "transition-opacity duration-200 group-hover/controls:opacity-100",
   );
 
   return (

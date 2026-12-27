@@ -11,9 +11,9 @@ import type { Workspace } from "@/lib/store/journal/types";
 
 interface ChatState {
   sidebarOpen: boolean;
+  /** The right inspector sheet is open (otherwise it shrinks to the rail). */
   railOpen: boolean;
-  /** A peek shows one section; a pinned rail shows the whole stack. */
-  railPinned: boolean;
+  /** Active inspector tab; shared by the session and page inspectors. */
   railSection: string | null;
   pinnedOpen: boolean;
   sessionsOpen: boolean;
@@ -49,8 +49,6 @@ export interface MemoryDialogRequest {
 
 interface TasksUIState {
   sidebarOpen: boolean;
-  /** The calendar's day panel on the right; closed gives the grid the width. */
-  calendarRailOpen: boolean;
   /** The header's view switcher, kept for visits that arrive without `?view`. */
   view: View;
   /** The quick view laid over the project scope: Today, Blocked, and so on. */
@@ -95,10 +93,9 @@ export const useUIStateStore = create<SettingsState>()(
   persist(
     (set) => ({
       chatState: {
-        sidebarOpen: false,
-        railOpen: false,
-        railPinned: false,
-        railSection: null,
+        sidebarOpen: true,
+        railOpen: true,
+        railSection: "overview",
         pinnedOpen: true,
         sessionsOpen: true,
         archivedOpen: false,
@@ -110,7 +107,7 @@ export const useUIStateStore = create<SettingsState>()(
         sessionFilter: "all",
       },
       journalState: {
-        sidebarOpen: false,
+        sidebarOpen: true,
         pinnedOpen: true,
         todayOpen: true,
         yesterdayOpen: true,
@@ -123,7 +120,6 @@ export const useUIStateStore = create<SettingsState>()(
       },
       tasksState: {
         sidebarOpen: true,
-        calendarRailOpen: true,
         view: "stream",
         filter: "none",
       },
