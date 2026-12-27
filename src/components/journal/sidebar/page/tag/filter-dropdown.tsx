@@ -22,19 +22,19 @@ const SearchRow: React.FC<{
   onChange: (value: string) => void;
 }> = ({ value, onChange }) => {
   const rowClassName = cn(
-    "flex items-center gap-2 border-b border-border/40 px-3.5 py-2.5",
+    "flex items-center gap-2 border-b border-border px-3 py-2",
   );
 
   const inputClassName = cn(
-    "min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none",
-    "placeholder:text-muted-foreground/60",
+    "min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none",
+    "placeholder:text-muted-foreground",
   );
 
   return (
     <div className={rowClassName}>
       <Search
         strokeWidth={1.75}
-        className="size-3.5 shrink-0 text-muted-foreground/60"
+        className="size-3 shrink-0 text-muted-foreground"
       />
       <input
         autoFocus
@@ -64,14 +64,14 @@ const TagRow: React.FC<TagRowProps> = ({ tag, count, selected, onToggle }) => {
   };
 
   const rowClassName = cn(
-    "flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none",
-    "transition-colors duration-150 hover:bg-accent",
+    "flex h-7 cursor-pointer items-center gap-2 rounded-md px-2 text-xs outline-none transition-colors duration-150",
+    "hover:bg-accent",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
-    selected ? "bg-accent text-foreground" : "text-foreground/80",
+    selected ? "bg-accent text-foreground" : "text-foreground",
   );
 
   const checkClassName = cn(
-    "size-3.5 shrink-0 text-foreground transition-opacity duration-150",
+    "size-3.5 shrink-0 text-primary transition-opacity duration-150",
     selected ? "opacity-100" : "opacity-0",
   );
 
@@ -86,7 +86,7 @@ const TagRow: React.FC<TagRowProps> = ({ tag, count, selected, onToggle }) => {
     >
       <Check strokeWidth={2.25} className={checkClassName} />
       <span className="min-w-0 flex-1 truncate">@{tag}</span>
-      <span className="shrink-0 text-2xs tabular-nums text-muted-foreground/70">
+      <span className="shrink-0 font-mono text-2xs tabular-nums text-muted-foreground">
         {count}
       </span>
     </div>
@@ -99,7 +99,7 @@ const EmptyState: React.FC<{
 }> = ({ searching, onClearSearch }) => {
   if (!searching) {
     return (
-      <p className="px-3 py-4 text-center text-xs text-muted-foreground/70">
+      <p className="px-3 py-4 text-center text-xs text-muted-foreground">
         No tags available
       </p>
     );
@@ -107,7 +107,7 @@ const EmptyState: React.FC<{
 
   return (
     <div className="flex flex-col items-center gap-1 px-3 py-4">
-      <p className="text-xs text-muted-foreground/70">No tags found</p>
+      <p className="text-xs text-muted-foreground">No tags found</p>
       <Button
         variant="link"
         size="sm"
@@ -125,11 +125,11 @@ const Footer: React.FC<{
   onClearAll: () => void;
 }> = ({ selectedCount, onClearAll }) => {
   const footerClassName = cn(
-    "flex items-center justify-between border-t border-border/40 py-1.5 pl-2 pr-3.5",
+    "flex items-center justify-between border-t border-border py-1 pl-2 pr-3",
   );
 
   const clearClassName = cn(
-    "h-7 rounded-md px-2 text-xs text-muted-foreground",
+    "h-7 rounded-md px-2 text-xs text-muted-foreground transition-colors duration-150",
     "hover:bg-destructive/10 hover:text-destructive",
   );
 
@@ -145,7 +145,7 @@ const Footer: React.FC<{
         Clear selection
       </Button>
 
-      <span className="text-2xs tabular-nums text-muted-foreground/60">
+      <span className="text-2xs tabular-nums text-muted-foreground">
         {selectedCount} selected
       </span>
     </div>
@@ -176,18 +176,17 @@ export const TagFilterDropdown = ({
   const hasSelection = selectedTags.length > 0;
 
   const triggerClassName = cn(
-    "flex size-5 shrink-0 cursor-pointer select-none items-center justify-center",
-    "rounded-[4px] outline-none transition-colors duration-150",
+    "flex size-6 shrink-0 cursor-pointer select-none items-center justify-center",
+    "rounded-md outline-none transition-colors duration-150",
     "hover:bg-accent hover:text-foreground active:bg-accent",
     "data-popup-open:bg-accent data-popup-open:text-foreground",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
-    hasSelection ? "text-primary" : "text-muted-foreground/60",
+    hasSelection ? "text-primary" : "text-muted-foreground",
   );
 
   const contentClassName = cn(
-    "w-64 overflow-hidden rounded-xl p-0",
+    "w-64 overflow-hidden rounded-xl p-0 shadow-none",
     overlaySurfaceClassName,
-    "shadow-lg shadow-black/10",
   );
 
   const clearSearch = () => setSearchQuery("");
@@ -213,7 +212,7 @@ export const TagFilterDropdown = ({
         <div
           role="listbox"
           aria-multiselectable
-          className="flex max-h-64 flex-col gap-0.5 overflow-y-auto p-1"
+          className="flex max-h-64 flex-col gap-1 overflow-y-auto p-1"
         >
           {hasTags ? (
             filteredAndSortedTags.map((tag) => (

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { FileText } from "lucide-react";
 import { cn, formatDateAsAgo } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
-import { overlaySurfaceClassName } from "@/components/ui/overlay";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   DropdownMenuGroup,
@@ -40,9 +40,6 @@ interface Props {
   tags: string[];
   wordCount: number;
 }
-
-const formatWords = (count: number) =>
-  `${count.toLocaleString()} ${count === 1 ? "word" : "words"}`;
 
 const PageMenu: React.FC<{
   id: string;
@@ -117,7 +114,7 @@ const PageMenu: React.FC<{
                   Move to
                 </DropdownMenuSubTrigger>
                 <DropdownMenuPortal>
-                  <DropdownMenuSubContent className={cn("w-44 rounded-xl p-1 shadow-lg shadow-black/10", overlaySurfaceClassName)}>
+                  <DropdownMenuSubContent className="w-44 rounded-xl p-1 shadow-none">
                     {WORKSPACES.map(
                       (workspace) =>
                         workspace !== page?.workspace && (
@@ -188,8 +185,6 @@ export const PageListItem: React.FC<Props> = ({
   pinned,
   active,
   updatedAt,
-  tags,
-  wordCount,
 }) => {
   const updateTitle = useJournalIndex((state) => state.updateTitle);
   const { generating, generateTitle } = useGeneratePageTitle();
@@ -203,10 +198,6 @@ export const PageListItem: React.FC<Props> = ({
   const canOpen = !editing && !generating;
   const showMenu = canOpen;
   const hideTime = showMenu && menuOpen;
-
-  const wordLabel = wordCount === 0 ? "Empty" : formatWords(wordCount);
-  const visibleTags = tags.slice(0, 2);
-  const hiddenTags = Math.max(0, tags.length - visibleTags.length);
 
   const handleStartEditing = () => {
     setText(title);
@@ -238,55 +229,42 @@ export const PageListItem: React.FC<Props> = ({
       active={active}
       canOpen={canOpen}
       onOpen={handleOpen}
-      className="items-start gap-2.5 rounded-[7px] px-2 py-2 text-xs"
+      className="h-[30px] items-center gap-2 rounded-md px-3 text-[11.5px]"
     >
-      {generating && (
-        <Spinner className="mt-px size-3 shrink-0 text-muted-foreground" />
+      {generating ? (
+        <Spinner className="size-3 shrink-0 text-muted-foreground" />
+      ) : (
+        <FileText
+          strokeWidth={1.75}
+          className={cn(
+            "size-3 shrink-0 text-muted-foreground",
+            active && "text-foreground",
+          )}
+        />
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        {editing ? (
-          <SidebarTitleInput
-            value={text}
-            onChange={setText}
-            onSubmit={handleSubmit}
-            onCancel={handleCancel}
-            aria-label="Page title"
-            className="-ml-1 rounded-[4px] text-xs"
-          />
-        ) : (
-          <span
-            title={title}
-            className={cn(
-              "block min-w-0 truncate font-medium",
-              active ? "text-foreground" : "text-foreground/90",
-              generating && "shimmer font-normal text-muted-foreground",
-            )}
-          >
-            {titleLabel}
-          </span>
-        )}
-
-        <span className="flex min-w-0 items-center gap-1 overflow-hidden font-mono text-3xs text-muted-foreground">
-          <span className="shrink-0 tabular-nums">{wordLabel}</span>
-          {visibleTags.map((tag) => (
-            <span
-              key={tag}
-              className="shrink-0 rounded-[3px] bg-foreground/[0.05] px-1 leading-[0.8125rem] text-muted-foreground"
-            >
-              @{tag}
-            </span>
-          ))}
-          {hiddenTags > 0 ? (
-            <span className="shrink-0 tabular-nums text-muted-foreground">
-              +{hiddenTags}
-            </span>
-          ) : null}
+      {editing ? (
+        <SidebarTitleInput
+          value={text}
+          onChange={setText}
+          onSubmit={handleSubmit}
+          onCancel={handleCancel}
+          aria-label="Page title"
+          className="-mx-1 text-xs"
+        />
+      ) : (
+        <span
+          title={titleLabel}
+          className={cn(
+            "block min-w-0 flex-1 truncate",
+            generating && "text-muted-foreground",
+          )}
+        >
+          {titleLabel}
         </span>
-      </div>
+      )}
 
       <SidebarRowTrailing
-        className="mt-0.5"
         timeLabel={formatDateAsAgo(updatedAt)}
         swapWithMenu={showMenu}
         hidden={hideTime}

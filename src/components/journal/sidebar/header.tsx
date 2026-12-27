@@ -22,7 +22,6 @@ import { createPage } from "@/lib/store/journal/commands";
 import { TagFilterDropdown } from "./page/tag/filter-dropdown";
 
 interface Props {
-  onClose?: () => void;
   setQuery: (query: string) => void;
   query: string;
   selectedTags: string[];
@@ -40,7 +39,6 @@ export const SidebarHeader: React.FC<Props> = ({
   selectedTags,
   setSelectedTags,
   setQuery,
-  onClose,
 }) => {
   const pages = useJournalIndex((state) => state.pages);
   const currentTab = useUIStateStore((state) => state.journalState.workspace);
@@ -128,7 +126,7 @@ export const SidebarHeader: React.FC<Props> = ({
                         <Icon
                           strokeWidth={1.75}
                           className={cn(
-                            "size-4 shrink-0",
+                            "size-3 shrink-0 text-muted-foreground",
                             active && "text-primary",
                           )}
                         />
@@ -149,7 +147,6 @@ export const SidebarHeader: React.FC<Props> = ({
             })}
           </SidebarSwitcher>
         }
-        onClose={onClose}
       />
 
       <SidebarSearch
@@ -170,27 +167,27 @@ export const SidebarHeader: React.FC<Props> = ({
       </SidebarSearch>
 
       {selectedTags.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1 border-t border-border/70 px-3 py-2">
+        <div className="flex flex-wrap items-center gap-1 border-b border-border bg-card px-3 py-2">
           {selectedTags.map((tag) => (
             <button
               key={tag}
               type="button"
               onClick={() => clearTag(tag)}
               className={cn(
-                "inline-flex items-center gap-1 rounded-[4px] bg-foreground/[0.05] px-1.5 py-0.5",
-                "font-mono text-3xs text-foreground/70 ring-1 ring-inset ring-border/40",
-                "outline-none transition-colors hover:text-foreground",
+                "inline-flex items-center gap-1 rounded-sm border border-border bg-muted px-1.5 py-0.5",
+                "font-mono text-3xs text-foreground outline-none transition-colors",
+                "hover:bg-accent hover:text-accent-foreground",
                 "focus-visible:ring-2 focus-visible:ring-ring/50",
               )}
             >
               @{tag}
-              <X className="size-2.5 opacity-60" strokeWidth={1.75} />
+              <X className="size-2.5" strokeWidth={1.75} />
             </button>
           ))}
           <button
             type="button"
             onClick={() => setSelectedTags([])}
-            className="ml-0.5 text-3xs text-muted-foreground/80 transition-colors hover:text-destructive"
+            className="ml-0.5 text-3xs text-muted-foreground transition-colors hover:text-destructive"
           >
             Clear
           </button>

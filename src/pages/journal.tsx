@@ -7,7 +7,7 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 
 import { cn } from "@/lib/utils";
 import { SidebarContent } from "@/components/journal/sidebar/content";
-import { FeatureSidebar } from "@/components/ui/feature-sidebar";
+import { PageFrame } from "@/layout/frame";
 import { PageRail } from "@/components/rail/page-rail";
 import { EditorContextMenu } from "@/components/journal/editor/context-menu/context-menu";
 import {
@@ -39,7 +39,7 @@ const PillButton: React.FC<{
   children: React.ReactNode;
 }> = ({ label, onClick, disabled = false, className, children }) => {
   const buttonClassName = cn(
-    "h-6 rounded-full text-muted-foreground transition-colors duration-150",
+    "h-6 rounded-md text-muted-foreground transition-colors duration-150",
     "hover:bg-accent hover:text-foreground",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
     "disabled:pointer-events-none disabled:opacity-40",
@@ -62,7 +62,7 @@ const PillButton: React.FC<{
 };
 
 const PillDivider: React.FC = () => (
-  <span aria-hidden className="h-3.5 w-px shrink-0 bg-border/60" />
+  <span aria-hidden className="h-3.5 w-px shrink-0 bg-border" />
 );
 
 interface EditorToolbarProps {
@@ -90,9 +90,8 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({
   );
 
   const pillClassName = cn(
-    "flex items-center gap-1.5 rounded-full p-1",
-    "border border-border/40 bg-card/40 ring-1 ring-inset ring-foreground/5",
-    "shadow-lg shadow-black/10 backdrop-blur-xl",
+    "flex items-center gap-1.5 rounded-lg p-0.5",
+    "border border-border bg-card shadow-none",
   );
 
   const iconButtonClassName = "w-6 p-0";
@@ -214,20 +213,19 @@ const JournalContent = () => {
   if (!hydrated || !pageId || !page) return null;
 
   return (
-    <div className="relative flex flex-1 flex-row gap-2 lg:px-0">
-      <FeatureSidebar isOpen={isOpen} onOpenChange={setIsOpen}>
-        <SidebarContent
-          onClose={() => setIsOpen(false)}
-          query={sidebarQuery}
-          setQuery={setSidebarQuery}
-        />
-      </FeatureSidebar>
-
-      <JournalEditorProvider pageId={pageId}>
+    <JournalEditorProvider pageId={pageId}>
+      <PageFrame
+        title={page.title}
+        sidebarOpen={isOpen}
+        onSidebarOpenChange={setIsOpen}
+        sidebar={
+          <SidebarContent query={sidebarQuery} setQuery={setSidebarQuery} />
+        }
+        inspector={<PageRail key={page.id} page={page} />}
+      >
         <EditorPane />
-        <PageRail key={page.id} page={page} />
-      </JournalEditorProvider>
-    </div>
+      </PageFrame>
+    </JournalEditorProvider>
   );
 };
 
@@ -314,12 +312,12 @@ const EditorPane = () => {
         <EditorContextMenu
           editor={editor}
           className={cn(
-            "mx-auto h-full w-full max-w-5xl overflow-y-auto",
-            "justify-center p-2 select-auto pt-14",
+            "mx-auto h-full w-full max-w-[776px] overflow-y-auto",
+            "justify-center px-7 pt-[34px] pb-24 select-auto",
           )}
         >
           <div style={zoomStyle}>
-            <EditorContent editor={editor} className="px-2" />
+            <EditorContent editor={editor} className="px-0" />
           </div>
         </EditorContextMenu>
       </div>

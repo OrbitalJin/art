@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { Archive, Pin } from "lucide-react";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { PageListItem } from "@/components/journal/sidebar/page/item";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -76,14 +75,13 @@ export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
   } as const;
 
   const sections = [
-    { key: "pinned", title: "Pinned", items: pinned, icon: Pin },
+    { key: "pinned", title: "Pinned", items: pinned },
     ...(["today", "yesterday", "last7Days", "older"] as const).map((key) => ({
       key,
       title: GROUP_TITLES[key],
       items: byGroup[key],
-      icon: undefined,
     })),
-    { key: "archived", title: "Archived", items: archived, icon: Archive },
+    { key: "archived", title: "Archived", items: archived },
   ].map((section) => ({
     ...section,
     ...folds[section.key as keyof typeof folds],
@@ -118,7 +116,6 @@ export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
                 key={section.key}
                 title={section.title}
                 count={section.items.length}
-                icon={section.icon}
                 open={section.open}
                 setOpen={section.set}
               >
@@ -128,7 +125,7 @@ export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
           )}
 
           {isEmpty && (
-            <div className="flex h-full items-center justify-center pt-[50%] text-xs text-muted-foreground">
+            <div className="flex h-full items-center justify-center px-3 py-8 text-[11px] text-muted-foreground">
               {emptyLabel}
             </div>
           )}

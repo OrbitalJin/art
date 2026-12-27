@@ -4,12 +4,11 @@ import { SidebarFooter } from "@/components/journal/sidebar/footer";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 
 interface Props {
-  onClose?: () => void;
   query: string;
   setQuery: (query: string) => void;
 }
 
-export const SidebarContent: React.FC<Props> = ({ onClose, query, setQuery }) => {
+export const SidebarContent: React.FC<Props> = ({ query, setQuery }) => {
   const selectedTags = useUIStateStore(
     (state) => state.journalState.selectedTags,
   );
@@ -27,9 +26,8 @@ export const SidebarContent: React.FC<Props> = ({ onClose, query, setQuery }) =>
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-xl">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
       <SidebarHeader
-        onClose={onClose}
         query={query}
         setQuery={setQuery}
         selectedTags={selectedTags}
