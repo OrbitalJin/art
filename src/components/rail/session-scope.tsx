@@ -1,24 +1,15 @@
-import {
-  Book,
-  Cpu,
-  FolderClosed,
-  FolderPlus,
-  Lock,
-  Plus,
-  Wrench,
-  X,
-} from "lucide-react";
+import { FolderClosed, Plus, X } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { formatContext } from "@/lib/ai/gateway-catalog";
 import { modelDisplayOf } from "@/lib/ai/model-display";
 import { MODELS } from "@/lib/ai/models";
-import { PERSONAS } from "@/lib/ai/prompts/personas";
 import { useModelCatalog } from "@/lib/store/use-model-catalog-store";
 import { TOOL_GROUPS } from "@/lib/ai/tool-groups";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { recordScopeEvent } from "@/lib/store/session/commands";
 import {
+  ACCESS_MODE_TONES,
   accessModeLabel,
   type AccessMode,
   type SessionMeta,
@@ -70,7 +61,7 @@ const ChoiceRow: React.FC<ChoiceRowProps> = ({
   >
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
       <span className="flex items-baseline gap-1.5">
-        <span className="text-[11px] font-medium leading-tight text-foreground">
+        <span className="text-[11.5px] font-medium leading-tight text-foreground">
           {title}
         </span>
         {meta ? (
@@ -80,7 +71,7 @@ const ChoiceRow: React.FC<ChoiceRowProps> = ({
         ) : null}
       </span>
       {description ? (
-        <span className="truncate text-[9.5px] leading-snug text-muted-foreground">
+        <span className="truncate text-[11px] leading-snug text-muted-foreground">
           {description}
         </span>
       ) : null}
@@ -99,7 +90,7 @@ export const ModelSection: React.FC<{ session: SessionMeta }> = ({
   const summary = `${model.name}${contextLabel ? ` · ${contextLabel}` : ""}`;
 
   return (
-    <InspectorSection icon={Cpu} label="Model" summary={summary}>
+    <InspectorSection label="Model" summary={summary}>
       <div
         role="radiogroup"
         aria-label="Model"
@@ -131,62 +122,29 @@ export const ModelSection: React.FC<{ session: SessionMeta }> = ({
   );
 };
 
-export const PersonaSection: React.FC<{ session: SessionMeta }> = ({
-  session,
-}) => {
-  const setPersona = useSessionIndex((state) => state.setPersona);
-  const { isSending } = useChatStream(session.id);
-  const persona = PERSONAS[session.persona];
-
-  return (
-    <InspectorSection
-      icon={Book}
-      label="Persona"
-      summary={persona?.label ?? "Default"}
-    >
-      <div
-        role="radiogroup"
-        aria-label="Persona"
-        className="flex flex-col gap-1"
-      >
-        {Object.values(PERSONAS).map((entry) => (
-          <ChoiceRow
-            key={entry.id}
-            title={entry.label}
-            description={entry.description}
-            selected={entry.id === session.persona}
-            disabled={isSending}
-            onSelect={() => setPersona(session.id, entry.id)}
-          />
-        ))}
-      </div>
-    </InspectorSection>
-  );
-};
-
 export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
   session,
 }) => {
   const tools = useAgentTools(session, NO_CALLS);
-  const count = enabledToolCount(session) - (session.groups?.memory ? 1 : 0);
-  const hasFolders = (session.folders?.length ?? 0) > 0;
+  const count =
+    enabledToolCount(session) -
+    (session.groups?.memory ? 1 : 0) -
+    ((session.folders?.length ?? 0) > 0 ? 1 : 0);
 
   return (
-    <InspectorSection icon={Wrench} label="Tools" summary={`${count} on`}>
+    <InspectorSection label="Tools" summary={`${count} on`}>
       <div className="flex flex-col gap-1">
-        {TOOL_GROUPS.filter((group) => group.key !== "memory").map((group) => {
+        {TOOL_GROUPS.filter(
+          (group) => group.key !== "memory" && group.source !== "files",
+        ).map((group) => {
           const Icon = group.icon;
-          const enabled =
-            group.source === "files"
-              ? Boolean(session.groups?.files && hasFolders)
-              : session.groups?.[group.key] === true;
-          const disabled = group.source === "files" && !hasFolders;
+          const enabled = session.groups?.[group.key] === true;
           const description = group.description;
 
           return (
             <div
               key={group.key}
-              className="flex min-h-9 items-center gap-2 rounded-md px-2 py-1.5 transition-colors hover:bg-accent"
+              className="flex min-h-9 items-center gap-2 py-1.5"
             >
               <Icon
                 size={12}
@@ -194,17 +152,16 @@ export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
                 className="shrink-0 text-muted-foreground"
               />
               <span className="flex min-w-0 flex-1 flex-col gap-px">
-                <span className="truncate text-[11px] text-foreground">
+                <span className="truncate text-[11.5px] text-foreground">
                   {group.label}
                 </span>
-                <span className="truncate text-3xs leading-snug text-muted-foreground">
+                <span className="truncate text-[11px] leading-snug text-muted-foreground">
                   {description}
                 </span>
               </span>
               <Switch
                 size="sm"
                 checked={enabled}
-                disabled={disabled}
                 aria-label={group.label}
                 onCheckedChange={(value) => tools.onToggle(group.key, value)}
               />
@@ -213,36 +170,12 @@ export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
         })}
       </div>
 
-      <div className="mt-1 border-t border-border pt-1">
-        <button
-          type="button"
-          onClick={tools.onAddFolder}
-          className="flex min-h-9 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50"
-        >
-          <FolderPlus
-            size={12}
-            aria-hidden
-            className="shrink-0 text-muted-foreground"
-          />
-          <span className="flex min-w-0 flex-1 flex-col gap-px">
-            <span className="truncate text-[11px] text-foreground">
-              {hasFolders ? "Add folder" : "Connect folder"}
-            </span>
-            <span className="truncate text-3xs leading-snug text-muted-foreground">
-              {hasFolders
-                ? "Give the assistant another folder"
-                : "Let the assistant read & write local files"}
-            </span>
-          </span>
-        </button>
-      </div>
-
       {count > 0 && (
         <div className="mt-2 border-t border-border pt-1">
           <button
             type="button"
             onClick={tools.onRevokeAll}
-            className="px-1.5 text-[10px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="text-[11px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             Turn all off
           </button>
@@ -265,10 +198,32 @@ export const FoldersSection: React.FC<{ session: SessionMeta }> = ({
         ? baseName(folders[0].path)
         : `${folders.length} folders`;
 
+  const addButton = (
+    <button
+      type="button"
+      onClick={tools.onAddFolder}
+      aria-label="Add folder"
+      title="Add folder"
+      className="inline-flex size-5 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+    >
+      <Plus className="size-3" />
+    </button>
+  );
+
   return (
-    <InspectorSection icon={FolderClosed} label="Folders" summary={summary}>
+    <InspectorSection
+      label="Folders"
+      summary={
+        <>
+          {folders.length > 0 ? (
+            <span className="truncate">{summary}</span>
+          ) : null}
+          {addButton}
+        </>
+      }
+    >
       {folders.length === 0 ? (
-        <p className="text-[10px] leading-snug text-muted-foreground">
+        <p className="text-[11px] leading-snug text-muted-foreground">
           Nothing shared yet. The assistant can only read folders you add.
         </p>
       ) : (
@@ -276,7 +231,7 @@ export const FoldersSection: React.FC<{ session: SessionMeta }> = ({
           {folders.map((folder) => (
             <div
               key={folder.id}
-              className="flex h-7 items-center gap-2 rounded-md px-2 text-[11px] text-foreground transition-colors hover:bg-accent"
+              className="flex h-7 items-center gap-2 rounded-md px-2 text-[11.5px] text-foreground transition-colors hover:bg-accent"
             >
               <FolderClosed className="size-3 shrink-0 text-muted-foreground" />
               <span className="truncate">{folder.name}</span>
@@ -295,15 +250,6 @@ export const FoldersSection: React.FC<{ session: SessionMeta }> = ({
           ))}
         </div>
       )}
-
-      <button
-        type="button"
-        onClick={tools.onAddFolder}
-        className="mt-1 flex items-center gap-1.5 rounded-md px-2 py-1 text-[10px] text-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50"
-      >
-        <Plus className="size-3" />
-        Add folder
-      </button>
     </InspectorSection>
   );
 };
@@ -332,6 +278,7 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
   const setAccessMode = useSessionIndex((state) => state.setAccessMode);
   const mode = session.accessMode ?? "confirm";
   const active = ACCESS.find((entry) => entry.mode === mode) ?? ACCESS[1];
+  const tone = ACCESS_MODE_TONES[mode];
 
   const onSelect = (next: AccessMode) => {
     if (next === mode) return;
@@ -344,9 +291,8 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
 
   return (
     <InspectorSection
-      icon={Lock}
       label="Access"
-      summary={<span className="text-amber-500">{accessModeLabel(mode)}</span>}
+      summary={<span className={tone.text}>{accessModeLabel(mode)}</span>}
     >
       <div
         role="radiogroup"
@@ -355,6 +301,7 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
       >
         {ACCESS.map((entry) => {
           const selected = entry.mode === mode;
+          const entryTone = ACCESS_MODE_TONES[entry.mode];
           return (
             <button
               key={entry.mode}
@@ -364,10 +311,14 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
               onClick={() => onSelect(entry.mode)}
               className={cn(
                 "flex h-[26px] min-w-0 items-center justify-center bg-card px-1 text-[9.5px] font-medium text-muted-foreground outline-none",
-                "hover:bg-accent hover:text-foreground",
                 "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
-                selected &&
-                  "bg-muted text-amber-500 shadow-[inset_0_-2px_0_var(--color-amber-500)]",
+                selected
+                  ? cn(
+                      entryTone.fill,
+                      entryTone.text,
+                      "shadow-[inset_0_-2px_0_0_currentColor]",
+                    )
+                  : "hover:bg-accent hover:text-foreground",
               )}
             >
               <span className="truncate">{accessModeLabel(entry.mode)}</span>
@@ -375,7 +326,7 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
           );
         })}
       </div>
-      <p className="mt-2 text-[9.5px] leading-snug text-muted-foreground">
+      <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
         {active.description}
       </p>
     </InspectorSection>

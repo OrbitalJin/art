@@ -92,7 +92,7 @@ export const toolsFor = async (
         }),
     ...(on.youtube ? youtubeTools() : {}),
     ...(on[READ_SHEET_TOOL_NAME] ? sheetsTools() : {}),
-    ...(on.files && session.folders?.length
+    ...(session.folders?.length
       ? fileTools({ roots: session.folders })
       : {}),
   };

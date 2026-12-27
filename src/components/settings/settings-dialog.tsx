@@ -58,7 +58,7 @@ const SECTIONS: SettingsSectionDef[] = [
     label: "Models & keys",
     group: "Assistant",
     icon: SlidersHorizontal,
-    keywords: "general defaults model persona enter send access art key gateway search nutrition upload secret",
+    keywords: "general defaults model enter send access art key gateway search nutrition upload secret",
     component: KeysSettingsTab,
   },
   {

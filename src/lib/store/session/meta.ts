@@ -15,7 +15,6 @@ export const defaultGroups = (): SessionGroups => ({
   askUser: false,
   memory: false,
   youtube: false,
-  files: false,
   tasks: false,
   [READ_SHEET_TOOL_NAME]: false,
 });
@@ -38,7 +37,6 @@ export const createMeta = ({
     title: title ?? "New Session",
     accessMode: settings.defaultAccessMode,
     groups: { ...defaultGroups(), memory: settings.memoryNewSessions },
-    persona: settings.defaultPersona,
     modelId,
     createdAt: date,
     updatedAt: date,

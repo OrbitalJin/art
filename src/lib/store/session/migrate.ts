@@ -2,13 +2,17 @@ import type { SessionMeta } from "./types";
 
 /**
  * Bring a persisted session up to the current meta shape. Scope used to carry
- * retired fields (`type`, a stray `pendingApproval`) and the session memory
- * switch used to live in `memoryEnabled`; hydration moves the switch into the
- * tool-group map and drops the legacy fields.
+ * retired fields (`type`, a stray `pendingApproval`, `persona`) and the session
+ * memory switch used to live in `memoryEnabled`; hydration moves the switch
+ * into the tool-group map and drops the legacy fields.
  */
 export const migrateSessionMeta = (meta: SessionMeta): SessionMeta => {
-  const next = { ...meta } as SessionMeta & { type?: unknown };
+  const next = { ...meta } as SessionMeta & {
+    type?: unknown;
+    persona?: unknown;
+  };
   delete next.type;
+  delete next.persona;
   next.pendingApproval = next.pendingApproval === true ? true : undefined;
   next.groups = {
     ...next.groups,

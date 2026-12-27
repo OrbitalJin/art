@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { detectToolDrift, fingerprintTools, type ToolSet } from "ai";
-import { DEFAULT_PERSONA } from "@/lib/ai/prompts/personas";
 import type { SessionMeta } from "@/lib/store/session/types";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import {
@@ -46,7 +45,6 @@ const fullyEnabled = (id: string): SessionMeta => ({
     read_sheet: true,
   },
   modelId: "model-1",
-  persona: DEFAULT_PERSONA,
   createdAt: 0,
   updatedAt: 0,
 });

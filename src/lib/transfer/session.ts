@@ -5,7 +5,6 @@ import {
   isValidModelId,
   type ModelId,
 } from "@/lib/ai/models";
-import { DEFAULT_PERSONA, PERSONAS, type PersonaId } from "@/lib/ai/prompts/personas";
 import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
 import { writeSessionData } from "@/lib/store/session/adapter";
 import {
@@ -38,11 +37,6 @@ const ACCESS_MODES: readonly AccessMode[] = ["readonly", "confirm", "autonomous"
 const validModel = (value: unknown): ModelId | null => {
   const id = asString(value);
   return id && isValidModelId(id) && isModelIdAllowed(id) ? id : null;
-};
-
-const validPersona = (value: unknown): PersonaId | null => {
-  const id = asString(value);
-  return id && id in PERSONAS ? (id as PersonaId) : null;
 };
 
 export const readGroups = (
@@ -146,8 +140,8 @@ export const exportSessionFile = async (id: string): Promise<void> => {
 /**
  * Add a session from an exported file. Keeps its id when free so a restore on
  * a fresh install lines up; otherwise the import becomes a copy under a new
- * id. Machine-bound scope (folders) is dropped, and any model or persona this
- * build does not know falls back to the current defaults.
+ * id. Machine-bound scope (folders) is dropped, and any model this build does
+ * not know falls back to the current default.
  */
 export const importSessionFile = async (
   text: string,
@@ -174,7 +168,6 @@ export const importSessionFile = async (
       accessMode && ACCESS_MODES.includes(accessMode) ? accessMode : "confirm",
     groups: readGroups(raw.groups, raw.memoryEnabled !== false),
     modelId: validModel(raw.modelId) ?? useSettingsStore.getState().defaultModel,
-    persona: validPersona(raw.persona) ?? DEFAULT_PERSONA,
     branchOf:
       branchOf &&
       branchOf !== rawId &&

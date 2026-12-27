@@ -46,7 +46,6 @@ export const presetFor = async (ctx: RequestContext, quick: boolean) => {
       memory,
       acts: false,
       quick: true,
-      persona: session.persona,
     }),
     tools,
     stopWhen: isStepCount(3),

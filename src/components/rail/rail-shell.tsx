@@ -9,8 +9,8 @@ export interface InspectorTab {
   label: string;
   /** Longer title for the tab button, e.g. "Access · Ask to write". */
   title?: string;
-  /** Ochre hint carried by the tab label (Access). */
-  tone?: "ochre";
+  /** State pigment for the tab label while inactive (Access reflects its mode). */
+  tone?: "emerald" | "amber" | "red";
   panel: ReactNode;
 }
 
@@ -26,6 +26,12 @@ interface Props {
  * cells. The top bar's square toggle (or Mod+.) is the only collapse control;
  * closing removes the pane completely. Clicking the active tab stays on it.
  */
+const TAB_TONE: Record<NonNullable<InspectorTab["tone"]>, string> = {
+  emerald: "text-emerald-600 dark:text-emerald-400",
+  amber: "text-amber-600 dark:text-amber-400",
+  red: "text-red-600 dark:text-red-400",
+};
+
 export const RailShell: React.FC<Props> = ({ label, tabs }) => {
   const railOpen = useUIStateStore((state) => state.chatState.railOpen);
   const railSection = useUIStateStore((state) => state.chatState.railSection);
@@ -53,7 +59,7 @@ export const RailShell: React.FC<Props> = ({ label, tabs }) => {
         className="flex h-full min-h-0 w-[308px] shrink-0 flex-col overflow-hidden border-l border-border bg-card"
       >
         <header className="flex h-[34px] shrink-0 items-center border-b border-border px-3">
-          <span className="font-mono text-[10px] font-semibold text-foreground">
+          <span className="text-xs font-semibold text-foreground">
             {label}
           </span>
         </header>
@@ -82,7 +88,7 @@ export const RailShell: React.FC<Props> = ({ label, tabs }) => {
                     "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
                     isActive &&
                       "bg-accent text-foreground shadow-[inset_0_-2px_0_var(--primary)]",
-                    tab.tone === "ochre" && !isActive && "text-amber-500",
+                    tab.tone && !isActive && TAB_TONE[tab.tone],
                   )}
                 >
                   {tab.label}

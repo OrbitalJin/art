@@ -1,27 +1,34 @@
 import { useMemo } from "react";
 import { useSessionIndex } from "@/lib/store/session/index-store";
-import { accessModeLabel } from "@/lib/store/session/types";
+import { accessModeLabel, type AccessMode } from "@/lib/store/session/types";
 import { RailShell, type InspectorTab } from "./rail-shell";
 import { NeedsYouSection, PlanSection } from "./session-status";
 import {
   AccessSection,
   FoldersSection,
   ModelSection,
-  PersonaSection,
   ToolsSection,
 } from "./session-scope";
 import { BudgetSection, SourcesSection } from "./session-telemetry";
 
 /**
  * The session inspector, Pi-Roam style: five flat tabs over the session's
- * scope. Overview folds Needs you and Plan together; Model carries persona;
- * Sources keeps the context budget at its foot.
+ * scope. Overview lists every section; each other tab filters down to its own
+ * slice. Sources keeps the context budget at its foot.
  */
+const ACCESS_TAB_TONE: Record<AccessMode, "emerald" | "amber" | "red"> = {
+  readonly: "emerald",
+  confirm: "amber",
+  autonomous: "red",
+};
+
 export const ContextRail = () => {
   const session = useSessionIndex((state) =>
     state.sessions.find((entry) => entry.id === state.activeId),
   );
-  const accessLabel = accessModeLabel(session?.accessMode ?? "confirm");
+  const accessMode = session?.accessMode ?? "confirm";
+  const accessLabel = accessModeLabel(accessMode);
+  const accessTone = ACCESS_TAB_TONE[accessMode];
 
   const tabs = useMemo<InspectorTab[]>(() => {
     if (!session) return [];
@@ -33,19 +40,20 @@ export const ContextRail = () => {
         panel: (
           <>
             <NeedsYouSection sessionId={session.id} />
-            <PlanSection sessionId={session.id} />
+            {session.groups?.plan ? <PlanSection sessionId={session.id} /> : null}
+            <AccessSection session={session} />
+            <ModelSection session={session} />
+            <FoldersSection session={session} />
+            <ToolsSection session={session} />
+            <SourcesSection session={session} />
+            <BudgetSection session={session} />
           </>
         ),
       },
       {
         id: "model",
         label: "Model",
-        panel: (
-          <>
-            <ModelSection session={session} />
-            <PersonaSection session={session} />
-          </>
-        ),
+        panel: <ModelSection session={session} />,
       },
       {
         id: "tools",
@@ -55,7 +63,7 @@ export const ContextRail = () => {
       {
         id: "access",
         label: "Access",
-        tone: "ochre",
+        tone: accessTone,
         title: `Access · ${accessLabel}`,
         panel: (
           <>
@@ -75,7 +83,7 @@ export const ContextRail = () => {
         ),
       },
     ];
-  }, [session, accessLabel]);
+  }, [session, accessLabel, accessTone]);
 
   if (!session) return null;
 

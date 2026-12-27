@@ -1,5 +1,4 @@
 import type { ModelId } from "@/lib/ai/models";
-import type { PersonaId } from "@/lib/ai/prompts/personas";
 import type { FsRoot } from "@/lib/fs";
 import type { ToolGroupKey } from "@/lib/ai/tool-groups";
 import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
@@ -114,7 +113,6 @@ export interface SessionMeta {
   folders?: FsRoot[];
   groups: SessionGroups;
   modelId: ModelId;
-  persona: PersonaId;
   branchOf?: string;
   archived?: boolean;
   /** When the thread was settled: done, not filed away. */

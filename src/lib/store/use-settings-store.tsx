@@ -10,7 +10,6 @@ import {
 } from "../ai/models";
 import type { AccessMode } from "./session/types";
 import type { MemoryMode } from "../memory/types";
-import { DEFAULT_PERSONA, type PersonaId } from "../ai/prompts/personas";
 
 export type KeyType = "gateway" | "exa" | "uploads" | "usda";
 
@@ -63,7 +62,6 @@ interface SettingsState {
   keysStatus: KeysStatus;
   keysError: string | null;
   defaultModel: ModelId;
-  defaultPersona: PersonaId;
   defaultAccessMode: AccessMode;
   enterKeySends: boolean;
   globalModelPicker: boolean;
@@ -78,7 +76,6 @@ interface SettingsState {
   setKeySource: (source: KeySource) => void;
   setOwnKey: (key: keyof OwnKeys, value: string) => void;
   setDefaultModel: (model: ModelId) => void;
-  setDefaultPersona: (persona: PersonaId) => void;
   setDefaultAccessMode: (mode: AccessMode) => void;
   setEnterKeySends: (value: boolean) => void;
   setGlobalModelPicker: (enabled: boolean) => void;
@@ -122,7 +119,6 @@ const initialState = {
   keysStatus: "idle" as KeysStatus,
   keysError: null as string | null,
   defaultModel: DEFAULT_MODEL_ID as ModelId,
-  defaultPersona: DEFAULT_PERSONA,
   defaultAccessMode: "readonly" as AccessMode,
   enterKeySends: true,
   globalModelPicker: false,
@@ -144,7 +140,6 @@ const partialize = (state: SettingsState): PersistedSettings => ({
   artKey: state.artKey,
   ownKeys: state.ownKeys,
   defaultModel: state.defaultModel,
-  defaultPersona: state.defaultPersona,
   defaultAccessMode: state.defaultAccessMode,
   enterKeySends: state.enterKeySends,
   globalModelPicker: state.globalModelPicker,
@@ -166,8 +161,6 @@ export const useSettingsStore = create<SettingsState>()(
       setOwnKey: (key: keyof OwnKeys, value: string) =>
         set((state) => ({ ownKeys: { ...state.ownKeys, [key]: value } })),
       setDefaultModel: (model: ModelId) => set({ defaultModel: model }),
-      setDefaultPersona: (persona: PersonaId) =>
-        set({ defaultPersona: persona }),
       setDefaultAccessMode: (mode: AccessMode) =>
         set({ defaultAccessMode: mode }),
       setEnterKeySends: (value: boolean) => set({ enterKeySends: value }),
@@ -208,7 +201,9 @@ export const useSettingsStore = create<SettingsState>()(
       partialize,
       migrate: (persistedState) => persistedState as PersistedSettings,
       merge: (persistedState, current) => {
-        const saved = (persistedState ?? {}) as Partial<SettingsState>;
+        const saved = { ...((persistedState ?? {}) as Partial<SettingsState>) };
+        // Persona presets were retired; sweep the setting on hydrate.
+        delete (saved as Record<string, unknown>).defaultPersona;
         const globalModelPicker = saved.globalModelPicker === true;
         const savedModel = saved.defaultModel;
         const defaultModel =

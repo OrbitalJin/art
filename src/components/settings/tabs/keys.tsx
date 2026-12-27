@@ -10,7 +10,6 @@ import { Switch } from "@/components/ui/switch";
 import { ModelGlyph } from "@/components/models/model-mark";
 import { modelDisplayOf } from "@/lib/ai/model-display";
 import { MODELS } from "@/lib/ai/models";
-import { PERSONAS } from "@/lib/ai/prompts/personas";
 import {
   useModelCatalog,
   useModelCatalogStore,
@@ -38,10 +37,6 @@ import {
 export const KeysSettingsTab: React.FC = () => {
   const defaultModel = useSettingsStore((state) => state.defaultModel);
   const setDefaultModel = useSettingsStore((state) => state.setDefaultModel);
-  const defaultPersona = useSettingsStore((state) => state.defaultPersona);
-  const setDefaultPersona = useSettingsStore(
-    (state) => state.setDefaultPersona,
-  );
   const enterKeySends = useSettingsStore((state) => state.enterKeySends);
   const setEnterKeySends = useSettingsStore((state) => state.setEnterKeySends);
   const globalModelPicker = useSettingsStore(
@@ -69,11 +64,6 @@ export const KeysSettingsTab: React.FC = () => {
   const modelOptions = MODELS.map((model) => ({
     value: model.id,
     label: model.displayName,
-  }));
-
-  const personaOptions = Object.values(PERSONAS).map((persona) => ({
-    value: persona.id,
-    label: persona.label,
   }));
 
   const handleGlobalPickerChange = (enabled: boolean) => {
@@ -224,33 +214,6 @@ export const KeysSettingsTab: React.FC = () => {
               onCheckedChange={handleGlobalPickerChange}
               aria-label="Global model picker"
             />
-          </SettingRow>
-
-          <SettingRow
-            title="Default persona"
-            description="Persona used for new chat sessions."
-          >
-            <Select
-              value={defaultPersona}
-              items={personaOptions}
-              onValueChange={(value) => {
-                if (value) setDefaultPersona(value);
-              }}
-            >
-              <SelectTrigger
-                className={SELECT_TRIGGER_CLASSES}
-                aria-label="Default chat persona"
-              >
-                <SelectValue placeholder="Select a persona" />
-              </SelectTrigger>
-              <SelectContent>
-                {personaOptions.map((persona) => (
-                  <SelectItem key={persona.value} value={persona.value}>
-                    {persona.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </SettingRow>
 
           <SettingRow

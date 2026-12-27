@@ -20,7 +20,7 @@ const ACT_GROUP_KEYS = [
 export const sessionActs = (
   session: Pick<SessionMeta, "groups" | "folders">,
 ): boolean => {
-  if (session.groups?.files && (session.folders?.length ?? 0) > 0) return true;
+  if ((session.folders?.length ?? 0) > 0) return true;
   return ACT_GROUP_KEYS.some((key) => session.groups?.[key] === true);
 };
 

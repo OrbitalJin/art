@@ -7,13 +7,10 @@ describe("enabledToolCount", () => {
     expect(enabledToolCount({ groups: { memory: false } })).toBe(0);
   });
 
-  test("files still need a folder to count", () => {
+  test("files count automatically with any connected folder", () => {
     expect(enabledToolCount({ groups: { files: true }, folders: [] })).toBe(0);
-    expect(
-      enabledToolCount({
-        groups: { files: true },
-        folders: [{ id: "f", name: "f", path: "/f" }],
-      }),
-    ).toBe(1);
+    const folders = [{ id: "f", name: "f", path: "/f" }];
+    expect(enabledToolCount({ groups: {}, folders })).toBe(1);
+    expect(enabledToolCount({ groups: { files: false }, folders })).toBe(1);
   });
 });

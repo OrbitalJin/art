@@ -5,6 +5,7 @@ import type { SessionMeta } from "./types";
 type Legacy = Omit<SessionMeta, "groups" | "memoryEnabled"> & {
   groups?: SessionMeta["groups"];
   memoryEnabled?: boolean;
+  persona?: string;
 };
 
 const meta = (overrides: Legacy): SessionMeta =>
@@ -14,7 +15,6 @@ const meta = (overrides: Legacy): SessionMeta =>
     accessMode: "confirm",
     groups: {},
     modelId: "model-1",
-    persona: "default",
     createdAt: 0,
     updatedAt: 0,
     ...overrides,
@@ -40,13 +40,15 @@ describe("migrateSessionMeta", () => {
     expect(on.groups.memory).toBe(true);
   });
 
-  test("still strips a retired type and a stray approval flag", () => {
+  test("still strips a retired type, persona, and a stray approval flag", () => {
     const next = migrateSessionMeta({
       ...meta({}),
       type: "agent",
+      persona: "reflective",
       pendingApproval: false,
-    } as unknown as SessionMeta & { type?: unknown });
+    } as unknown as SessionMeta & { type?: unknown; persona?: unknown });
     expect("type" in next).toBe(false);
+    expect("persona" in next).toBe(false);
     expect(next.pendingApproval).toBeUndefined();
   });
 });

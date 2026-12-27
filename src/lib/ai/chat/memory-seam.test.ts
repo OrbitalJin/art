@@ -8,7 +8,6 @@ import {
   type TextStreamPart,
   type ToolSet,
 } from "ai";
-import { DEFAULT_PERSONA } from "@/lib/ai/prompts/personas";
 import {
   SHARD_FORGET_TOOL_NAME,
   SHARD_READ_TOOL_NAME,
@@ -78,7 +77,6 @@ const session = (overrides: Partial<SessionMeta> = {}): SessionMeta => ({
   accessMode: "autonomous",
   groups: {},
   modelId: "model-1",
-  persona: DEFAULT_PERSONA,
   createdAt: 0,
   updatedAt: 0,
   ...overrides,

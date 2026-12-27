@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { ModelId } from "@/lib/ai/models";
-import type { PersonaId } from "@/lib/ai/prompts/personas";
 import type { FsRoot } from "@/lib/fs";
 import { createFileStorage } from "@/lib/store/persisted-storage";
 import { createMeta, defaultGroups } from "./meta";
@@ -28,7 +27,6 @@ export interface SessionIndexState {
   disableAllGroups: (id: string) => void;
   addFolder: (id: string, root: FsRoot) => void;
   removeFolder: (id: string, folderId: string) => void;
-  setPersona: (id: string, persona: PersonaId) => void;
   setModel: (id: string, modelId: ModelId) => void;
   setAccessMode: (id: string, mode: AccessMode) => void;
   setMemoryEnabled: (id: string, enabled: boolean) => void;
@@ -127,29 +125,16 @@ export const useSessionIndex = create<SessionIndexState>()(
           sessions: mapMeta(state.sessions, id, (meta) => ({
             ...meta,
             folders: [...(meta.folders ?? []), root],
-            groups: { ...meta.groups, files: true },
           })),
         })),
 
       removeFolder: (id, folderId) =>
         set((state) => ({
-          sessions: mapMeta(state.sessions, id, (meta) => {
-            const folders = (meta.folders ?? []).filter(
-              (root) => root.id !== folderId,
-            );
-            return {
-              ...meta,
-              folders,
-              groups: { ...meta.groups, files: folders.length > 0 },
-            };
-          }),
-        })),
-
-      setPersona: (id, persona) =>
-        set((state) => ({
           sessions: mapMeta(state.sessions, id, (meta) => ({
             ...meta,
-            persona,
+            folders: (meta.folders ?? []).filter(
+              (root) => root.id !== folderId,
+            ),
           })),
         })),
 
