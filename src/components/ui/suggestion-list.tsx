@@ -95,7 +95,7 @@ const headerBarClassName = cn(
 export const SuggestionHeader: React.FC<{ label: string }> = ({ label }) => {
   const labelClassName = cn(
     headerBarClassName,
-    "text-2xs font-medium uppercase tracking-wider text-muted-foreground/60",
+    "text-2xs font-medium text-muted-foreground",
   );
 
   return <div className={labelClassName}>{label}</div>;

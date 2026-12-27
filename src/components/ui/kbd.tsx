@@ -44,14 +44,14 @@ function ShortcutHint({
       {tokens.map((token, index) => (
         <span key={index} className="inline-flex items-center gap-0.5">
           {index > 0 && (
-            <span className="text-2xs leading-none text-muted-foreground/50">
+            <span className="text-2xs leading-none text-muted-foreground">
               +
             </span>
           )}
           <Kbd
             className={
               compact
-                ? "h-4 min-w-4 rounded-[3px] px-1 text-2xs leading-none"
+                ? "h-4 min-w-4 rounded-[min(var(--radius-sm),3px)] px-1 text-2xs leading-none"
                 : undefined
             }
           >

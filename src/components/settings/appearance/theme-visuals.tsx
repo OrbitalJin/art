@@ -418,7 +418,7 @@ const GroupLabel = ({
   count: number;
 }) => (
   <div
-    className="flex items-center gap-1 text-3xs font-semibold tracking-wide uppercase"
+    className="flex items-center gap-1 text-3xs font-semibold"
     style={{ color: t["muted-foreground"] }}
   >
     {children}
