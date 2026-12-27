@@ -195,9 +195,8 @@ export const TagFilterDropdown = ({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <div
-            role="button"
-            tabIndex={0}
+          <button
+            type="button"
             aria-label="Filter by tags"
             className={triggerClassName}
           />
