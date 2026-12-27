@@ -1,4 +1,4 @@
-import { Check, Circle, Route, Shield } from "lucide-react";
+import { Check, Circle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePlanStore } from "@/lib/store/use-plan-store";
 import { ApprovalCard } from "@/components/chat/prompts/approval-card";
@@ -13,11 +13,7 @@ export const NeedsYouSection: React.FC<{ sessionId: string }> = ({
   const items = usePendingPrompts(sessionId);
 
   return (
-    <InspectorSection
-      icon={Shield}
-      label="Needs you"
-      summary={items.length}
-    >
+    <InspectorSection label="Needs you" summary={items.length}>
       {items.length === 0 ? (
         <EmptyNote>Nothing waiting on you.</EmptyNote>
       ) : (
@@ -71,7 +67,7 @@ export const PlanSection: React.FC<{ sessionId: string }> = ({
 
   if (!plan || plan.steps.length === 0) {
     return (
-      <InspectorSection icon={Route} label="Plan" summary="none">
+      <InspectorSection label="Plan" summary="none">
         <EmptyNote>No plan yet.</EmptyNote>
       </InspectorSection>
     );
@@ -84,18 +80,14 @@ export const PlanSection: React.FC<{ sessionId: string }> = ({
 
   const stepClassName = (status: string) =>
     cn(
-      "flex items-start gap-2 rounded-md px-1.5 py-[5px] text-[11px] leading-[1.4]",
+      "flex items-start gap-2 rounded-md px-1.5 py-[5px] text-[11.5px] leading-[1.4]",
       status === "completed" && "text-muted-foreground",
       status === "in_progress" && "bg-accent text-foreground",
       status === "pending" && "text-muted-foreground",
     );
 
   return (
-    <InspectorSection
-      icon={Route}
-      label="Plan"
-      summary={`${completed} of ${total}`}
-    >
+    <InspectorSection label="Plan" summary={`${completed} of ${total}`}>
       <ol className="flex flex-col gap-1">
         {plan.steps.map((step) => (
           <li key={step.id} className={stepClassName(step.status)}>

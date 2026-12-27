@@ -8,9 +8,25 @@ import {
 } from "./page-rail-sections";
 import type { PageMeta } from "@/lib/store/journal/types";
 
-/** The page inspector: outline, used-in, related, tags, and details. */
+/**
+ * The page inspector: overview of every section, then one filter tab per
+ * section (outline, used-in, related, tags, and details).
+ */
 export const PageRail: React.FC<{ page: PageMeta }> = ({ page }) => {
   const tabs: InspectorTab[] = [
+    {
+      id: "overview",
+      label: "Overview",
+      panel: (
+        <>
+          <ContentsSection pageId={page.id} />
+          <UsedInSection pageId={page.id} />
+          <RelatedSection page={page} />
+          <TagsSection page={page} />
+          <DetailsSection page={page} />
+        </>
+      ),
+    },
     {
       id: "outline",
       label: "Outline",

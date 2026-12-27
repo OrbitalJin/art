@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Activity, Book, FileText, Layers, Link2 } from "lucide-react";
+import { Book, FileText, Link2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/lib/store/session/data-store";
@@ -60,8 +60,8 @@ const collectSources = (messages: ChatUIMessage[]): Source[] => {
       typeof input.path === "string"
         ? input.path
         : typeof input.file === "string"
-          ? input.file
-          : undefined;
+        ? input.file
+        : undefined;
     if (path) {
       found.set(`file:${path}`, {
         key: `file:${path}`,
@@ -95,19 +95,15 @@ export const SourcesSection: React.FC<{ session: SessionMeta }> = ({
   session,
 }) => {
   const data = useSession(session.id);
-  const sources = useMemo(
-    () => collectSources(data?.messages ?? []),
-    [data],
-  );
+  const sources = useMemo(() => collectSources(data?.messages ?? []), [data]);
 
   return (
     <InspectorSection
-      icon={Layers}
       label="Sources"
       summary={sources.length > 0 ? String(sources.length) : "none"}
     >
       {sources.length === 0 ? (
-        <p className="text-[10px] leading-snug text-muted-foreground">
+        <p className="text-[11px] leading-snug text-muted-foreground">
           Files, links, and notes the assistant touches will appear here.
         </p>
       ) : (
@@ -117,7 +113,7 @@ export const SourcesSection: React.FC<{ session: SessionMeta }> = ({
             return (
               <div
                 key={source.key}
-                className="flex h-7 items-center gap-2 rounded-md px-2 text-[11px] text-foreground transition-colors hover:bg-accent"
+                className="flex h-7 items-center gap-2 rounded-md px-2 text-[11.5px] text-foreground transition-colors hover:bg-accent"
               >
                 <Icon className="size-3 shrink-0 text-muted-foreground" />
                 <span className="truncate">{source.label}</span>
@@ -142,17 +138,17 @@ export const BudgetSection: React.FC<{ session: SessionMeta }> = ({
 
   const progressClassName = cn(
     "[&_[data-slot=progress-track]]:h-[3px] [&_[data-slot=progress-track]]:bg-muted",
-    warn && "[&_[data-slot=progress-indicator]]:bg-amber-500",
+    warn && "[&_[data-slot=progress-indicator]]:bg-amber-500"
   );
 
   return (
-    <InspectorSection icon={Activity} label="Budget" summary={`${pct}%`}>
+    <InspectorSection label="Budget" summary={`${pct}%`}>
       <div>
         <div className="flex items-baseline justify-between">
           <span
             className={cn(
-              "font-mono text-sm tabular-nums",
-              warn ? "text-amber-500" : "text-foreground",
+              "font-mono text-xs tabular-nums",
+              warn ? "text-amber-500" : "text-foreground"
             )}
           >
             {pct}%
@@ -161,7 +157,10 @@ export const BudgetSection: React.FC<{ session: SessionMeta }> = ({
             {formatTokens(usage.context)} of {formatTokens(usage.limit)}
           </span>
         </div>
-        <Progress value={usage.pct} className={cn("mt-1.5", progressClassName)} />
+        <Progress
+          value={usage.pct}
+          className={cn("mt-1.5", progressClassName)}
+        />
         <div className="mt-1.5 flex justify-between font-mono text-3xs text-muted-foreground">
           <span>in {formatTokens(usage.input)}</span>
           <span>out {formatTokens(usage.output)}</span>

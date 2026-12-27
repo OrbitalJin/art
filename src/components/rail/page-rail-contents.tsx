@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { List } from "lucide-react";
 import { usePageMarkdown } from "@/lib/store/journal/content-store";
 import { useJournalEditor } from "@/contexts/note-editor-context";
 import { InspectorSection } from "./panel";
@@ -56,7 +55,6 @@ export const ContentsSection: React.FC<{ pageId: string }> = ({ pageId }) => {
 
   return (
     <InspectorSection
-      icon={List}
       label="Outline"
       summary={headings.length > 0 ? `${headings.length} headings` : "none"}
     >
@@ -68,7 +66,6 @@ export const ContentsSection: React.FC<{ pageId: string }> = ({ pageId }) => {
             <Row
               key={`${heading.text}-${index}`}
               active={active === index}
-              indent={heading.level - 1}
               onClick={() => jump(index)}
               className="min-h-6 py-0.5"
             >

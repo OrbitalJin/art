@@ -1,12 +1,6 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  FileText,
-  GitBranch,
-  Info,
-  MessageSquare,
-  Tag as TagIcon,
-} from "lucide-react";
+import { FileText, MessageSquare, Tag as TagIcon } from "lucide-react";
 import { cn, formatDate, formatDateAsAgo } from "@/lib/utils";
 import { usePageMarkdown } from "@/lib/store/journal/content-store";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
@@ -22,7 +16,6 @@ export const UsedInSection: React.FC<{ pageId: string }> = ({ pageId }) => {
 
   return (
     <InspectorSection
-      icon={MessageSquare}
       label="Used in"
       summary={
         loading ? "…" : items && items.length > 0 ? items.length : "none"
@@ -76,7 +69,6 @@ export const RelatedSection: React.FC<{ page: PageMeta }> = ({ page }) => {
 
   return (
     <InspectorSection
-      icon={GitBranch}
       label="Related"
       summary={related.length > 0 ? related.length : "none"}
     >
@@ -92,7 +84,7 @@ export const RelatedSection: React.FC<{ page: PageMeta }> = ({ page }) => {
               onClick={() => navigate(`/journal/${entry.id}`)}
             >
               <FileText className="size-3 shrink-0 text-muted-foreground" />
-              <span className="truncate">{entry.title}</span>
+              <span className="truncate font-medium">{entry.title}</span>
             </Row>
           ))}
         </div>
@@ -119,7 +111,6 @@ export const TagsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
 
   return (
     <InspectorSection
-      icon={TagIcon}
       label="Tags"
       summary={page.tags.length > 0 ? page.tags.length : "none"}
     >
@@ -137,7 +128,7 @@ export const TagsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
                 aria-pressed={active}
                 className={cn(
                   "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5",
-                  "font-mono text-3xs outline-none transition-colors",
+                  "font-mono text-[8px] leading-[1.6] outline-none transition-colors",
                   "focus-visible:ring-2 focus-visible:ring-ring/50",
                   active
                     ? "border-primary/40 bg-primary/10 text-primary"
@@ -154,7 +145,7 @@ export const TagsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
       <button
         type="button"
         onClick={() => setJournalState({ sidebarOpen: true })}
-        className="mt-2 text-[10px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="mt-2 text-[11px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         Filter the page list
       </button>
@@ -177,7 +168,6 @@ export const DetailsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
 
   return (
     <InspectorSection
-      icon={Info}
       label="Details"
       summary={`${page.wordCount.toLocaleString("en-US")} words`}
     >
@@ -185,7 +175,7 @@ export const DetailsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
         {rows.map((row) => (
           <div
             key={row.label}
-            className="flex items-baseline justify-between gap-3 py-1 text-[10.5px]"
+            className="flex items-baseline justify-between gap-3 py-1 text-[11.5px]"
           >
             <dt className="text-muted-foreground">{row.label}</dt>
             <dd className="font-mono text-foreground">{row.value}</dd>
