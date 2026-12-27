@@ -40,6 +40,21 @@ export const accessModeLabel = (mode: AccessMode): string =>
       ? "Autonomous"
       : "Ask to write";
 
+export const ACCESS_MODES: readonly AccessMode[] = [
+  "readonly",
+  "confirm",
+  "autonomous",
+];
+
+export const ACCESS_MODE_DESCRIPTIONS: Record<AccessMode, string> = {
+  readonly:
+    "The assistant can read, search, and ask questions. It cannot change anything.",
+  confirm:
+    "Reads run freely. Every write pauses here for your approval.",
+  autonomous:
+    "Writes run without asking. Only use this on folders you trust.",
+};
+
 /** The access rule in one clause, for scope markers and approval footers. */
 export const accessModeRule = (mode: AccessMode): string =>
   mode === "readonly"

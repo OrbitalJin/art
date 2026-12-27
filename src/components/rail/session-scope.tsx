@@ -9,7 +9,9 @@ import { TOOL_GROUPS } from "@/lib/ai/tool-groups";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { recordScopeEvent } from "@/lib/store/session/commands";
 import {
+  ACCESS_MODE_DESCRIPTIONS,
   ACCESS_MODE_TONES,
+  ACCESS_MODES,
   accessModeLabel,
   type AccessMode,
   type SessionMeta,
@@ -254,30 +256,11 @@ export const FoldersSection: React.FC<{ session: SessionMeta }> = ({
   );
 };
 
-const ACCESS: { mode: AccessMode; description: string }[] = [
-  {
-    mode: "readonly",
-    description:
-      "The assistant can read, search, and ask questions. It cannot change anything.",
-  },
-  {
-    mode: "confirm",
-    description:
-      "Reads run freely. Every write pauses here for your approval.",
-  },
-  {
-    mode: "autonomous",
-    description:
-      "Writes run without asking. Only use this on folders you trust.",
-  },
-];
-
 export const AccessSection: React.FC<{ session: SessionMeta }> = ({
   session,
 }) => {
   const setAccessMode = useSessionIndex((state) => state.setAccessMode);
   const mode = session.accessMode ?? "confirm";
-  const active = ACCESS.find((entry) => entry.mode === mode) ?? ACCESS[1];
   const tone = ACCESS_MODE_TONES[mode];
 
   const onSelect = (next: AccessMode) => {
@@ -299,16 +282,16 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
         aria-label="Access mode"
         className="grid grid-cols-3 gap-px border border-border bg-border"
       >
-        {ACCESS.map((entry) => {
-          const selected = entry.mode === mode;
-          const entryTone = ACCESS_MODE_TONES[entry.mode];
+        {ACCESS_MODES.map((entryMode) => {
+          const selected = entryMode === mode;
+          const entryTone = ACCESS_MODE_TONES[entryMode];
           return (
             <button
-              key={entry.mode}
+              key={entryMode}
               type="button"
               role="radio"
               aria-checked={selected}
-              onClick={() => onSelect(entry.mode)}
+              onClick={() => onSelect(entryMode)}
               className={cn(
                 "flex h-[26px] min-w-0 items-center justify-center bg-card px-1 text-[9.5px] font-medium text-muted-foreground outline-none",
                 "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
@@ -321,13 +304,13 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
                   : "hover:bg-accent hover:text-foreground",
               )}
             >
-              <span className="truncate">{accessModeLabel(entry.mode)}</span>
+              <span className="truncate">{accessModeLabel(entryMode)}</span>
             </button>
           );
         })}
       </div>
       <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
-        {active.description}
+        {ACCESS_MODE_DESCRIPTIONS[mode]}
       </p>
     </InspectorSection>
   );

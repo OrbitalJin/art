@@ -1,5 +1,5 @@
-import { ModelGlyph } from "@/components/models/model-mark";
 import { ModelPickerDialog } from "@/components/models/model-picker-dialog";
+import { ChevronDown } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,14 +46,14 @@ export const ModelControl: React.FC<Props> = ({
 
   const content = (
     <>
-      <ModelGlyph
-        provider={model.provider}
-        isPreset={model.isPreset}
-        className="size-3 shrink-0 text-muted-foreground/55"
-      />
       <span className="max-w-[30vw] truncate sm:max-w-[14rem]">
         {model.name}
       </span>
+      <ChevronDown
+        strokeWidth={2}
+        className="size-3 shrink-0 text-muted-foreground"
+        aria-hidden
+      />
     </>
   );
 
@@ -91,14 +91,16 @@ export const ModelControl: React.FC<Props> = ({
         side="top"
         className="w-72 rounded-xl p-1.5"
       >
-        <DropdownMenuGroup>
-          <DropdownMenuLabel className="px-1.5 py-1.5">Model</DropdownMenuLabel>
+        <DropdownMenuGroup className="flex flex-col gap-1">
+          <DropdownMenuLabel className="px-2.5 pb-1 pt-1.5">
+            Model
+          </DropdownMenuLabel>
           {!model.isPreset && (
             <DropdownMenuItem
               disabled
               className="flex items-start gap-2 rounded-lg px-2.5 py-2"
             >
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="text-xs font-medium leading-tight text-foreground">
                   {model.name}
                 </span>
@@ -120,7 +122,7 @@ export const ModelControl: React.FC<Props> = ({
                   selected && "bg-accent",
                 )}
               >
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="flex items-center gap-1.5 text-xs font-medium leading-tight text-foreground">
                     {entry.displayName}
                     <span className="font-mono text-3xs font-normal text-muted-foreground">

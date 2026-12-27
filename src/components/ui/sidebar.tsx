@@ -60,7 +60,7 @@ export const SidebarSwitcher: React.FC<SwitcherProps> = ({
             type="button"
             aria-label={`${description}: ${label}`}
             className={cn(
-              "flex h-[30px] min-w-0 max-w-[220px] items-center gap-1.5 rounded-md px-2",
+              "-ml-2 flex h-[30px] min-w-0 max-w-[220px] items-center gap-1.5 rounded-md px-2",
               "text-left outline-none transition-colors",
               "text-foreground hover:bg-accent",
               "focus-visible:ring-2 focus-visible:ring-ring/50",

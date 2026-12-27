@@ -20,6 +20,7 @@ import {
 import { createPage } from "@/lib/store/journal/commands";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
+import { AccessControl } from "./access-control";
 import { Attach } from "./attach";
 import { StashDialogs } from "./stash/stash-dialogs";
 import { KeyNotice } from "./key-notice";
@@ -252,7 +253,16 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
             </div>
 
             <div className="flex h-[34px] items-center justify-between gap-2 px-2 pb-1">
-              <Attach />
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Attach />
+                {session && (
+                  <AccessControl
+                    sessionId={session.id}
+                    mode={session.accessMode ?? "confirm"}
+                    disabled={isSending}
+                  />
+                )}
+              </div>
               <div className="flex min-w-0 items-center gap-2.5">
                 {session && (
                   <ModelControl
