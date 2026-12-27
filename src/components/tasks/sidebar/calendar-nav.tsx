@@ -3,22 +3,21 @@ import { addMonths, format, subMonths } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
-import { useUIStateStore } from "@/lib/store/use-ui-state-store";
-import { useTaskCounts } from "@/hooks/use-task-counts";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { Button } from "@base-ui/react";
 
 const navButtonClassName = cn(
   "flex size-7 shrink-0 items-center justify-center rounded-[6px] text-muted-foreground",
   "outline-none transition-colors hover:bg-accent hover:text-foreground",
-  "focus-visible:ring-2 focus-visible:ring-ring/50",
+  "focus-visible:ring-2 focus-visible:ring-ring/50"
 );
 
 const MONTH_LABELS = Array.from({ length: 12 }, (_, index) =>
-  format(new Date(2020, index, 1), "MMM"),
+  format(new Date(2020, index, 1), "MMM")
 );
 
 /**
@@ -28,12 +27,6 @@ const MONTH_LABELS = Array.from({ length: 12 }, (_, index) =>
 export const TaskCalendarNav: React.FC = () => {
   const month = useTasksStore((state) => state.calendarMonth);
   const setMonth = useTasksStore((state) => state.setCalendarMonth);
-  const setTasksState = useUIStateStore((state) => state.setTasksState);
-  const setActiveProject = useTasksStore((state) => state.setActiveProject);
-
-  const counts = useTaskCounts();
-  const undated = counts.views.nodate;
-
   const [pickerOpen, setPickerOpen] = useState(false);
   // The picker browses its own year so stepping through it does not move the
   // calendar until a month is actually chosen.
@@ -49,11 +42,10 @@ export const TaskCalendarNav: React.FC = () => {
     setPickerOpen(false);
   };
 
-  const stepYear = (delta: number) =>
-    setPickerYear((year) => year + delta);
+  const stepYear = (delta: number) => setPickerYear((year) => year + delta);
 
   return (
-    <div className="mx-2 flex h-9 shrink-0 items-center gap-0.5">
+    <div className="flex shrink-0 items-center gap-1 py-1 border-b">
       <button
         type="button"
         aria-label="Previous month"
@@ -66,15 +58,12 @@ export const TaskCalendarNav: React.FC = () => {
       <Popover open={pickerOpen} onOpenChange={handlePickerOpenChange}>
         <PopoverTrigger
           render={
-            <button
+            <Button
               type="button"
               aria-label={`Choose month, ${format(month, "MMMM yyyy")}`}
               className={cn(
-                "flex h-full min-w-0 flex-1 items-center justify-center gap-1 rounded-[6px] px-1",
-                "text-xs font-medium text-foreground/85 outline-none",
-                "transition-colors hover:bg-accent hover:text-foreground",
-                "focus-visible:ring-2 focus-visible:ring-ring/50",
-                pickerOpen && "bg-accent text-foreground",
+                "flex h-full min-w-0 flex-1 items-center justify-center",
+                "text-sm text-foreground/85 outline-none cursor-pointer"
               )}
             />
           }
@@ -114,7 +103,8 @@ export const TaskCalendarNav: React.FC = () => {
           <div className="grid grid-cols-3 gap-1">
             {MONTH_LABELS.map((label, index) => {
               const active =
-                pickerYear === month.getFullYear() && index === month.getMonth();
+                pickerYear === month.getFullYear() &&
+                index === month.getMonth();
 
               return (
                 <button
@@ -127,7 +117,7 @@ export const TaskCalendarNav: React.FC = () => {
                     "focus-visible:ring-2 focus-visible:ring-ring/50",
                     active
                       ? "bg-accent font-medium text-foreground"
-                      : "text-foreground/80 hover:bg-accent hover:text-foreground",
+                      : "text-foreground/80 hover:bg-accent hover:text-foreground"
                   )}
                 >
                   {label}
@@ -146,35 +136,6 @@ export const TaskCalendarNav: React.FC = () => {
       >
         <ChevronRight strokeWidth={1.75} className="size-3.5" />
       </button>
-
-      <button
-        type="button"
-        onClick={() => setMonth(new Date())}
-        className={cn(
-          "h-7 shrink-0 rounded-[6px] px-1.5 text-2xs text-muted-foreground",
-          "outline-none transition-colors hover:bg-accent hover:text-foreground",
-          "focus-visible:ring-2 focus-visible:ring-ring/50",
-        )}
-      >
-        Today
-      </button>
-
-      {undated > 0 ? (
-        <button
-          type="button"
-          onClick={() => {
-            setActiveProject("all");
-            setTasksState({ filter: "nodate" });
-          }}
-          className={cn(
-            "h-7 shrink-0 rounded-[6px] px-1.5 font-mono text-3xs text-muted-foreground",
-            "outline-none transition-colors hover:bg-accent hover:text-foreground",
-            "focus-visible:ring-2 focus-visible:ring-ring/50",
-          )}
-        >
-          {undated} undated
-        </button>
-      ) : null}
     </div>
   );
 };

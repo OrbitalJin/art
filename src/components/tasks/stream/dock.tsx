@@ -13,7 +13,7 @@ const HintKey: React.FC<{ keys: string; label: string }> = ({
   label,
 }) => (
   <span className="flex items-center gap-1">
-    <kbd className="rounded-[3px] border border-border/60 px-1 py-px font-mono text-3xs leading-[0.8125rem] text-muted-foreground/55">
+    <kbd className="rounded-sm border border-border px-1 py-px font-mono text-3xs leading-[0.8125rem] text-muted-foreground">
       {keys}
     </kbd>
     <span>{label}</span>
@@ -57,9 +57,8 @@ export const TaskDock: React.FC<Props> = ({
     <div className="w-full shrink-0 pb-1">
       <div
         className={cn(
-          "flex flex-col gap-2 overflow-hidden rounded-[10px] border border-border/70",
-          "bg-card",
-          "shadow-sm shadow-black/10 transition-colors focus-within:border-border",
+          "flex flex-col gap-2 overflow-hidden rounded-lg border border-border",
+          "bg-card shadow-none transition-colors focus-within:border-border",
         )}
       >
         <div className="relative px-3 py-2">
@@ -69,17 +68,17 @@ export const TaskDock: React.FC<Props> = ({
             onKeyDown={handleKeyDown}
             placeholder="Add a task…"
             aria-label="Add a task"
-            className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/45"
+            className="w-full bg-transparent text-[12.5px] text-foreground outline-none placeholder:text-muted-foreground"
           />
         </div>
 
         <div className="flex items-center justify-between gap-2 px-2 pb-1.5">
-          <div className="flex min-w-0 items-center gap-0.5 text-2xs text-muted-foreground/70">
+          <div className="flex min-w-0 items-center gap-0.5 text-2xs text-muted-foreground">
             <span className="flex items-center gap-1 px-1">
               <Inbox strokeWidth={1.75} className="size-3" />
               Backlog
             </span>
-            <span aria-hidden className="h-3 w-px bg-border/60" />
+            <span aria-hidden className="h-3 w-px bg-border" />
             <span className="flex min-w-0 items-center gap-1 px-1">
               <Folder strokeWidth={1.75} className="size-3" />
               <span className="truncate">{projectLabel}</span>
@@ -88,7 +87,7 @@ export const TaskDock: React.FC<Props> = ({
           {value.length === 0 ? (
             <div
               aria-hidden
-              className="hidden items-center gap-3 text-2xs leading-4 text-muted-foreground/45 sm:flex"
+              className="hidden items-center gap-3 text-2xs leading-4 text-muted-foreground sm:flex"
             >
               <HintKey keys="Return" label="add" />
               <HintKey keys="Shift + Return" label="open form" />

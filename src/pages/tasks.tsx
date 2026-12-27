@@ -1,20 +1,34 @@
 import { useMemo } from "react";
+import { format } from "date-fns";
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { cn } from "@/lib/utils";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { useTaskManager } from "@/hooks/use-task-manager";
-import { useFloatingControlsGhost } from "@/hooks/use-floating-controls-ghost";
+import { useToday } from "@/hooks/use-today";
 import { shortcutKeys } from "@/lib/shortcuts";
 import { TasksSidebarContent } from "@/components/tasks/sidebar/content";
-import { FeatureSidebar } from "@/components/ui/feature-sidebar";
+import { PageFrame } from "@/layout/frame";
 import { TaskStream } from "@/components/tasks/stream/view";
 import { TaskDock } from "@/components/tasks/stream/dock";
 import { TaskBoard } from "@/components/tasks/board/board";
 import { CalendarView } from "@/components/tasks/calendar/view";
+import { CalendarRail } from "@/components/tasks/calendar/rail";
 import {
   CreateTaskDialog,
   EditTaskDialog,
 } from "@/components/tasks/dialogs/task";
+
+const TodayContext = () => {
+  const today = useToday();
+
+  return (
+    <time
+      dateTime={format(today, "yyyy-MM-dd")}
+      title={format(today, "PPPP")}
+    >
+      {format(today, "EEEE, MMMM d")}
+    </time>
+  );
+};
 
 export const Tasks = () => {
   const manager = useTaskManager();
@@ -24,7 +38,6 @@ export const Tasks = () => {
 
   const isOpen = tasksState.sidebarOpen;
   const setIsOpen = (open: boolean) => setTasksState({ sidebarOpen: open });
-  const ghost = useFloatingControlsGhost();
 
   const openCreate = () => manager.setIsCreateDialogOpen(true);
 
@@ -44,64 +57,66 @@ export const Tasks = () => {
       : (projectNames.get(manager.activeProjectId) ?? manager.inboxName);
 
   return (
-    <div className="relative flex min-w-0 flex-1 flex-row">
-      <FeatureSidebar isOpen={isOpen} onOpenChange={setIsOpen} ghost={ghost}>
-        <TasksSidebarContent
-          onClose={() => setIsOpen(false)}
-          query={manager.query}
-          setQuery={manager.setQuery}
-          onCreateTask={openCreate}
-        />
-      </FeatureSidebar>
-
-      <div
-        className={cn(
-          "flex min-w-0 flex-1 flex-col pb-2 pr-2",
-          // Open, the static sidebar's own margin owns the left edge; closed,
-          // the page has to keep that same 8px gutter.
-          !isOpen && "pl-2",
-        )}
-      >
-        {manager.currentView === "stream" ? (
-          <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col pt-2">
-            <TaskStream
+    <>
+      <PageFrame
+        title={<TodayContext />}
+        sidebarOpen={isOpen}
+        onSidebarOpenChange={setIsOpen}
+        sidebar={
+          <TasksSidebarContent
+            query={manager.query}
+            setQuery={manager.setQuery}
+            onCreateTask={openCreate}
+          />
+        }
+        inspector={
+          manager.currentView === "calendar" ? (
+            <CalendarRail
               tasks={manager.tasks}
               allTasks={manager.allTasks}
               projects={manager.projects}
               showProject={showProject}
-              onEdit={manager.handleEditTask}
-              onDelete={manager.deleteTask}
-              onCreate={openCreate}
+              onTaskClick={manager.handleEditTask}
+              onDeleteTask={manager.deleteTask}
+              onDayClick={manager.handleCreateTaskForDay}
             />
-
-            <TaskDock
-              projectLabel={dockProject}
-              onSubmit={manager.quickCreate}
-              onOpenForm={openCreate}
-            />
-          </div>
-        ) : (
-          <div className="flex min-h-0 flex-1 flex-col pt-2">
-            {manager.currentView === "board" ? (
-              <TaskBoard
-                tasks={manager.tasks}
-                onEdit={manager.handleEditTask}
-                onCreate={openCreate}
-              />
-            ) : (
-              <CalendarView
+          ) : undefined
+        }
+      >
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col p-2">
+          {manager.currentView === "stream" ? (
+            <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
+              <TaskStream
                 tasks={manager.tasks}
                 allTasks={manager.allTasks}
                 projects={manager.projects}
                 showProject={showProject}
-                onTaskClick={manager.handleEditTask}
-                onDeleteTask={manager.deleteTask}
-                onDayClick={manager.handleCreateTaskForDay}
+                onEdit={manager.handleEditTask}
+                onDelete={manager.deleteTask}
+                onCreate={openCreate}
               />
-            )}
-          </div>
-        )}
-      </div>
+
+              <TaskDock
+                projectLabel={dockProject}
+                onSubmit={manager.quickCreate}
+                onOpenForm={openCreate}
+              />
+            </div>
+          ) : (
+            <div className="flex min-h-0 flex-1 flex-col">
+              {manager.currentView === "board" ? (
+                <TaskBoard
+                  tasks={manager.tasks}
+                  onEdit={manager.handleEditTask}
+                  onCreate={openCreate}
+                />
+              ) : (
+                <CalendarView tasks={manager.tasks} />
+              )}
+            </div>
+          )}
+        </div>
+      </PageFrame>
 
       <CreateTaskDialog
         open={manager.isCreateDialogOpen}
@@ -118,6 +133,6 @@ export const Tasks = () => {
           onUpdate={manager.updateTask}
         />
       ) : null}
-    </div>
+    </>
   );
 };

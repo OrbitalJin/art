@@ -28,7 +28,6 @@ import { TaskViewMenu } from "./mode-switch";
 import { TaskRow } from "./rows";
 
 interface Props {
-  onClose?: () => void;
   query: string;
   setQuery: (query: string) => void;
   onCreateTask: () => void;
@@ -50,7 +49,6 @@ const VIEWS: Array<{
  * views in the same rows and sections as the session list.
  */
 export const TasksSidebarContent: React.FC<Props> = ({
-  onClose,
   query,
   setQuery,
   onCreateTask,
@@ -84,8 +82,8 @@ export const TasksSidebarContent: React.FC<Props> = ({
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-xl">
-      <SidebarHead label="Tasks" title={<TaskViewMenu />} onClose={onClose} />
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+      <SidebarHead label="Tasks" title={<TaskViewMenu />} />
 
       <SidebarSearch
         value={query}
@@ -97,7 +95,7 @@ export const TasksSidebarContent: React.FC<Props> = ({
       />
 
       {currentView === "calendar" ? (
-        <div className="border-t border-border/70 pt-1">
+        <div className="border-t border-border pt-1">
           <TaskCalendarNav />
         </div>
       ) : null}
@@ -164,9 +162,9 @@ export const TasksSidebarContent: React.FC<Props> = ({
               <button
                 type="button"
                 className={cn(
-                  "flex h-7 w-full items-center gap-2 rounded-[5px] px-1.5",
-                  "text-2xs text-muted-foreground outline-none",
-                  "transition-colors hover:text-foreground",
+                  "flex h-7 w-full items-center gap-2 rounded-md px-3",
+                  "text-2xs text-muted-foreground outline-none transition-colors",
+                  "hover:bg-accent hover:text-foreground",
                   "focus-visible:ring-2 focus-visible:ring-ring/50",
                 )}
               >

@@ -43,7 +43,7 @@ export const TaskViewMenu: React.FC = () => {
                   <Icon
                     strokeWidth={1.75}
                     className={cn(
-                      "size-4 shrink-0",
+                      "size-3 shrink-0 text-muted-foreground",
                       active && "text-primary",
                     )}
                   />
