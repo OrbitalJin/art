@@ -161,7 +161,7 @@ export const ApprovalCard: React.FC<Props> = ({
         >
           <ShieldCheck className="size-3 shrink-0 text-amber-500" />
           <span className="flex min-w-0 flex-1 flex-col gap-px">
-            <span className="truncate text-[11px] font-medium text-foreground">
+            <span className="truncate text-[11.5px] font-medium text-foreground">
               {title}
             </span>
             {waiting ?? time ? (

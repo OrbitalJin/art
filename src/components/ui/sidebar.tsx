@@ -219,7 +219,7 @@ export const SidebarSection: React.FC<SectionProps> = ({
           </button>
         )}
         {isStatic || open ? (
-          <div className="flex flex-col gap-1">{children}</div>
+          <div className="flex flex-col gap-1 px-1.5">{children}</div>
         ) : null}
       </div>
     </section>

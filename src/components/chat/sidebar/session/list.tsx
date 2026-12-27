@@ -157,7 +157,7 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
       </div>
 
       {showSettled ? (
-        <div className="shrink-0">
+        <div className="shrink-0 py-2">
           <SidebarSection
             title="Settled"
             count={buckets.settled.length}

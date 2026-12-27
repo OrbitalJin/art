@@ -18,7 +18,7 @@ export const ScopeMarker: React.FC<{ event: ScopeEvent }> = ({ event }) => {
   });
 
   return (
-    <div className="mx-auto flex h-[30px] w-full max-w-3xl items-center gap-2 border-y border-border px-0.5 text-[10.5px] text-muted-foreground">
+    <div className="group mx-auto flex h-[30px] w-full max-w-3xl items-center gap-2 border-y border-border px-0.5 text-[10.5px] text-muted-foreground">
       <EventIcon kind={event.kind} />
       <span className="min-w-0 truncate font-medium text-foreground">
         {event.title}
@@ -28,7 +28,7 @@ export const ScopeMarker: React.FC<{ event: ScopeEvent }> = ({ event }) => {
       ) : null}
       <time
         dateTime={new Date(event.at).toISOString()}
-        className="ml-auto shrink-0 font-mono text-2xs"
+        className="ml-auto shrink-0 text-3xs opacity-0 transition-opacity group-hover:opacity-100"
       >
         {time}
       </time>
