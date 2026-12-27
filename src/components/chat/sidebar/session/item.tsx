@@ -129,10 +129,10 @@ const SettleButton: React.FC<{ item: SessionMeta }> = ({ item }) => {
             onClick={() => toggleSessionSettled(item.id)}
             className={cn(
               "size-6 shrink-0 rounded-md transition-opacity duration-150",
-              "hover:bg-accent hover:text-foreground",
+              "hover:bg-accent hover:text-accent-foreground",
               "focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50",
               settled
-                ? "text-foreground/70 opacity-100"
+                ? "text-foreground opacity-100"
                 : "text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-within:opacity-100",
             )}
           />
@@ -344,7 +344,7 @@ export const SessionListItem: React.FC<Props> = ({
       active={active}
       canOpen={canOpen}
       onOpen={handleOpen}
-      className="h-[34px] items-center gap-2.5 rounded-[7px] px-2 text-xs"
+      className="h-[30px] items-center gap-2 rounded-md px-3 text-[11.5px]"
     >
       {branchOf && (
         <BranchLink

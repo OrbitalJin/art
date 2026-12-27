@@ -27,16 +27,11 @@ import {
 const SEPARATOR_BEFORE = new Set<SessionFilter>(["today", "settled"]);
 
 interface Props {
-  onClose?: () => void;
   query: string;
   setQuery: (query: string) => void;
 }
 
-export const SidebarHeader: React.FC<Props> = ({
-  onClose,
-  query,
-  setQuery,
-}) => {
+export const SidebarHeader: React.FC<Props> = ({ query, setQuery }) => {
   const navigate = useNavigate();
 
   const sessions = useSessionIndex((state) => state.sessions);
@@ -82,7 +77,7 @@ export const SidebarHeader: React.FC<Props> = ({
                           <Icon
                             strokeWidth={1.75}
                             className={cn(
-                              "size-4 shrink-0",
+                              "size-3 shrink-0 text-muted-foreground",
                               active && "text-primary",
                             )}
                           />
@@ -104,7 +99,6 @@ export const SidebarHeader: React.FC<Props> = ({
             })}
           </SidebarSwitcher>
         }
-        onClose={onClose}
       />
 
       <SidebarSearch

@@ -2,10 +2,9 @@ import { MessageList } from "@/components/chat/messages/list";
 import { SidebarContent } from "@/components/chat/sidebar/content";
 import { Composer } from "@/components/chat/composer/composer";
 import type { ComposerHandle } from "@/components/chat/composer/editor";
-import { FeatureSidebar } from "@/components/ui/feature-sidebar";
 import { ContextRail } from "@/components/rail/context-rail";
-import { ThreadHeader } from "@/components/chat/thread-header";
 import { MessageScrollerProvider } from "@/components/ui/message-scroller";
+import { PageFrame } from "@/layout/frame";
 import { Check } from "lucide-react";
 import { formatDate, formatMessageTime } from "@/lib/utils";
 import { useEffect, useRef, useState } from "react";
@@ -32,6 +31,10 @@ export const Chat = () => {
   const settledAt = useSessionIndex((s) => {
     const id = sessionId ?? s.activeId;
     return id ? s.getMeta(id)?.settledAt : undefined;
+  });
+  const title = useSessionIndex((s) => {
+    const id = sessionId ?? s.activeId;
+    return (id ? s.getMeta(id)?.title : undefined) ?? "Sessions";
   });
   const [sidebarQuery, setSidebarQuery] = useState("");
 
@@ -87,31 +90,31 @@ export const Chat = () => {
   );
 
   return (
-    <div className="relative flex-1 flex flex-row min-w-0 select-none">
-      <FeatureSidebar isOpen={isOpen} onOpenChange={setIsOpen}>
-        <SidebarContent
-          onClose={() => setIsOpen(false)}
-          query={sidebarQuery}
-          setQuery={setSidebarQuery}
-        />
-      </FeatureSidebar>
+    <PageFrame
+      title={title}
+      sidebarOpen={isOpen}
+      onSidebarOpenChange={setIsOpen}
+      sidebar={
+        <SidebarContent query={sidebarQuery} setQuery={setSidebarQuery} />
+      }
+      inspector={<ContextRail />}
+    >
       <div
         data-chat-thread
-        className="relative flex-1 flex flex-col selection:bg-primary/50 min-w-0 overflow-x-hidden pt-0 px-2"
+        className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden selection:bg-primary/50"
       >
         <MessageScrollerProvider
           autoScroll={true}
           defaultScrollPosition="end"
           scrollPreviousItemPeek={64}
         >
-          {messages.length > 0 && <ThreadHeader />}
           <MessageList messages={messages} />
           {settledAt ? (
             <div className="mx-auto flex w-full max-w-3xl shrink-0 justify-center px-2 pb-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card py-1 pl-2.5 pr-1 text-2xs text-muted-foreground shadow-sm shadow-black/5">
+              <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card py-1 pl-2.5 pr-1 text-2xs text-muted-foreground">
                 <span
                   aria-hidden
-                  className="flex size-4 shrink-0 items-center justify-center rounded-full bg-muted text-foreground"
+                  className="flex size-4 shrink-0 items-center justify-center rounded-md bg-muted text-foreground"
                 >
                   <Check className="size-2.5" strokeWidth={2.5} />
                 </span>
@@ -131,7 +134,7 @@ export const Chat = () => {
                       useSessionIndex.getState().activeId ?? sessionId ?? ""
                     )
                   }
-                  className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-2xs font-semibold text-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50"
+                  className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-2xs font-semibold text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   Reopen
                 </button>
@@ -141,7 +144,6 @@ export const Chat = () => {
           <Composer composerRef={composerRef} />
         </MessageScrollerProvider>
       </div>
-      <ContextRail />
-    </div>
+    </PageFrame>
   );
 };

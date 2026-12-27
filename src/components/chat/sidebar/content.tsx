@@ -18,7 +18,6 @@ const AttentionFooter: React.FC = () => {
 };
 
 interface Props {
-  onClose?: () => void;
   onSessionSwitch?: () => void;
   query: string;
   setQuery: (query: string) => void;
@@ -26,13 +25,12 @@ interface Props {
 
 export const SidebarContent: React.FC<Props> = ({
   onSessionSwitch,
-  onClose,
   query,
   setQuery,
 }) => {
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-xl">
-      <SidebarHeader onClose={onClose} query={query} setQuery={setQuery} />
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+      <SidebarHeader query={query} setQuery={setQuery} />
       <SessionList onSessionSwitch={onSessionSwitch} query={query} />
       <AttentionFooter />
     </div>

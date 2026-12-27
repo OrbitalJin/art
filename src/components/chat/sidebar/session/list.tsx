@@ -4,12 +4,10 @@ import type { SessionMeta } from "@/lib/store/session/types";
 import { SessionListItem } from "./item";
 import { SidebarSection } from "@/components/ui/sidebar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Archive, CalendarDays, CalendarRange, CircleCheck, Clock, Pin, Sun } from "lucide-react";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { GROUP_TITLES } from "@/lib/sidebar-groups";
 import {
   SESSION_FILTER_EMPTY,
-  SESSION_FILTER_ICONS,
   SESSION_FILTER_LABELS,
   bucketSessions,
   filterSessions,
@@ -22,7 +20,7 @@ const SessionRows: React.FC<{
   const activeId = useSessionIndex((s) => s.activeId);
 
   return (
-    <>
+    <div className="flex flex-col gap-1">
       {sessions.map((session) => (
         <SessionListItem
           key={session.id}
@@ -31,7 +29,7 @@ const SessionRows: React.FC<{
           onSwitch={onSwitch}
         />
       ))}
-    </>
+    </div>
   );
 };
 
@@ -84,37 +82,20 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
   } as const;
 
   const sections = [
-    { key: "pinned", title: "Pinned", sessions: buckets.pinned, icon: Pin },
-    {
-      key: "today",
-      title: GROUP_TITLES.today,
-      sessions: buckets.today,
-      icon: Sun,
-    },
+    { key: "pinned", title: "Pinned", sessions: buckets.pinned },
+    { key: "today", title: GROUP_TITLES.today, sessions: buckets.today },
     {
       key: "yesterday",
       title: GROUP_TITLES.yesterday,
       sessions: buckets.yesterday,
-      icon: Clock,
     },
     {
       key: "last7Days",
       title: GROUP_TITLES.last7Days,
       sessions: buckets.last7Days,
-      icon: CalendarRange,
     },
-    {
-      key: "older",
-      title: GROUP_TITLES.older,
-      sessions: buckets.older,
-      icon: CalendarDays,
-    },
-    {
-      key: "archived",
-      title: "Archived",
-      sessions: buckets.archived,
-      icon: Archive,
-    },
+    { key: "older", title: GROUP_TITLES.older, sessions: buckets.older },
+    { key: "archived", title: "Archived", sessions: buckets.archived },
   ].map((section) => ({
     ...section,
     ...folds[section.key as keyof typeof folds],
@@ -133,7 +114,6 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
   // into the list, so it is never drawn twice.
   const showSettled = filter !== "settled" && buckets.settled.length > 0;
   const settledOpen = chatState.settledOpen ?? false;
-  const FilterIcon = filter === "all" ? undefined : SESSION_FILTER_ICONS[filter];
 
   return (
     <>
@@ -145,7 +125,6 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
                 static
                 title={SESSION_FILTER_LABELS[filter]}
                 count={filtered.length}
-                icon={FilterIcon}
               >
                 <SessionRows sessions={filtered} onSwitch={onSessionSwitch} />
               </SidebarSection>
@@ -156,7 +135,6 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
                     key={section.key}
                     title={section.title}
                     count={section.sessions.length}
-                    icon={section.icon}
                     open={section.open}
                     setOpen={section.set}
                   >
@@ -170,7 +148,7 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
             )}
 
             {isEmpty && (
-              <div className="flex h-full items-center justify-center pt-[50%] text-xs text-muted-foreground">
+              <div className="flex h-full items-center justify-center px-3 py-8 text-[11px] text-muted-foreground">
                 {emptyLabel}
               </div>
             )}
@@ -183,17 +161,14 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
           <SidebarSection
             title="Settled"
             count={buckets.settled.length}
-            icon={CircleCheck}
             open={settledOpen}
             setOpen={(open) => setChatState({ settledOpen: open })}
           >
             <div className="max-h-44 overflow-y-auto scroll-fade-y">
-              <div className="flex flex-col gap-[2px]">
-                <SessionRows
-                  sessions={buckets.settled}
-                  onSwitch={onSessionSwitch}
-                />
-              </div>
+              <SessionRows
+                sessions={buckets.settled}
+                onSwitch={onSessionSwitch}
+              />
             </div>
           </SidebarSection>
         </div>
