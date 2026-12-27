@@ -6,7 +6,7 @@ import { useSession } from "@/lib/store/session/data-store";
 import type { SessionMeta } from "@/lib/store/session/types";
 import { blocksOf, type ChatUIMessage } from "@/lib/ai/chat/message-adapter";
 import { formatTokens, useContextUsage } from "@/hooks/use-context-usage";
-import { RailDisclosure } from "./disclosure";
+import { InspectorSection } from "./panel";
 
 type SourceKind = "file" | "link" | "note";
 
@@ -101,28 +101,27 @@ export const SourcesSection: React.FC<{ session: SessionMeta }> = ({
   );
 
   return (
-    <RailDisclosure
-      id="sources"
+    <InspectorSection
       icon={Layers}
       label="Sources"
       summary={sources.length > 0 ? String(sources.length) : "none"}
     >
       {sources.length === 0 ? (
-        <p className="px-2 text-2xs leading-snug text-muted-foreground/60">
+        <p className="text-[10px] leading-snug text-muted-foreground">
           Files, links, and notes the assistant touches will appear here.
         </p>
       ) : (
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-1">
           {sources.map((source) => {
             const Icon = SourceIcon[source.kind];
             return (
               <div
                 key={source.key}
-                className="flex h-[30px] items-center gap-2 px-1.5 text-xs text-foreground/75"
+                className="flex h-7 items-center gap-2 rounded-md px-2 text-[11px] text-foreground transition-colors hover:bg-accent"
               >
-                <Icon className="size-3 shrink-0 text-muted-foreground/60" />
+                <Icon className="size-3 shrink-0 text-muted-foreground" />
                 <span className="truncate">{source.label}</span>
-                <span className="ml-auto shrink-0 font-mono text-3xs text-muted-foreground/50">
+                <span className="ml-auto shrink-0 font-mono text-3xs text-muted-foreground">
                   {source.meta}
                 </span>
               </div>
@@ -130,7 +129,7 @@ export const SourcesSection: React.FC<{ session: SessionMeta }> = ({
           })}
         </div>
       )}
-    </RailDisclosure>
+    </InspectorSection>
   );
 };
 
@@ -142,43 +141,38 @@ export const BudgetSection: React.FC<{ session: SessionMeta }> = ({
   const warn = usage.pct >= 70;
 
   const progressClassName = cn(
-    "[&_[data-slot=progress-track]]:h-[3px] [&_[data-slot=progress-track]]:bg-muted/70",
+    "[&_[data-slot=progress-track]]:h-[3px] [&_[data-slot=progress-track]]:bg-muted",
     warn && "[&_[data-slot=progress-indicator]]:bg-amber-500",
   );
 
   return (
-    <RailDisclosure
-      id="budget"
-      icon={Activity}
-      label="Budget"
-      summary={`${pct}%`}
-    >
-      <div className="px-1">
+    <InspectorSection icon={Activity} label="Budget" summary={`${pct}%`}>
+      <div>
         <div className="flex items-baseline justify-between">
           <span
             className={cn(
               "font-mono text-sm tabular-nums",
-              warn ? "text-amber-500" : "text-foreground/85",
+              warn ? "text-amber-500" : "text-foreground",
             )}
           >
             {pct}%
           </span>
-          <span className="font-mono text-3xs text-muted-foreground/50">
+          <span className="font-mono text-3xs text-muted-foreground">
             {formatTokens(usage.context)} of {formatTokens(usage.limit)}
           </span>
         </div>
         <Progress value={usage.pct} className={cn("mt-1.5", progressClassName)} />
-        <div className="mt-1.5 flex justify-between font-mono text-3xs text-muted-foreground/50">
+        <div className="mt-1.5 flex justify-between font-mono text-3xs text-muted-foreground">
           <span>in {formatTokens(usage.input)}</span>
           <span>out {formatTokens(usage.output)}</span>
         </div>
         {warn && (
-          <p className="mt-1.5 text-2xs leading-snug text-amber-500/80">
+          <p className="mt-1.5 text-2xs leading-snug text-amber-500">
             Long sessions get slower and less accurate. Consider starting a new
             one.
           </p>
         )}
       </div>
-    </RailDisclosure>
+    </InspectorSection>
   );
 };

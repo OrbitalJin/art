@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { List } from "lucide-react";
 import { usePageMarkdown } from "@/lib/store/journal/content-store";
 import { useJournalEditor } from "@/contexts/note-editor-context";
-import { RailDisclosure } from "./disclosure";
+import { InspectorSection } from "./panel";
 import { EmptyNote, Row } from "./rail-rows";
 
 interface Heading {
@@ -55,13 +55,10 @@ export const ContentsSection: React.FC<{ pageId: string }> = ({ pageId }) => {
   };
 
   return (
-    <RailDisclosure
-      id="contents"
+    <InspectorSection
       icon={List}
-      label="Contents"
-      summary={
-        headings.length > 0 ? `${headings.length} headings` : "none"
-      }
+      label="Outline"
+      summary={headings.length > 0 ? `${headings.length} headings` : "none"}
     >
       {headings.length === 0 ? (
         <EmptyNote>Add headings to outline the page here.</EmptyNote>
@@ -76,13 +73,13 @@ export const ContentsSection: React.FC<{ pageId: string }> = ({ pageId }) => {
               className="min-h-6 py-0.5"
             >
               <span className="truncate">{heading.text}</span>
-              <span className="ml-auto shrink-0 font-mono text-3xs text-muted-foreground/40">
+              <span className="ml-auto shrink-0 font-mono text-3xs text-muted-foreground">
                 H{heading.level}
               </span>
             </Row>
           ))}
         </div>
       )}
-    </RailDisclosure>
+    </InspectorSection>
   );
 };

@@ -1,25 +1,8 @@
-import { useMemo, type ReactNode } from "react";
-import {
-  Activity,
-  Book,
-  Cpu,
-  FolderClosed,
-  Layers,
-  Lock,
-  NotebookPen,
-  Route,
-  Shield,
-  Wrench,
-} from "lucide-react";
+import { useMemo } from "react";
 import { useSessionIndex } from "@/lib/store/session/index-store";
-import { usePlanStore } from "@/lib/store/use-plan-store";
-import { useSettingsStore } from "@/lib/store/use-settings-store";
-import { useUIStateStore } from "@/lib/store/use-ui-state-store";
-import { ACCESS_MODE_TONES } from "@/lib/store/session/types";
-import { RailShell, type RailTarget } from "./rail-shell";
-import { RailPeekSection } from "./peek-context";
+import { accessModeLabel } from "@/lib/store/session/types";
+import { RailShell, type InspectorTab } from "./rail-shell";
 import { NeedsYouSection, PlanSection } from "./session-status";
-import { usePendingCount } from "./use-pending-prompts";
 import {
   AccessSection,
   FoldersSection,
@@ -30,138 +13,71 @@ import {
 import { BudgetSection, SourcesSection } from "./session-telemetry";
 
 /**
- * Everything the session is holding, in one stack. Status lives at the top and
- * stays open; settings are one-at-a-time disclosures.
+ * The session inspector, Pi-Roam style: five flat tabs over the session's
+ * scope. Overview folds Needs you and Plan together; Model carries persona;
+ * Sources keeps the context budget at its foot.
  */
 export const ContextRail = () => {
   const session = useSessionIndex((state) =>
     state.sessions.find((entry) => entry.id === state.activeId),
   );
-  const pending = usePendingCount(session?.id);
-  const plan = usePlanStore((state) =>
-    session ? state.bySession[session.id] : undefined,
-  );
-  const globalModelPicker = useSettingsStore(
-    (state) => state.globalModelPicker,
-  );
-  const openMemoryDialog = useUIStateStore((state) => state.openMemoryDialog);
+  const accessLabel = accessModeLabel(session?.accessMode ?? "confirm");
 
-  const hasPlan = Boolean(plan && plan.steps.length > 0);
-  const accessTone = ACCESS_MODE_TONES[session?.accessMode ?? "confirm"].text;
+  const tabs = useMemo<InspectorTab[]>(() => {
+    if (!session) return [];
 
-  const targets = useMemo<RailTarget[]>(() => {
-    const items: RailTarget[] = [];
-    if (pending > 0) {
-      items.push({
-        id: "needs",
-        label: `${pending} waiting on you`,
-        icon: Shield,
-        section: null,
-        badge: pending,
-      });
-    }
-    if (hasPlan) {
-      items.push({
-        id: "plan",
-        label: "Plan",
-        icon: Route,
-        section: null,
-      });
-    }
-    if (!globalModelPicker) {
-      items.push({ id: "model", label: "Model", icon: Cpu });
-    }
-    items.push(
+    return [
       {
-        id: "memory",
-        label: "Memory",
-        icon: NotebookPen,
-        onClick: openMemoryDialog,
+        id: "overview",
+        label: "Overview",
+        panel: (
+          <>
+            <NeedsYouSection sessionId={session.id} />
+            <PlanSection sessionId={session.id} />
+          </>
+        ),
       },
-      { id: "tools", label: "Tools", icon: Wrench },
-      { id: "folders", label: "Folders", icon: FolderClosed },
-      { id: "access", label: "Access", icon: Lock, tone: accessTone },
-      { id: "sources", label: "Sources", icon: Layers },
-      { id: "budget", label: "Budget", icon: Activity },
-    );
-    return items;
-  }, [pending, hasPlan, accessTone, globalModelPicker, openMemoryDialog]);
+      {
+        id: "model",
+        label: "Model",
+        panel: (
+          <>
+            <ModelSection session={session} />
+            <PersonaSection session={session} />
+          </>
+        ),
+      },
+      {
+        id: "tools",
+        label: "Tools",
+        panel: <ToolsSection session={session} />,
+      },
+      {
+        id: "access",
+        label: "Access",
+        tone: "ochre",
+        title: `Access · ${accessLabel}`,
+        panel: (
+          <>
+            <AccessSection session={session} />
+            <FoldersSection session={session} />
+          </>
+        ),
+      },
+      {
+        id: "sources",
+        label: "Sources",
+        panel: (
+          <>
+            <SourcesSection session={session} />
+            <BudgetSection session={session} />
+          </>
+        ),
+      },
+    ];
+  }, [session, accessLabel]);
 
   if (!session) return null;
 
-  const disclosures = [
-    ...(globalModelPicker
-      ? []
-      : [
-          {
-            id: "model",
-            label: "Model",
-            icon: Cpu,
-            node: <ModelSection session={session} />,
-          },
-        ]),
-    {
-      id: "persona",
-      label: "Persona",
-      icon: Book,
-      node: <PersonaSection session={session} />,
-    },
-    {
-      id: "tools",
-      label: "Tools",
-      icon: Wrench,
-      node: <ToolsSection session={session} />,
-    },
-    {
-      id: "folders",
-      label: "Folders",
-      icon: FolderClosed,
-      node: <FoldersSection session={session} />,
-    },
-    {
-      id: "access",
-      label: "Access",
-      icon: Lock,
-      node: <AccessSection session={session} />,
-    },
-    {
-      id: "sources",
-      label: "Sources",
-      icon: Layers,
-      node: <SourcesSection session={session} />,
-    },
-    {
-      id: "budget",
-      label: "Budget",
-      icon: Activity,
-      node: <BudgetSection session={session} />,
-    },
-  ];
-
-  const peeks: Record<string, ReactNode> = {
-    needs: <NeedsYouSection sessionId={session.id} />,
-    plan: <PlanSection sessionId={session.id} />,
-    ...Object.fromEntries(disclosures.map((entry) => [entry.id, entry.node])),
-  };
-
-  return (
-    <RailShell
-      label="Context"
-      targets={targets}
-      peek={(id) =>
-        id && peeks[id] ? (
-          <RailPeekSection.Provider value={id}>
-            {peeks[id]}
-          </RailPeekSection.Provider>
-        ) : null
-      }
-    >
-      <NeedsYouSection sessionId={session.id} />
-      <PlanSection sessionId={session.id} />
-
-      <div className="border-t border-border/70 px-2.5 py-2 first:border-t-0">
-        {disclosures.map((entry) => entry.node)}
-      </div>
-    </RailShell>
-  );
+  return <RailShell label="Session" tabs={tabs} />;
 };

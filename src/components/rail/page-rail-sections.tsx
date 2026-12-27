@@ -12,7 +12,7 @@ import { usePageMarkdown } from "@/lib/store/journal/content-store";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import type { PageMeta } from "@/lib/store/journal/types";
-import { RailDisclosure } from "./disclosure";
+import { InspectorSection } from "./panel";
 import { EmptyNote, Row } from "./rail-rows";
 import { usePageUsage } from "./use-page-usage";
 
@@ -21,11 +21,12 @@ export const UsedInSection: React.FC<{ pageId: string }> = ({ pageId }) => {
   const { items, loading, refresh } = usePageUsage(pageId);
 
   return (
-    <RailDisclosure
-      id="used"
+    <InspectorSection
       icon={MessageSquare}
       label="Used in"
-      summary={loading ? "…" : items && items.length > 0 ? items.length : "none"}
+      summary={
+        loading ? "…" : items && items.length > 0 ? items.length : "none"
+      }
     >
       {loading ? (
         <EmptyNote>Looking for sessions that used this page…</EmptyNote>
@@ -33,27 +34,27 @@ export const UsedInSection: React.FC<{ pageId: string }> = ({ pageId }) => {
         <div className="flex flex-col">
           {items.map((item) => (
             <Row key={item.id} onClick={() => navigate(`/session/${item.id}`)}>
-              <MessageSquare className="size-3 shrink-0 text-muted-foreground/50" />
+              <MessageSquare className="size-3 shrink-0 text-muted-foreground" />
               <span className="truncate">{item.title}</span>
-              <span className="ml-auto shrink-0 font-mono text-3xs text-muted-foreground/40">
+              <span className="ml-auto shrink-0 font-mono text-3xs text-muted-foreground">
                 {formatDateAsAgo(item.updatedAt)}
               </span>
             </Row>
           ))}
         </div>
       ) : (
-        <div className="flex items-center gap-2 px-2 pb-1">
+        <div className="flex items-center gap-2">
           <EmptyNote>No session has attached this page yet.</EmptyNote>
           <button
             type="button"
             onClick={refresh}
-            className="ml-auto shrink-0 pb-1 text-2xs text-muted-foreground/50 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="ml-auto shrink-0 text-2xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             Refresh
           </button>
         </div>
       )}
-    </RailDisclosure>
+    </InspectorSection>
   );
 };
 
@@ -74,8 +75,7 @@ export const RelatedSection: React.FC<{ page: PageMeta }> = ({ page }) => {
   }, [pages, page.id, page.tags]);
 
   return (
-    <RailDisclosure
-      id="related"
+    <InspectorSection
       icon={GitBranch}
       label="Related"
       summary={related.length > 0 ? related.length : "none"}
@@ -91,13 +91,13 @@ export const RelatedSection: React.FC<{ page: PageMeta }> = ({ page }) => {
               key={entry.id}
               onClick={() => navigate(`/journal/${entry.id}`)}
             >
-              <FileText className="size-3 shrink-0 text-muted-foreground/50" />
+              <FileText className="size-3 shrink-0 text-muted-foreground" />
               <span className="truncate">{entry.title}</span>
             </Row>
           ))}
         </div>
       )}
-    </RailDisclosure>
+    </InspectorSection>
   );
 };
 
@@ -118,8 +118,7 @@ export const TagsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
   };
 
   return (
-    <RailDisclosure
-      id="tags"
+    <InspectorSection
       icon={TagIcon}
       label="Tags"
       summary={page.tags.length > 0 ? page.tags.length : "none"}
@@ -127,7 +126,7 @@ export const TagsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
       {page.tags.length === 0 ? (
         <EmptyNote>This page has no tags yet.</EmptyNote>
       ) : (
-        <div className="flex flex-wrap gap-1 px-1.5 pb-1">
+        <div className="flex flex-wrap gap-1.5">
           {page.tags.map((tag) => {
             const active = selectedTags.includes(tag);
             return (
@@ -137,15 +136,15 @@ export const TagsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
                 onClick={() => toggle(tag)}
                 aria-pressed={active}
                 className={cn(
-                  "inline-flex items-center gap-1 rounded-full py-0.5 pl-2 pr-1.5",
-                  "text-2xs outline-none transition-colors",
+                  "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5",
+                  "font-mono text-3xs outline-none transition-colors",
                   "focus-visible:ring-2 focus-visible:ring-ring/50",
                   active
-                    ? "bg-primary/10 text-primary ring-1 ring-primary/30"
-                    : "bg-background/60 text-foreground/70 ring-1 ring-border/50 hover:text-foreground",
+                    ? "border-primary/40 bg-primary/10 text-primary"
+                    : "border-border bg-muted text-muted-foreground hover:bg-accent hover:text-foreground",
                 )}
               >
-                <TagIcon className="size-3 opacity-60" />
+                <TagIcon className="size-3" />
                 {tag}
               </button>
             );
@@ -155,11 +154,11 @@ export const TagsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
       <button
         type="button"
         onClick={() => setJournalState({ sidebarOpen: true })}
-        className="mt-0.5 px-2 text-2xs text-muted-foreground/50 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="mt-2 text-[10px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         Filter the page list
       </button>
-    </RailDisclosure>
+    </InspectorSection>
   );
 };
 
@@ -177,27 +176,22 @@ export const DetailsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
   ];
 
   return (
-    <RailDisclosure
-      id="details"
+    <InspectorSection
       icon={Info}
       label="Details"
       summary={`${page.wordCount.toLocaleString("en-US")} words`}
     >
-      <dl className="flex flex-col px-2 pb-1">
+      <dl className="flex flex-col">
         {rows.map((row) => (
           <div
             key={row.label}
-            className="flex items-baseline justify-between gap-3 py-0.5"
+            className="flex items-baseline justify-between gap-3 py-1 text-[10.5px]"
           >
-            <dt className="text-2xs text-muted-foreground/60">
-              {row.label}
-            </dt>
-            <dd className="font-mono text-2xs text-foreground/70">
-              {row.value}
-            </dd>
+            <dt className="text-muted-foreground">{row.label}</dt>
+            <dd className="font-mono text-foreground">{row.value}</dd>
           </div>
         ))}
       </dl>
-    </RailDisclosure>
+    </InspectorSection>
   );
 };
