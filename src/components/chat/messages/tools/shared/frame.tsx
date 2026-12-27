@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * The one card in the message flow. Every card — a tool result, an approval, a
- * question — is this frame: a hairline border at `card` elevation, a 28px
- * header, and a body behind a hairline rule. Given `onToggle`, the header
- * carries the chevron and opens the body.
+ * question — is this flat square frame: a hairline border at `card` elevation,
+ * a 28px header, and a body behind a hairline rule. Given `onToggle`, the
+ * header carries the chevron and opens the body.
  */
 export const CardShell: FC<React.ComponentProps<"section">> = ({
   className,
@@ -47,8 +47,8 @@ export const CardHeader: FC<{
 }) => {
   const rowClassName = cn(
     "flex h-7 w-full min-w-0 items-center gap-2 px-2.5 text-left",
-    onToggle && "outline-none transition-colors",
-    onToggle && "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
+    onToggle &&
+      "cursor-pointer outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
     className,
   );
 
@@ -57,7 +57,7 @@ export const CardHeader: FC<{
       {icon}
       <span
         className={cn(
-          "min-w-0 flex-1 truncate text-xs font-medium text-foreground",
+          "min-w-0 flex-1 truncate text-[11px] font-medium text-foreground",
           titleClassName,
         )}
       >
@@ -99,7 +99,7 @@ export const CardBody: FC<{ className?: string; children: ReactNode }> = ({
   className,
   children,
 }) => (
-  <div className={cn("border-t border-border/50 px-2.5 py-2", className)}>
+  <div className={cn("border-t border-border px-2.5 py-2", className)}>
     {children}
   </div>
 );

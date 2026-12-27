@@ -22,7 +22,7 @@ export const ToolCard: FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
   ) : null;
 
   return (
-    <CardShell>
+    <CardShell className="bg-transparent">
       <CardHeader
         icon={<Icon className="size-3.5 shrink-0 text-muted-foreground" />}
         title={surfaceTitle(block, entry)}

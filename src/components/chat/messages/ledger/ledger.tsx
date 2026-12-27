@@ -86,15 +86,15 @@ const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
       : block.state === "error"
         ? "text-red-600 dark:text-red-400"
         : line.outcome?.startsWith("+")
-          ? "text-emerald-600 dark:text-emerald-400"
+          ? "text-emerald-500"
           : "text-muted-foreground",
   );
 
   const rowClassName = cn(
-    "group/row relative flex h-[26px] w-full items-center gap-2 rounded-[5px] pr-1.5 text-left",
+    "group/row relative flex h-7 w-full items-center gap-2 rounded-md pr-1.5 text-left",
     "outline-none transition-colors",
-    hasDetail && "hover:bg-accent focus-visible:bg-accent",
-    "focus-visible:ring-2 focus-visible:ring-ring/50",
+    hasDetail ? "cursor-pointer" : "cursor-default",
+    "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
   );
 
   return (
@@ -260,8 +260,8 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
         aria-expanded={open}
         onClick={() => setManual(!open)}
         className={cn(
-          "flex h-[22px] w-full min-w-0 items-center gap-2 rounded-sm text-left",
-          "outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+          "flex h-[22px] w-full min-w-0 cursor-pointer items-center gap-2 rounded-sm text-left",
+          "outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
         )}
       >
         <span aria-hidden className={cn(ledClassName, "shrink-0")} />
@@ -276,8 +276,8 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
                 className={cn(
                   "font-mono text-2xs",
                   entry.tone === "error"
-                    ? "text-red-600/90 dark:text-red-400/90"
-                    : "text-muted-foreground/50",
+                    ? "text-red-500"
+                    : "text-muted-foreground",
                 )}
               >
                 {entry.text}

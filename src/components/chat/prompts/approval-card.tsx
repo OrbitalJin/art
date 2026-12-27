@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronRight, FolderClosed, ShieldCheck } from "lucide-react";
+import { FolderClosed, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -149,37 +149,36 @@ export const ApprovalCard: React.FC<Props> = ({
         : null;
 
     return (
-      <div className="-mx-1.5 min-w-0 rounded-md">
+      <div className="min-w-0 overflow-hidden rounded-md border border-amber-500/40 border-l-2 border-l-amber-500 bg-amber-500/5">
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
           aria-expanded={expanded}
           className={cn(
-            "flex w-full min-w-0 items-center gap-2 rounded-md px-1.5 py-[7px] text-left outline-none transition-colors",
+            "flex w-full min-w-0 items-center gap-2 px-2 py-1.5 text-left outline-none transition-colors",
             "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
           )}
         >
-          <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground/85">
-            {title}
-          </span>
-          {waiting ?? time ? (
-            <span className="shrink-0 font-mono text-3xs text-muted-foreground/50">
-              {waiting ?? time}
+          <ShieldCheck className="size-3 shrink-0 text-amber-500" />
+          <span className="flex min-w-0 flex-1 flex-col gap-px">
+            <span className="truncate text-[11px] font-medium text-foreground">
+              {title}
             </span>
-          ) : null}
-          <ChevronRight
-            strokeWidth={2}
-            className={cn(
-              "size-3.5 shrink-0 text-muted-foreground/40 transition-transform",
-              expanded && "rotate-90",
-            )}
-          />
+            {waiting ?? time ? (
+              <span className="font-mono text-3xs text-muted-foreground">
+                {waiting ?? time}
+              </span>
+            ) : null}
+          </span>
+          <span className="shrink-0 text-[10px] font-medium text-amber-500">
+            {expanded ? "Close" : "Review"}
+          </span>
         </button>
 
         {expanded ? (
-          <div className="min-w-0 px-1.5 pb-2">
+          <div className="min-w-0 border-t border-amber-500/30 px-2 py-2">
             {description ? (
-              <p className="text-xs leading-snug text-foreground/60">
+              <p className="text-[11px] leading-snug text-foreground">
                 {description}
               </p>
             ) : null}
@@ -193,7 +192,7 @@ export const ApprovalCard: React.FC<Props> = ({
                     output={resolved.output}
                   />
                 ) : !showRequest ? (
-                  <p className="text-xs text-muted-foreground/60">
+                  <p className="text-[11px] text-muted-foreground">
                     This request has no preview.
                   </p>
                 ) : null}
@@ -216,7 +215,7 @@ export const ApprovalCard: React.FC<Props> = ({
 
             <div className="mt-2 flex items-center gap-1.5">
               {folder ? (
-                <span className="flex min-w-0 items-center gap-1.5 font-mono text-2xs text-muted-foreground/50">
+                <span className="flex min-w-0 items-center gap-1.5 font-mono text-2xs text-muted-foreground">
                   <FolderClosed className="size-3 shrink-0" />
                   <span className="truncate">~/{folder}</span>
                 </span>
@@ -233,7 +232,7 @@ export const ApprovalCard: React.FC<Props> = ({
                   variant="ghost"
                   disabled={submitting}
                   onClick={() => handleResolve(false)}
-                  className="h-6 rounded-md px-2 text-2xs text-muted-foreground hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
+                  className="h-6 rounded-md px-2 text-2xs text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 >
                   {isDangerous ? "Keep it" : "Reject"}
                 </Button>
@@ -243,7 +242,7 @@ export const ApprovalCard: React.FC<Props> = ({
                   onClick={() => handleResolve(true)}
                   className={cn(
                     "h-6 rounded-md px-2 text-2xs",
-                    isDangerous && "bg-red-600 text-white hover:bg-red-600/90",
+                    isDangerous && "bg-destructive text-destructive-foreground hover:brightness-110",
                   )}
                 >
                   {isDangerous ? "Delete" : "Approve"}
@@ -278,7 +277,7 @@ export const ApprovalCard: React.FC<Props> = ({
       aria-label={`Approval for ${formatToolName(toolName)}`}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className={cn(isPending && "border-amber-500/40")}
+      className={cn(isPending && "border-amber-500/40 border-l-2 border-l-amber-500 bg-amber-500/5")}
     >
       <CardHeader
         open={expanded}
@@ -351,7 +350,7 @@ export const ApprovalCard: React.FC<Props> = ({
                   variant="ghost"
                   disabled={submitting}
                   onClick={() => handleResolve(false)}
-                  className="h-6 rounded-md px-2.5 text-xs text-muted-foreground hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
+                  className="h-6 rounded-md px-2.5 text-xs text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 >
                   {isDangerous ? "Keep it" : "Reject"}
                   <kbd className="ml-1 hidden font-mono text-3xs opacity-50 @min-[24rem]:inline">
@@ -364,7 +363,7 @@ export const ApprovalCard: React.FC<Props> = ({
                   onClick={() => handleResolve(true)}
                   className={cn(
                     "h-6 rounded-md px-2.5 text-xs",
-                    isDangerous && "bg-red-600 text-white hover:bg-red-600/90",
+                    isDangerous && "bg-destructive text-destructive-foreground hover:brightness-110",
                   )}
                 >
                   {isDangerous ? "Delete" : "Approve"}

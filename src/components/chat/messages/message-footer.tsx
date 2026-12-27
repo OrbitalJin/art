@@ -135,14 +135,14 @@ export const MessageFooter: React.FC<FooterProps> = ({
     <div
       className={cn(
         "flex items-center opacity-0 transition-opacity duration-150",
-        "group-hover:opacity-100 focus-within:opacity-100",
+        "group-hover:opacity-100 focus-within:opacity-100"
       )}
     >
       {createdAt !== undefined && (
         <time
           dateTime={new Date(createdAt).toISOString()}
           title={formatDate(createdAt)}
-          className="ml-1 text-xs tabular-nums text-muted-foreground/60 select-none"
+          className="mr-1 text-xs tabular-nums text-muted-foreground/60 select-none"
         >
           {formatMessageTime(createdAt)}
         </time>

@@ -55,7 +55,7 @@ const OptionRow: React.FC<{
     disabled={disabled || blocked}
     onClick={onSelect}
     className={cn(
-      "flex h-[26px] w-full items-center gap-2 rounded-[5px] px-1.5 text-left",
+      "flex h-[26px] w-full items-center gap-2 rounded-md px-1.5 text-left",
       "outline-none transition-colors",
       "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
       "disabled:pointer-events-none disabled:opacity-40",
@@ -182,7 +182,7 @@ const QuestionBody: React.FC<{
                 options.length > 0 ? "Type your own answer…" : "Your answer…"
               }
               aria-label={`Custom answer: ${question.question}`}
-              className="h-7 min-w-0 flex-1 rounded-[5px] bg-transparent px-1.5 text-xs"
+              className="h-7 min-w-0 flex-1 rounded-md bg-transparent px-1.5 text-xs"
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey && canSubmit) {
                   event.preventDefault();
@@ -207,7 +207,7 @@ const QuestionBody: React.FC<{
             disabled={disabled}
             onClick={() => setTyping(true)}
             className={cn(
-              "flex h-[26px] w-full items-center rounded-[5px] px-1.5 text-left",
+              "flex h-[26px] w-full items-center rounded-md px-1.5 text-left",
               "text-xs text-muted-foreground outline-none transition-colors",
               "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
               "disabled:pointer-events-none",
@@ -324,7 +324,7 @@ export const AskUserCard: React.FC<Props> = ({
       role="group"
       aria-label="Question from the assistant"
       className={cn(
-        !inline && "-mx-1.5 my-0 overflow-visible rounded-none border-0 bg-transparent",
+        !inline && "-mx-1.5 my-0 overflow-visible rounded-md border-0 bg-transparent",
       )}
     >
       <CardHeader
@@ -358,7 +358,7 @@ export const AskUserCard: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setCurrentIndex(Math.max(activeIndex - 1, 0))}
-              className="ml-2 flex items-center gap-1 rounded px-1 text-2xs text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="ml-2 flex items-center gap-1 rounded-md px-1 text-2xs text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <ChevronLeft className="size-3" />
               Previous
