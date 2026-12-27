@@ -144,7 +144,7 @@ const ModelRow: React.FC<ModelRowProps> = ({
         }
       }}
       className={cn(
-        "group relative flex min-h-[58px] cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2.5",
+        "group relative flex min-h-[58px] cursor-pointer items-center gap-3 rounded-[10px] px-2 py-2.5",
         "outline-none transition-colors hover:bg-accent/45 focus-visible:ring-2 focus-visible:ring-ring/50",
         selected &&
           "bg-primary/[0.06] before:absolute before:top-[13px] before:bottom-[13px] before:left-0 before:w-0.5 before:rounded-full before:bg-primary/70",
@@ -211,7 +211,7 @@ const GroupHead: React.FC<{
   count: number;
   art?: boolean;
 }> = ({ provider, count, art }) => (
-  <div className="sticky top-0 z-[5] bg-background pt-3 pb-1 first:pt-2">
+  <div className="sticky top-0 z-[5] bg-card pb-1">
     <div className="flex h-7 items-center gap-2 px-2">
       {art ? (
         <ArtLogo className="size-[18px] text-muted-foreground/75" />
@@ -563,18 +563,22 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
     const addProviderSection = (
       provider: string,
       models: readonly GatewayModel[],
-      options?: { collapse?: boolean },
+      options?: { collapse?: boolean; header?: boolean },
     ) => {
       if (!models.length) return;
       const isExpanded = expanded.has(provider);
       const shown =
         options?.collapse && !isExpanded ? models.slice(0, 3) : models;
       sections.push(
-        <GroupHead
-          key={`head-${provider}`}
-          provider={provider}
-          count={models.length}
-        />,
+        ...(options?.header === false
+          ? []
+          : [
+              <GroupHead
+                key={`head-${provider}`}
+                provider={provider}
+                count={models.length}
+              />,
+            ]),
         ...renderRows(shown),
       );
       if (options?.collapse && !isExpanded && models.length > 3) {
@@ -585,7 +589,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
             onClick={() =>
               setExpanded((current) => new Set(current).add(provider))
             }
-            className="flex w-full items-center gap-1.5 rounded-[7px] px-2 pt-1.5 pb-2.5 pl-[46px] text-left text-2xs text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="flex w-full items-center gap-1.5 rounded-[7px] px-2 pt-1.5 pb-2.5 text-left text-2xs text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             <ChevronDown className="size-3" aria-hidden="true" />
             Show all {models.length}
@@ -684,7 +688,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
           </Button>
         );
       } else {
-        addProviderSection(provider, list);
+        addProviderSection(provider, list, { header: false });
       }
       countLabel = `${modelCount} model${modelCount === 1 ? "" : "s"} · 1 provider`;
     } else {

@@ -53,9 +53,9 @@ interface ComposerEditorProps {
 }
 
 const editorClasses = cn(
-  "composer min-h-[70px] max-h-[250px] lg:max-h-[400px] overflow-y-auto",
-  "p-4 pb-2 text-sm text-foreground/90",
-  "whitespace-pre-wrap break-words outline-none",
+  "composer min-h-[60px] max-h-[250px] overflow-y-auto lg:max-h-[400px]",
+  "px-3 pt-3 pb-0.5 text-[12.5px] leading-[1.5] text-foreground",
+  "whitespace-pre-wrap break-words outline-none"
 );
 
 export const ComposerEditor = forwardRef<ComposerHandle, ComposerEditorProps>(
@@ -73,7 +73,7 @@ export const ComposerEditor = forwardRef<ComposerHandle, ComposerEditorProps>(
       onSlashCommand,
       className,
     },
-    ref,
+    ref
   ) => {
     const editorRef = useRef<Editor | null>(null);
     const stashPickerRef = useRef<StashPickerState>({
@@ -135,7 +135,7 @@ export const ComposerEditor = forwardRef<ComposerHandle, ComposerEditorProps>(
         createJournalSuggestion(journalPickerRef),
         createSlashCommands(slashPickerRef, onSlashCommandRef),
       ],
-      [],
+      []
     );
 
     const editor = useEditor({
@@ -221,11 +221,11 @@ export const ComposerEditor = forwardRef<ComposerHandle, ComposerEditorProps>(
           instance.chain().focus().insertContent(nodes).run();
         },
       }),
-      [],
+      []
     );
 
     return <EditorContent editor={editor} />;
-  },
+  }
 );
 
 ComposerEditor.displayName = "ComposerEditor";

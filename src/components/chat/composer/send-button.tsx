@@ -21,7 +21,7 @@ export const SendButton: React.FC<SendButtonProps> = ({
   onClick,
 }) => {
   const buttonClassName = cn(
-    "size-7 rounded-full shadow-sm transition-opacity duration-200",
+    "size-7 rounded-md shadow-none transition-opacity duration-200",
     disabled && "opacity-40",
   );
 

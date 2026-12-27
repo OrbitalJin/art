@@ -10,7 +10,7 @@ import { useKeyNotice } from "./use-key-notice";
 import { Button } from "@/components/ui/button";
 import { MAX_ATTACHMENT_SIZE } from "@/lib/utils/images";
 import { composerControlClasses } from "./toolbar";
-import { Paperclip } from "lucide-react";
+import { Plus } from "lucide-react";
 
 const MAX_MB = Math.round(MAX_ATTACHMENT_SIZE / (1024 * 1024));
 
@@ -23,16 +23,20 @@ export const Attach = () => {
 
   return (
     <Tooltip>
-      <TooltipTrigger>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => void pickFiles()}
-          disabled={disabled || !hasUploadKey}
-          className={composerControlClasses}
-        >
-          <Paperclip className="h-4 w-4" />
-        </Button>
+      <TooltipTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Attach"
+            onClick={() => void pickFiles()}
+            disabled={disabled || !hasUploadKey}
+            className={composerControlClasses}
+          />
+        }
+      >
+        <Plus className="size-3.5" />
       </TooltipTrigger>
       <TooltipContent>
         {hasUploadKey || keysLoading

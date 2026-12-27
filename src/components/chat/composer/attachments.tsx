@@ -37,7 +37,7 @@ const ComposerAttachmentItem: React.FC<{
   return (
     <Attachment
       state={state}
-      className="rounded-md"
+      className="rounded-md bg-card has-[>a,>button]:hover:bg-muted"
       orientation="horizontal"
       size="xs"
     >
@@ -71,7 +71,7 @@ export const ComposerAttachments: React.FC<{
   onRemove: (id: string) => void;
   onRetry: (id: string) => void;
 }> = ({ attachments, onRemove, onRetry }) => (
-  <AttachmentGroup className="gap-1 px-4 pt-3">
+  <AttachmentGroup className="gap-1 pb-2">
     {attachments.map((attachment) => (
       <ComposerAttachmentItem
         key={attachment.id}
