@@ -62,7 +62,7 @@ const shortcutText = (tokens: readonly string[]) => {
 };
 
 const iconButtonClassName = cn(
-  "flex size-[1.875rem] shrink-0 items-center justify-center rounded-md",
+  "pointer-events-auto flex size-[1.875rem] shrink-0 items-center justify-center rounded-md",
   "text-content-secondary outline-none transition-colors",
   "hover:bg-accent hover:text-accent-foreground",
   "focus-visible:ring-2 focus-visible:ring-ring/50",
@@ -154,7 +154,7 @@ const SectionSwitcher = () => {
             aria-label="Switch section"
             title="Switch section"
             className={cn(
-              "flex h-[1.875rem] shrink-0 items-center gap-1.5 rounded-md px-2",
+              "pointer-events-auto flex h-[1.875rem] shrink-0 items-center gap-1.5 rounded-md px-2",
               "text-[0.71875rem] font-medium text-foreground outline-none transition-colors",
               "hover:bg-accent hover:text-accent-foreground",
               "focus-visible:ring-2 focus-visible:ring-ring/50",
@@ -254,7 +254,7 @@ const TopBar = ({
         "gap-1.5 rounded-none border-b border-border bg-card pr-2.5 pl-1.5",
       )}
     >
-      <div className="flex flex-1 basis-0 items-center gap-[3px]">
+      <div className="pointer-events-none flex flex-1 basis-0 items-center gap-[3px]">
         {hasSidebar ? (
           <Tooltip>
             <TooltipTrigger
@@ -295,7 +295,7 @@ const TopBar = ({
         ) : null}
       </div>
 
-      <div className="flex flex-1 basis-0 items-center justify-end gap-[3px]">
+      <div className="pointer-events-none flex flex-1 basis-0 items-center justify-end gap-[3px]">
         <MusicMenu />
         <SectionSwitcher />
         {hasInspector ? (
@@ -330,7 +330,10 @@ const TopBar = ({
             </TooltipContent>
           </Tooltip>
         ) : null}
-        <span aria-hidden className="mx-1 h-[1.125rem] w-px shrink-0 bg-border" />
+        <span
+          aria-hidden
+          className="pointer-events-none mx-1 h-[1.125rem] w-px shrink-0 bg-border"
+        />
         <WindowControls />
       </div>
     </header>

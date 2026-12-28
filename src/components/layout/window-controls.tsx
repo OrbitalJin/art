@@ -18,7 +18,7 @@ const WindowButton = ({
   onClick,
 }: WindowButtonProps) => {
   const buttonClassName = cn(
-    "flex items-center justify-center rounded-full p-1",
+    "pointer-events-auto flex items-center justify-center rounded-full p-1",
     "outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
   );
 
@@ -48,10 +48,7 @@ export const WindowControls = () => {
   const hide = () => appWindow.hide();
 
   return (
-    <div
-      data-tauri-drag-region
-      className="group/controls flex items-center pr-0.5"
-    >
+    <div className="group/controls pointer-events-none flex items-center pr-0.5">
       <WindowButton
         label="Minimize"
         icon={Minus}
