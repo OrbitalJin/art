@@ -31,7 +31,7 @@ export const Memo: React.FC<Props> = ({ className }) => {
   return (
     <EditorContent
       editor={editor}
-      className={cn(className, "p-6 text-sm h-full")}
+      className={cn(className, "h-full p-5 pr-10 text-sm")}
     />
   );
 };

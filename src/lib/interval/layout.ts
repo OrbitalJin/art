@@ -2,9 +2,11 @@
 //
 // The page is built from two nested shadcn `ResizablePanelGroup`s: an outer
 // group splits the big tile from the side strip, and the side strip splits its
-// two tiles. Any of the three tiles can hold any slot. Everything that changes
-// when the arrangement changes — group orientations, panel order, panel
-// minimums — is derived here so the page stays a thin view.
+// two tiles. The separators are styled as 1px grid seams, so the page still
+// reads as one edge-to-edge 2×2 grid while remaining resizable. Any of the
+// three tiles can hold any slot. Everything that changes when the arrangement
+// changes — group orientations, panel order, panel minimums — is derived here
+// so the page stays a thin view.
 
 import type { Layout } from "react-resizable-panels";
 

@@ -31,27 +31,36 @@ import { useIntervalPrefsStore } from "@/lib/store/use-interval-prefs-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { cn } from "@/lib/utils";
 
-// The gutter is the separator itself: 8px wide, transparent, tinted on hover.
-// Padding on the outer group gives the bento its 8px frame, so the frame reads
-// as the same step as the gutters.
+// The separator is the 1px seam itself. Its hit area is widened with a
+// pseudo-element so the grid stays gapless without making the handle hard to
+// grab; the seam brightens on hover and while focused. The seam is stronger
+// than the tile border token so the panes read as separate blocks on the
+// shared background.
 const HANDLE = cn(
-  "w-2 shrink-0 bg-transparent outline-none transition-colors duration-150",
-  "hover:bg-accent focus-visible:bg-accent focus-visible:ring-1 focus-visible:ring-ring",
-  "aria-[orientation=horizontal]:h-2 aria-[orientation=horizontal]:w-full",
+  "shrink-0 bg-foreground/15 outline-none transition-colors duration-150",
+  "after:w-3 aria-[orientation=horizontal]:after:h-3",
+  "hover:bg-foreground/30 focus-visible:bg-foreground/30 focus-visible:ring-1 focus-visible:ring-ring",
 );
 
-const TILE =
-  "h-full overflow-hidden rounded-xl border border-border bg-card";
+const TILE = "h-full min-h-0 min-w-0 overflow-hidden";
+
+// A slight tonal shift for the memo keeps the three blocks distinct even where
+// the seam is quiet; clock and player share the card surface.
+const TILE_TONE: Record<Tile, string> = {
+  clock: "bg-card",
+  memo: "bg-background",
+  player: "bg-card",
+};
 
 const EDGE_ZONES: { edge: Edge; label: string; className: string }[] = [
-  { edge: "left", label: "← left", className: "inset-y-2 left-2 w-14" },
-  { edge: "right", label: "right →", className: "inset-y-2 right-2 w-14" },
-  { edge: "top", label: "↑ top", className: "inset-x-2 top-2 h-14" },
-  { edge: "bottom", label: "bottom ↓", className: "inset-x-2 bottom-2 h-14" },
+  { edge: "left", label: "← left", className: "inset-y-0 left-0 w-14 border-y-0 border-l-0" },
+  { edge: "right", label: "right →", className: "inset-y-0 right-0 w-14 border-y-0 border-r-0" },
+  { edge: "top", label: "↑ top", className: "inset-x-0 top-0 h-14 border-x-0 border-t-0" },
+  { edge: "bottom", label: "bottom ↓", className: "inset-x-0 bottom-0 h-14 border-x-0 border-b-0" },
 ];
 
 const ZONE =
-  "pointer-events-none absolute z-30 flex items-center justify-center rounded-xl border border-dashed border-primary/40 bg-primary/10 text-[11px] tracking-wide text-primary transition-colors";
+  "pointer-events-none absolute z-30 flex items-center justify-center border border-dashed border-primary/40 bg-primary/10 text-[11px] tracking-wide text-primary transition-colors";
 
 const IntervalContent = () => {
   const fullscreen = useIntervalPrefsStore((state) => state.fullscreen);
@@ -149,10 +158,10 @@ const IntervalContent = () => {
       <div
         className={cn(
           TILE,
-          "group/tile relative flex flex-col",
-          tile === "memo" && "focus-within:border-primary/50",
+          TILE_TONE[tile],
+          "relative flex flex-col",
           dnd.dragging === tile && "opacity-40",
-          isSwapTarget && "border-primary ring-1 ring-primary",
+          isSwapTarget && "ring-1 ring-primary ring-inset",
         )}
         data-interval-tile={tile}
       >
@@ -223,7 +232,10 @@ const IntervalContent = () => {
     : [sideGroup, <ResizableHandle key="divider" className={HANDLE} />, bigPanel];
 
   return (
-    <div ref={containerRef} className="relative flex h-full flex-1 flex-col">
+    <div
+      ref={containerRef}
+      className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col"
+    >
       {fullscreen ? (
         <Timer fullscreen setFullscreen={setFullscreen} />
       ) : isDesktop ? (
@@ -233,12 +245,12 @@ const IntervalContent = () => {
           defaultLayout={outerLayout}
           onLayoutChanged={saveOuter}
           groupRef={outerRef}
-          className="bg-secondary/20 p-2"
+          className="min-h-0 min-w-0 bg-background"
         >
           {panels}
         </ResizablePanelGroup>
       ) : (
-        <div className="grid h-full flex-1 grid-cols-1 grid-rows-2 gap-2 p-2">
+        <div className="grid h-full min-h-0 w-full flex-1 grid-cols-1 grid-rows-2 gap-px bg-foreground/15">
           {tileShell("clock")}
           {tileShell("memo")}
         </div>

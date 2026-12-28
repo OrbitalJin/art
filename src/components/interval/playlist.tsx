@@ -1,217 +1,134 @@
 import { useIntervalStore } from "@/lib/store/use-interval-store";
 import { usePlaylist } from "@/hooks/use-playlist";
+import { isYoutubeUrl } from "@/hooks/use-audio-metadata";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Skeleton } from "@/components/ui/skeleton";
-import { AudioLines, ListPlus, ListX, Play, X } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { AudioLines, Ellipsis, Link2, ListX, Play, Plus, X } from "lucide-react";
 import { memo, useState } from "react";
 import { cn } from "@/lib/utils";
 
-const extractVideoId = (url: string): string => {
-  try {
-    const parsed = new URL(url);
-    if (parsed.hostname.includes("youtu.be")) {
-      return parsed.pathname.slice(1).split("?")[0];
-    }
-    return parsed.searchParams.get("v") ?? "";
-  } catch {
-    return "";
-  }
-};
+const iconButtonClassName = cn(
+  "size-6 shrink-0 rounded-md text-content-secondary",
+  "hover:bg-accent hover:text-foreground",
+);
 
-const ClearQueueButton: React.FC = () => {
+const QueueMenu: React.FC<{ hasTracks: boolean }> = ({ hasTracks }) => {
   const clearPlaylist = useIntervalStore((state) => state.clearPlaylist);
-  const [open, setOpen] = useState(false);
-
-  const buttonClassName = cn(
-    "size-8 shrink-0 rounded-full border-border/40 bg-background/40",
-    "text-content-secondary hover:bg-destructive/10 hover:text-destructive",
-  );
-
-  const handleClear = () => {
-    clearPlaylist();
-    setOpen(false);
-  };
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   return (
-    <ConfirmDialog
-      open={open}
-      onOpenChange={setOpen}
-      trigger={
-        <Button
-          size="icon"
-          variant="outline"
-          className={buttonClassName}
-          aria-label="Clear playlist"
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Queue options"
+              title="Queue options"
+              className={iconButtonClassName}
+            />
+          }
         >
-          <ListX className="size-4" />
-        </Button>
-      }
-      title="Clear the queue?"
-      description="This action cannot be undone."
-      confirmLabel="Clear"
-      onConfirm={handleClear}
-    />
-  );
-};
+          <Ellipsis className="size-3.5" />
+        </DropdownMenuTrigger>
 
-const AddTrackBar: React.FC<{ hasTracks: boolean }> = ({ hasTracks }) => {
-  const addToPlaylist = useIntervalStore((state) => state.addToPlaylist);
-  const [value, setValue] = useState("");
+        <DropdownMenuContent
+          align="end"
+          sideOffset={4}
+          className="min-w-36 rounded-lg border border-border bg-popover p-1 shadow-none"
+        >
+          <DropdownMenuItem
+            variant="destructive"
+            disabled={!hasTracks}
+            onClick={() => setConfirmOpen(true)}
+            className="text-xs"
+          >
+            <ListX className="size-3.5" />
+            Clear queue
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
-  const trimmed = value.trim();
-
-  const handleAdd = () => {
-    if (!trimmed) return;
-
-    addToPlaylist(trimmed);
-    setValue("");
-  };
-
-  const barClassName = cn(
-    "flex items-center gap-2 border-b border-border/40 p-2",
-  );
-
-  const inputClassName = cn(
-    "h-8 rounded-full border-border/40 bg-background/40 px-3 text-sm",
-  );
-
-  const addClassName = cn(
-    "size-8 shrink-0 rounded-full border-border/40 bg-background/40",
-    "text-content-secondary hover:bg-accent hover:text-foreground",
-  );
-
-  return (
-    <div className={barClassName}>
-      <Input
-        placeholder="Paste YouTube link..."
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") handleAdd();
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Clear the queue?"
+        description="This action cannot be undone."
+        confirmLabel="Clear"
+        onConfirm={() => {
+          clearPlaylist();
+          setConfirmOpen(false);
         }}
-        className={inputClassName}
       />
-
-      <Button
-        size="icon"
-        variant="outline"
-        className={addClassName}
-        onClick={handleAdd}
-        disabled={!trimmed}
-        aria-label="Add to queue"
-      >
-        <ListPlus className="size-4" />
-      </Button>
-
-      {hasTracks && <ClearQueueButton />}
-    </div>
+    </>
   );
 };
 
-const QueueLabel: React.FC<{ count: number }> = ({ count }) => {
-  const labelClassName = cn(
-    "flex items-center justify-between px-2 pb-1 pt-2",
-    "text-2xs font-medium text-content-secondary",
-  );
+const Equalizer: React.FC = () => (
+  <span
+    aria-hidden
+    className="flex h-2.5 w-3 shrink-0 items-end justify-center gap-0.5"
+  >
+    <span className="h-1.5 w-0.5 rounded-full bg-primary" />
+    <span className="h-2.5 w-0.5 rounded-full bg-primary" />
+    <span className="h-2 w-0.5 rounded-full bg-primary" />
+  </span>
+);
 
-  return (
-    <p className={labelClassName}>
-      <span>Queue</span>
-      <span className="tabular-nums">{count}</span>
+const QueueEmpty: React.FC = () => (
+  <div className="flex flex-col items-center gap-1.5 px-4 py-7 text-center">
+    <AudioLines
+      strokeWidth={1.5}
+      className="size-4 text-content-tertiary"
+    />
+    <p className="text-2xs font-medium text-content-secondary">
+      Queue is empty
     </p>
-  );
-};
+    <p className="text-3xs text-content-tertiary">
+      Use + above to add a YouTube link
+    </p>
+  </div>
+);
 
-const QueueEmpty: React.FC = () => {
-  const badgeClassName = cn(
-    "flex size-10 items-center justify-center rounded-full",
-    "bg-muted/50 ring-1 ring-inset ring-foreground/5",
-  );
-
-  return (
-    <div className="flex flex-col items-center gap-2 py-8">
-      <span className={badgeClassName}>
-        <AudioLines
-          strokeWidth={1.5}
-          className="size-5 text-content-tertiary"
-        />
-      </span>
-      <div className="flex flex-col items-center gap-0.5">
-        <p className="text-xs text-content-secondary">Queue is empty</p>
-        <p className="text-2xs text-content-tertiary">
-          Paste a YouTube link above to add a track
-        </p>
-      </div>
-    </div>
-  );
-};
-
-const Thumbnail: React.FC<{
-  url: string;
-  title: string;
-  isPlaying: boolean;
-}> = ({ url, title, isPlaying }) => {
-  const [loaded, setLoaded] = useState(false);
-
-  const frameClassName = cn(
-    "relative size-9 shrink-0 overflow-hidden rounded-lg bg-muted",
-    "ring-1 ring-inset ring-foreground/10",
-  );
-
-  const imageClassName = cn(
-    "size-full object-cover transition-opacity duration-200",
-    loaded ? "opacity-100" : "opacity-0",
-  );
-
-  const overlayClassName = cn(
-    "absolute inset-0 flex items-center justify-center bg-black/40",
-  );
-
-  return (
-    <div className={frameClassName}>
-      {!loaded && <Skeleton className="absolute inset-0 rounded-md" />}
-
-      <img
-        src={url}
-        alt={title || "Track thumbnail"}
-        className={imageClassName}
-        onLoad={() => setLoaded(true)}
-      />
-
-      {isPlaying && (
-        <div className={overlayClassName}>
-          <AudioLines className="size-3.5 animate-pulse text-white drop-shadow-md motion-reduce:animate-none" />
-        </div>
-      )}
-    </div>
-  );
-};
-
-const ItemAction: React.FC<{
+interface ItemActionProps {
   label: string;
   destructive?: boolean;
   onClick: () => void;
   children: React.ReactNode;
-}> = ({ label, destructive = false, onClick, children }) => {
+}
+
+const ItemAction: React.FC<ItemActionProps> = ({
+  label,
+  destructive = false,
+  onClick,
+  children,
+}) => {
   const actionClassName = cn(
-    "size-7 rounded-full text-content-secondary opacity-0 transition-opacity duration-150",
-    "group-hover:opacity-100 group-focus-within:opacity-100",
-    "hover:bg-accent",
+    "size-6 shrink-0 rounded-md text-content-secondary",
     destructive
       ? "hover:bg-destructive/10 hover:text-destructive"
-      : "hover:text-foreground",
+      : "hover:bg-background/40 hover:text-foreground",
   );
 
   return (
     <Button
+      type="button"
       size="icon"
       variant="ghost"
       className={actionClassName}
       onClick={onClick}
       aria-label={label}
+      title={label}
     >
       {children}
     </Button>
@@ -229,44 +146,50 @@ interface PlaylistItemProps {
 
 const PlaylistItem = memo<PlaylistItemProps>(
   ({ item, index, isActive, isPlaying, onPlay, onRemove }) => {
-    const thumbnailUrl = `https://img.youtube.com/vi/${extractVideoId(item.url)}/default.jpg`;
-
-    const rowClassName = cn(
-      "group relative flex items-center gap-2.5 rounded-xl p-2",
-      "transition-colors duration-150 hover:bg-accent",
-      isActive && "bg-accent",
-    );
-
-    const indicatorClassName = cn(
-      "absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2",
-      "rounded-r-full bg-primary",
-    );
-
-    const titleClassName = cn(
-      "truncate text-xs font-medium transition-colors duration-150",
-      isActive ? "text-foreground" : "text-content-primary",
-    );
+    const title = item.title || "Untitled";
 
     return (
-      <div className={rowClassName}>
-        {isActive && <span aria-hidden className={indicatorClassName} />}
-
-        <Thumbnail
-          url={thumbnailUrl}
-          title={item.title}
-          isPlaying={isPlaying}
-        />
-
-        <div className="min-w-0 flex-1">
-          <p className={titleClassName}>{item.title || "Untitled"}</p>
-          {item.author && (
-            <p className="truncate text-2xs text-content-tertiary">
-              {item.author}
-            </p>
+      <div className="group relative flex h-9 items-center gap-2.5 px-4 transition-colors duration-150 hover:bg-accent focus-within:bg-accent">
+        <span
+          aria-hidden
+          className={cn(
+            "w-4 shrink-0 font-mono text-3xs font-medium tabular-nums",
+            isActive ? "text-primary" : "text-content-tertiary",
           )}
-        </div>
+        >
+          {String(index + 1).padStart(2, "0")}
+        </span>
 
-        <div className="flex items-center gap-0.5">
+        <p
+          className={cn(
+            "min-w-0 flex-1 truncate text-xs leading-4",
+            isActive
+              ? "font-medium text-foreground"
+              : "text-content-primary",
+          )}
+          title={title}
+        >
+          {title}
+        </p>
+
+        <span
+          className="w-16 shrink-0 truncate text-right text-2xs leading-4 text-content-secondary"
+          title={item.author || undefined}
+        >
+          {item.author}
+        </span>
+
+        <span className="flex w-3 shrink-0 justify-center">
+          {isActive && <Equalizer />}
+        </span>
+
+        <div
+          className={cn(
+            "pointer-events-none absolute inset-y-0 right-0 flex items-center gap-0.5 bg-accent pr-4 pl-6",
+            "opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100",
+            "group-focus-within:pointer-events-auto group-focus-within:opacity-100",
+          )}
+        >
           {!isPlaying && (
             <ItemAction label="Play track" onClick={() => onPlay(index)}>
               <Play className="size-3 fill-current" />
@@ -295,31 +218,105 @@ export const Playlist = () => {
     (state) => state.removeFromPlaylist,
   );
   const playAt = useIntervalStore((state) => state.playAt);
+  const addToPlaylist = useIntervalStore((state) => state.addToPlaylist);
+
+  const [adding, setAdding] = useState(false);
+  const [value, setValue] = useState("");
 
   const hasTracks = playlist.length > 0;
+  const trimmed = value.trim();
+
+  const closeAdd = () => {
+    setAdding(false);
+    setValue("");
+  };
+
+  const handleAdd = () => {
+    if (!trimmed) return;
+    addToPlaylist(trimmed);
+    if (isYoutubeUrl(trimmed)) closeAdd();
+  };
 
   return (
-    <div className="flex h-full flex-col border-t border-border/40 bg-card/50">
-      <AddTrackBar hasTracks={hasTracks} />
-
-      <ScrollArea className="min-h-0 flex-1 p-2">
-        {hasTracks && <QueueLabel count={playlist.length} />}
-
-        <div className="flex flex-col gap-0.5">
-          {playlist.map((item, index) => (
-            <PlaylistItem
-              key={item.url}
-              item={item}
-              index={index}
-              isActive={currentIndex === index}
-              isPlaying={playing && currentIndex === index}
-              onPlay={playAt}
-              onRemove={removeFromPlaylist}
-            />
-          ))}
+    <div className="flex h-full min-h-0 flex-col border-t border-border bg-background">
+      <div className="flex h-9 shrink-0 items-center justify-between border-b border-border/60 pr-2 pl-4">
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-xs font-semibold leading-4 text-foreground">
+            Queue
+          </span>
+          <span className="font-mono text-3xs font-medium tabular-nums text-content-secondary">
+            {playlist.length}
+          </span>
         </div>
 
-        {!hasTracks && <QueueEmpty />}
+        <div className="flex items-center gap-0.5">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={adding ? "Close add track" : "Add track"}
+            aria-expanded={adding}
+            title={adding ? "Close add track" : "Add track"}
+            onClick={() => (adding ? closeAdd() : setAdding(true))}
+            className={iconButtonClassName}
+          >
+            <Plus
+              className={cn(
+                "size-3.5 transition-transform duration-150",
+                adding && "rotate-45",
+              )}
+            />
+          </Button>
+
+          <QueueMenu hasTracks={hasTracks} />
+        </div>
+      </div>
+
+      {adding && (
+        <div className="flex shrink-0 items-center gap-2 border-b border-border/60 px-4 py-2">
+          <Link2 className="size-3.5 shrink-0 text-content-secondary" />
+          <Input
+            autoFocus
+            placeholder="Paste a YouTube link..."
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") handleAdd();
+              if (event.key === "Escape") closeAdd();
+            }}
+            className="h-6 min-w-0 flex-1 border-0 bg-transparent px-0 text-xs placeholder:text-content-tertiary focus-visible:ring-0 md:text-xs"
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={!trimmed}
+            onClick={handleAdd}
+            className="h-6 shrink-0 rounded-md px-2 text-2xs text-content-secondary hover:text-foreground"
+          >
+            Add
+          </Button>
+        </div>
+      )}
+
+      <ScrollArea className="min-h-0 flex-1">
+        {hasTracks ? (
+          <div className="divide-y divide-border/60">
+            {playlist.map((item, index) => (
+              <PlaylistItem
+                key={item.url}
+                item={item}
+                index={index}
+                isActive={currentIndex === index}
+                isPlaying={playing && currentIndex === index}
+                onPlay={playAt}
+                onRemove={removeFromPlaylist}
+              />
+            ))}
+          </div>
+        ) : (
+          <QueueEmpty />
+        )}
       </ScrollArea>
     </div>
   );

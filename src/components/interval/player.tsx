@@ -7,6 +7,7 @@ import { Slider } from "@/components/ui/slider";
 import { cn, getYoutubeThumbnail } from "@/lib/utils";
 import { overlaySurfaceClassName } from "@/components/ui/overlay";
 import {
+  Ellipsis,
   Music,
   Pause,
   Play,
@@ -17,6 +18,12 @@ import {
   VolumeX,
 } from "lucide-react";
 import { Button } from "../ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "../ui/popover";
+import { Switch } from "../ui/switch";
 
 type PlayerVariant = "default" | "floating";
 
@@ -49,8 +56,9 @@ const ControlButton: React.FC<ControlButtonProps> = ({
   children,
 }) => {
   const buttonClassName = cn(
-    "size-8 shrink-0 rounded-md text-content-secondary transition-colors duration-150",
-    "hover:bg-accent hover:text-accent-foreground",
+    "size-6 shrink-0 rounded-full text-content-secondary transition-colors duration-150",
+    "hover:bg-accent hover:text-foreground",
+    "disabled:opacity-40",
     active && "bg-accent text-primary",
   );
 
@@ -59,6 +67,7 @@ const ControlButton: React.FC<ControlButtonProps> = ({
       size="icon"
       variant="ghost"
       aria-label={label}
+      title={label}
       disabled={disabled}
       onClick={onClick}
       className={buttonClassName}
@@ -76,7 +85,7 @@ const PlayButton: React.FC = () => {
   const hasTrack = Boolean(item?.url);
 
   const buttonClassName = cn(
-    "size-9 shrink-0 rounded-lg bg-primary text-primary-foreground",
+    "size-7 shrink-0 rounded-full bg-primary text-primary-foreground",
     "transition-colors duration-150 hover:brightness-110",
     "disabled:opacity-30",
   );
@@ -91,9 +100,9 @@ const PlayButton: React.FC = () => {
       className={buttonClassName}
     >
       {playing ? (
-        <Pause className="size-4 fill-current" />
+        <Pause className="size-3 fill-current" />
       ) : (
-        <Play className="size-4 fill-current" />
+        <Play className="size-3 fill-current" />
       )}
     </Button>
   );
@@ -109,13 +118,13 @@ const TransportControls: React.FC = () => {
   const noNext = currentIndex < 0 || currentIndex >= playlist.length - 1;
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-0.5">
       <ControlButton
         label="Play previous track"
         disabled={noPrevious}
         onClick={playPrevious}
       >
-        <SkipBack className="size-4" />
+        <SkipBack className="size-3.5" />
       </ControlButton>
 
       <PlayButton />
@@ -125,7 +134,7 @@ const TransportControls: React.FC = () => {
         disabled={noNext}
         onClick={playNext}
       >
-        <SkipForward className="size-4" />
+        <SkipForward className="size-3.5" />
       </ControlButton>
     </div>
   );
@@ -146,18 +155,11 @@ const VolumeToggle: React.FC = () => {
       disabled={!hasTrack}
       onClick={toggleMute}
     >
-      {silent ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
-    </ControlButton>
-  );
-};
-
-const LoopButton: React.FC = () => {
-  const loop = useIntervalPrefsStore((state) => state.loop);
-  const toggleLoop = useIntervalPrefsStore((state) => state.toggleLoop);
-
-  return (
-    <ControlButton label="Toggle loop" active={loop} onClick={toggleLoop}>
-      <Repeat2 className="size-4" />
+      {silent ? (
+        <VolumeX className="size-3.5" />
+      ) : (
+        <Volume2 className="size-3.5" />
+      )}
     </ControlButton>
   );
 };
@@ -181,6 +183,66 @@ const VolumeSlider: React.FC = () => {
   );
 };
 
+const PlayerOptions: React.FC = () => {
+  const volume = useIntervalPrefsStore((state) => state.volume);
+  const muted = useIntervalPrefsStore((state) => state.muted);
+  const loop = useIntervalPrefsStore((state) => state.loop);
+  const toggleLoop = useIntervalPrefsStore((state) => state.toggleLoop);
+
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Player options"
+            title="Player options"
+            className="size-6 shrink-0 rounded-full text-content-secondary hover:bg-accent hover:text-foreground"
+          />
+        }
+      >
+        <Ellipsis className="size-3.5" />
+      </PopoverTrigger>
+
+      <PopoverContent
+        align="end"
+        sideOffset={6}
+        className="w-56 gap-3 rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-none ring-0"
+      >
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between text-2xs text-content-secondary">
+            <span>Volume</span>
+            <span className="font-mono tabular-nums">
+              {muted ? "Muted" : `${Math.round(volume * 100)}%`}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <VolumeToggle />
+            <VolumeSlider />
+          </div>
+        </div>
+
+        <div className="h-px bg-border/60" />
+
+        <div className="flex items-center justify-between gap-3">
+          <span className="flex items-center gap-2 text-xs text-foreground">
+            <Repeat2 className="size-3.5 text-content-secondary" />
+            Loop track
+          </span>
+          <Switch
+            size="sm"
+            checked={loop}
+            onCheckedChange={toggleLoop}
+            aria-label="Loop track"
+          />
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+};
+
 const Artwork: React.FC = () => {
   const item = useCurrentItem();
   const playing = useIntervalStore((state) => state.playing);
@@ -188,7 +250,7 @@ const Artwork: React.FC = () => {
   const thumbnailUrl = getYoutubeThumbnail(item?.url || "");
 
   const frameClassName = cn(
-    "size-21 shrink-0 overflow-hidden rounded-xl bg-muted ring-1 ring-inset transition-shadow duration-300",
+    "size-9 shrink-0 overflow-hidden rounded-[7px] bg-muted ring-1 ring-inset transition-shadow duration-300",
     playing ? "ring-primary/40" : "ring-foreground/10",
   );
 
@@ -208,7 +270,7 @@ const Artwork: React.FC = () => {
         <div className="flex size-full items-center justify-center">
           <Music
             strokeWidth={1.75}
-            className="size-6 text-content-tertiary"
+            className="size-3.5 text-content-tertiary"
           />
         </div>
       )}
@@ -218,18 +280,33 @@ const Artwork: React.FC = () => {
 
 const TrackInfo: React.FC = () => {
   const item = useCurrentItem();
+  const playedSeconds = useIntervalStore((state) => state.playedSeconds);
+  const duration = useIntervalStore((state) => state.duration);
 
   const title = item?.title || "Nothing playing";
-  const author = item?.author || "Add a track from the queue";
+  const author = item
+    ? item.author || "Unknown artist"
+    : "Add a track from the queue";
 
   return (
-    <div className="min-w-0">
-      <p className="truncate text-sm font-medium text-foreground" title={title}>
+    <div className="min-w-0 flex-1">
+      <p
+        className="truncate text-xs font-medium leading-4 text-foreground"
+        title={title}
+      >
         {title}
       </p>
-      <p className="truncate text-xs text-content-secondary" title={author}>
-        {author}
-      </p>
+      <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-2xs leading-4 text-content-secondary">
+        <span className="truncate" title={author}>
+          {author}
+        </span>
+        <span aria-hidden className="shrink-0 text-content-tertiary">
+          ·
+        </span>
+        <span className="shrink-0 font-mono text-3xs tabular-nums">
+          {formatTime(playedSeconds)} / {formatTime(duration)}
+        </span>
+      </div>
     </div>
   );
 };
@@ -240,8 +317,8 @@ const PlayerError: React.FC = () => {
   if (!error) return null;
 
   const errorClassName = cn(
-    "rounded-lg border border-destructive/20 bg-destructive/10",
-    "px-2.5 py-1.5 text-xs text-destructive",
+    "mt-2 rounded-md border border-destructive/20 bg-destructive/10",
+    "px-2.5 py-1.5 text-2xs text-destructive",
   );
 
   return (
@@ -252,83 +329,59 @@ const PlayerError: React.FC = () => {
 };
 
 const PlayerProgress: React.FC = () => {
-  const playedSeconds = useIntervalStore((state) => state.playedSeconds);
-  const duration = useIntervalStore((state) => state.duration);
   const progress = useProgress();
 
-  const timeClassName = cn(
-    "w-9 shrink-0 font-mono text-2xs tabular-nums text-content-secondary",
-  );
-
   return (
-    <div className="flex flex-1 items-center gap-2">
-      <span className={cn(timeClassName, "text-right")}>
-        {formatTime(playedSeconds)}
-      </span>
-
-      <Progress value={progress} className="flex-1" />
-
-      <span className={timeClassName}>{formatTime(duration)}</span>
-    </div>
+    <Progress
+      value={progress}
+      aria-label="Playback progress"
+      className="w-full [&_[data-slot=progress-track]]:h-0.5 [&_[data-slot=progress-track]]:rounded-full"
+    />
   );
 };
 
+const PlayerActions: React.FC = () => (
+  <div className="flex shrink-0 items-center gap-0.5">
+    <TransportControls />
+    <PlayerOptions />
+  </div>
+);
+
 const FloatingPlayer: React.FC = () => {
   const surfaceClassName = cn(
-    "flex w-full max-w-sm flex-col gap-3 overflow-hidden rounded-xl p-3",
+    "flex w-80 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-xl p-3",
     overlaySurfaceClassName,
     "shadow-none",
   );
 
   return (
     <div className={surfaceClassName}>
-      <div className="flex min-w-0 items-start gap-3">
+      <div className="flex min-w-0 items-center gap-2.5">
         <Artwork />
-
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <TrackInfo />
-
-          <div className="flex items-center gap-1">
-            <TransportControls />
-
-            <div className="ml-auto flex items-center gap-0.5">
-              <VolumeToggle />
-              <LoopButton />
-            </div>
-          </div>
-        </div>
+        <TrackInfo />
+        <PlayerActions />
       </div>
 
-      <PlayerProgress />
+      <div className="mt-2.5">
+        <PlayerProgress />
+      </div>
       <PlayerError />
     </div>
   );
 };
 
 const DefaultPlayer: React.FC = () => (
-  <div className="bg-card p-4">
-    <div className="flex min-w-0 items-center gap-3">
+  <div className="shrink-0 bg-card px-4 pt-3.5 pb-3">
+    <div className="flex min-w-0 items-center gap-2.5 pr-6">
       <Artwork />
-
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <TrackInfo />
-
-        <div className="flex flex-wrap items-center gap-2">
-          <TransportControls />
-
-          <PlayerProgress />
-
-          <div className="flex min-w-[20%] items-center gap-1.5">
-            <VolumeToggle />
-            <VolumeSlider />
-          </div>
-
-          <LoopButton />
-        </div>
-
-        <PlayerError />
-      </div>
+      <TrackInfo />
+      <PlayerActions />
     </div>
+
+    <div className="mt-2.5">
+      <PlayerProgress />
+    </div>
+    <PlayerError />
   </div>
 );
 
