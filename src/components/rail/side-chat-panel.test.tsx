@@ -57,14 +57,16 @@ const sideChatWith = (
 });
 
 describe("SideChatPanel", () => {
-  test("renders the ephemeral empty state and aside composer", () => {
+  test("renders the capsule header, empty state, and aside composer without a duplicate saved label", () => {
     const markup = renderPanel(sideChatWith([]));
 
     expect(markup).toContain("Side chat");
     expect(markup).toContain("Ephemeral");
-    expect(markup).toContain("Read-only");
-    expect(markup).toContain("Not saved");
+    expect(markup).toContain(
+      'aria-label="Read-only. Can read this chat, won&#x27;t change anything."',
+    );
     expect(markup).toContain("Can read this chat, won&#x27;t change anything.");
+    expect(markup).not.toContain("Not saved");
     expect(markup).toContain("Ask a quick aside.");
     expect(markup).toContain("/btw");
     expect(markup).toContain("Ask aside…");

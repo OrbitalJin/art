@@ -10,7 +10,6 @@ import {
   ArrowUp,
   Check,
   Copy,
-  LockKeyhole,
   MessagesSquare,
   Square,
   X,
@@ -32,9 +31,6 @@ import { cn } from "@/lib/utils";
 
 const STICK_THRESHOLD = 48;
 const MAX_INPUT_HEIGHT = 84;
-
-const glyphButtonClassName =
-  "flex size-6 shrink-0 items-center justify-center rounded-md text-content-secondary outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
 
 const footerActionClassName =
   "-ml-1.5 flex h-[22px] items-center gap-[5px] rounded-[5px] px-1.5 text-[10px] font-medium leading-none text-content-secondary outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
@@ -296,19 +292,13 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card">
-      <header className="shrink-0 border-b border-border bg-card">
-        <div className="flex h-[34px] items-center gap-2 pl-[11px] pr-[5px]">
-          <span
-            aria-hidden
-            className="grid size-[22px] shrink-0 place-items-center rounded-md bg-muted text-foreground"
-          >
-            <MessagesSquare className="size-[13px]" strokeWidth={1.75} />
-          </span>
-          <span className="whitespace-nowrap text-xs font-semibold leading-4 tracking-[-0.005em] text-foreground">
+      <header className="shrink-0 border-b border-border bg-background">
+        <div className="flex items-center gap-2 pl-4 pr-2 pt-[11px]">
+          <h2 className="min-w-0 flex-1 text-[13px] font-semibold leading-5 tracking-[-0.008em] text-foreground">
             Side chat
-          </span>
+          </h2>
           <span
-            className="ml-auto inline-flex h-[19px] shrink-0 items-center gap-[5px] rounded-full border border-border bg-muted px-1.5 text-[9.5px] font-medium leading-none whitespace-nowrap text-foreground"
+            className="inline-flex shrink-0 items-center gap-[5px] whitespace-nowrap text-[10px] font-medium leading-none text-content-secondary"
             title="Transient: it closes with the side chat or when you leave this session."
           >
             <span
@@ -322,24 +312,16 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
             onClick={onClose}
             aria-label="Close side chat and discard it"
             title="Close side chat and discard"
-            className={glyphButtonClassName}
+            className="flex size-[26px] shrink-0 items-center justify-center rounded-full text-content-secondary outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
-            <X className="size-3.5" strokeWidth={1.75} />
+            <X className="size-[15px]" strokeWidth={1.75} />
           </button>
         </div>
         <div
-          aria-label="Read-only. Not saved. Can read this chat, won't change anything."
-          className="flex flex-col gap-px px-3 pb-[9px] text-[10px] leading-[14px] text-content-secondary"
+          aria-label="Read-only. Can read this chat, won't change anything."
+          className="mt-0.5 whitespace-nowrap pb-[11px] pl-4 pr-2 text-[10.5px] leading-[15px] text-content-secondary"
         >
-          <div className="flex items-center gap-[5px] whitespace-nowrap">
-            <LockKeyhole className="size-[11px] shrink-0" strokeWidth={1.75} />
-            <span>Read-only</span>
-            <span aria-hidden>·</span>
-            <b className="font-medium text-foreground">Not saved</b>
-          </div>
-          <div className="whitespace-nowrap pl-4">
-            Can read this chat, won't change anything.
-          </div>
+          Can read this chat, won't change anything.
         </div>
       </header>
 
@@ -395,8 +377,8 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
         ) : null}
       </div>
 
-      <footer className="shrink-0 border-t border-border bg-card px-3 pb-3 pt-2.5">
-        <div className="flex min-h-[42px] items-end gap-1.5 rounded-lg border border-input bg-muted pb-[5px] pl-[11px] pr-[6px] pt-[5px] transition-colors duration-150 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring motion-reduce:transition-none">
+      <footer className="shrink-0 border-t border-border bg-background px-3 pb-3 pt-2.5">
+        <div className="flex min-h-11 items-end gap-1.5 rounded-full border border-border bg-card py-[5px] pl-[15px] pr-[5px] shadow-sm transition-[border-color,box-shadow] duration-150 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/25 motion-reduce:transition-none">
           <textarea
             ref={inputRef}
             value={draft}
@@ -407,7 +389,7 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
             aria-label="Ask aside"
             spellCheck={false}
             autoCapitalize="off"
-            className="block max-h-[84px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent py-1.5 text-[13px] leading-5 text-foreground caret-primary outline-none placeholder:text-content-secondary"
+            className="block max-h-[84px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent py-1.5 text-[13px] leading-[22px] text-foreground caret-primary outline-none placeholder:text-content-secondary"
           />
           <button
             type="button"
@@ -415,7 +397,7 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
             disabled={!streaming && !draft.trim()}
             aria-label={streaming ? "Stop generating" : "Send aside"}
             title={streaming ? "Stop" : "Send"}
-            className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-40 disabled:hover:opacity-40"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-30 disabled:hover:opacity-30"
           >
             {streaming ? (
               <Square className="size-[11px] animate-pulse fill-current motion-reduce:animate-none" />
