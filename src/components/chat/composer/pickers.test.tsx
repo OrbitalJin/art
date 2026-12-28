@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { JournalSuggestionList } from "./journal/journal-suggestion-list";
 import { StashSuggestionList } from "./stash/stash-suggestion-list";
 import { SlashCommandList } from "./slash-command-list";
-import { SLASH_COMMANDS } from "./slash-commands";
+import { SLASH_COMMANDS, filterSlashCommands } from "./slash-commands";
 
 const noop = () => {};
 
@@ -133,6 +133,8 @@ describe("composer pickers", () => {
     );
 
     expectInOrder(markup, [
+      "Chat",
+      "Side chat",
       "Create",
       "New session",
       "Agent",
@@ -142,8 +144,31 @@ describe("composer pickers", () => {
       "App",
       "Settings",
     ]);
+    expect(markup).toContain("/btw");
     expect(markup).not.toContain("/new");
     expect(markup).not.toContain("Commands");
+  });
+
+  test("side chat command carries its trigger and search keywords", () => {
+    expect(SLASH_COMMANDS[0]).toMatchObject({
+      id: "btw",
+      group: "Chat",
+      label: "Side chat",
+      description: "Ask aside without derailing this chat",
+      trigger: "/btw",
+    });
+
+    for (const query of ["side", "aside", "quick", "btw", "/btw"]) {
+      expect(filterSlashCommands(query).map((command) => command.id)).toContain(
+        "btw",
+      );
+    }
+    expect(filterSlashCommands("btw").map((command) => command.id)).toEqual([
+      "btw",
+    ]);
+    expect(filterSlashCommands("archive").map((command) => command.id)).toEqual([
+      "archive",
+    ]);
   });
 
   test("file and rail commands are offered with their descriptions", () => {

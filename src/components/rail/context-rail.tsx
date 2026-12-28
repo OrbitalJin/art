@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { ChevronRight } from "lucide-react";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
+import { useSideChat } from "@/contexts/chat-context";
+import { useFrameLayout } from "@/layout/frame-context";
 import {
   accessModeLabel,
   type SessionMeta,
@@ -21,6 +23,7 @@ import {
 } from "./session-scope";
 import { BudgetSection, SourcesSection } from "./session-telemetry";
 import { InspectorSection } from "./panel";
+import { SideChatPanel } from "./side-chat-panel";
 import { enabledToolCount } from "./tool-scope";
 
 interface SummaryRowProps {
@@ -119,11 +122,16 @@ const SessionOverview: React.FC<{
  * scope. Overview is a status summary; each row opens the tab holding its
  * controls.
  */
-export const ContextRail = () => {
+export const ContextRail: React.FC<{
+  onFocusMainComposer?: () => void;
+}> = ({ onFocusMainComposer }) => {
   const session = useSessionIndex((state) =>
     state.sessions.find((entry) => entry.id === state.activeId),
   );
   const setChatState = useUIStateStore((state) => state.setChatState);
+  const { setInspectorOpen } = useFrameLayout();
+  const { sideChat, discardSideChat, sendSideChat, stopSideChat } =
+    useSideChat();
 
   const tabs = useMemo<InspectorTab[]>(() => {
     if (!session) return [];
@@ -182,5 +190,33 @@ export const ContextRail = () => {
 
   if (!session) return null;
 
-  return <RailShell label="Session" tabs={tabs} />;
+  const activeSideChat =
+    sideChat && sideChat.sessionId === session.id ? sideChat : null;
+  const closeSideChat = () => {
+    const saved = discardSideChat();
+    if (!saved) return;
+    setChatState({ railSection: saved.section });
+    setInspectorOpen(saved.open);
+    onFocusMainComposer?.();
+  };
+
+  return (
+    <RailShell
+      label="Session"
+      tabs={tabs}
+      takeoverLabel="Side chat"
+      takeover={
+        activeSideChat ? (
+          <SideChatPanel
+            key={activeSideChat.chat.id}
+            sideChat={activeSideChat}
+            fallbackModelId={session.modelId}
+            onClose={closeSideChat}
+            onSend={sendSideChat}
+            onStop={stopSideChat}
+          />
+        ) : undefined
+      }
+    />
+  );
 };

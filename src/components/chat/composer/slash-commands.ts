@@ -4,11 +4,30 @@ import { createSuggestionRenderer } from "./suggestion-renderer";
 import Suggestion from "@tiptap/suggestion";
 import { SlashCommandList, type SlashCommandListProps } from "./slash-command-list";
 
+interface SlashCommandEntry {
+  id: string;
+  group: string;
+  label: string;
+  description: string;
+  /** Optional trigger key shown beside the label in the picker. */
+  trigger?: string;
+  /** Extra search terms for the inline picker filter. */
+  keywords?: readonly string[];
+}
+
 /**
  * Built-in actions offered by the composer's inline "/" picker. Each entry is
  * data only; the composer owns what each id actually does.
  */
 export const SLASH_COMMANDS = [
+  {
+    id: "btw",
+    group: "Chat",
+    label: "Side chat",
+    description: "Ask aside without derailing this chat",
+    trigger: "/btw",
+    keywords: ["side", "aside", "quick", "btw"],
+  },
   {
     id: "new",
     group: "Create",
@@ -93,7 +112,7 @@ export const SLASH_COMMANDS = [
     label: "Settings",
     description: "Open app settings",
   },
-] as const;
+] as const satisfies readonly SlashCommandEntry[];
 
 export type SlashCommand = (typeof SLASH_COMMANDS)[number];
 export type SlashCommandId = SlashCommand["id"];
@@ -115,17 +134,24 @@ export const SLASH_COMMAND_CHAR = "/";
 
 const pluginKey = new PluginKey("slashCommands");
 
-const getItems = (query: string): Item[] => {
+/** Filter the inline command list by label, id, trigger, or keywords. */
+export const filterSlashCommands = (query: string): SlashCommand[] => {
   const needle = query.trim().toLowerCase();
   if (!needle) return [...SLASH_COMMANDS];
 
-  return SLASH_COMMANDS.filter(
-    (command) =>
-      command.id.includes(needle) ||
-      command.label.toLowerCase().includes(needle) ||
-      command.description.toLowerCase().includes(needle),
-  );
+  return SLASH_COMMANDS.filter((command) => {
+    const fields: string[] = [
+      command.id,
+      command.label,
+      command.description,
+      ...("trigger" in command && command.trigger ? [command.trigger] : []),
+      ...("keywords" in command ? command.keywords : []),
+    ];
+    return fields.some((field) => field.toLowerCase().includes(needle));
+  });
 };
+
+const getItems = (query: string): Item[] => filterSlashCommands(query);
 
 const renderSuggestion = (stateRef: PickerStateRef) =>
   createSuggestionRenderer<Item, SlashCommandListProps>(

@@ -1,4 +1,4 @@
-import type { SessionMeta } from "@/lib/store/session/types";
+import type { AccessMode, SessionMeta } from "@/lib/store/session/types";
 import { sessionActs } from "@/lib/store/session/scope";
 import { system, type Profiles } from "../prompts/system";
 import { liveMemoryPermissions, toolsFor } from "../tools/tools";
@@ -12,28 +12,33 @@ export interface RequestContext {
   profiles: Profiles;
   /** Whether a search key resolved for this turn. */
   web: boolean;
+  /** Read-only side chats override access for this turn only. */
+  accessModeOverride?: AccessMode;
+  /** Optional cap on steps for this turn; defaults to the backstop. */
+  maxSteps?: number;
 }
 
 export const presetFor = async (ctx: RequestContext) => {
   const { session } = ctx;
-  const tools = await toolsFor(session, ctx.web);
-  const permissions = liveMemoryPermissions(session);
+  const accessMode = ctx.accessModeOverride ?? session.accessMode;
+  const tools = await toolsFor(session, ctx.web, ctx.accessModeOverride);
+  const permissions = liveMemoryPermissions(session, ctx.accessModeOverride);
   const memory = permissions.enabled ? { writes: permissions.writes } : undefined;
-  const acts = sessionActs(session) && session.accessMode !== "readonly";
+  const acts = sessionActs(session) && accessMode !== "readonly";
 
   return {
     instructions: system({
       ...ctx,
       memory,
       acts,
-      accessMode: session.accessMode,
+      accessMode,
     }),
     tools,
-    toolApproval: approvalPolicy(tools, session.accessMode),
+    toolApproval: approvalPolicy(tools, accessMode),
     stopWhen: [
       hasToolCall(DONE_TOOL_NAME),
       adaptiveStopCondition(),
-      isStepCount(BACKSTOP_STEPS),
+      isStepCount(ctx.maxSteps ?? BACKSTOP_STEPS),
     ],
   };
 };

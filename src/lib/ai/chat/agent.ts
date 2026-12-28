@@ -4,13 +4,21 @@ import { presetFor } from "@/lib/ai/stream/presets";
 import { nativeFetch } from "@/lib/native-fetch";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
-import type { SessionMeta } from "@/lib/store/session/types";
+import type { AccessMode, SessionMeta } from "@/lib/store/session/types";
 import { CHAT_TOOLS } from "./chat-tools";
 import { turnOptionsSchema } from "./transport";
+
+export interface SessionAgentOptions {
+  /** Override the session's access mode for this agent's turns only. */
+  accessMode?: AccessMode;
+  /** Optional per-turn step cap; defaults to the shared backstop. */
+  maxSteps?: number;
+}
 
 export const createSessionAgent = (
   sessionId: string,
   meta: SessionMeta,
+  options?: SessionAgentOptions,
 ) => {
   const apiKey = useSettingsStore.getState().keys?.gateway ?? "";
   const model = createGateway({ apiKey, fetch: nativeFetch })(
@@ -40,6 +48,8 @@ export const createSessionAgent = (
           session,
           profiles: { user: userProfile, agent: agentProfile },
           web,
+          accessModeOverride: options?.accessMode,
+          maxSteps: options?.maxSteps,
         })),
       };
     },

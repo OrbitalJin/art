@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
-import { useChatMessages } from "@/contexts/chat-context";
+import { useChatMessages, useSideChat } from "@/contexts/chat-context";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import {
   createSession,
@@ -23,6 +23,7 @@ export const Chat = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
   const { messages } = useChatMessages();
+  const { discardSideChat } = useSideChat();
   const chatState = useUIStateStore((state) => state.chatState);
   const setChatState = useUIStateStore((state) => state.setChatState);
   const composerRef = useRef<ComposerHandle | null>(null);
@@ -82,6 +83,16 @@ export const Chat = () => {
     setChatState({ sidebarOpen: open });
   };
 
+  // Leaving the chat page discards the ephemeral side chat.
+  useEffect(
+    () => () => {
+      void discardSideChat();
+    },
+    [discardSideChat],
+  );
+
+  const focusMainComposer = () => composerRef.current?.focus();
+
   useHotkey(shortcutKeys("focusComposer"), () => composerRef.current?.focus());
 
   // Page-scoped create: on this page the new-item key makes a session.
@@ -97,7 +108,7 @@ export const Chat = () => {
       sidebar={
         <SidebarContent query={sidebarQuery} setQuery={setSidebarQuery} />
       }
-      inspector={<ContextRail />}
+      inspector={<ContextRail onFocusMainComposer={focusMainComposer} />}
     >
       <div
         data-chat-thread

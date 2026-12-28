@@ -1,4 +1,4 @@
-import type { SessionMeta } from "@/lib/store/session/types";
+import type { AccessMode, SessionMeta } from "@/lib/store/session/types";
 import type { ToolSet } from "ai";
 import { searchTools } from "./exa";
 import { READ_SHEET_TOOL_NAME, sheetsTools } from "./sheets";
@@ -29,13 +29,14 @@ import { useSessionIndex } from "@/lib/store/session/index-store";
  */
 export const liveMemoryPermissions = (
   session: SessionMeta,
+  accessModeOverride?: AccessMode,
 ): MemoryPermissions => {
   const settings = useSettingsStore.getState();
   const live = useSessionIndex.getState().getMeta(session.id) ?? session;
   return memoryPermissions({
     mode: settings.memoryMode,
     sessionEnabled: sessionMemoryEnabled(live, settings.memoryNewSessions),
-    accessMode: live.accessMode,
+    accessMode: accessModeOverride ?? live.accessMode,
   });
 };
 
@@ -48,17 +49,19 @@ export const liveMemoryPermissions = (
 export const toolsFor = async (
   session: SessionMeta,
   web: boolean,
+  accessModeOverride?: AccessMode,
 ): Promise<ToolSet> => {
   const on = session.groups;
-  const permissions = liveMemoryPermissions(session);
-  const canAct = session.accessMode !== "readonly";
+  const accessMode = accessModeOverride ?? session.accessMode;
+  const permissions = liveMemoryPermissions(session, accessModeOverride);
+  const canAct = accessMode !== "readonly";
 
   const memoryEntries = Object.fromEntries(
     Object.entries(
       shardTools({
         sessionId: session.id,
-        accessMode: session.accessMode,
-        getPermissions: () => liveMemoryPermissions(session),
+        accessMode,
+        getPermissions: () => liveMemoryPermissions(session, accessModeOverride),
       }),
     ).filter(
       ([name, entry]) =>
@@ -90,5 +93,5 @@ export const toolsFor = async (
       : {}),
   };
 
-  return applyPolicy(tools, session.accessMode);
+  return applyPolicy(tools, accessMode);
 };

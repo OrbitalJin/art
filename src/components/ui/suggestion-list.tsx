@@ -140,6 +140,8 @@ interface PickerRowProps {
   onSelect: () => void;
   icon: LucideIcon;
   label: ReactNode;
+  /** Optional inline keycap shown beside the label, e.g. `/btw`. */
+  trigger?: string;
   meta?: ReactNode;
 }
 
@@ -150,6 +152,7 @@ export const PickerRow: React.FC<PickerRowProps> = ({
   onSelect,
   icon: Icon,
   label,
+  trigger,
   meta,
 }) => (
   <div
@@ -172,7 +175,16 @@ export const PickerRow: React.FC<PickerRowProps> = ({
       className="size-4 shrink-0 text-content-secondary"
       aria-hidden
     />
-    <span className="min-w-0 flex-1 truncate font-medium">{label}</span>
+    {trigger ? (
+      <span className="flex min-w-0 flex-1 items-center gap-2">
+        <span className="min-w-0 truncate font-medium">{label}</span>
+        <kbd className="inline-flex h-[18px] shrink-0 items-center rounded-sm border border-border bg-muted px-1.5 font-mono text-3xs font-normal leading-none text-content-secondary">
+          {trigger}
+        </kbd>
+      </span>
+    ) : (
+      <span className="min-w-0 flex-1 truncate font-medium">{label}</span>
+    )}
     {meta ? (
       <span className="max-w-[62%] min-w-0 shrink truncate text-right text-xs font-normal text-content-secondary">
         {meta}

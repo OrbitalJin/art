@@ -7,7 +7,8 @@ import {
   useKeysLoading,
   useSettingsStore,
 } from "@/lib/store/use-settings-store";
-import { useChatInput } from "@/contexts/chat-context";
+import { useChatInput, useSideChat } from "@/contexts/chat-context";
+import { parseBtwCommand } from "@/lib/ai/chat/sidechat";
 import { useChatStream } from "@/hooks/use-chat-stream";
 import { JumpSelect } from "./jump-select";
 import { useSessionIndex } from "@/lib/store/session/index-store";
@@ -41,6 +42,7 @@ interface Props {
 
 export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   const { prompt, setPrompt, attachments, sendMessage } = useChatInput();
+  const { openSideChat } = useSideChat();
   const { ingest, remove, retry, pickFiles, ingestClipboardImage } = useUpload();
   const { abortStream, isSending } = useChatStream();
   const navigate = useNavigate();
@@ -48,7 +50,8 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
     (state) => state.setSettingsDialogOpen
   );
   const setChatState = useUIStateStore((state) => state.setChatState);
-  const { setInspectorOpen, toggleSidebar, toggleInspector } = useFrameLayout();
+  const { inspectorOpen, setInspectorOpen, toggleSidebar, toggleInspector } =
+    useFrameLayout();
   const enterKeySends = useSettingsStore((state) => state.enterKeySends);
   const hasKey = useHasKey("gateway");
   const hasUploadKey = useHasKey("uploads");
@@ -89,13 +92,35 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
     setInspectorOpen(true);
   };
 
+  const openSideChatFromComposer = (question?: string) => {
+    void openSideChat({
+      savedRail: {
+        open: inspectorOpen,
+        section: useUIStateStore.getState().chatState.railSection,
+      },
+      question,
+    });
+    setInspectorOpen(true);
+  };
+
   const handleSend = () => {
+    // `/btw` outranks the main composer's busy and approval guards: it opens
+    // the side chat and never touches the main thread's stream or approval.
+    const btw = parseBtwCommand(prompt);
+    if (btw) {
+      if (btw.rest !== prompt) setPrompt(btw.rest);
+      openSideChatFromComposer(btw.question || undefined);
+      return;
+    }
     if (!canSend || isSending) return;
     sendMessage(prompt, attachments);
   };
 
   const runSlashCommand = (id: SlashCommandId) => {
     switch (id) {
+      case "btw":
+        openSideChatFromComposer();
+        break;
       case "new":
         navigate(`/session/${createSession()}`);
         break;

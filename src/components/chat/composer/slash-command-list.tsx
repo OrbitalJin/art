@@ -5,6 +5,7 @@ import {
   Cpu,
   GitBranch,
   Map,
+  MessagesSquare,
   NotebookPen,
   PanelLeft,
   PanelRight,
@@ -36,6 +37,7 @@ export interface SlashCommandListProps {
 }
 
 const COMMAND_ICONS: Record<SlashCommandId, LucideIcon> = {
+  btw: MessagesSquare,
   new: SquarePen,
   note: NotebookPen,
   task: SquareCheck,
@@ -104,6 +106,7 @@ export const SlashCommandList = forwardRef<
                     onSelect={() => navigation.choose(rowIndex)}
                     icon={COMMAND_ICONS[item.id]}
                     label={item.label}
+                    trigger={"trigger" in item ? item.trigger : undefined}
                     meta={item.description}
                   />
                 );

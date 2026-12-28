@@ -16,6 +16,10 @@ interface Props {
   /** Accessible name for the tab strip, e.g. "Session" or "Page". */
   label: string;
   tabs: InspectorTab[];
+  /** Replaces the tabs and body full-height, e.g. the ephemeral side chat. */
+  takeover?: ReactNode;
+  /** Accessible name for the aside while a takeover is shown. */
+  takeoverLabel?: string;
 }
 
 /**
@@ -26,7 +30,12 @@ interface Props {
  * Below lg it opens the same way; the scrim, Esc, or Mod+. dismiss it.
  * Clicking the active tab stays on it.
  */
-export const RailShell: React.FC<Props> = ({ label, tabs }) => {
+export const RailShell: React.FC<Props> = ({
+  label,
+  tabs,
+  takeover,
+  takeoverLabel = "Inspector",
+}) => {
   const { inspectorOpen, setInspectorOpen } = useFrameLayout();
   const railSection = useUIStateStore((state) => state.chatState.railSection);
   const setChatState = useUIStateStore((state) => state.setChatState);
@@ -68,65 +77,73 @@ export const RailShell: React.FC<Props> = ({ label, tabs }) => {
         )}
       >
         <aside
-          aria-label="Inspector"
+          aria-label={takeover ? takeoverLabel : "Inspector"}
           inert={!inspectorOpen}
           className="flex h-full min-h-0 w-full shrink-0 flex-col overflow-hidden lg:w-[308px]"
         >
-          {tabs.length > 1 ? (
-            <div
-              role="tablist"
-              aria-label={`${label} inspector tabs`}
-              className="flex h-[42px] shrink-0 items-stretch border-b border-border bg-background lg:h-8"
-            >
-              {tabs.map((tab) => {
-                const isActive = tab.id === activeId;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    id={`insp-tab-${tab.id}`}
-                    aria-selected={isActive}
-                    aria-controls={`insp-panel-${tab.id}`}
-                    title={tab.title ?? tab.label}
-                    onClick={() => setChatState({ railSection: tab.id })}
-                    className={cn(
-                      "min-w-0 flex-1 basis-auto overflow-hidden border-r border-border px-1 text-ellipsis whitespace-nowrap rounded-none text-[9.5px] font-medium text-content-secondary outline-none transition-colors last:border-r-0",
-                      "hover:bg-accent hover:text-accent-foreground",
-                      "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
-                      isActive &&
-                        "bg-accent text-content-primary shadow-[inset_0_-2px_0_var(--primary)]",
-                    )}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
+          {takeover ? (
+            <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+              {takeover}
             </div>
-          ) : null}
+          ) : (
+            <>
+              {tabs.length > 1 ? (
+                <div
+                  role="tablist"
+                  aria-label={`${label} inspector tabs`}
+                  className="flex h-[42px] shrink-0 items-stretch border-b border-border bg-background lg:h-8"
+                >
+                  {tabs.map((tab) => {
+                    const isActive = tab.id === activeId;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        id={`insp-tab-${tab.id}`}
+                        aria-selected={isActive}
+                        aria-controls={`insp-panel-${tab.id}`}
+                        title={tab.title ?? tab.label}
+                        onClick={() => setChatState({ railSection: tab.id })}
+                        className={cn(
+                          "min-w-0 flex-1 basis-auto overflow-hidden border-r border-border px-1 text-ellipsis whitespace-nowrap rounded-none text-[9.5px] font-medium text-content-secondary outline-none transition-colors last:border-r-0",
+                          "hover:bg-accent hover:text-accent-foreground",
+                          "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
+                          isActive &&
+                            "bg-accent text-content-primary shadow-[inset_0_-2px_0_var(--primary)]",
+                        )}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
 
-          <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
-            {active ? (
-              tabs.length > 1 ? (
-                <div
-                  key={active.id}
-                  id={`insp-panel-${active.id}`}
-                  role="tabpanel"
-                  aria-labelledby={`insp-tab-${active.id}`}
-                  className="flex h-full min-h-0 flex-col"
-                >
-                  {active.panel}
-                </div>
-              ) : (
-                <div
-                  key={active.id}
-                  className="flex h-full min-h-0 flex-col"
-                >
-                  {active.panel}
-                </div>
-              )
-            ) : null}
-          </div>
+              <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+                {active ? (
+                  tabs.length > 1 ? (
+                    <div
+                      key={active.id}
+                      id={`insp-panel-${active.id}`}
+                      role="tabpanel"
+                      aria-labelledby={`insp-tab-${active.id}`}
+                      className="flex h-full min-h-0 flex-col"
+                    >
+                      {active.panel}
+                    </div>
+                  ) : (
+                    <div
+                      key={active.id}
+                      className="flex h-full min-h-0 flex-col"
+                    >
+                      {active.panel}
+                    </div>
+                  )
+                ) : null}
+              </div>
+            </>
+          )}
         </aside>
       </div>
     </>
