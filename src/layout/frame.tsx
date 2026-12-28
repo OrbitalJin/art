@@ -284,11 +284,11 @@ const TopBar = ({
         ) : null}
       </div>
 
-      <div className="flex min-w-0 items-center justify-center">
+      <div className="pointer-events-none flex min-w-0 items-center justify-center">
         {title ? (
           <span
             title={typeof title === "string" ? title : undefined}
-            className="min-w-0 truncate text-xs font-medium text-foreground"
+            className="pointer-events-none min-w-0 truncate text-xs font-medium text-foreground"
           >
             {title}
           </span>
