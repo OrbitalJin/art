@@ -22,8 +22,10 @@ export async function initTray(): Promise<void> {
       {
         id: "show",
         text: "Show Art",
-        action: () => {
-          void appWindow.show();
+        action: async () => {
+          await appWindow.show();
+          await appWindow.unminimize();
+          await appWindow.setFocus();
         },
       },
       {
