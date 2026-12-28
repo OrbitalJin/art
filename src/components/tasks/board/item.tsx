@@ -106,7 +106,7 @@ const BoardCardBody: React.FC<CardBodyProps> = ({
       {showActions ? (
         <div
           className={cn(
-            "absolute right-1 top-1 flex items-center gap-0.5 rounded-[6px] bg-card",
+            "absolute right-1 top-1 flex items-center gap-0.5 rounded-md bg-card",
             "opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100",
             actionsVisible && "opacity-100",
           )}
@@ -198,9 +198,9 @@ export const BoardItem: React.FC<Props> = ({
       {...sortableProps}
       className={cn(
         "group relative w-full min-w-0 rounded-2xl border border-border/60 bg-card px-2.5 py-2",
-        "transition-[border-color,box-shadow] duration-150 hover:border-border",
+        "transition-[border-color,background-color] duration-150 hover:border-border hover:bg-accent/30",
         disabled ? "cursor-default" : "cursor-grab active:cursor-grabbing",
-        isOverlay && "z-50 cursor-grabbing border-primary/40 shadow-lg",
+        isOverlay && "z-50 cursor-grabbing shadow-lg ring-1 ring-primary/40",
       )}
     >
       <BoardCardBody

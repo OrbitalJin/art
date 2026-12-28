@@ -51,7 +51,7 @@ const MonthCell: React.FC<{
           <span
             key={task.id}
             className={cn(
-              "truncate rounded-[4px] px-1 text-2xs leading-[0.9375rem] text-content-primary",
+              "truncate rounded-none px-1 text-2xs leading-[0.9375rem] text-content-primary",
               task.status === "completed" &&
                 "text-content-tertiary line-through",
             )}
@@ -81,12 +81,12 @@ export const CalendarView: React.FC<Props> = ({ tasks }) => {
   const { days, getTasksForDay } = useCalendar(tasks, month);
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border/50">
-      <div className="grid shrink-0 grid-cols-7 border-b border-border/40">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-none">
+      <div className="grid h-[2.1875rem] shrink-0 grid-cols-7 border-b border-border">
         {WEEKDAYS.map((label) => (
           <div
             key={label}
-            className="flex h-6 items-center justify-center font-mono text-3xs text-content-tertiary"
+            className="flex h-full items-center justify-center font-mono text-3xs text-content-tertiary"
           >
             {label}
           </div>

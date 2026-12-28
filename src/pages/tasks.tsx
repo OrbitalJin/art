@@ -12,6 +12,7 @@ import { TaskDock } from "@/components/tasks/stream/dock";
 import { TaskBoard } from "@/components/tasks/board/board";
 import { CalendarView } from "@/components/tasks/calendar/view";
 import { CalendarRail } from "@/components/tasks/calendar/rail";
+import { cn } from "@/lib/utils";
 import {
   CreateTaskDialog,
   EditTaskDialog,
@@ -84,6 +85,9 @@ export const Tasks = () => {
     <>
       <PageFrame
         title={pageTitle}
+        flush={
+          manager.currentView === "board" || manager.currentView === "calendar"
+        }
         sidebarOpen={isOpen}
         onSidebarOpenChange={setIsOpen}
         sidebar={
@@ -107,7 +111,14 @@ export const Tasks = () => {
           ) : undefined
         }
       >
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col p-2">
+        <div
+          className={cn(
+            "flex min-h-0 min-w-0 flex-1 flex-col",
+            manager.currentView !== "board" &&
+              manager.currentView !== "calendar" &&
+              "p-2",
+          )}
+        >
           {manager.currentView === "stream" ? (
             <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col">
               <TaskStream

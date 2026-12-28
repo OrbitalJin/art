@@ -56,7 +56,7 @@ const MobileDropZone = ({
     <div
       ref={setNodeRef}
       className={cn(
-        "flex flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-2 transition-colors duration-200",
+        "flex flex-1 flex-col items-center justify-center gap-1 rounded-none px-2 transition-colors duration-200",
         zoneStyle,
       )}
     >
@@ -306,7 +306,7 @@ export const TaskBoard = ({ tasks, onEdit, onCreate }: TaskBoardProps) => {
     >
       <div className="relative flex h-full flex-col overflow-hidden">
         {isLargeScreen ? (
-          <div className="grid h-full grid-cols-3 gap-2 overflow-hidden">
+          <div className="grid h-full grid-cols-3 divide-x divide-border overflow-hidden">
             {COLUMNS.map((colId) => (
               <BoardColumn
                 key={colId}
@@ -335,7 +335,7 @@ export const TaskBoard = ({ tasks, onEdit, onCreate }: TaskBoardProps) => {
             <div className="relative min-h-0 flex-1">
               <div
                 onScroll={(event) => trackScroll(event.currentTarget)}
-                className="flex h-full gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="flex h-full overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {COLUMNS.map((colId) => (
                   <div
@@ -394,7 +394,7 @@ export const TaskBoard = ({ tasks, onEdit, onCreate }: TaskBoardProps) => {
 
         {showMobileDropZones && (
           <div className="fixed inset-x-0 bottom-0 z-100 animate-in px-4 pb-8 slide-in-from-bottom-full duration-200">
-            <div className="flex h-20 w-full gap-1.5 rounded-3xl bg-background/80 p-1.5 shadow-2xl ring-1 ring-border backdrop-blur-xl">
+            <div className="flex h-20 w-full gap-1.5 rounded-none bg-background/80 p-1.5 shadow-2xl ring-1 ring-border backdrop-blur-xl">
               {COLUMNS.map((colId) => (
                 <MobileDropZone
                   key={colId}

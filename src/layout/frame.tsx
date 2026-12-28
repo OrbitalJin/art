@@ -343,6 +343,8 @@ interface PageFrameProps {
   sidebarOpen?: boolean;
   onSidebarOpenChange?: (open: boolean) => void;
   inspector?: ReactNode;
+  /** Drop the gutters between sidebar, main pane and inspector so grid borders meet. */
+  flush?: boolean;
   children: ReactNode;
 }
 
@@ -366,6 +368,7 @@ export const PageFrame: React.FC<PageFrameProps> = ({
   sidebarOpen = true,
   onSidebarOpenChange,
   inspector,
+  flush = false,
   children,
 }) => {
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
@@ -466,8 +469,8 @@ export const PageFrame: React.FC<PageFrameProps> = ({
           <div
             className={cn(
               "flex min-h-0 min-w-0 flex-1 overflow-hidden",
-              sidebarVisible && "lg:pl-2",
-              inspectorVisible && "lg:gap-2",
+              sidebarVisible && !flush && "lg:pl-2",
+              inspectorVisible && !flush && "lg:gap-2",
             )}
           >
             <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-none bg-background">

@@ -218,12 +218,12 @@ export const BoardColumn: React.FC<Props> = ({
       ref={setNodeRef}
       className={cn(
         "flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
-        "rounded-xl border border-border/70 bg-background/90",
-        isOverColumn && "inset-ring-1 inset-ring-ring/40",
+        "rounded-none bg-background",
+        isOverColumn && "bg-accent/20",
         className,
       )}
     >
-      <div className="flex h-9 shrink-0 items-center gap-2 px-2.5">
+      <div className="flex h-[2.1875rem] shrink-0 items-center gap-2 border-b border-border px-2.5">
         <span
           aria-hidden
           className={cn(
@@ -270,7 +270,7 @@ export const BoardColumn: React.FC<Props> = ({
                   aria-keyshortcuts={newTaskAria}
                   title={newTaskHint}
                   onClick={onCreate}
-                  className="flex h-7 items-center gap-1.5 rounded-lg border border-dashed border-border px-2.5 text-2xs text-content-tertiary outline-none transition-colors hover:border-transparent hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                  className="flex h-7 items-center gap-1.5 rounded-none border border-dashed border-border px-2.5 text-2xs text-content-tertiary outline-none transition-colors hover:border-transparent hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   <Plus className="size-3" strokeWidth={2} />
                   Add task

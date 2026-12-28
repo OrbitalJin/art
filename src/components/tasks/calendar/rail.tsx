@@ -45,8 +45,8 @@ export const CalendarRail: React.FC<Props> = ({
       id: "day",
       label: "Day",
       panel: (
-        <div className="flex h-full min-h-0 flex-col p-3">
-          <div className="flex h-7 shrink-0 items-baseline gap-2 pb-1">
+        <div className="flex h-full min-h-0 flex-col">
+          <div className="flex h-[2.1875rem] shrink-0 items-center gap-2 border-b border-border px-3">
             <span className="text-[11.5px] font-medium text-foreground">
               {format(selected, "EEEE")}
             </span>
@@ -58,7 +58,7 @@ export const CalendarRail: React.FC<Props> = ({
             </span>
           </div>
 
-          <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto scroll-fade-y pb-1">
+          <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto scroll-fade-y p-3">
             {selectedTasks.length > 0 ? (
               selectedTasks.map((task) => (
                 <TaskCard
@@ -77,14 +77,16 @@ export const CalendarRail: React.FC<Props> = ({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => onDayClick?.(selected)}
-            className="mt-1 flex h-7 shrink-0 items-center gap-1.5 rounded-[6px] px-1 text-[11px] text-content-secondary outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-          >
-            <Plus strokeWidth={1.75} className="size-3" />
-            Add to {format(selected, "EEEE")}
-          </button>
+          <div className="shrink-0 px-3 pb-3">
+            <button
+              type="button"
+              onClick={() => onDayClick?.(selected)}
+              className="flex h-7 w-full items-center gap-1.5 rounded-[6px] px-1 text-[11px] text-content-secondary outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              <Plus strokeWidth={1.75} className="size-3" />
+              Add to {format(selected, "EEEE")}
+            </button>
+          </div>
         </div>
       ),
     },
