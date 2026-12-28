@@ -169,7 +169,7 @@ const SectionSwitcher = () => {
             className="size-3.5 shrink-0 text-primary"
           />
         ) : null}
-        <span>{current?.label}</span>
+        <span className="hidden sm:inline">{current?.label}</span>
         <ChevronDown
           strokeWidth={2}
           className={cn(
@@ -250,7 +250,7 @@ const TopBar = ({
     <header
       data-tauri-drag-region
       className={cn(
-        "grid h-[2.625rem] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center",
+        "grid h-[2.625rem] shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center",
         "gap-1.5 rounded-none border-b border-border bg-card pr-2.5 pl-1.5",
       )}
     >
@@ -284,11 +284,11 @@ const TopBar = ({
         ) : null}
       </div>
 
-      <div className="flex min-w-0 max-w-[44vw] items-center justify-center justify-self-center">
+      <div className="flex min-w-0 items-center justify-center">
         {title ? (
           <span
             title={typeof title === "string" ? title : undefined}
-            className="truncate text-xs font-medium text-foreground"
+            className="min-w-0 truncate text-xs font-medium text-foreground"
           >
             {title}
           </span>
