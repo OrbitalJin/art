@@ -59,7 +59,6 @@ This file tracks shipped work, in-progress items, and planned improvements.
 - [x] Exa web, news, and page fetch tools
 - [x] YouTube transcripts with language selection and caching
 - [x] Read-only Google Sheets tool via share links (gviz)
-- [x] Quick turns without planning or mutating tools
 - [x] Prompt stash (`Ctrl+P`), slash commands, and `#journal` / `@stash` refs
 - [x] Collapsible tool cards and collapsed thinking traces
 

@@ -30,8 +30,6 @@ interface Opts {
   /** Whether anything is in scope that lets the assistant act on the world. */
   acts: boolean;
   accessMode?: AccessMode;
-  /** A one-off quick answer: no planning, questions, or writes. */
-  quick?: boolean;
   /** Whether a search key resolved for this turn. */
   web?: boolean;
   /** Static memory tool guidance, present only when memory is enabled. */
@@ -83,31 +81,7 @@ const ROLE_RULES = {
     "You can converse, search the web, and render nutrition cards. If a task " +
     "requires other actions you cannot take, say so and offer what you can do " +
     "instead.",
-  quick:
-    "You answer directly. You can search and read what is in scope, but you " +
-    "do not plan, ask clarifying questions, or change anything.",
-  quickMemory:
-    "You answer directly. You can search, read what is in scope, and keep " +
-    "memory, but you do not plan, ask clarifying questions, or take other " +
-    "actions.",
 };
-
-const quickRules = (memoryWrites: boolean): string =>
-  [
-    "- Lead with the answer. No preamble and no step-by-step plan.",
-    "- Do not ask clarifying questions. If the request is ambiguous, answer the " +
-      "most likely reading and state the assumption in one line.",
-    "- Do not create, edit, or delete anything.",
-    "- Use at most one round of read or search tools, then answer.",
-    "- If the task needs more than that, say what is left in one line and offer " +
-      "to take it further.",
-    ...(memoryWrites
-      ? [
-          "- The one exception is memory: save or update a shard when the user " +
-            "states something durable. This is not task work.",
-        ]
-      : []),
-  ].join("\n");
 
 const ACCESS_MODE_RULES: Record<AccessMode, string> = {
   readonly:
@@ -137,7 +111,6 @@ export const system = ({
   profiles,
   acts,
   accessMode,
-  quick,
   web,
   memory,
 }: Opts): string => {
@@ -149,13 +122,7 @@ export const system = ({
       "ROLE",
       `You are ${AGENT.name}, an adaptive assistant and companion for ` +
         `${userName}, developed by ${AGENT.developer}.\n` +
-        (quick
-          ? memory?.writes
-            ? ROLE_RULES.quickMemory
-            : ROLE_RULES.quick
-          : acts
-            ? ROLE_RULES.acts
-            : ROLE_RULES.answers),
+        (acts ? ROLE_RULES.acts : ROLE_RULES.answers),
     ),
     section(
       "PERSONA",
@@ -182,7 +149,6 @@ export const system = ({
       "ACCESS MODE",
       acts && accessMode ? ACCESS_MODE_RULES[accessMode] : "",
     ),
-    section("QUICK", quick ? quickRules(Boolean(memory?.writes)) : ""),
     section(
       "WEB",
       web === false

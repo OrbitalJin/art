@@ -15,7 +15,6 @@ interface Row {
   mode: MemoryMode;
   sessionEnabled?: boolean;
   accessMode?: AccessMode;
-  quick?: boolean;
   enabled: boolean;
   reads: boolean;
   writes: boolean;
@@ -67,25 +66,6 @@ const rows: Row[] = [
     writes: false,
     captureStatus: "active",
   },
-  {
-    name: "quick keeps reads and hides writes",
-    mode: "auto",
-    accessMode: "autonomous",
-    quick: true,
-    enabled: true,
-    reads: true,
-    writes: false,
-    captureStatus: "active",
-  },
-  {
-    name: "quick ask still reports pending",
-    mode: "ask",
-    quick: true,
-    enabled: true,
-    reads: true,
-    writes: false,
-    captureStatus: "pending",
-  },
 ];
 
 describe("memoryPermissions", () => {
@@ -95,7 +75,6 @@ describe("memoryPermissions", () => {
         mode: row.mode,
         sessionEnabled: row.sessionEnabled,
         accessMode: row.accessMode,
-        quick: row.quick,
       });
       expect(permissions).toEqual({
         enabled: row.enabled,

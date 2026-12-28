@@ -202,19 +202,12 @@ const registerSession = (meta: SessionMeta) => {
   return meta;
 };
 
-const callPreset = (
-  overrides: Partial<SessionMeta>,
-  options: { quick: boolean; explicitQuick?: boolean } = { quick: false },
-) =>
-  presetFor(
-    {
-      session: session(overrides),
-      profiles,
-      web: false,
-      explicitQuick: options.explicitQuick,
-    },
-    options.quick,
-  );
+const callPreset = (overrides: Partial<SessionMeta>) =>
+  presetFor({
+    session: session(overrides),
+    profiles,
+    web: false,
+  });
 
 describe("tool-only memory recall seam", () => {
   beforeEach(() => {
@@ -259,21 +252,11 @@ describe("tool-only memory recall seam", () => {
     expect(save.description).toContain("secrets");
   });
 
-  test("read-only and explicit quick turns keep recall and drop capture", async () => {
+  test("read-only turns keep recall and drop capture", async () => {
     const readonly = await callPreset({ accessMode: "readonly" });
     expect(shardToolNamesOnly(readonly.tools)).toEqual(readNames);
     expect(readonly.instructions).toContain("MEMORY TOOLS");
     expect(readonly.instructions).not.toContain("Only capture durable facts");
-
-    const explicit = await callPreset({}, { quick: true, explicitQuick: true });
-    expect(shardToolNamesOnly(explicit.tools)).toEqual(readNames);
-    expect(explicit.instructions).not.toContain("Only capture durable facts");
-  });
-
-  test("a chat-style quick turn still exposes capture tools", async () => {
-    const chatQuick = await callPreset({}, { quick: true, explicitQuick: false });
-    expect(shardToolNamesOnly(chatQuick.tools)).toEqual(shardNames);
-    expect(chatQuick.instructions).toContain("Only capture durable facts");
   });
 
   test("off and private sessions expose no guidance and no memory tools", async () => {
@@ -291,11 +274,11 @@ describe("tool-only memory recall seam", () => {
   test("sending a message does not touch memory and carries no snapshot", async () => {
     const seeded = seed({ statement: "Lives in Kyoto.", useCount: 0 });
     const { chat, agent } = transportChat([textScript("Kyoto is lovely.")]);
-    const turn: TurnOptions = { quick: false, startedAt: NOW };
+    const turn: TurnOptions = { startedAt: NOW };
     const before = useMemoryStore.getState().items;
 
     await chat.sendMessage(
-      { text: "Where should I go?", metadata: { quick: false } },
+      { text: "Where should I go?" },
       { body: turnBody(turn, "model-2") },
     );
 
@@ -339,7 +322,7 @@ describe("tool-only memory recall seam", () => {
     });
     seed({ id: "M-07", statement: "Lives in Osaka." });
 
-    const tools = await toolsFor(session(), false, false);
+    const tools = await toolsFor(session(), false);
     const result = (await run(tools, SHARD_SEARCH_TOOL_NAME, {
       query: "kyoto",
     })) as { items: Shard[]; count: number; error?: string };
@@ -383,7 +366,7 @@ describe("tool-only memory recall seam", () => {
       statement: "Expired.",
     });
 
-    const tools = await toolsFor(session(), false, false);
+    const tools = await toolsFor(session(), false);
     const found = (await run(tools, SHARD_READ_TOOL_NAME, {
       id: active.id,
     })) as { found: boolean; item?: Shard };
@@ -408,7 +391,7 @@ describe("tool-only memory recall seam", () => {
   test("execution re-checks live global mode, session switch, and access mode", async () => {
     seed({ id: "M-01", statement: "Lives in Kyoto." });
     const meta = registerSession(session());
-    const tools = await toolsFor(meta, false, false);
+    const tools = await toolsFor(meta, false);
 
     // Switch the global mode off after tool assembly: reads and writes refuse.
     useSettingsStore.setState({ memoryMode: "off" });
@@ -460,7 +443,7 @@ describe("tool-only memory recall seam", () => {
   });
 
   test("writes follow live global mode for capture status", async () => {
-    const tools = await toolsFor(session(), false, false);
+    const tools = await toolsFor(session(), false);
 
     useSettingsStore.setState({ memoryMode: "auto" });
     const active = (await run(tools, SHARD_SAVE_TOOL_NAME, {
@@ -479,12 +462,12 @@ describe("tool-only memory recall seam", () => {
     expect(pending).toMatchObject({ ok: true, status: "pending" });
   });
 
-  test("an explicit quick turn refuses writes even when executed directly", async () => {
-    const assembled = await toolsFor(session(), true, false, true);
+  test("a read-only turn refuses writes even when executed directly", async () => {
+    const assembled = await toolsFor(session({ accessMode: "readonly" }), false);
     expect(shardToolNamesOnly(assembled)).toEqual(readNames);
 
     const save = (await run(
-      shardTools({ explicitQuick: true }),
+      shardTools({ accessMode: "readonly" }),
       SHARD_SAVE_TOOL_NAME,
       {
         kind: "fact",
@@ -497,7 +480,7 @@ describe("tool-only memory recall seam", () => {
   });
 
   test("a forgotten shard disappears from later recall without rewriting old results", async () => {
-    const tools = await toolsFor(session(), false, false);
+    const tools = await toolsFor(session(), false);
     const saved = (await run(tools, SHARD_SAVE_TOOL_NAME, {
       kind: "fact",
       statement: "Lives in Kyoto.",
@@ -557,13 +540,13 @@ describe("tool-only memory recall seam", () => {
       receipt: [{ id: "M-01", kind: "fact", statement: "Lives in Kyoto." }],
     };
     const { chat, nextFinish } = transportChat([approvalScript()]);
-    const turn: TurnOptions = { quick: false, startedAt: NOW };
+    const turn: TurnOptions = { startedAt: NOW };
 
     const finished = nextFinish();
     await chat.sendMessage(
       {
         text: "Write a",
-        metadata: { quick: false, memory: legacySnapshot } as never,
+        metadata: { memory: legacySnapshot } as never,
       },
       { body: turnBody(turn, "model-2") },
     );
@@ -579,28 +562,20 @@ describe("tool-only memory recall seam", () => {
     seed({ id: "M-01", statement: "Lives in Kyoto." });
 
     useSettingsStore.setState({ memoryMode: "off" });
-    const off = await presetFor(
-      {
-        session: session(),
-        profiles,
-        web: false,
-        explicitQuick: resumed.explicitQuick,
-      },
-      resumed.quick,
-    );
+    const off = await presetFor({
+      session: session(),
+      profiles,
+      web: false,
+    });
     expect(shardToolNamesOnly(off.tools)).toEqual([]);
     expect(off.instructions).not.toContain("MEMORY TOOLS");
 
     useSettingsStore.setState({ memoryMode: "auto" });
-    const on = await presetFor(
-      {
-        session: session(),
-        profiles,
-        web: false,
-        explicitQuick: resumed.explicitQuick,
-      },
-      resumed.quick,
-    );
+    const on = await presetFor({
+      session: session(),
+      profiles,
+      web: false,
+    });
     expect(shardToolNamesOnly(on.tools)).toEqual(shardNames);
     expect(on.instructions).toContain("MEMORY TOOLS");
     expect(on.instructions).not.toContain("Lives in Kyoto.");

@@ -37,21 +37,6 @@ export interface SessionChat {
   state: SessionChatState;
 }
 
-/**
- * The mode of the turn in flight: the user message that started it carries it.
- * Every other reader of the mode (the runtime mirror, a resumed approval) goes
- * through here, so there is one derivation.
- */
-const lastUserMetadata = (messages: ChatUIMessage[]) =>
-  [...messages].reverse().find((message) => message.role === "user")
-    ?.metadata;
-
-const quickOf = (messages: ChatUIMessage[]): boolean =>
-  lastUserMetadata(messages)?.quick ?? false;
-
-const explicitQuickOf = (messages: ChatUIMessage[]): boolean =>
-  lastUserMetadata(messages)?.explicitQuick ?? false;
-
 /** The message model the next send will use: the session's live model. */
 export const liveModelId = (sessionId: string, fallback: ModelId): ModelId =>
   useSessionIndex.getState().getMeta(sessionId)?.modelId ?? fallback;
@@ -86,7 +71,7 @@ const syncStream = (
 
   if (!current || (messageId && current.messageId !== messageId)) {
     if (current) store.end(sessionId);
-    store.begin(sessionId, messageId, quickOf(chat.messages));
+    store.begin(sessionId, messageId);
   }
   store.update(sessionId, {
     toolCalls: lastAssistant ? blocksOf(lastAssistant) : [],
@@ -235,10 +220,9 @@ export const resyncSessionChat = async (sessionId: string): Promise<void> => {
  * The options a resumed turn carries. The SDK re-passes the previous request
  * body on an automatic continuation, but answering a pending approval starts
  * from the transcript, so the paused turn is read back from its own messages:
- * the creation time from the message waiting on the approval, and the turn
- * mode from the user message that started it. Memory access is not recovered
- * here: it is recomputed from live settings and the live session switch when
- * the resumed call is prepared.
+ * the creation time from the message waiting on the approval. Memory access is
+ * not recovered here: it is recomputed from live settings and the live session
+ * switch when the resumed call is prepared.
  */
 export const resumedTurn = (messages: ChatUIMessage[]): TurnOptions => {
   const paused = [...messages]
@@ -246,11 +230,8 @@ export const resumedTurn = (messages: ChatUIMessage[]): TurnOptions => {
     .find(
       (message) => message.role === "assistant" && hasPendingApproval(message),
     );
-  const explicitQuick = explicitQuickOf(messages);
 
   return {
-    quick: quickOf(messages),
-    ...(explicitQuick ? { explicitQuick } : {}),
     startedAt: paused?.metadata?.createdAt ?? Date.now(),
   };
 };

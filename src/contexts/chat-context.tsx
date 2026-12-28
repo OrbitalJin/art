@@ -18,7 +18,6 @@ import {
   type JournalRef,
 } from "@/lib/journal/ref";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
-import { sessionActs } from "@/lib/store/session/scope";
 import { useDraft, useDraftStore } from "@/lib/store/use-draft-store";
 import {
   IDLE_CHAT,
@@ -61,14 +60,6 @@ const resolveRefs = (text: string): JournalRef[] => {
     return page ? [{ id: page.id, title: page.title }] : [];
   });
 };
-
-/** A leading `?` asks for a quick answer: no planning and no tool loop. */
-const QUICK_PREFIX = /^\s*\?\s*/;
-
-const takeQuick = (text: string) =>
-  QUICK_PREFIX.test(text)
-    ? { text: text.replace(QUICK_PREFIX, ""), quick: true }
-    : { text, quick: false };
 
 export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -117,14 +108,11 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
         toast.info("Resolve the pending approval first");
         return;
       }
-      const { text: body, quick } = takeQuick(stripJournalRefs(text));
+      const body = stripJournalRefs(text);
       if (!body.trim() && !(sendAttachments && sendAttachments.length)) {
         toast.warning("Please enter a message");
         return;
       }
-      // A session with nothing in scope is a chat, not an agent. Memory tools
-      // still run there; they do not turn the turn into agent work.
-      const quickTurn = quick || !sessionActs(activeMeta);
       const messageAttachments = sendAttachments
         ?.filter((a) => a.status === undefined || a.status === "done")
         .map(toPersistedAttachment);
@@ -135,8 +123,6 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
       useDraftStore.getState().clear(activeId);
       await sendToChat(activeId, activeMeta, {
         text: body,
-        quick: quickTurn,
-        explicitQuick: quick,
         attachments: persistedAttachments,
         refs: refs.length ? refs : undefined,
       });
@@ -158,12 +144,10 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
         return;
       }
 
-      const { text: body, quick } = takeQuick(text);
-      if (!body.trim()) {
+      if (!text.trim()) {
         toast.warning("Please enter a message");
         return;
       }
-      const quickTurn = quick || !sessionActs(activeMeta);
 
       const existing = sessionDataStore
         .getState()
@@ -180,10 +164,10 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
       await appendMessage(activeId, {
         id,
         role: "user",
-        parts: userParts(body, existingAttachments),
+        parts: userParts(text, existingAttachments),
         metadata: {
           createdAt: Date.now(),
-          displayText: body,
+          displayText: text,
           attachments: existingAttachments,
           refs: existingRefs,
         },
@@ -191,9 +175,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
       useDraftStore.getState().clear(activeId);
       await sendToChat(activeId, activeMeta, {
         id,
-        text: body,
-        quick: quickTurn,
-        explicitQuick: quick,
+        text,
         attachments: existingAttachments,
         refs: existingRefs,
       });

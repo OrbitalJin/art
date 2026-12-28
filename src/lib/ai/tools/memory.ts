@@ -188,14 +188,9 @@ export interface ShardToolOptions {
   /** Live access-mode lookup so a mode change applies at execution time. */
   liveAccessMode?: () => AccessMode;
   /**
-   * Explicit one-off quick turn (`?`). Quick turns keep recall and drop
-   * capture; a chat-style quick turn (no tools in scope) still keeps capture.
-   */
-  explicitQuick?: boolean;
-  /**
-   * Live per-session switch at execution time. Global mode, access mode, and
-   * the quick rule are read live here too, so a tool approved before the user
-   * turned memory off cannot bypass consent.
+   * Live per-session switch at execution time. Global mode and access mode are
+   * read live here too, so a tool approved before the user turned memory off
+   * cannot bypass consent.
    */
   sessionEnabled?: () => boolean;
   /** Shared live permission computation; used by per-turn tool assembly. */
@@ -208,7 +203,6 @@ const currentPermissions = (options: ShardToolOptions): MemoryPermissions => {
     mode: useSettingsStore.getState().memoryMode,
     sessionEnabled: options.sessionEnabled ? options.sessionEnabled() : true,
     accessMode: options.liveAccessMode?.() ?? options.accessMode,
-    quick: options.explicitQuick === true,
   });
 };
 

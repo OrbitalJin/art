@@ -23,7 +23,8 @@ export const createSessionAgent = (
     // broad set lets the SDK convert any tool part in the history.
     tools: CHAT_TOOLS as ToolSet,
     callOptionsSchema: turnOptionsSchema,
-    prepareCall: async ({ options, ...rest }) => {
+    prepareCall: async ({ options: _options, ...rest }) => {
+      void _options;
       const session = useSessionIndex.getState().getMeta(sessionId) ?? meta;
       const { userProfile, agentProfile, keys } = useSettingsStore.getState();
       const web = Boolean(keys?.exa?.trim());
@@ -35,15 +36,11 @@ export const createSessionAgent = (
       return {
         ...rest,
         model: turnModel,
-        ...(await presetFor(
-          {
-            session,
-            profiles: { user: userProfile, agent: agentProfile },
-            web,
-            explicitQuick: options.explicitQuick,
-          },
-          options.quick,
-        )),
+        ...(await presetFor({
+          session,
+          profiles: { user: userProfile, agent: agentProfile },
+          web,
+        })),
       };
     },
   });

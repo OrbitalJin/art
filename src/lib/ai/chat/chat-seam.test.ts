@@ -277,7 +277,7 @@ describe("Session transport seam", () => {
 
   const tools: ToolSet = { ...askUserTools("seam"), write_file: writeFile };
 
-  const turn: TurnOptions = { quick: true, startedAt: 1_700_000_000_000 };
+  const turn: TurnOptions = { startedAt: 1_700_000_000_000 };
   const body: TurnBody = { turn, modelId: "model-2" };
 
   /** A transform the test can recognise, standing in for `smoothStream`. */
@@ -457,11 +457,11 @@ describe("Session transport seam", () => {
       completionScript(),
     ]);
     // Distinct from any default, so a fabricated value cannot pass.
-    const pausedTurn: TurnOptions = { quick: true, startedAt: 1_600_000_000_123 };
+    const pausedTurn: TurnOptions = { startedAt: 1_600_000_000_123 };
 
     const first = nextFinish();
     await chat.sendMessage(
-      { text: "write a", metadata: { quick: pausedTurn.quick } },
+      { text: "write a" },
       { body: turnBody(pausedTurn, "model-2") },
     );
     await first;
@@ -489,7 +489,7 @@ describe("Session transport seam", () => {
 
   test("a reloaded paused turn keeps its creation time", async () => {
     const { chat, nextFinish } = transportChat([approvalScript()]);
-    const pausedTurn: TurnOptions = { quick: false, startedAt: 1_600_000_000_456 };
+    const pausedTurn: TurnOptions = { startedAt: 1_600_000_000_456 };
 
     const first = nextFinish();
     await chat.sendMessage(
@@ -504,6 +504,37 @@ describe("Session transport seam", () => {
     );
 
     expect(resumedTurn(reloaded)).toEqual(pausedTurn);
+  });
+
+  test("legacy quick metadata loads harmlessly and resumes with startedAt", () => {
+    const legacy = [
+      {
+        id: "u1",
+        role: "user",
+        parts: [{ type: "text", text: "write a" }],
+        metadata: { createdAt: 111, quick: true, explicitQuick: true },
+      },
+      {
+        id: "a1",
+        role: "assistant",
+        parts: [
+          {
+            type: "tool-write_file",
+            toolCallId: "c1",
+            state: "approval-requested",
+            input: { path: "a.txt" },
+            approval: { id: "a1" },
+          },
+        ],
+        metadata: { createdAt: 222, quick: true },
+      },
+    ] as unknown as ChatUIMessage[];
+
+    const reloaded = legacy.map((message) =>
+      sanitizeUIMessage(JSON.parse(JSON.stringify(message))),
+    );
+
+    expect(resumedTurn(reloaded)).toEqual({ startedAt: 222 });
   });
 
   test("dispose releases a chat that never sent", async () => {
@@ -567,7 +598,7 @@ describe("Signal tool through the agent loop", () => {
       }),
     });
     const body: TurnBody = {
-      turn: { quick: false, startedAt: 1_700_000_000_000 },
+      turn: { startedAt: 1_700_000_000_000 },
       modelId: "model-2",
     };
 

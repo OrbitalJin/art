@@ -27,8 +27,8 @@ const activeOnly = (tools: ToolSet): ToolSet =>
   ) as ToolSet;
 
 /**
- * A session with every group on, one connected folder, and a normal (non-quick)
- * turn, so the per-turn map holds every tool the broad map knows.
+ * A session with every group on and one connected folder, so the per-turn map
+ * holds every tool the broad map knows.
  */
 const fullyEnabled = (id: string): SessionMeta => ({
   id,
@@ -57,7 +57,7 @@ const renamedFolder = (session: SessionMeta, name: string): SessionMeta => ({
 
 /** The per-turn map with the USDA key configured, so macros are in it too. */
 const turnFingerprints = (session: SessionMeta) =>
-  toolsFor(session, false, true).then(fingerprintTools);
+  toolsFor(session, true).then(fingerprintTools);
 
 /** Everything the SDK reads when it validates and converts history: no text. */
 const withoutDescriptions = (tools: ToolSet): ToolSet =>
@@ -120,7 +120,7 @@ describe("CHAT_TOOLS", () => {
     );
     const enabled = await fingerprintTools(
       withoutDescriptions(
-        await toolsFor(fullyEnabled("drift-shape"), false, true),
+        await toolsFor(fullyEnabled("drift-shape"), true),
       ),
     );
 

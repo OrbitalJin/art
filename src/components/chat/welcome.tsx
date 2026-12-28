@@ -161,7 +161,6 @@ const WelcomeMessage: React.FC = () => {
 
       <Reveal delay={140} className="mt-10 flex flex-col">
         <SectionLabel>Shortcuts</SectionLabel>
-        <ShortcutRow label="Quick answer" tokens={["?"]} />
         <ShortcutRow
           label="Command palette"
           tokens={shortcutTokens("commandPalette")}

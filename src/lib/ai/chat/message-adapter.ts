@@ -35,12 +35,8 @@ export interface ChatMetadata {
   usage?: { input: number; output: number };
   /** The transcript copy when the model-facing text was augmented. */
   displayText?: string;
-  /** Quick-answer mode of the turn this message started. */
-  quick?: boolean;
   /** Journal entries the user referenced when sending this message. */
   refs?: JournalRef[];
-  /** Explicit one-off quick turn (`?`) that started this message. */
-  explicitQuick?: boolean;
   /** The rich attachment records; file parts carry the model-facing URLs. */
   attachments?: ChatAttachment[];
 }

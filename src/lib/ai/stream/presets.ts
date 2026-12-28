@@ -1,4 +1,5 @@
 import type { SessionMeta } from "@/lib/store/session/types";
+import { sessionActs } from "@/lib/store/session/scope";
 import { system, type Profiles } from "../prompts/system";
 import { liveMemoryPermissions, toolsFor } from "../tools/tools";
 import { DONE_TOOL_NAME } from "../tools/done";
@@ -11,43 +12,28 @@ export interface RequestContext {
   profiles: Profiles;
   /** Whether a search key resolved for this turn. */
   web: boolean;
-  /** Explicit one-off quick turn (`?`), which drops memory capture. */
-  explicitQuick?: boolean;
 }
 
-export const presetFor = async (ctx: RequestContext, quick: boolean) => {
+export const presetFor = async (ctx: RequestContext) => {
   const { session } = ctx;
-  const explicitQuick = ctx.explicitQuick === true;
-  const tools = await toolsFor(session, quick, ctx.web, explicitQuick);
-  const permissions = liveMemoryPermissions(session, explicitQuick);
+  const tools = await toolsFor(session, ctx.web);
+  const permissions = liveMemoryPermissions(session);
   const memory = permissions.enabled ? { writes: permissions.writes } : undefined;
-
-  if (!quick) {
-    return {
-      instructions: system({
-        ...ctx,
-        memory,
-        acts: true,
-        accessMode: session.accessMode,
-      }),
-      tools,
-      toolApproval: approvalPolicy(tools, session.accessMode),
-      stopWhen: [
-        hasToolCall(DONE_TOOL_NAME),
-        adaptiveStopCondition(),
-        isStepCount(BACKSTOP_STEPS),
-      ],
-    };
-  }
+  const acts = sessionActs(session) && session.accessMode !== "readonly";
 
   return {
     instructions: system({
       ...ctx,
       memory,
-      acts: false,
-      quick: true,
+      acts,
+      accessMode: session.accessMode,
     }),
     tools,
-    stopWhen: isStepCount(3),
+    toolApproval: approvalPolicy(tools, session.accessMode),
+    stopWhen: [
+      hasToolCall(DONE_TOOL_NAME),
+      adaptiveStopCondition(),
+      isStepCount(BACKSTOP_STEPS),
+    ],
   };
 };

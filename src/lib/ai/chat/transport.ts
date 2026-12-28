@@ -15,9 +15,6 @@ import type { ChatMetadata, ChatUIMessage } from "./message-adapter";
 
 /** Per-turn inputs the transport hands to the agent's `prepareCall`. */
 export const turnOptionsSchema = z.object({
-  quick: z.boolean(),
-  /** Explicit one-off quick turn (`?`), which drops memory capture. */
-  explicitQuick: z.boolean().optional(),
   startedAt: z.number(),
 });
 
@@ -26,7 +23,7 @@ export type TurnOptions = z.infer<typeof turnOptionsSchema>;
 /**
  * Everything a send needs that the SDK's transport has no slot for. The chat
  * re-passes this body on an automatic approval continuation, so a resumed turn
- * keeps its mode and its creation time.
+ * keeps its creation time.
  */
 export const turnBodySchema = z.object({
   turn: turnOptionsSchema,

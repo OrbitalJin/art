@@ -19,13 +19,6 @@ import { turnBody } from "./transport";
 export interface SendTurnInput {
   /** Display text, without journal context. */
   text: string;
-  /** The turn runs without agent tools (a chat-style answer). */
-  quick: boolean;
-  /**
-   * The user explicitly asked for a quick one-off (`?`). Distinct from a chat
-   * turn that is quick only because no tools are in scope.
-   */
-  explicitQuick?: boolean;
   attachments?: ChatAttachment[];
   refs?: JournalRef[];
   /** The user message id when it was already persisted (edit/regenerate). */
@@ -107,7 +100,6 @@ export const sendToChat = async (
   const startedAt = Date.now();
   state.lastStatus = null;
   usePlanStore.getState().clear(sessionId);
-  const explicitQuick = input.explicitQuick === true;
 
   try {
     await chat.sendMessage(
@@ -118,21 +110,12 @@ export const sendToChat = async (
         metadata: {
           displayText: input.text,
           createdAt: startedAt,
-          quick: input.quick,
-          ...(explicitQuick ? { explicitQuick } : {}),
           attachments: input.attachments,
           refs: input.refs,
         },
       },
       {
-        body: turnBody(
-          {
-            quick: input.quick,
-            explicitQuick,
-            startedAt,
-          },
-          modelId,
-        ),
+        body: turnBody({ startedAt }, modelId),
       },
     );
   } catch (error) {

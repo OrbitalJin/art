@@ -4,14 +4,13 @@ import type { MessageStatus, ToolCallBlock } from "@/lib/store/session/types";
 export interface ChatRun {
   status: MessageStatus;
   messageId: string;
-  quick: boolean;
   toolCalls: ToolCallBlock[];
 }
 
 interface ChatRuntimeState {
   /** Live turns, keyed by session. In-memory only; the chats own the truth. */
   runs: Record<string, ChatRun>;
-  begin: (sessionId: string, messageId: string, quick: boolean) => void;
+  begin: (sessionId: string, messageId: string) => void;
   update: (
     sessionId: string,
     patch: Partial<Pick<ChatRun, "status" | "toolCalls">>,
@@ -26,11 +25,11 @@ const aborters = new Map<string, () => void>();
 export const useChatRuntimeStore = create<ChatRuntimeState>()((set) => ({
   runs: {},
 
-  begin: (sessionId, messageId, quick) =>
+  begin: (sessionId, messageId) =>
     set((state) => ({
       runs: {
         ...state.runs,
-        [sessionId]: { status: "streaming", messageId, quick, toolCalls: [] },
+        [sessionId]: { status: "streaming", messageId, toolCalls: [] },
       },
     })),
 

@@ -7,8 +7,6 @@ export interface ChatStreamValues {
   streamingSessionId: string | null;
   streamingMessageId: string | null;
   isSending: boolean;
-  /** The live turn is a quick answer. */
-  quick: boolean;
   toolCalls: ToolCallBlock[];
   abortStream: (sessionId?: string) => void;
 }
@@ -33,7 +31,6 @@ export const useChatStream = (sessionId?: string): ChatStreamValues => {
       streamingSessionId: run ? id : null,
       streamingMessageId: run?.messageId ?? null,
       isSending: !!run,
-      quick: run?.quick ?? false,
       toolCalls: run?.toolCalls ?? EMPTY_TOOL_CALLS,
       abortStream,
     }),

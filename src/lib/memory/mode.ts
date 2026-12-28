@@ -21,7 +21,6 @@ export const memoryPermissions = (input: {
   mode: MemoryMode;
   sessionEnabled?: boolean;
   accessMode?: AccessMode;
-  quick?: boolean;
 }): MemoryPermissions => {
   const captureStatus = input.mode === "ask" ? "pending" : "active";
   const sessionEnabled = input.sessionEnabled ?? true;
@@ -38,7 +37,7 @@ export const memoryPermissions = (input: {
   return {
     enabled: true,
     reads: true,
-    writes: input.accessMode !== "readonly" && input.quick !== true,
+    writes: input.accessMode !== "readonly",
     captureStatus,
   };
 };
