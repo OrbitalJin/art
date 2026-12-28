@@ -126,7 +126,7 @@ export const PickerGroup: React.FC<{
   children: ReactNode;
 }> = ({ label, children }) => (
   <div role="group" aria-label={label} className="mt-1 first:mt-0">
-    <div className="px-3.5 pb-1 pt-2 text-2xs font-medium text-muted-foreground/85">
+    <div className="px-3.5 pb-1 pt-2 text-2xs font-medium text-content-tertiary">
       {label}
     </div>
     {children}
@@ -164,17 +164,17 @@ export const PickerRow: React.FC<PickerRowProps> = ({
       "text-left text-[13px] outline-none transition-colors duration-150",
       selected
         ? "bg-accent text-foreground"
-        : "text-foreground/90 hover:bg-accent/60",
+        : "text-content-primary hover:bg-accent/60",
     )}
   >
     <Icon
       strokeWidth={1.75}
-      className="size-4 shrink-0 text-muted-foreground"
+      className="size-4 shrink-0 text-content-secondary"
       aria-hidden
     />
     <span className="min-w-0 flex-1 truncate font-medium">{label}</span>
     {meta ? (
-      <span className="max-w-[62%] min-w-0 shrink truncate text-right text-xs font-normal text-muted-foreground">
+      <span className="max-w-[62%] min-w-0 shrink truncate text-right text-xs font-normal text-content-secondary">
         {meta}
       </span>
     ) : null}
@@ -188,7 +188,7 @@ const headerBarClassName = cn(
 export const SuggestionHeader: React.FC<{ label: string }> = ({ label }) => {
   const labelClassName = cn(
     headerBarClassName,
-    "text-2xs font-medium text-muted-foreground",
+    "text-2xs font-medium text-content-secondary",
   );
 
   return <div className={labelClassName}>{label}</div>;
@@ -225,7 +225,7 @@ export const SuggestionRow: React.FC<SuggestionRowProps> = ({
   const rowClassName = cn(
     "group/row flex w-full cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5",
     "text-left text-sm outline-none transition-colors duration-150",
-    selected ? "bg-accent text-foreground" : "text-foreground/80",
+    selected ? "bg-accent text-foreground" : "text-content-primary",
     className,
   );
 
@@ -249,5 +249,5 @@ export const SuggestionLabel: React.FC<{ children: ReactNode }> = ({
 }) => <span className="shrink-0 font-medium">{children}</span>;
 
 export const SuggestionEmpty: React.FC<{ message: string }> = ({ message }) => (
-  <p className="px-3.5 py-3 text-xs text-muted-foreground/70">{message}</p>
+  <p className="px-3.5 py-3 text-xs text-content-tertiary">{message}</p>
 );

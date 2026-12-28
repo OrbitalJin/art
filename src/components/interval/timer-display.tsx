@@ -30,45 +30,53 @@ interface TimerControlsProps {
   session: ReturnType<typeof useIntervalTimer>;
 }
 
-export const TimerControls: React.FC<TimerControlsProps> = ({ session }) => (
-  <div
-    className={cn(
-      "absolute bottom-[15%] flex items-center",
-      "gap-2 rounded-full border bg-background/70 p-2 shadow-sm backdrop-blur",
-      "opacity-0 transition-opacity duration-200 group-hover:opacity-80",
-    )}
-  >
-    <Button
-      variant="ghost"
-      size="icon"
-      className="rounded-full"
-      onClick={session.reset}
-    >
-      <RotateCcw className="h-4 w-4" />
-    </Button>
+export const TimerControls: React.FC<TimerControlsProps> = ({ session }) => {
+  const primaryLabel = session.isRunning ? "Pause timer" : "Start timer";
 
-    <Button
-      size="icon"
-      className="rounded-full shadow-sm"
-      onClick={session.isRunning ? session.pause : session.resume}
-    >
-      {session.isRunning ? (
-        <Pause className="h-4 w-4" />
-      ) : (
-        <Play className="h-4 w-4" />
+  return (
+    <div
+      className={cn(
+        "mt-3 flex items-center gap-2 rounded-full border border-border bg-background/70 p-1.5 shadow-sm backdrop-blur",
       )}
-    </Button>
-
-    <Button
-      variant="ghost"
-      size="icon"
-      className="rounded-full"
-      onClick={session.skip}
     >
-      <SkipForward className="h-4 w-4" />
-    </Button>
-  </div>
-);
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="Reset timer"
+        title="Reset timer"
+        className="size-7 rounded-full"
+        onClick={session.reset}
+      >
+        <RotateCcw className="h-3.5 w-3.5" />
+      </Button>
+
+      <Button
+        size="sm"
+        aria-label={primaryLabel}
+        onClick={session.isRunning ? session.pause : session.resume}
+        className="h-7 gap-1.5 rounded-full px-3 shadow-sm"
+      >
+        {session.isRunning ? (
+          <Pause className="h-3.5 w-3.5" />
+        ) : (
+          <Play className="h-3.5 w-3.5" />
+        )}
+        <span>{session.isRunning ? "Pause" : "Start"}</span>
+      </Button>
+
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="Skip session"
+        title="Skip session"
+        className="size-7 rounded-full"
+        onClick={session.skip}
+      >
+        <SkipForward className="h-3.5 w-3.5" />
+      </Button>
+    </div>
+  );
+};
 
 const VARIANT_BG: Record<SessionVariant, string> = {
   focus: "bg-primary",

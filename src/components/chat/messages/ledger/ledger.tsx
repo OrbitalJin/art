@@ -87,7 +87,7 @@ const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
         ? "text-red-600 dark:text-red-400"
         : line.outcome?.startsWith("+")
           ? "text-emerald-500"
-          : "text-muted-foreground",
+          : "text-content-secondary",
   );
 
   const rowClassName = cn(
@@ -119,7 +119,7 @@ const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
             {line.verb}
           </span>
         </span>
-        <span className="min-w-0 truncate font-mono text-2xs text-muted-foreground">
+        <span className="min-w-0 truncate font-mono text-2xs text-content-secondary">
           {line.object}
         </span>
         {outcome ? <span className={outcomeClassName}>{outcome}</span> : null}
@@ -249,7 +249,7 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
   );
 
   const chevronClassName = cn(
-    "ml-auto size-3.5 shrink-0 text-muted-foreground transition-transform duration-150",
+    "ml-auto size-3.5 shrink-0 text-content-secondary transition-transform duration-150",
     !open && "-rotate-90",
   );
 
@@ -277,7 +277,7 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
                   "font-mono text-2xs",
                   entry.tone === "error"
                     ? "text-red-500"
-                    : "text-muted-foreground",
+                    : "text-content-secondary",
                 )}
               >
                 {entry.text}

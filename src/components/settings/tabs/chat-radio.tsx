@@ -34,7 +34,7 @@ export const RadioOption: React.FC<RadioOptionProps> = ({
 
   const labelClasses = cn(
     "text-sm font-medium",
-    selected ? "text-foreground" : "text-foreground/80",
+    selected ? "text-foreground" : "text-content-primary",
   );
 
   return (
@@ -50,7 +50,7 @@ export const RadioOption: React.FC<RadioOptionProps> = ({
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className={labelClasses}>{label}</span>
-        <span className="text-xs text-muted-foreground">{description}</span>
+        <span className="text-xs text-content-secondary">{description}</span>
       </span>
     </button>
   );

@@ -27,7 +27,7 @@ const ClearQueueButton: React.FC = () => {
 
   const buttonClassName = cn(
     "size-8 shrink-0 rounded-full border-border/40 bg-background/40",
-    "text-muted-foreground hover:bg-destructive/10 hover:text-destructive",
+    "text-content-secondary hover:bg-destructive/10 hover:text-destructive",
   );
 
   const handleClear = () => {
@@ -80,7 +80,7 @@ const AddTrackBar: React.FC<{ hasTracks: boolean }> = ({ hasTracks }) => {
 
   const addClassName = cn(
     "size-8 shrink-0 rounded-full border-border/40 bg-background/40",
-    "text-muted-foreground hover:bg-accent hover:text-foreground",
+    "text-content-secondary hover:bg-accent hover:text-foreground",
   );
 
   return (
@@ -114,7 +114,7 @@ const AddTrackBar: React.FC<{ hasTracks: boolean }> = ({ hasTracks }) => {
 const QueueLabel: React.FC<{ count: number }> = ({ count }) => {
   const labelClassName = cn(
     "flex items-center justify-between px-2 pb-1 pt-2",
-    "text-2xs font-medium text-muted-foreground",
+    "text-2xs font-medium text-content-secondary",
   );
 
   return (
@@ -136,12 +136,12 @@ const QueueEmpty: React.FC = () => {
       <span className={badgeClassName}>
         <AudioLines
           strokeWidth={1.5}
-          className="size-5 text-muted-foreground/50"
+          className="size-5 text-content-tertiary"
         />
       </span>
       <div className="flex flex-col items-center gap-0.5">
-        <p className="text-xs text-muted-foreground">Queue is empty</p>
-        <p className="text-2xs text-muted-foreground/50">
+        <p className="text-xs text-content-secondary">Queue is empty</p>
+        <p className="text-2xs text-content-tertiary">
           Paste a YouTube link above to add a track
         </p>
       </div>
@@ -197,7 +197,7 @@ const ItemAction: React.FC<{
   children: React.ReactNode;
 }> = ({ label, destructive = false, onClick, children }) => {
   const actionClassName = cn(
-    "size-7 rounded-full text-muted-foreground opacity-0 transition-opacity duration-150",
+    "size-7 rounded-full text-content-secondary opacity-0 transition-opacity duration-150",
     "group-hover:opacity-100 group-focus-within:opacity-100",
     "hover:bg-accent",
     destructive
@@ -244,7 +244,7 @@ const PlaylistItem = memo<PlaylistItemProps>(
 
     const titleClassName = cn(
       "truncate text-xs font-medium transition-colors duration-150",
-      isActive ? "text-foreground" : "text-foreground/70",
+      isActive ? "text-foreground" : "text-content-primary",
     );
 
     return (
@@ -260,7 +260,7 @@ const PlaylistItem = memo<PlaylistItemProps>(
         <div className="min-w-0 flex-1">
           <p className={titleClassName}>{item.title || "Untitled"}</p>
           {item.author && (
-            <p className="truncate text-2xs text-muted-foreground/60">
+            <p className="truncate text-2xs text-content-tertiary">
               {item.author}
             </p>
           )}

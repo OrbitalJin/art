@@ -300,11 +300,11 @@ export const SystemSettingsTab = () => {
             <div className="flex min-w-0 flex-col gap-0.5">
               <p className="flex items-baseline gap-3 text-sm font-medium text-foreground">
                 Version
-                <span className="font-mono text-xs text-muted-foreground">
+                <span className="font-mono text-xs text-content-secondary">
                   {version ?? "…"}
                 </span>
               </p>
-              <p className="text-xs text-muted-foreground">Art for desktop.</p>
+              <p className="text-xs text-content-secondary">Art for desktop.</p>
             </div>
             <Button
               type="button"

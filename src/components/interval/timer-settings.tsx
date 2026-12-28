@@ -46,10 +46,12 @@ export const TimerSettings: React.FC<TimerSettingsProps> = ({
     <Button
       variant="ghost"
       size="icon"
+      aria-label="Timer settings"
+      title="Timer settings"
       className={cn(
         "absolute top-2 left-2 h-8 w-8 rounded-full",
-        "opacity-0 transition-all duration-200",
-        "group-hover:opacity-60 hover:opacity-100 focus-visible:opacity-100",
+        "text-content-secondary opacity-70 transition-opacity",
+        "hover:opacity-100 focus-visible:opacity-100",
       )}
     >
       <Settings2 className="h-4 w-4" />
@@ -60,11 +62,13 @@ export const TimerSettings: React.FC<TimerSettingsProps> = ({
     <Button
       variant="ghost"
       size="icon"
+      aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+      title={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
       onClick={() => setFullscreen?.(!fullscreen)}
       className={cn(
         "absolute bottom-2 right-2 h-8 w-8 rounded-full",
-        "opacity-0 transition-all duration-200",
-        "group-hover:opacity-60 hover:opacity-100 focus-visible:opacity-100",
+        "text-content-secondary opacity-70 transition-opacity",
+        "hover:opacity-100 focus-visible:opacity-100",
       )}
     >
       {fullscreen ? (
@@ -109,7 +113,7 @@ export const TimerSettings: React.FC<TimerSettingsProps> = ({
               <div className="mb-3 flex items-start justify-between">
                 <div>
                   <h2 className="text-base font-semibold">Timer settings</h2>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-1 text-xs text-content-secondary">
                     {SAVED_HINT}
                   </p>
                 </div>
@@ -184,7 +188,7 @@ const TimerSettingsContent = () => {
       <div className="border-t border-border/50 px-4 py-3.5">
         <div className="mb-2.5 flex items-baseline justify-between gap-3">
           <p className="text-sm font-medium">Sessions</p>
-          <p className="text-xs text-muted-foreground tabular-nums">
+          <p className="text-xs text-content-secondary tabular-nums">
             {sessionCount * focusTime} min per cycle
           </p>
         </div>
@@ -214,12 +218,12 @@ const SettingRow: React.FC<SettingRowProps> = ({
   onDecrement,
 }) => (
   <div className="flex items-center gap-3 px-4 py-3.5">
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-content-secondary">
       {icon}
     </span>
     <div className="min-w-0 flex-1">
       <p className="text-sm font-medium leading-none">{label}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+      <p className="mt-1 text-xs text-content-secondary">{hint}</p>
     </div>
     <StepInput
       value={value}
@@ -247,21 +251,21 @@ const StepInput: React.FC<StepInputProps> = ({
     <Button
       variant="ghost"
       size="icon-sm"
-      className="text-muted-foreground hover:text-foreground"
+      className="text-content-secondary hover:text-foreground"
       onClick={onDecrement}
     >
       <Minus className="size-3" />
     </Button>
     <span className="min-w-[3rem] text-center text-sm font-medium tabular-nums">
       {value}
-      <span className="ml-0.5 text-2xs font-normal text-muted-foreground">
+      <span className="ml-0.5 text-2xs font-normal text-content-secondary">
         {suffix}
       </span>
     </span>
     <Button
       variant="ghost"
       size="icon-sm"
-      className="text-muted-foreground hover:text-foreground"
+      className="text-content-secondary hover:text-foreground"
       onClick={onIncrement}
     >
       <Plus className="size-3" />
@@ -297,7 +301,7 @@ const SessionCountPicker: React.FC<SessionCountPickerProps> = ({
           "focus-visible:ring-2 focus-visible:ring-ring/50",
           value === n
             ? "bg-primary text-primary-foreground shadow-sm"
-            : "text-muted-foreground hover:text-foreground",
+            : "text-content-secondary hover:text-foreground",
         )}
       >
         {n}

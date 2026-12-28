@@ -55,11 +55,11 @@ const MacroRow: FC<{
   return (
     <div className="flex items-center gap-2.5">
       <span aria-hidden className={cn("size-2 shrink-0 rounded-full", dot)} />
-      <span className="text-sm text-muted-foreground">{label}</span>
+      <span className="text-sm text-content-secondary">{label}</span>
       <span className="ml-auto text-sm font-medium tabular-nums text-foreground">
         {formatGrams(grams)}
       </span>
-      <span className="w-9 text-right text-xs tabular-nums text-muted-foreground/60">
+      <span className="w-9 text-right text-xs tabular-nums text-content-tertiary">
         {roundedPercent}%
       </span>
     </div>
@@ -71,8 +71,8 @@ const ItemRow: FC<{ name: string; calories: number }> = ({
   calories,
 }) => (
   <li className="flex items-baseline justify-between gap-4">
-    <span className="min-w-0 truncate text-sm text-foreground/80">{name}</span>
-    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+    <span className="min-w-0 truncate text-sm text-content-primary">{name}</span>
+    <span className="shrink-0 text-xs tabular-nums text-content-secondary">
       {calories.toLocaleString()} kcal
     </span>
   </li>
@@ -106,7 +106,7 @@ export const NutritionCard: FC<{
         </h3>
         <span
           className={cn(
-            "shrink-0 text-xs text-muted-foreground/70",
+            "shrink-0 text-xs text-content-tertiary",
             isExecuting && "animate-pulse",
           )}
         >
@@ -118,7 +118,7 @@ export const NutritionCard: FC<{
         <span className="text-2xl font-semibold leading-none tracking-tight tabular-nums text-foreground">
           {totals.calories.toLocaleString()}
         </span>
-        <span className="text-xs text-muted-foreground">kcal</span>
+        <span className="text-xs text-content-secondary">kcal</span>
       </div>
 
       <div className="mt-4">

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const Hint: React.FC<{ keys: string; label: string }> = ({ keys, label }) => (
   <span className="flex items-center gap-1.5">
-    <kbd className="rounded-md border border-border/50 bg-muted/40 px-1.5 py-px font-mono text-2xs text-muted-foreground/70">
+    <kbd className="rounded-md border border-border/50 bg-muted/40 px-1.5 py-px font-mono text-2xs text-content-tertiary">
       {keys}
     </kbd>
     <span>{label}</span>
@@ -36,8 +36,8 @@ export const EditBox: React.FC<{
 
   const textareaClasses = cn(
     "max-h-[250px] min-h-[80px] resize-none border-0 bg-transparent! shadow-none lg:max-h-[400px]",
-    "px-4 pt-3.5 pb-1 text-sm leading-relaxed text-foreground/90",
-    "placeholder:text-muted-foreground/50 focus-visible:ring-0",
+    "px-4 pt-3.5 pb-1 text-sm leading-relaxed text-content-primary",
+    "placeholder:text-content-tertiary focus-visible:ring-0",
   );
 
   const handleFocus = (event: React.FocusEvent<HTMLTextAreaElement>) => {
@@ -60,7 +60,7 @@ export const EditBox: React.FC<{
         />
 
         <div className="flex items-center justify-between gap-3 px-3 pt-1 pb-2.5">
-          <div className="flex items-center gap-3 text-2xs text-muted-foreground/60">
+          <div className="flex items-center gap-3 text-2xs text-content-tertiary">
             <Hint keys="Esc" label="cancel" />
             <Hint
               keys={enterKeySends ? "Enter" : "Shift + Enter"}
@@ -74,7 +74,7 @@ export const EditBox: React.FC<{
               size="sm"
               variant="ghost"
               onClick={onCancel}
-              className="h-7 rounded-lg text-xs text-muted-foreground hover:text-foreground"
+              className="h-7 rounded-lg text-xs text-content-secondary hover:text-foreground"
             >
               Cancel
             </Button>

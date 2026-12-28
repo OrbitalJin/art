@@ -64,13 +64,13 @@ const OptionRow: React.FC<{
     <span
       className={cn(
         "shrink-0 text-xs",
-        selected ? "font-medium text-foreground" : "text-muted-foreground",
+        selected ? "font-medium text-foreground" : "text-content-secondary",
       )}
     >
       {label}
     </span>
     {description ? (
-      <span className="min-w-0 truncate text-2xs text-muted-foreground">
+      <span className="min-w-0 truncate text-2xs text-content-secondary">
         {description}
       </span>
     ) : null}
@@ -79,7 +79,7 @@ const OptionRow: React.FC<{
         <span
           className={cn(
             "font-mono text-2xs",
-            quotaFull ? "font-semibold text-primary" : "text-muted-foreground",
+            quotaFull ? "font-semibold text-primary" : "text-content-secondary",
           )}
         >
           {quota}
@@ -136,7 +136,7 @@ const QuestionBody: React.FC<{
   return (
     <div className="flex flex-col pt-1.5 pb-2">
       {meta ? (
-        <p className="px-2.5 pb-1 text-3xs text-muted-foreground">{meta}</p>
+        <p className="px-2.5 pb-1 text-3xs text-content-secondary">{meta}</p>
       ) : null}
 
       {options.length > 0 ? (
@@ -196,7 +196,7 @@ const QuestionBody: React.FC<{
               variant="ghost"
               aria-label="Clear custom answer"
               onClick={() => onCustomChange("")}
-              className="size-6 shrink-0 text-muted-foreground"
+              className="size-6 shrink-0 text-content-secondary"
             >
               <X />
             </Button>
@@ -208,7 +208,7 @@ const QuestionBody: React.FC<{
             onClick={() => setTyping(true)}
             className={cn(
               "flex h-[26px] w-full items-center rounded-md px-1.5 text-left",
-              "text-xs text-muted-foreground outline-none transition-colors",
+              "text-xs text-content-secondary outline-none transition-colors",
               "hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
               "disabled:pointer-events-none",
             )}
@@ -227,7 +227,7 @@ const QuestionBody: React.FC<{
               size="sm"
               variant="ghost"
               onClick={onSkip}
-              className="h-6 rounded-md px-2 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+              className="h-6 rounded-md px-2 text-xs text-content-secondary hover:bg-accent hover:text-accent-foreground"
             >
               Skip
             </Button>
@@ -332,7 +332,7 @@ export const AskUserCard: React.FC<Props> = ({
         open={expanded}
         onToggle={() => setExpanded((value) => !value)}
         title={activeQuestion.question}
-        titleClassName={isPending ? undefined : "text-muted-foreground"}
+        titleClassName={isPending ? undefined : "text-content-secondary"}
         meta={
           <>
             {total > 1 ? (
@@ -358,7 +358,7 @@ export const AskUserCard: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setCurrentIndex(Math.max(activeIndex - 1, 0))}
-              className="ml-2 flex items-center gap-1 rounded-md px-1 text-2xs text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="ml-2 flex items-center gap-1 rounded-md px-1 text-2xs text-content-secondary outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <ChevronLeft className="size-3" />
               Previous

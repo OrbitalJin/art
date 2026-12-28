@@ -19,7 +19,6 @@ export const PageRail: React.FC<{ page: PageMeta }> = ({ page }) => {
       label: "Overview",
       panel: (
         <>
-          <ContentsSection pageId={page.id} />
           <UsedInSection pageId={page.id} />
           <RelatedSection page={page} />
           <TagsSection page={page} />

@@ -1,6 +1,7 @@
 import {
   Archive,
   CalendarDays,
+  CalendarRange,
   CircleCheck,
   Clock,
   Layers,
@@ -17,6 +18,8 @@ export const SESSION_FILTERS = [
   "pinned",
   "today",
   "yesterday",
+  "thisWeek",
+  "thisMonth",
   "older",
   "settled",
   "archived",
@@ -26,10 +29,12 @@ export type SessionFilter = (typeof SESSION_FILTERS)[number];
 
 /** "All" carries the list's own name: it is the unfiltered title. */
 export const SESSION_FILTER_LABELS: Record<SessionFilter, string> = {
-  all: "Sessions",
+  all: "All sessions",
   pinned: "Pinned",
   today: "Today",
   yesterday: "Yesterday",
+  thisWeek: "This week",
+  thisMonth: "This month",
   older: "Older",
   settled: "Settled",
   archived: "Archived",
@@ -40,6 +45,8 @@ export const SESSION_FILTER_ICONS: Record<SessionFilter, LucideIcon> = {
   pinned: Pin,
   today: Sun,
   yesterday: Clock,
+  thisWeek: CalendarDays,
+  thisMonth: CalendarRange,
   older: CalendarDays,
   settled: CircleCheck,
   archived: Archive,
@@ -51,6 +58,8 @@ export const SESSION_FILTER_EMPTY: Record<SessionFilter, string> = {
   pinned: "Nothing pinned",
   today: "No sessions today",
   yesterday: "No sessions yesterday",
+  thisWeek: "No sessions this week",
+  thisMonth: "No sessions this month",
   older: "Nothing older",
   settled: "Nothing settled",
   archived: "Nothing archived",
@@ -62,7 +71,8 @@ export interface SessionBuckets {
   pinned: SessionMeta[];
   today: SessionMeta[];
   yesterday: SessionMeta[];
-  last7Days: SessionMeta[];
+  thisWeek: SessionMeta[];
+  thisMonth: SessionMeta[];
   older: SessionMeta[];
   settled: SessionMeta[];
   archived: SessionMeta[];
@@ -83,7 +93,8 @@ export const bucketSessions = (sessions: SessionMeta[]): SessionBuckets => {
     pinned: [],
     today: [],
     yesterday: [],
-    last7Days: [],
+    thisWeek: [],
+    thisMonth: [],
     older: [],
     settled: [],
     archived: [],
@@ -103,7 +114,8 @@ export const bucketSessions = (sessions: SessionMeta[]): SessionBuckets => {
   buckets.pinned.sort(byUpdated);
   buckets.today.sort(byUpdated);
   buckets.yesterday.sort(byUpdated);
-  buckets.last7Days.sort(byUpdated);
+  buckets.thisWeek.sort(byUpdated);
+  buckets.thisMonth.sort(byUpdated);
   buckets.older.sort(byUpdated);
   buckets.archived.sort(byUpdated);
   buckets.settled.sort(bySettled);
@@ -111,10 +123,7 @@ export const bucketSessions = (sessions: SessionMeta[]): SessionBuckets => {
   return buckets;
 };
 
-/**
- * The rows a filter selects, newest first. "Older" absorbs the last-7-days
- * group: the filter names three ages, not the four the list sections use.
- */
+/** The rows a filter selects, newest first. */
 export const filterSessions = (
   buckets: SessionBuckets,
   filter: SessionFilter,
@@ -128,8 +137,12 @@ export const filterSessions = (
       return buckets.today;
     case "yesterday":
       return buckets.yesterday;
+    case "thisWeek":
+      return buckets.thisWeek;
+    case "thisMonth":
+      return buckets.thisMonth;
     case "older":
-      return [...buckets.last7Days, ...buckets.older];
+      return buckets.older;
     case "settled":
       return buckets.settled;
     case "archived":
@@ -139,7 +152,7 @@ export const filterSessions = (
 
 export type SessionFilterCounts = Record<SessionFilter, number>;
 
-/** Counts for the filter menu; "all" is the live list, without the two piles. */
+/** Counts for the filter menu; they come from the same buckets as the list. */
 export const sessionFilterCounts = (
   buckets: SessionBuckets,
 ): SessionFilterCounts => ({
@@ -147,7 +160,9 @@ export const sessionFilterCounts = (
   pinned: buckets.pinned.length,
   today: buckets.today.length,
   yesterday: buckets.yesterday.length,
-  older: buckets.last7Days.length + buckets.older.length,
+  thisWeek: buckets.thisWeek.length,
+  thisMonth: buckets.thisMonth.length,
+  older: buckets.older.length,
   settled: buckets.settled.length,
   archived: buckets.archived.length,
 });

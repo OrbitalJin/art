@@ -61,9 +61,9 @@ const GroupLabel: React.FC<{ label: string; count: number }> = ({
   label,
   count,
 }) => (
-  <div className="flex h-9 items-center gap-1.5 px-2 pt-2.5 text-[10.5px] font-[500] tracking-[0.012em] text-muted-foreground/75">
+  <div className="flex h-9 items-center gap-1.5 px-2 pt-2.5 text-[10.5px] font-[500] tracking-[0.012em] text-content-tertiary">
     <span>{label}</span>
-    <span className="font-mono text-[9.5px] font-normal text-muted-foreground/50">
+    <span className="font-mono text-[9.5px] font-normal text-content-tertiary">
       {count}
     </span>
   </div>
@@ -83,7 +83,7 @@ const tabClassName = (
         : "text-amber-700/70 hover:text-amber-700 dark:text-amber-300/70 dark:hover:text-amber-200"
       : active
         ? "text-foreground"
-        : "text-muted-foreground/70 hover:text-foreground/85",
+        : "text-content-tertiary hover:text-content-primary",
   );
 
 const countClassName = (
@@ -98,8 +98,8 @@ const countClassName = (
         ? "text-amber-600/80 dark:text-amber-300/75"
         : "text-amber-700/55 dark:text-amber-300/50"
       : active
-        ? "text-muted-foreground/80"
-        : "text-muted-foreground/50",
+        ? "text-content-tertiary"
+        : "text-content-tertiary",
   );
 
 const actionClassName =
@@ -363,23 +363,23 @@ const MemoryBrowserDialogInstance = () => {
         <span
           className={cn(
             "line-clamp-2 text-[12.4px] font-[505] leading-[1.42] tracking-[-0.005em]",
-            isSelected ? "text-foreground" : "text-foreground/85",
+            isSelected ? "text-foreground" : "text-content-primary",
           )}
         >
           {item.statement}
         </span>
         {item.detail ? (
-          <span className="mt-0.5 truncate text-[10.9px] leading-[1.45] text-muted-foreground/75">
+          <span className="mt-0.5 truncate text-[10.9px] leading-[1.45] text-content-tertiary">
             {item.detail}
           </span>
         ) : null}
-        <span className="mt-1.5 flex min-w-0 items-center gap-1 text-[10px] leading-[1.3] text-muted-foreground/60">
+        <span className="mt-1.5 flex min-w-0 items-center gap-1 text-[10px] leading-[1.3] text-content-tertiary">
           <span className="truncate">{KIND_LABELS[item.kind]}</span>
-          <span className="flex-none text-muted-foreground/35">·</span>
+          <span className="flex-none text-content-tertiary">·</span>
           <span className="truncate">{sourceLabel(item)}</span>
-          <span className="flex-none text-muted-foreground/35">·</span>
+          <span className="flex-none text-content-tertiary">·</span>
           <span className="flex-none">{usageLabel(item)}</span>
-          <span className="ml-auto flex-none tabular-nums text-muted-foreground/55">
+          <span className="ml-auto flex-none tabular-nums text-content-tertiary">
             {formatDateAsAgo(item.updatedAt)}
           </span>
         </span>
@@ -409,23 +409,23 @@ const MemoryBrowserDialogInstance = () => {
           <span
             className={cn(
               "line-clamp-2 text-[12.4px] font-[505] leading-[1.42] tracking-[-0.005em]",
-              isSelected ? "text-foreground" : "text-foreground/85",
+              isSelected ? "text-foreground" : "text-content-primary",
             )}
           >
             {item.statement}
           </span>
-          <span className="mt-1 flex min-w-0 items-center gap-1 text-[10px] leading-[1.3] text-muted-foreground/60">
+          <span className="mt-1 flex min-w-0 items-center gap-1 text-[10px] leading-[1.3] text-content-tertiary">
             <span className="flex-none">{KIND_LABELS[item.kind]}</span>
-            <span className="flex-none text-muted-foreground/35">·</span>
+            <span className="flex-none text-content-tertiary">·</span>
             <span className="truncate">{item.subject ?? sourceLabel(item)}</span>
-            <span className="flex-none text-muted-foreground/35">·</span>
+            <span className="flex-none text-content-tertiary">·</span>
             <span className="flex-none tabular-nums">
               {formatDateAsAgo(item.updatedAt)}
             </span>
           </span>
           {quote ? (
-            <span className="mt-1.5 text-[11.2px] leading-[1.56] text-foreground/75">
-              <span className="mr-1 text-muted-foreground/60">You said</span>
+            <span className="mt-1.5 text-[11.2px] leading-[1.56] text-content-primary">
+              <span className="mr-1 text-content-tertiary">You said</span>
               {`“${quote}”`}
             </span>
           ) : null}
@@ -434,14 +434,14 @@ const MemoryBrowserDialogInstance = () => {
           <button
             type="button"
             onClick={() => dismissMemory(item)}
-            className={cn(actionClassName, "text-muted-foreground/80 hover:text-foreground")}
+            className={cn(actionClassName, "text-content-tertiary hover:text-foreground")}
           >
             Dismiss
           </button>
           <button
             type="button"
             onClick={() => openEdit(item)}
-            className={cn(actionClassName, "text-muted-foreground/80 hover:text-foreground")}
+            className={cn(actionClassName, "text-content-tertiary hover:text-foreground")}
           >
             Edit
           </button>
@@ -582,12 +582,12 @@ const MemoryBrowserDialogInstance = () => {
               autoComplete="off"
               spellCheck={false}
               autoFocus
-              className="h-full min-w-0 flex-1 bg-transparent pr-3 text-[12.5px] tracking-[-0.003em] text-foreground outline-none placeholder:text-muted-foreground/70"
+              className="h-full min-w-0 flex-1 bg-transparent pr-3 text-[12.5px] tracking-[-0.003em] text-foreground outline-none placeholder:text-content-tertiary"
             />
             <button
               type="button"
               onClick={openAdd}
-              className="inline-flex h-7 flex-none items-center rounded-md px-2 text-[11.5px] font-[540] tracking-[-0.003em] text-foreground/90 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="inline-flex h-7 flex-none items-center rounded-md px-2 text-[11.5px] font-[540] tracking-[-0.003em] text-content-primary outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               Add memory
             </button>
@@ -595,7 +595,7 @@ const MemoryBrowserDialogInstance = () => {
               type="button"
               aria-label="Close memory"
               onClick={close}
-              className="ml-0.5 inline-flex size-7 flex-none items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="ml-0.5 inline-flex size-7 flex-none items-center justify-center rounded-md text-content-secondary outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <X className="size-3.5" strokeWidth={1.75} />
             </button>
@@ -645,11 +645,11 @@ const MemoryBrowserDialogInstance = () => {
               <button
                 type="button"
                 onClick={openSettings}
-                className="rounded-sm text-[11.2px] font-[450] tracking-[-0.002em] text-muted-foreground/75 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="rounded-sm text-[11.2px] font-[450] tracking-[-0.002em] text-content-tertiary outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 Settings
               </button>
-              <label className="flex items-center gap-2 text-[10.8px] font-[500] tracking-[0.01em] text-muted-foreground">
+              <label className="flex items-center gap-2 text-[10.8px] font-[500] tracking-[0.01em] text-content-secondary">
                 <Switch
                   checked={memoryMode !== "off"}
                   onCheckedChange={(checked) =>
@@ -669,20 +669,20 @@ const MemoryBrowserDialogInstance = () => {
               <p className="text-xs font-medium text-foreground">
                 Memory could not load
               </p>
-              <p className="max-w-xs text-[11.5px] leading-relaxed text-muted-foreground">
+              <p className="max-w-xs text-[11.5px] leading-relaxed text-content-secondary">
                 {hydrationError}
               </p>
               <button
                 type="button"
                 onClick={() => void useMemoryStore.persist.rehydrate()}
-                className="mt-1 text-[11.5px] font-medium text-foreground/80 underline decoration-border underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="mt-1 text-[11.5px] font-medium text-content-primary underline decoration-border underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 Try again
               </button>
             </div>
           ) : !hydrated ? (
             showLoading ? (
-              <div className="flex min-h-0 flex-1 items-center justify-center gap-2 text-muted-foreground">
+              <div className="flex min-h-0 flex-1 items-center justify-center gap-2 text-content-secondary">
                 <Spinner className="size-4" />
                 <span className="text-xs">Loading memory…</span>
               </div>
@@ -725,9 +725,9 @@ const MemoryBrowserDialogInstance = () => {
                     view === "review" ? (
                       <>
                         <GroupLabel label="Needs review" count={visiblePending.length} />
-                        <p className="mx-2 mb-2 text-[11.1px] leading-[1.58] text-muted-foreground/75">
+                        <p className="mx-2 mb-2 text-[11.1px] leading-[1.58] text-content-tertiary">
                           Art wrote these down, but hasn't used them yet.{" "}
-                          <span className="font-[530] text-foreground/75">
+                          <span className="font-[530] text-content-primary">
                             Nothing is recalled until you keep it.
                           </span>
                         </p>
@@ -751,11 +751,11 @@ const MemoryBrowserDialogInstance = () => {
                     )
                   ) : (
                     <div className="flex flex-col items-start gap-1.5 px-2 pt-9">
-                      <p className="text-xs text-foreground/85">
+                      <p className="text-xs text-content-primary">
                         {emptyCopy.title}
                       </p>
                       {emptyCopy.body ? (
-                        <p className="max-w-[260px] text-[11.5px] leading-relaxed text-muted-foreground/75">
+                        <p className="max-w-[260px] text-[11.5px] leading-relaxed text-content-tertiary">
                           {emptyCopy.body}
                         </p>
                       ) : null}
@@ -770,7 +770,7 @@ const MemoryBrowserDialogInstance = () => {
                               openAdd();
                             }
                           }}
-                          className="mt-1 rounded-sm text-[11.5px] font-medium text-foreground/80 underline decoration-border underline-offset-4 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                          className="mt-1 rounded-sm text-[11.5px] font-medium text-content-primary underline decoration-border underline-offset-4 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                         >
                           {emptyCopy.action}
                         </button>
@@ -790,11 +790,11 @@ const MemoryBrowserDialogInstance = () => {
               >
                 {selected ? (
                   <>
-                    <div className="flex-none font-mono text-[9.5px] tracking-[0.025em] text-muted-foreground/75">
+                    <div className="flex-none font-mono text-[9.5px] tracking-[0.025em] text-content-tertiary">
                       {KIND_LABELS[selected.kind]}
                       {selectedState ? (
                         <>
-                          <span className="mx-1 text-muted-foreground/35">·</span>
+                          <span className="mx-1 text-content-tertiary">·</span>
                           <span className="text-amber-700 dark:text-amber-300">
                             {selectedState}
                           </span>
@@ -806,23 +806,23 @@ const MemoryBrowserDialogInstance = () => {
                       {selected.statement}
                     </h2>
                     {selected.detail ? (
-                      <p className="mt-2 flex-none text-[11.5px] leading-[1.62] tracking-[0.001em] text-muted-foreground">
+                      <p className="mt-2 flex-none text-[11.5px] leading-[1.62] tracking-[0.001em] text-content-secondary">
                         {selected.detail}
                       </p>
                     ) : null}
                     {selectedTags ? (
-                      <div className="mt-2 flex-none text-[10.4px] leading-[1.4] tracking-[0.012em] text-muted-foreground/70">
+                      <div className="mt-2 flex-none text-[10.4px] leading-[1.4] tracking-[0.012em] text-content-tertiary">
                         {selectedTags}
                       </div>
                     ) : null}
 
                     <section className="mt-[15px] flex-none">
-                      <div className="mb-1.5 font-mono text-[9.5px] tracking-[0.01em] text-muted-foreground/55">
+                      <div className="mb-1.5 font-mono text-[9.5px] tracking-[0.01em] text-content-tertiary">
                         Source
                       </div>
                       {selectedQuote ? (
-                        <p className="text-[11.8px] leading-[1.56] tracking-[0.001em] text-foreground/80">
-                          <span className="mr-1 text-muted-foreground/60">
+                        <p className="text-[11.8px] leading-[1.56] tracking-[0.001em] text-content-primary">
+                          <span className="mr-1 text-content-tertiary">
                             You said
                           </span>
                           {`“${selectedQuote}”`}
@@ -833,7 +833,7 @@ const MemoryBrowserDialogInstance = () => {
                           to={selectedHref}
                           onClick={close}
                           className={cn(
-                            "inline-block text-[10.4px] text-muted-foreground/80 underline decoration-border underline-offset-[3px] outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+                            "inline-block text-[10.4px] text-content-tertiary underline decoration-border underline-offset-[3px] outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
                             selectedQuote && "mt-1",
                           )}
                         >
@@ -842,7 +842,7 @@ const MemoryBrowserDialogInstance = () => {
                       ) : (
                         <span
                           className={cn(
-                            "inline-block text-[10.4px] text-muted-foreground/65",
+                            "inline-block text-[10.4px] text-content-tertiary",
                             selectedQuote && "mt-1",
                           )}
                         >
@@ -854,10 +854,10 @@ const MemoryBrowserDialogInstance = () => {
                     <dl className="mt-[15px] grid flex-none grid-cols-3 gap-x-2.5 gap-y-2">
                       {facts.map(([label, value]) => (
                         <div key={label} className="min-w-0">
-                          <dt className="font-mono text-[9.3px] leading-[1.2] tracking-[0.005em] text-muted-foreground/55">
+                          <dt className="font-mono text-[9.3px] leading-[1.2] tracking-[0.005em] text-content-tertiary">
                             {label}
                           </dt>
-                          <dd className="mt-0.5 truncate text-[10.8px] font-[470] leading-[1.3] tracking-[-0.002em] text-foreground/80">
+                          <dd className="mt-0.5 truncate text-[10.8px] font-[470] leading-[1.3] tracking-[-0.002em] text-content-primary">
                             {value}
                           </dd>
                         </div>
@@ -866,7 +866,7 @@ const MemoryBrowserDialogInstance = () => {
 
                     {related.length > 0 ? (
                       <section className="mt-[15px] flex-none">
-                        <div className="mb-1 font-mono text-[9.5px] tracking-[0.01em] text-muted-foreground/55">
+                        <div className="mb-1 font-mono text-[9.5px] tracking-[0.01em] text-content-tertiary">
                           Related
                         </div>
                         {related.map((entry) => (
@@ -875,7 +875,7 @@ const MemoryBrowserDialogInstance = () => {
                             type="button"
                             title={entry.statement}
                             onClick={() => selectRelated(entry)}
-                            className="block w-full truncate rounded-sm py-1 text-left text-[11.1px] leading-[1.4] tracking-[-0.001em] text-foreground/75 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                            className="block w-full truncate rounded-sm py-1 text-left text-[11.1px] leading-[1.4] tracking-[-0.001em] text-content-primary outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                           >
                             {entry.statement}
                           </button>
@@ -891,7 +891,7 @@ const MemoryBrowserDialogInstance = () => {
                             onClick={() => dismissMemory(selected)}
                             className={cn(
                               actionClassName,
-                              "text-muted-foreground/80 hover:text-foreground",
+                              "text-content-tertiary hover:text-foreground",
                             )}
                           >
                             Dismiss
@@ -901,7 +901,7 @@ const MemoryBrowserDialogInstance = () => {
                             onClick={() => openEdit(selected)}
                             className={cn(
                               actionClassName,
-                              "text-muted-foreground/80 hover:text-foreground",
+                              "text-content-tertiary hover:text-foreground",
                             )}
                           >
                             Edit
@@ -924,7 +924,7 @@ const MemoryBrowserDialogInstance = () => {
                             onClick={() => togglePin(selected)}
                             className={cn(
                               actionClassName,
-                              "text-muted-foreground/80 hover:text-foreground",
+                              "text-content-tertiary hover:text-foreground",
                             )}
                           >
                             {selected.pinned ? "Unpin" : "Pin"}
@@ -934,7 +934,7 @@ const MemoryBrowserDialogInstance = () => {
                             onClick={() => openEdit(selected)}
                             className={cn(
                               actionClassName,
-                              "text-muted-foreground/80 hover:text-foreground",
+                              "text-content-tertiary hover:text-foreground",
                             )}
                           >
                             Edit
@@ -955,7 +955,7 @@ const MemoryBrowserDialogInstance = () => {
                   </>
                 ) : (
                   <div className="flex min-h-0 flex-1 items-center justify-center px-2 text-center">
-                    <p className="max-w-[250px] text-[11.5px] leading-relaxed text-muted-foreground/70">
+                    <p className="max-w-[250px] text-[11.5px] leading-relaxed text-content-tertiary">
                       {view === "review" && !query.trim()
                         ? "Nothing is waiting. New captures land here when they need you."
                         : EMPTY_COPY}
@@ -966,9 +966,9 @@ const MemoryBrowserDialogInstance = () => {
             </div>
           )}
 
-          <footer className="flex h-[34px] flex-none items-center justify-between gap-3 border-t border-border/60 bg-background/20 px-4 font-mono text-[9.2px] tracking-[0.02em] text-muted-foreground/60">
+          <footer className="flex h-[34px] flex-none items-center justify-between gap-3 border-t border-border/60 bg-background/20 px-4 font-mono text-[9.2px] tracking-[0.02em] text-content-tertiary">
             <span className="truncate">
-              <span className="font-[500] text-muted-foreground/85">
+              <span className="font-[500] text-content-tertiary">
                 {MODE_LABELS[memoryMode]}
               </span>{" "}
               · {counts.active + counts.pending}{" "}

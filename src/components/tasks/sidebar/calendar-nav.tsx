@@ -11,7 +11,7 @@ import {
 import { Button } from "@base-ui/react";
 
 const navButtonClassName = cn(
-  "flex size-7 shrink-0 items-center justify-center rounded-[6px] text-muted-foreground",
+  "flex size-7 shrink-0 items-center justify-center rounded-[6px] text-content-secondary",
   "outline-none transition-colors hover:bg-accent hover:text-foreground",
   "focus-visible:ring-2 focus-visible:ring-ring/50"
 );
@@ -63,7 +63,7 @@ export const TaskCalendarNav: React.FC = () => {
               aria-label={`Choose month, ${format(month, "MMMM yyyy")}`}
               className={cn(
                 "flex h-full min-w-0 flex-1 items-center justify-center",
-                "text-sm text-foreground/85 outline-none cursor-pointer"
+                "text-sm text-content-primary outline-none cursor-pointer"
               )}
             />
           }
@@ -86,7 +86,7 @@ export const TaskCalendarNav: React.FC = () => {
               <ChevronLeft strokeWidth={1.75} className="size-3.5" />
             </button>
 
-            <span className="font-mono text-2xs tabular-nums text-foreground/80">
+            <span className="font-mono text-2xs tabular-nums text-content-primary">
               {pickerYear}
             </span>
 
@@ -117,7 +117,7 @@ export const TaskCalendarNav: React.FC = () => {
                     "focus-visible:ring-2 focus-visible:ring-ring/50",
                     active
                       ? "bg-accent font-medium text-foreground"
-                      : "text-foreground/80 hover:bg-accent hover:text-foreground"
+                      : "text-content-primary hover:bg-accent hover:text-foreground"
                   )}
                 >
                   {label}

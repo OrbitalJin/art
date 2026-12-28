@@ -184,7 +184,7 @@ const FileCard: React.FC<{ attachment: MessageAttachment }> = ({
         "focus-visible:ring-ring",
       )}
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted/40 text-muted-foreground">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted/40 text-content-secondary">
         {isPdfMedia(attachment.mimeType) ? (
           <FileText className="size-4" />
         ) : (
@@ -192,14 +192,14 @@ const FileCard: React.FC<{ attachment: MessageAttachment }> = ({
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-sm font-medium text-foreground/90">
+        <span className="truncate text-sm font-medium text-content-primary">
           {attachment.name}
         </span>
         {details && (
-          <span className="text-2xs text-muted-foreground">{details}</span>
+          <span className="text-2xs text-content-secondary">{details}</span>
         )}
       </span>
-      <Download className="size-4 shrink-0 text-muted-foreground/60 transition-colors group-hover/file:text-foreground" />
+      <Download className="size-4 shrink-0 text-content-tertiary transition-colors group-hover/file:text-foreground" />
     </button>
   );
 };

@@ -20,7 +20,7 @@ const JsonNode: FC<{ value: unknown; depth: number }> = ({ value, depth }) => {
 
     if (entries.length === 0) {
       return (
-        <span className="text-muted-foreground/50">{record ? "{}" : "[]"}</span>
+        <span className="text-content-tertiary">{record ? "{}" : "[]"}</span>
       );
     }
 
@@ -35,7 +35,7 @@ const JsonNode: FC<{ value: unknown; depth: number }> = ({ value, depth }) => {
           aria-expanded={open}
           onClick={() => setOpen((current) => !current)}
           className={cn(
-            "inline-flex w-fit cursor-pointer items-center gap-1 rounded-sm text-muted-foreground/60",
+            "inline-flex w-fit cursor-pointer items-center gap-1 rounded-sm text-content-tertiary",
             "outline-none transition-colors hover:text-foreground",
             "focus-visible:ring-2 focus-visible:ring-ring/50",
           )}
@@ -52,7 +52,7 @@ const JsonNode: FC<{ value: unknown; depth: number }> = ({ value, depth }) => {
           <div className="mt-1 ml-1.5 flex flex-col gap-1 border-l border-border/40 pl-2.5">
             {entries.map(([key, item]) => (
               <div key={key} className="flex min-w-0 gap-1.5">
-                <span className="shrink-0 text-muted-foreground/50">
+                <span className="shrink-0 text-content-tertiary">
                   {key}:
                 </span>
                 <JsonNode value={item} depth={depth + 1} />
@@ -65,7 +65,7 @@ const JsonNode: FC<{ value: unknown; depth: number }> = ({ value, depth }) => {
   }
 
   if (value === null || value === undefined) {
-    return <span className="text-muted-foreground/40">null</span>;
+    return <span className="text-content-tertiary">null</span>;
   }
 
   if (typeof value === "boolean" || typeof value === "number") {
@@ -80,7 +80,7 @@ const JsonNode: FC<{ value: unknown; depth: number }> = ({ value, depth }) => {
   const shown = text.length > 2000 ? `${text.slice(0, 2000)}…` : text;
 
   return (
-    <span className="min-w-0 break-words whitespace-pre-wrap text-foreground/75">
+    <span className="min-w-0 break-words whitespace-pre-wrap text-content-primary">
       {shown}
     </span>
   );

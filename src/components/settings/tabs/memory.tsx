@@ -57,6 +57,14 @@ export const MemorySettingsTab = () => {
   const setMemoryNewSessions = useSettingsStore(
     (state) => state.setMemoryNewSessions,
   );
+  const resetMemoryDefaults = useSettingsStore(
+    (state) => state.resetMemoryDefaults,
+  );
+
+  const resetMemory = () => {
+    resetMemoryDefaults();
+    toast.success("Memory defaults restored");
+  };
 
   const count = useMemoryStore((state) => state.items.length);
   const pending = useMemoryStore(
@@ -116,6 +124,13 @@ export const MemorySettingsTab = () => {
     <SettingsPage
       title="Memory"
       description="What Art remembers about you, kept on this machine."
+      restore={{
+        label: "Restore Memory defaults",
+        title: "Restore Memory defaults?",
+        description:
+          "Resets memory mode, sensitive-topic handling and the new-session default. Saved memory stays untouched.",
+        onConfirm: resetMemory,
+      }}
       action={
         <Button
           type="button"
@@ -178,7 +193,7 @@ export const MemorySettingsTab = () => {
                 <span className="text-sm font-medium text-foreground">
                   Never save
                 </span>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-xs text-content-secondary">
                   Never capture sensitive topics. Coming later.
                 </span>
               </span>
@@ -266,7 +281,7 @@ export const MemorySettingsTab = () => {
         description="Where memory lives and when it leaves."
       >
         <SettingsCard>
-          <div className="flex flex-col gap-2 px-4 py-3.5 text-xs leading-relaxed text-muted-foreground">
+          <div className="flex flex-col gap-2 px-4 py-3.5 text-xs leading-relaxed text-content-secondary">
             <p>
               Memory is stored in a local file on this machine. It is never sent
               to a memory service, never included in the system prompt, and

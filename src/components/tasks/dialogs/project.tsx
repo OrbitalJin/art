@@ -166,7 +166,7 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = (props) => {
       <form onSubmit={handleSubmit} className="p-6 space-y-5">
         {/* Project Name */}
         <div className="space-y-2">
-          <label className="text-xs text-muted-foreground flex items-center gap-1.5">
+          <label className="text-xs text-content-secondary flex items-center gap-1.5">
             <Type className="w-3 h-3" />
             Project Name
           </label>
@@ -181,7 +181,7 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = (props) => {
 
         {/* Color Picker */}
         <div className="space-y-3">
-          <label className="text-xs text-muted-foreground flex items-center gap-1.5">
+          <label className="text-xs text-content-secondary flex items-center gap-1.5">
             <Palette className="w-3 h-3" />
             Project Color
           </label>

@@ -122,7 +122,7 @@ export const ModePicker = ({
               "pb-0.5 text-2xs",
               selected
                 ? "font-medium text-foreground"
-                : "text-muted-foreground",
+                : "text-content-secondary",
             )}
           >
             {option.label}

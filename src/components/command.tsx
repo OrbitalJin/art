@@ -306,12 +306,12 @@ export const Command: React.FC<Props> = ({ items }) => {
             <button
               type="button"
               onClick={() => setView("commands")}
-              className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-content-secondary transition-colors hover:bg-accent hover:text-foreground"
             >
               <ArrowLeft className="size-3.5" />
               Back
             </button>
-            <span className="ml-auto font-medium text-muted-foreground/70">
+            <span className="ml-auto font-medium text-content-tertiary">
               Keybinds
             </span>
           </div>

@@ -11,6 +11,7 @@ import { ThemeGrid } from "@/components/settings/appearance/theme-grid";
 import { ThemeImportDialog } from "@/components/settings/appearance/theme-import-dialog";
 import { useAppearanceStore } from "@/lib/store/use-appearance-store";
 import { useThemeStore } from "@/lib/store/use-theme-store";
+import { DEFAULT_THEME_ID } from "@/lib/theme/builtin";
 import {
   allThemes,
   duplicateTheme,
@@ -54,7 +55,7 @@ const Segmented = <T extends string | number>({
           "transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50",
           option.value === value
             ? "bg-background text-foreground shadow-sm ring-1 ring-border/60"
-            : "text-muted-foreground hover:text-foreground",
+            : "text-content-secondary hover:text-foreground",
         )}
       >
         {option.label}
@@ -103,6 +104,13 @@ export const AppearanceSettingTab = () => {
   const setInterfaceScale = useAppearanceStore(
     (state) => state.setInterfaceScale,
   );
+  const resetAppearanceStore = useAppearanceStore((state) => state.reset);
+
+  const resetAppearance = () => {
+    resetAppearanceStore();
+    useThemeStore.setState({ mode: "system", activeId: DEFAULT_THEME_ID });
+    toast.success("Appearance defaults restored");
+  };
 
   const [draft, setDraft] = useState<Theme | null>(null);
   const [importOpen, setImportOpen] = useState(false);
@@ -170,6 +178,13 @@ export const AppearanceSettingTab = () => {
     <SettingsPage
       title="Appearance"
       description="Customize the look and feel of the app."
+      restore={{
+        label: "Restore Appearance defaults",
+        title: "Restore Appearance defaults?",
+        description:
+          "Resets the color mode, active theme and display settings. Custom themes stay saved.",
+        onConfirm: resetAppearance,
+      }}
     >
       <ColorSchemeSection />
 

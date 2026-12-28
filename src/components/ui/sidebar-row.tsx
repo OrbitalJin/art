@@ -21,7 +21,7 @@ export const SidebarMenu: React.FC<{
   children: ReactNode;
 }> = ({ label, open, onOpenChange, children }) => {
   const triggerClassName = cn(
-    "size-6 shrink-0 rounded-md text-muted-foreground opacity-0 transition-opacity duration-150",
+    "size-6 shrink-0 rounded-md text-content-secondary opacity-0 transition-opacity duration-150",
     "group-hover:opacity-100 group-focus-within:opacity-100",
     "focus-visible:opacity-100 data-popup-open:opacity-100",
     "hover:bg-accent hover:text-accent-foreground",
@@ -56,11 +56,12 @@ export const SidebarMenu: React.FC<{
  */
 export const SidebarRowTrailing: React.FC<{
   timeLabel: string;
+  active?: boolean;
   swapWithMenu: boolean;
   hidden: boolean;
   className?: string;
   children?: ReactNode;
-}> = ({ timeLabel, swapWithMenu, hidden, className, children }) => (
+}> = ({ timeLabel, active = false, swapWithMenu, hidden, className, children }) => (
   <div
     className={cn(
       "relative grid shrink-0 items-center justify-items-end",
@@ -71,7 +72,8 @@ export const SidebarRowTrailing: React.FC<{
   >
     <span
       className={cn(
-        "pointer-events-none col-start-1 row-start-1 font-mono text-3xs tabular-nums text-muted-foreground",
+        "pointer-events-none col-start-1 row-start-1 font-mono text-3xs tabular-nums",
+        active ? "text-content-primary" : "text-content-tertiary",
         swapWithMenu && "group-hover:opacity-0 group-focus-within:opacity-0",
         hidden && "opacity-0",
       )}
@@ -142,7 +144,7 @@ export const SidebarRowFrame: React.FC<{
         "select-none outline-none transition-colors duration-150",
         "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
         canOpen ? "cursor-pointer" : "cursor-default",
-        active ? "bg-accent text-foreground" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+        active ? "bg-accent text-foreground" : "text-content-secondary hover:bg-accent hover:text-accent-foreground",
         className,
       )}
     >

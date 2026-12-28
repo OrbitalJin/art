@@ -27,9 +27,9 @@ export const UsedInSection: React.FC<{ pageId: string }> = ({ pageId }) => {
         <div className="flex flex-col">
           {items.map((item) => (
             <Row key={item.id} onClick={() => navigate(`/session/${item.id}`)}>
-              <MessageSquare className="size-3 shrink-0 text-muted-foreground" />
+              <MessageSquare className="size-3 shrink-0 text-content-secondary" />
               <span className="truncate">{item.title}</span>
-              <span className="ml-auto shrink-0 font-mono text-3xs text-muted-foreground">
+              <span className="ml-auto shrink-0 font-mono text-3xs text-content-secondary">
                 {formatDateAsAgo(item.updatedAt)}
               </span>
             </Row>
@@ -41,7 +41,7 @@ export const UsedInSection: React.FC<{ pageId: string }> = ({ pageId }) => {
           <button
             type="button"
             onClick={refresh}
-            className="ml-auto shrink-0 text-2xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="ml-auto shrink-0 text-2xs text-content-secondary outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             Refresh
           </button>
@@ -83,7 +83,7 @@ export const RelatedSection: React.FC<{ page: PageMeta }> = ({ page }) => {
               key={entry.id}
               onClick={() => navigate(`/journal/${entry.id}`)}
             >
-              <FileText className="size-3 shrink-0 text-muted-foreground" />
+              <FileText className="size-3 shrink-0 text-content-secondary" />
               <span className="truncate font-medium">{entry.title}</span>
             </Row>
           ))}
@@ -132,7 +132,7 @@ export const TagsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
                   "focus-visible:ring-2 focus-visible:ring-ring/50",
                   active
                     ? "border-primary/40 bg-primary/10 text-primary"
-                    : "border-border bg-muted text-muted-foreground hover:bg-accent hover:text-foreground",
+                    : "border-border bg-muted text-content-secondary hover:bg-accent hover:text-foreground",
                 )}
               >
                 <TagIcon className="size-3" />
@@ -145,7 +145,7 @@ export const TagsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
       <button
         type="button"
         onClick={() => setJournalState({ sidebarOpen: true })}
-        className="mt-2 text-[11px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="mt-2 text-[11px] text-content-secondary outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         Filter the page list
       </button>
@@ -177,7 +177,7 @@ export const DetailsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
             key={row.label}
             className="flex items-baseline justify-between gap-3 py-1 text-[11.5px]"
           >
-            <dt className="text-muted-foreground">{row.label}</dt>
+            <dt className="text-content-secondary">{row.label}</dt>
             <dd className="font-mono text-foreground">{row.value}</dd>
           </div>
         ))}

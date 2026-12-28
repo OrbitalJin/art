@@ -98,8 +98,8 @@ const CaptureRow: FC<{
 }> = ({ entry, undone, onUndo }) => (
   <div className="flex min-w-0 items-start gap-2 py-1.5 first:pt-0 last:pb-0">
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <span className="text-xs text-foreground/85">{entry.statement}</span>
-      <span className="flex flex-wrap items-center gap-x-1.5 text-2xs text-muted-foreground/65">
+      <span className="text-xs text-content-primary">{entry.statement}</span>
+      <span className="flex flex-wrap items-center gap-x-1.5 text-2xs text-content-tertiary">
         {entry.kind ? <span>{KIND_LABELS[entry.kind]}</span> : null}
         {entry.kind ? <span aria-hidden>·</span> : null}
         <span>{sourceOf(entry.source)}</span>
@@ -113,7 +113,7 @@ const CaptureRow: FC<{
       <button
         type="button"
         onClick={onUndo}
-        className="shrink-0 rounded-sm px-1.5 py-0.5 text-2xs font-medium text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="shrink-0 rounded-sm px-1.5 py-0.5 text-2xs font-medium text-content-secondary outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         Undo
       </button>

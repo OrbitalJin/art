@@ -66,7 +66,7 @@ const ThemeCardImpl = ({
           {theme.name}
         </span>
         {theme.builtin ? null : (
-          <span className="shrink-0 rounded-sm bg-muted px-1 py-0.5 text-3xs font-semibold text-muted-foreground">
+          <span className="shrink-0 rounded-sm bg-muted px-1 py-0.5 text-3xs font-semibold text-content-secondary">
             Custom
           </span>
         )}
@@ -89,7 +89,7 @@ const ThemeCardImpl = ({
               size="icon-xs"
               title="Theme actions"
               aria-label={`Actions for ${theme.name}`}
-              className="size-6 text-muted-foreground hover:bg-accent hover:text-foreground"
+              className="size-6 text-content-secondary hover:bg-accent hover:text-foreground"
             />
           }
         >

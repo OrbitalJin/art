@@ -104,9 +104,9 @@ export const TaskCard: React.FC<Props> = ({
     >
       <p
         className={cn(
-          "pr-16 text-sm font-normal leading-snug text-foreground/95",
+          "pr-16 text-sm font-normal leading-snug text-content-primary",
           move ? "pr-28" : null,
-          completed && "text-muted-foreground/60 line-through",
+          completed && "text-content-tertiary line-through",
         )}
       >
         {task.title}
@@ -115,8 +115,8 @@ export const TaskCard: React.FC<Props> = ({
       {task.description ? (
         <p
           className={cn(
-            "mt-1 line-clamp-1 text-xs leading-relaxed text-muted-foreground/70",
-            completed && "text-muted-foreground/45",
+            "mt-1 line-clamp-1 text-xs leading-relaxed text-content-secondary",
+            completed && "text-content-tertiary",
           )}
         >
           {task.description}
@@ -124,7 +124,7 @@ export const TaskCard: React.FC<Props> = ({
       ) : null}
 
       {hasMeta ? (
-      <div className="mt-1.5 flex min-w-0 items-center gap-2 text-2xs text-muted-foreground/65">
+      <div className="mt-1.5 flex min-w-0 items-center gap-2 text-2xs text-content-tertiary">
         {projectName ? (
           <>
             <span className="max-w-32 truncate">{projectName}</span>

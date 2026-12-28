@@ -39,7 +39,7 @@ const MonthCell: React.FC<{
     >
       <span
         className={cn(
-          "font-mono text-3xs tabular-nums text-muted-foreground/75",
+          "font-mono text-3xs tabular-nums text-content-tertiary",
           today && "text-amber-500",
         )}
       >
@@ -51,16 +51,16 @@ const MonthCell: React.FC<{
           <span
             key={task.id}
             className={cn(
-              "truncate rounded-[4px] px-1 text-2xs leading-[0.9375rem] text-foreground/75",
+              "truncate rounded-[4px] px-1 text-2xs leading-[0.9375rem] text-content-primary",
               task.status === "completed" &&
-                "text-muted-foreground/50 line-through",
+                "text-content-tertiary line-through",
             )}
           >
             {task.title}
           </span>
         ))}
         {overflow > 0 ? (
-          <span className="px-1 font-mono text-3xs text-muted-foreground/45">
+          <span className="px-1 font-mono text-3xs text-content-tertiary">
             +{overflow}
           </span>
         ) : null}
@@ -86,7 +86,7 @@ export const CalendarView: React.FC<Props> = ({ tasks }) => {
         {WEEKDAYS.map((label) => (
           <div
             key={label}
-            className="flex h-6 items-center justify-center font-mono text-3xs text-muted-foreground/45"
+            className="flex h-6 items-center justify-center font-mono text-3xs text-content-tertiary"
           >
             {label}
           </div>

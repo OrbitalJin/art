@@ -36,7 +36,7 @@ interface Props {
 const TemplatePreview: React.FC<{ text: string }> = ({ text }) => {
   const previewClassName = cn(
     "max-h-40 overflow-auto rounded-lg border border-border/40 bg-muted/30 px-3 py-2",
-    "font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground/80",
+    "font-mono text-xs leading-relaxed whitespace-pre-wrap text-content-primary",
   );
 
   return <pre className={previewClassName}>{text}</pre>;

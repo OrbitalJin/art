@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { format } from "date-fns";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
@@ -56,10 +56,34 @@ export const Tasks = () => {
       ? manager.inboxName
       : (projectNames.get(manager.activeProjectId) ?? manager.inboxName);
 
+  const activeProjectName =
+    manager.activeProjectId === "inbox"
+      ? manager.inboxName
+      : (projectNames.get(manager.activeProjectId) ?? manager.inboxName);
+
+  let pageTitle: ReactNode;
+  if (manager.filter === "today") {
+    pageTitle = (
+      <span>
+        Today · <TodayContext />
+      </span>
+    );
+  } else if (manager.filter === "week") {
+    pageTitle = "This week";
+  } else if (manager.filter === "blocked") {
+    pageTitle = "Blocked";
+  } else if (manager.filter === "nodate") {
+    pageTitle = "No date";
+  } else if (manager.activeProjectId === "all") {
+    pageTitle = "All tasks";
+  } else {
+    pageTitle = activeProjectName;
+  }
+
   return (
     <>
       <PageFrame
-        title={<TodayContext />}
+        title={pageTitle}
         sidebarOpen={isOpen}
         onSidebarOpenChange={setIsOpen}
         sidebar={

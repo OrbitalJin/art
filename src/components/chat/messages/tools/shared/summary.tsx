@@ -17,7 +17,7 @@ export const SummaryText: FC<{
   <span
     title={title}
     className={cn(
-      "min-w-0 truncate text-xs text-foreground/70",
+      "min-w-0 truncate text-xs text-content-primary",
       mono && "font-mono text-2xs",
     )}
   >
@@ -26,7 +26,7 @@ export const SummaryText: FC<{
 );
 
 export const Arrow: FC = () => (
-  <span aria-hidden className="shrink-0 text-xs text-muted-foreground/40">
+  <span aria-hidden className="shrink-0 text-xs text-content-tertiary">
     →
   </span>
 );
@@ -40,7 +40,7 @@ export const ResultBadge: FC<{
     title={title ?? (typeof children === "string" ? children : undefined)}
     className={cn(
       "max-w-40 shrink-0 truncate text-2xs tabular-nums",
-      tone === "default" && "text-muted-foreground/60",
+      tone === "default" && "text-content-tertiary",
       tone === "success" && "text-emerald-600/90 dark:text-emerald-400/90",
       tone === "error" && "text-red-600/90 dark:text-red-400/90",
     )}

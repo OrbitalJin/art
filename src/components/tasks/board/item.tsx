@@ -58,8 +58,8 @@ const BoardCardBody: React.FC<CardBodyProps> = ({
     <>
       <p
         className={cn(
-          "pr-14 text-xs leading-snug text-foreground/95",
-          completed && "text-muted-foreground/60 line-through",
+          "pr-14 text-xs leading-snug text-content-primary",
+          completed && "text-content-tertiary line-through",
         )}
       >
         {item.title}
@@ -68,8 +68,8 @@ const BoardCardBody: React.FC<CardBodyProps> = ({
       {item.description ? (
         <p
           className={cn(
-            "mt-1 line-clamp-2 whitespace-pre-line text-2xs leading-relaxed text-muted-foreground/70",
-            completed && "text-muted-foreground/45",
+            "mt-1 line-clamp-2 whitespace-pre-line text-2xs leading-relaxed text-content-secondary",
+            completed && "text-content-tertiary",
           )}
         >
           {item.description}
@@ -77,7 +77,7 @@ const BoardCardBody: React.FC<CardBodyProps> = ({
       ) : null}
 
       {hasMeta ? (
-        <div className="mt-1 flex min-w-0 items-center gap-1.5 text-3xs text-muted-foreground/60">
+        <div className="mt-1 flex min-w-0 items-center gap-1.5 text-3xs text-content-tertiary">
           {dueLabel ? (
             <span
               className={cn(

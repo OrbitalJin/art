@@ -19,6 +19,7 @@ import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
 import React from "react";
+import { toast } from "sonner";
 import { RadioOption } from "./chat-radio";
 import { SecretKeyField } from "./chat-keys";
 import {
@@ -54,9 +55,17 @@ export const KeysSettingsTab: React.FC = () => {
   const setOwnKey = useSettingsStore((state) => state.setOwnKey);
   const keysStatus = useSettingsStore((state) => state.keysStatus);
   const keysError = useSettingsStore((state) => state.keysError);
+  const resetModelsAndKeysDefaults = useSettingsStore(
+    (state) => state.resetModelsAndKeysDefaults,
+  );
   const setModelPickerOpen = useUIStateStore(
     (state) => state.setSettingsModelPickerOpen,
   );
+
+  const resetModelsAndKeys = () => {
+    resetModelsAndKeysDefaults();
+    toast.success("Models & keys defaults restored");
+  };
 
   const catalogModels = useModelCatalog();
   const globalModel = modelDisplayOf(defaultModel, catalogModels);
@@ -75,6 +84,13 @@ export const KeysSettingsTab: React.FC = () => {
     <SettingsPage
       title="Models & keys"
       description="Where keys come from, plus the defaults for new conversations."
+      restore={{
+        label: "Restore Models & keys defaults",
+        title: "Restore Models & keys defaults?",
+        description:
+          "Resets the key source, default model, model picker and Enter-to-send for new sessions. Your stored keys stay on this device.",
+        onConfirm: resetModelsAndKeys,
+      }}
     >
       <SettingsSection
         title="Access"
@@ -88,7 +104,7 @@ export const KeysSettingsTab: React.FC = () => {
           >
             <RadioOption
               label="Art (managed)"
-              description="Resolve your keys from Art with a single key."
+              description="One Art key covers every model."
               selected={keySource === "art"}
               onSelect={() => setKeySource("art")}
             />
@@ -174,11 +190,11 @@ export const KeysSettingsTab: React.FC = () => {
                   <ModelGlyph
                     provider={globalModel.provider}
                     isPreset={globalModel.isPreset}
-                    className="size-4 text-muted-foreground"
+                    className="size-4 text-content-secondary"
                   />
                   <span className="truncate">{globalModel.name}</span>
                 </span>
-                <ChevronDown className="size-4 text-muted-foreground" />
+                <ChevronDown className="size-4 text-content-secondary" />
               </Button>
             ) : (
               <Select

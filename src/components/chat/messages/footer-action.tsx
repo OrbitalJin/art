@@ -23,7 +23,7 @@ export const FooterAction: React.FC<{
           aria-label={label}
           disabled={disabled}
           onClick={onClick}
-          className="size-7 text-muted-foreground/70 hover:bg-muted/60 hover:text-foreground"
+          className="size-7 text-content-tertiary hover:bg-muted/60 hover:text-foreground"
         />
       }
     >

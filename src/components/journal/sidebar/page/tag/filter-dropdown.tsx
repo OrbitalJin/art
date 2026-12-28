@@ -27,14 +27,14 @@ const SearchRow: React.FC<{
 
   const inputClassName = cn(
     "min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none",
-    "placeholder:text-muted-foreground",
+    "placeholder:text-content-secondary",
   );
 
   return (
     <div className={rowClassName}>
       <Search
         strokeWidth={1.75}
-        className="size-3 shrink-0 text-muted-foreground"
+        className="size-3 shrink-0 text-content-secondary"
       />
       <input
         autoFocus
@@ -86,7 +86,7 @@ const TagRow: React.FC<TagRowProps> = ({ tag, count, selected, onToggle }) => {
     >
       <Check strokeWidth={2.25} className={checkClassName} />
       <span className="min-w-0 flex-1 truncate">@{tag}</span>
-      <span className="shrink-0 font-mono text-2xs tabular-nums text-muted-foreground">
+      <span className="shrink-0 font-mono text-2xs tabular-nums text-content-secondary">
         {count}
       </span>
     </div>
@@ -99,7 +99,7 @@ const EmptyState: React.FC<{
 }> = ({ searching, onClearSearch }) => {
   if (!searching) {
     return (
-      <p className="px-3 py-4 text-center text-xs text-muted-foreground">
+      <p className="px-3 py-4 text-center text-xs text-content-secondary">
         No tags available
       </p>
     );
@@ -107,7 +107,7 @@ const EmptyState: React.FC<{
 
   return (
     <div className="flex flex-col items-center gap-1 px-3 py-4">
-      <p className="text-xs text-muted-foreground">No tags found</p>
+      <p className="text-xs text-content-secondary">No tags found</p>
       <Button
         variant="link"
         size="sm"
@@ -129,7 +129,7 @@ const Footer: React.FC<{
   );
 
   const clearClassName = cn(
-    "h-7 rounded-md px-2 text-xs text-muted-foreground transition-colors duration-150",
+    "h-7 rounded-md px-2 text-xs text-content-secondary transition-colors duration-150",
     "hover:bg-destructive/10 hover:text-destructive",
   );
 
@@ -145,7 +145,7 @@ const Footer: React.FC<{
         Clear selection
       </Button>
 
-      <span className="text-2xs tabular-nums text-muted-foreground">
+      <span className="text-2xs tabular-nums text-content-secondary">
         {selectedCount} selected
       </span>
     </div>
@@ -181,7 +181,7 @@ export const TagFilterDropdown = ({
     "hover:bg-accent hover:text-foreground active:bg-accent",
     "data-popup-open:bg-accent data-popup-open:text-foreground",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
-    hasSelection ? "text-primary" : "text-muted-foreground",
+    hasSelection ? "text-primary" : "text-content-secondary",
   );
 
   const contentClassName = cn(

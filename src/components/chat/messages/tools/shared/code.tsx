@@ -67,7 +67,7 @@ export const CodePanel: FC<{
       className={cn(
         "text-2xs",
         maxHeightClass,
-        tone === "default" && "text-foreground/70",
+        tone === "default" && "text-content-primary",
         tone === "added" && "text-emerald-700/90 dark:text-emerald-400/90",
       )}
     >

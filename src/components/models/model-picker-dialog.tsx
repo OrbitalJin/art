@@ -79,8 +79,8 @@ const tierClassName = (tier: PriceTier): string =>
   tier === 3
     ? "text-amber-500/75"
     : tier === 2
-      ? "text-foreground/55"
-      : "text-muted-foreground/50";
+      ? "text-content-primary"
+      : "text-content-tertiary";
 
 const rowTitle = (model: GatewayModel): string => {
   const price =
@@ -101,7 +101,7 @@ const CapabilityGlyphs: React.FC<{ tags: readonly string[] }> = ({ tags }) => {
   if (!shown.length) return null;
 
   return (
-    <span className="hidden shrink-0 items-center gap-1.5 text-muted-foreground/50 sm:inline-flex">
+    <span className="hidden shrink-0 items-center gap-1.5 text-content-tertiary sm:inline-flex">
       {shown.map(([tag, Icon, label]) => (
         <span key={tag} title={label} className="inline-flex">
           <Icon className="size-3" aria-hidden="true" />
@@ -152,7 +152,7 @@ const ModelRow: React.FC<ModelRowProps> = ({
     >
       <ModelGlyph
         provider={model.provider}
-        className="size-[19px] text-muted-foreground/80"
+        className="size-[19px] text-content-tertiary"
       />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex min-w-0 items-center gap-1.5">
@@ -168,7 +168,7 @@ const ModelRow: React.FC<ModelRowProps> = ({
           >
             {formatPriceTier(tier)}
           </span>
-          <span className="shrink-0 font-mono text-3xs text-muted-foreground/40">
+          <span className="shrink-0 font-mono text-3xs text-content-tertiary">
             {formatContext(model.context)}
           </span>
           <button
@@ -187,7 +187,7 @@ const ModelRow: React.FC<ModelRowProps> = ({
               "outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
               favorite
                 ? "text-amber-500/80"
-                : "text-transparent group-hover:text-muted-foreground/50 focus-visible:text-muted-foreground/70",
+                : "text-transparent group-hover:text-content-tertiary focus-visible:text-content-tertiary",
             )}
           >
             <Star
@@ -197,7 +197,7 @@ const ModelRow: React.FC<ModelRowProps> = ({
             />
           </button>
         </span>
-        <span className="truncate text-xs leading-snug text-muted-foreground/60">
+        <span className="truncate text-xs leading-snug text-content-tertiary">
           {model.description || "\u00a0"}
         </span>
       </span>
@@ -214,17 +214,17 @@ const GroupHead: React.FC<{
   <div className="sticky top-0 z-[5] bg-card pb-1">
     <div className="flex h-7 items-center gap-2 px-2">
       {art ? (
-        <ArtLogo className="size-[18px] text-muted-foreground/75" />
+        <ArtLogo className="size-[18px] text-content-tertiary" />
       ) : (
         <ProviderLogo
           logo={provider ? providerMeta(provider).logo : null}
-          className="size-[18px] text-muted-foreground/75"
+          className="size-[18px] text-content-tertiary"
         />
       )}
-      <span className="text-xs font-medium text-foreground/80">
+      <span className="text-xs font-medium text-content-primary">
         {art ? "Art picks" : provider ? providerMeta(provider).name : ""}
       </span>
-      <span className="font-mono text-3xs text-muted-foreground/40">{count}</span>
+      <span className="font-mono text-3xs text-content-tertiary">{count}</span>
       <span aria-hidden="true" className="ml-1 h-px min-w-6 flex-1 bg-border/35" />
     </div>
   </div>
@@ -237,7 +237,7 @@ const EmptyState: React.FC<{
 }> = ({ title, description, action }) => (
   <div className="px-5 py-12 text-center">
     <p className="text-sm font-medium text-foreground">{title}</p>
-    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+    <p className="mt-1 text-xs leading-relaxed text-content-secondary">
       {description}
     </p>
     {action}
@@ -255,7 +255,7 @@ const FooterKey: React.FC<{ children: ReactNode; label: string }> = ({
 );
 
 const Kbd: React.FC<{ children: ReactNode }> = ({ children }) => (
-  <kbd className="rounded-[3px] border border-border/60 px-1 font-mono text-3xs leading-3 text-muted-foreground/60">
+  <kbd className="rounded-[3px] border border-border/60 px-1 font-mono text-3xs leading-3 text-content-tertiary">
     {children}
   </kbd>
 );
@@ -470,7 +470,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
   } else if (!canSelect) {
     countLabel = "Loading models";
     body = (
-      <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
+      <div className="flex h-full flex-col items-center justify-center gap-2 text-content-secondary">
         <Spinner className="size-4" />
         <span className="text-xs">Loading models…</span>
       </div>
@@ -540,7 +540,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
                     {formatPriceTier(tier)}
                   </span>
                 </span>
-                <span className="truncate text-2xs text-muted-foreground/70">
+                <span className="truncate text-2xs text-content-tertiary">
                   {gateway?.name ?? preset.type}
                 </span>
                 {selected && (
@@ -589,7 +589,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
             onClick={() =>
               setExpanded((current) => new Set(current).add(provider))
             }
-            className="flex w-full items-center gap-1.5 rounded-[7px] px-2 pt-1.5 pb-2.5 text-left text-2xs text-muted-foreground/60 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="flex w-full items-center gap-1.5 rounded-[7px] px-2 pt-1.5 pb-2.5 text-left text-2xs text-content-tertiary outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             <ChevronDown className="size-3" aria-hidden="true" />
             Show all {models.length}
@@ -761,7 +761,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
 
         <div className="relative z-10 flex h-14 flex-none items-center gap-2 border-b border-border/60 pr-3 pl-4">
           <Search
-            className="size-4 shrink-0 text-muted-foreground/65"
+            className="size-4 shrink-0 text-content-tertiary"
             aria-hidden="true"
           />
           <input
@@ -774,7 +774,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
             autoComplete="off"
             spellCheck={false}
             autoFocus
-            className="h-full min-w-0 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground/65"
+            className="h-full min-w-0 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-content-tertiary"
           />
           {query && (
             <Button
@@ -786,7 +786,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
                 setQuery("");
                 searchRef.current?.focus();
               }}
-              className="text-muted-foreground"
+              className="text-content-secondary"
             >
               <X className="size-3.5" />
             </Button>
@@ -800,7 +800,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
                   size="icon-sm"
                   aria-label="Filter by capability"
                   className={cn(
-                    "relative size-8 text-muted-foreground",
+                    "relative size-8 text-content-secondary",
                     filters.size > 0 && "bg-accent text-foreground",
                   )}
                 />
@@ -825,7 +825,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
                     role="menuitemcheckbox"
                     aria-checked={on}
                     onClick={() => toggleFilter(tag)}
-                    className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-foreground/80 outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                    className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-content-primary outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                   >
                     <span
                       className={cn(
@@ -838,14 +838,14 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
                       {on && <Check className="size-2.5" />}
                     </span>
                     {label}
-                    <span className="ml-auto font-mono text-3xs text-muted-foreground/45">
+                    <span className="ml-auto font-mono text-3xs text-content-tertiary">
                       {count}
                     </span>
                   </button>
                 );
               })}
               <div className="mx-1 my-1 border-t border-border/60" />
-              <p className="px-2 pb-1 text-3xs leading-relaxed text-muted-foreground/50">
+              <p className="px-2 pb-1 text-3xs leading-relaxed text-content-tertiary">
                 Top 8 providers only. Batch variants and non-chat models are
                 hidden.
               </p>
@@ -853,7 +853,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
                 type="button"
                 disabled={filters.size === 0}
                 onClick={() => setFilters(new Set())}
-                className="w-full rounded-md px-2 py-1.5 text-left text-xs text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-40"
+                className="w-full rounded-md px-2 py-1.5 text-left text-xs text-content-secondary outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-40"
               >
                 Clear filters
               </button>
@@ -879,7 +879,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
                 "flex size-[38px] flex-none items-center justify-center rounded-[10px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50",
                 activeView === "all"
                   ? "bg-accent text-foreground"
-                  : "text-muted-foreground/75 hover:bg-accent/60 hover:text-foreground",
+                  : "text-content-tertiary hover:bg-accent/60 hover:text-foreground",
               )}
             >
               <Layers className="size-[17px]" aria-hidden="true" />
@@ -897,7 +897,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
                 "flex size-[38px] flex-none items-center justify-center rounded-[10px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50",
                 activeView === "favorites"
                   ? "bg-accent text-foreground"
-                  : "text-muted-foreground/75 hover:bg-accent/60 hover:text-foreground",
+                  : "text-content-tertiary hover:bg-accent/60 hover:text-foreground",
               )}
             >
               <Star className="size-[17px]" aria-hidden="true" />
@@ -929,7 +929,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
                     "flex size-[38px] flex-none items-center justify-center rounded-[10px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50",
                     active
                       ? "bg-accent text-foreground"
-                      : "text-muted-foreground/75 hover:bg-accent/60 hover:text-foreground",
+                      : "text-content-tertiary hover:bg-accent/60 hover:text-foreground",
                   )}
                 >
                   <ProviderLogo
@@ -952,7 +952,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
           </div>
         </div>
 
-        <div className="flex h-[34px] flex-none items-center justify-between gap-3 border-t border-border/60 pr-3.5 pl-4 font-mono text-3xs text-muted-foreground/50">
+        <div className="flex h-[34px] flex-none items-center justify-between gap-3 border-t border-border/60 pr-3.5 pl-4 font-mono text-3xs text-content-tertiary">
           <span>{countLabel}</span>
           <span className="hidden items-center gap-3 sm:inline-flex">
             <FooterKey

@@ -79,21 +79,21 @@ const UpdateCard: React.FC<{
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex items-center gap-2">
             <span aria-hidden className={dotClasses} />
-            <h2 className="text-sm font-medium text-foreground/90">
+            <h2 className="text-sm font-medium text-content-primary">
               {getUpdateTitle(status)}
             </h2>
           </div>
-          <p className="pl-3.5 text-xs text-muted-foreground">
+          <p className="pl-3.5 text-xs text-content-secondary">
             {getUpdateDescription(status)}
           </p>
         </div>
 
         <div className="flex shrink-0 flex-col items-end gap-0.5">
-          <span className="font-mono text-xs text-foreground/80">
+          <span className="font-mono text-xs text-content-primary">
             v{version}
           </span>
           {released && (
-            <span className="text-2xs text-muted-foreground/60">
+            <span className="text-2xs text-content-tertiary">
               {released}
             </span>
           )}
@@ -103,7 +103,7 @@ const UpdateCard: React.FC<{
       {showProgress && (
         <div className="flex flex-col gap-1.5">
           <Progress value={progress} className="[&_[data-slot=progress-track]]:h-1" />
-          <div className="flex items-center justify-between text-2xs text-muted-foreground/70">
+          <div className="flex items-center justify-between text-2xs text-content-tertiary">
             <span className="tabular-nums">{progressDetail}</span>
             <span className="tabular-nums">{progress}%</span>
           </div>

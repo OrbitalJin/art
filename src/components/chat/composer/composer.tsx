@@ -219,7 +219,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
     <footer className={cn("shrink-0 pb-2", className)}>
       <div className="mx-auto flex w-full max-w-3xl flex-col">
         {(!hasKey || !hasUploadKey) && !keysLoading && (
-          <KeyNotice className="mb-2 rounded-lg border border-amber-500/30 bg-card px-3 py-2 text-xs text-muted-foreground">
+          <KeyNotice className="mb-2 rounded-lg border border-amber-500/30 bg-card px-3 py-2 text-xs text-content-secondary">
             {keyNotice} to start chatting and attach files.
           </KeyNotice>
         )}

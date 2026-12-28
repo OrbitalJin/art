@@ -31,7 +31,7 @@ const ActionButton: React.FC<{
           disabled={disabled}
           onClick={onClick}
           className={cn(
-            "size-6 shrink-0 text-muted-foreground hover:text-foreground",
+            "size-6 shrink-0 text-content-secondary hover:text-foreground",
             active && "text-emerald-500 hover:text-emerald-500",
           )}
         />

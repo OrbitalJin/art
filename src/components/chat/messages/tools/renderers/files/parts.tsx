@@ -30,12 +30,12 @@ export const FilePath: FC<{ folder: string | null; path: string | null }> = ({
   if (!folder && !path) return null;
 
   return (
-    <p className="min-w-0 font-mono text-2xs break-all text-muted-foreground/60">
+    <p className="min-w-0 font-mono text-2xs break-all text-content-tertiary">
       {folder ? <span>{folder}</span> : null}
       {folder && path ? (
-        <span className="mx-1 text-muted-foreground/30">/</span>
+        <span className="mx-1 text-content-tertiary">/</span>
       ) : null}
-      {path ? <span className="text-foreground/80">{path}</span> : null}
+      {path ? <span className="text-content-primary">{path}</span> : null}
     </p>
   );
 };
@@ -106,7 +106,7 @@ export const FileContent: FC<{ text: string }> = ({ text }) => {
 
       {hidden > 0 ? (
         <CodeBlockFooter className="pt-0">
-          <span className="text-2xs text-muted-foreground/50">
+          <span className="text-2xs text-content-tertiary">
             +{formatCount(hidden, "more line")}
           </span>
         </CodeBlockFooter>
@@ -118,7 +118,7 @@ export const FileContent: FC<{ text: string }> = ({ text }) => {
 export const FolderEntryRow: FC<{ entry: FolderEntry }> = ({ entry }) => {
   const nameClasses = cn(
     "min-w-0 truncate",
-    entry.isDirectory ? "text-foreground/85" : "text-muted-foreground",
+    entry.isDirectory ? "text-content-primary" : "text-content-secondary",
   );
 
   return (
@@ -128,7 +128,7 @@ export const FolderEntryRow: FC<{ entry: FolderEntry }> = ({ entry }) => {
         {entry.isDirectory ? "/" : ""}
       </span>
       {entry.isSymlink ? (
-        <span className="shrink-0 font-sans text-2xs text-muted-foreground/50">
+        <span className="shrink-0 font-sans text-2xs text-content-tertiary">
           link
         </span>
       ) : null}

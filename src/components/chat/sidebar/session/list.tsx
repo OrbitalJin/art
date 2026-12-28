@@ -54,53 +54,6 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
 
   const filtered = filter === "all" ? null : filterSessions(buckets, filter);
 
-  const folds = {
-    pinned: {
-      open: chatState.pinnedOpen,
-      set: (open: boolean) => setChatState({ pinnedOpen: open }),
-    },
-    today: {
-      open: chatState.todayOpen,
-      set: (open: boolean) => setChatState({ todayOpen: open }),
-    },
-    yesterday: {
-      open: chatState.yesterdayOpen,
-      set: (open: boolean) => setChatState({ yesterdayOpen: open }),
-    },
-    last7Days: {
-      open: chatState.last7DaysOpen,
-      set: (open: boolean) => setChatState({ last7DaysOpen: open }),
-    },
-    older: {
-      open: chatState.olderOpen,
-      set: (open: boolean) => setChatState({ olderOpen: open }),
-    },
-    archived: {
-      open: chatState.archivedOpen,
-      set: (open: boolean) => setChatState({ archivedOpen: open }),
-    },
-  } as const;
-
-  const sections = [
-    { key: "pinned", title: "Pinned", sessions: buckets.pinned },
-    { key: "today", title: GROUP_TITLES.today, sessions: buckets.today },
-    {
-      key: "yesterday",
-      title: GROUP_TITLES.yesterday,
-      sessions: buckets.yesterday,
-    },
-    {
-      key: "last7Days",
-      title: GROUP_TITLES.last7Days,
-      sessions: buckets.last7Days,
-    },
-    { key: "older", title: GROUP_TITLES.older, sessions: buckets.older },
-    { key: "archived", title: "Archived", sessions: buckets.archived },
-  ].map((section) => ({
-    ...section,
-    ...folds[section.key as keyof typeof folds],
-  }));
-
   const isEmpty =
     filter === "all"
       ? buckets.active.length === 0 &&
@@ -114,6 +67,14 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
   // into the list, so it is never drawn twice.
   const showSettled = filter !== "settled" && buckets.settled.length > 0;
   const settledOpen = chatState.settledOpen ?? false;
+
+  const hasPinned = buckets.pinned.length > 0;
+  const hasToday = buckets.today.length > 0;
+  const hasYesterday = buckets.yesterday.length > 0;
+  const hasThisWeek = buckets.thisWeek.length > 0;
+  const hasThisMonth = buckets.thisMonth.length > 0;
+  const hasOlder = buckets.older.length > 0;
+  const hasArchived = buckets.archived.length > 0;
 
   return (
     <>
@@ -129,26 +90,109 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
                 <SessionRows sessions={filtered} onSwitch={onSessionSwitch} />
               </SidebarSection>
             ) : (
-              sections.map((section) =>
-                section.sessions.length === 0 ? null : (
+              <>
+                {hasPinned ? (
                   <SidebarSection
-                    key={section.key}
-                    title={section.title}
-                    count={section.sessions.length}
-                    open={section.open}
-                    setOpen={section.set}
+                    title="Pinned"
+                    count={buckets.pinned.length}
+                    open={chatState.pinnedOpen}
+                    setOpen={(open) => setChatState({ pinnedOpen: open })}
                   >
                     <SessionRows
-                      sessions={section.sessions}
+                      sessions={buckets.pinned}
                       onSwitch={onSessionSwitch}
                     />
                   </SidebarSection>
-                ),
-              )
+                ) : null}
+
+                {hasToday ? (
+                  <SidebarSection
+                    title={GROUP_TITLES.today}
+                    count={buckets.today.length}
+                    open={chatState.todayOpen}
+                    setOpen={(open) => setChatState({ todayOpen: open })}
+                  >
+                    <SessionRows
+                      sessions={buckets.today}
+                      onSwitch={onSessionSwitch}
+                    />
+                  </SidebarSection>
+                ) : null}
+
+                {hasYesterday ? (
+                  <SidebarSection
+                    title={GROUP_TITLES.yesterday}
+                    count={buckets.yesterday.length}
+                    open={chatState.yesterdayOpen}
+                    setOpen={(open) => setChatState({ yesterdayOpen: open })}
+                  >
+                    <SessionRows
+                      sessions={buckets.yesterday}
+                      onSwitch={onSessionSwitch}
+                    />
+                  </SidebarSection>
+                ) : null}
+
+                {hasThisWeek ? (
+                  <SidebarSection
+                    title={GROUP_TITLES.thisWeek}
+                    count={buckets.thisWeek.length}
+                    open={chatState.thisWeekOpen}
+                    setOpen={(open) => setChatState({ thisWeekOpen: open })}
+                  >
+                    <SessionRows
+                      sessions={buckets.thisWeek}
+                      onSwitch={onSessionSwitch}
+                    />
+                  </SidebarSection>
+                ) : null}
+
+                {hasThisMonth ? (
+                  <SidebarSection
+                    title={GROUP_TITLES.thisMonth}
+                    count={buckets.thisMonth.length}
+                    open={chatState.thisMonthOpen}
+                    setOpen={(open) => setChatState({ thisMonthOpen: open })}
+                  >
+                    <SessionRows
+                      sessions={buckets.thisMonth}
+                      onSwitch={onSessionSwitch}
+                    />
+                  </SidebarSection>
+                ) : null}
+
+                {hasOlder ? (
+                  <SidebarSection
+                    title={GROUP_TITLES.older}
+                    count={buckets.older.length}
+                    open={chatState.olderOpen}
+                    setOpen={(open) => setChatState({ olderOpen: open })}
+                  >
+                    <SessionRows
+                      sessions={buckets.older}
+                      onSwitch={onSessionSwitch}
+                    />
+                  </SidebarSection>
+                ) : null}
+
+                {hasArchived ? (
+                  <SidebarSection
+                    title="Archived"
+                    count={buckets.archived.length}
+                    open={chatState.archivedOpen}
+                    setOpen={(open) => setChatState({ archivedOpen: open })}
+                  >
+                    <SessionRows
+                      sessions={buckets.archived}
+                      onSwitch={onSessionSwitch}
+                    />
+                  </SidebarSection>
+                ) : null}
+              </>
             )}
 
             {isEmpty && (
-              <div className="flex h-full items-center justify-center px-3 py-8 text-[11px] text-muted-foreground">
+              <div className="flex h-full items-center justify-center px-3 py-8 text-[0.6875rem] text-content-tertiary">
                 {emptyLabel}
               </div>
             )}

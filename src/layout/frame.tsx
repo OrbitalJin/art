@@ -60,8 +60,8 @@ const shortcutText = (tokens: readonly string[]) => {
 };
 
 const iconButtonClassName = cn(
-  "flex size-[30px] shrink-0 items-center justify-center rounded-md",
-  "text-muted-foreground outline-none transition-colors",
+  "flex size-[1.875rem] shrink-0 items-center justify-center rounded-md",
+  "text-content-secondary outline-none transition-colors",
   "hover:bg-accent hover:text-accent-foreground",
   "focus-visible:ring-2 focus-visible:ring-ring/50",
 );
@@ -121,11 +121,11 @@ const SectionRow = ({ item, selected, onSelect }: SectionRowProps) => {
         strokeWidth={1.75}
         className={cn(
           "size-3 shrink-0",
-          selected ? "text-primary" : "text-muted-foreground",
+          selected ? "text-primary" : "text-content-secondary",
         )}
       />
       <span className="flex-1 text-left">{item.label}</span>
-      <span className="ml-auto font-mono text-2xs text-muted-foreground">
+      <span className="ml-auto font-mono text-2xs text-content-secondary">
         {shortcutText(sectionShortcut(Number(item.shortcut)).tokens)}
       </span>
     </DropdownMenuItem>
@@ -152,8 +152,8 @@ const SectionSwitcher = () => {
             aria-label="Switch section"
             title="Switch section"
             className={cn(
-              "flex h-[30px] shrink-0 items-center gap-1.5 rounded-md px-2",
-              "text-[11.5px] font-medium text-foreground outline-none transition-colors",
+              "flex h-[1.875rem] shrink-0 items-center gap-1.5 rounded-md px-2",
+              "text-[0.71875rem] font-medium text-foreground outline-none transition-colors",
               "hover:bg-accent hover:text-accent-foreground",
               "focus-visible:ring-2 focus-visible:ring-ring/50",
               menuOpen && "bg-accent text-accent-foreground",
@@ -171,7 +171,7 @@ const SectionSwitcher = () => {
         <ChevronDown
           strokeWidth={2}
           className={cn(
-            "size-3 shrink-0 text-muted-foreground transition-transform duration-150",
+            "size-3 shrink-0 text-content-secondary transition-transform duration-150",
             menuOpen && "rotate-180",
           )}
         />
@@ -179,9 +179,9 @@ const SectionSwitcher = () => {
       <DropdownMenuContent
         align="end"
         sideOffset={4}
-        className="w-[232px] rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-none"
+        className="w-[14.5rem] rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-none"
       >
-        <DropdownMenuGroup className="flex flex-col gap-1">
+        <DropdownMenuGroup className="flex flex-col">
           {items.map((item) => (
             <SectionRow
               key={item.base}
@@ -203,17 +203,17 @@ const SectionSwitcher = () => {
           >
             <Settings
               strokeWidth={1.75}
-              className="size-3 shrink-0 text-muted-foreground"
+              className="size-3 shrink-0 text-content-secondary"
             />
             <span className="flex-1 text-left">Settings</span>
             <span className="ml-auto flex items-center gap-1.5">
               {updateAvailable ? (
                 <span
                   aria-label="Update available"
-                  className="size-[5px] shrink-0 rounded-full bg-emerald-500"
+                  className="size-[0.3125rem] shrink-0 rounded-full bg-emerald-500"
                 />
               ) : null}
-              <span className="font-mono text-2xs text-muted-foreground">
+              <span className="font-mono text-2xs text-content-secondary">
                 {shortcutText(shortcutTokens("settings"))}
               </span>
             </span>
@@ -247,7 +247,7 @@ const TopBar = ({
     <header
       data-tauri-drag-region
       className={cn(
-        "grid h-[42px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center",
+        "grid h-[2.625rem] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center",
         "gap-1.5 rounded-none border-b border-border bg-card pr-2.5 pl-1.5",
       )}
     >
@@ -327,7 +327,7 @@ const TopBar = ({
             </TooltipContent>
           </Tooltip>
         ) : null}
-        <span aria-hidden className="mx-1 h-[18px] w-px shrink-0 bg-border" />
+        <span aria-hidden className="mx-1 h-[1.125rem] w-px shrink-0 bg-border" />
         <WindowControls />
       </div>
     </header>

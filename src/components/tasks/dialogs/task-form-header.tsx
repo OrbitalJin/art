@@ -25,7 +25,7 @@ export const TaskFormHeader: React.FC<TaskFormHeaderProps> = ({
       <DialogTitle className="text-base font-semibold tracking-tight">
         {title}
       </DialogTitle>
-      <DialogDescription className="text-sm text-muted-foreground">
+      <DialogDescription className="text-sm text-content-secondary">
         {description}
       </DialogDescription>
       {children}

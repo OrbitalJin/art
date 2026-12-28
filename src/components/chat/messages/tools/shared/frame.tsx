@@ -64,7 +64,7 @@ export const CardHeader: FC<{
         {title}
       </span>
       {meta ? (
-        <span className="flex min-w-0 shrink-0 items-center gap-1.5 font-mono text-2xs text-muted-foreground">
+        <span className="flex min-w-0 shrink-0 items-center gap-1.5 font-mono text-2xs text-content-secondary">
           {meta}
         </span>
       ) : null}
@@ -73,7 +73,7 @@ export const CardHeader: FC<{
         <ChevronDown
           strokeWidth={2}
           className={cn(
-            "size-3.5 shrink-0 text-muted-foreground transition-transform",
+            "size-3.5 shrink-0 text-content-secondary transition-transform",
             !open && "-rotate-90",
           )}
         />

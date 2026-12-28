@@ -67,13 +67,13 @@ const ChoiceRow: React.FC<ChoiceRowProps> = ({
           {title}
         </span>
         {meta ? (
-          <span className="font-mono text-3xs text-muted-foreground">
+          <span className="font-mono text-3xs text-content-secondary">
             {meta}
           </span>
         ) : null}
       </span>
       {description ? (
-        <span className="truncate text-[11px] leading-snug text-muted-foreground">
+        <span className="truncate text-[11px] leading-snug text-content-secondary">
           {description}
         </span>
       ) : null}
@@ -151,13 +151,13 @@ export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
               <Icon
                 size={12}
                 aria-hidden
-                className="shrink-0 text-muted-foreground"
+                className="shrink-0 text-content-secondary"
               />
               <span className="flex min-w-0 flex-1 flex-col gap-px">
                 <span className="truncate text-[11.5px] text-foreground">
                   {group.label}
                 </span>
-                <span className="truncate text-[11px] leading-snug text-muted-foreground">
+                <span className="truncate text-[11px] leading-snug text-content-secondary">
                   {description}
                 </span>
               </span>
@@ -177,7 +177,7 @@ export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
           <button
             type="button"
             onClick={tools.onRevokeAll}
-            className="text-[11px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="text-[11px] text-content-secondary outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             Turn all off
           </button>
@@ -206,7 +206,7 @@ export const FoldersSection: React.FC<{ session: SessionMeta }> = ({
       onClick={tools.onAddFolder}
       aria-label="Add folder"
       title="Add folder"
-      className="inline-flex size-5 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+      className="inline-flex size-5 shrink-0 items-center justify-center rounded-md text-content-secondary outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
     >
       <Plus className="size-3" />
     </button>
@@ -225,7 +225,7 @@ export const FoldersSection: React.FC<{ session: SessionMeta }> = ({
       }
     >
       {folders.length === 0 ? (
-        <p className="text-[11px] leading-snug text-muted-foreground">
+        <p className="text-[11px] leading-snug text-content-secondary">
           Nothing shared yet. The assistant can only read folders you add.
         </p>
       ) : (
@@ -235,16 +235,16 @@ export const FoldersSection: React.FC<{ session: SessionMeta }> = ({
               key={folder.id}
               className="flex h-7 items-center gap-2 rounded-md px-2 text-[11.5px] text-foreground transition-colors hover:bg-accent"
             >
-              <FolderClosed className="size-3 shrink-0 text-muted-foreground" />
+              <FolderClosed className="size-3 shrink-0 text-content-secondary" />
               <span className="truncate">{folder.name}</span>
-              <span className="ml-auto max-w-[52%] truncate font-mono text-3xs text-muted-foreground">
+              <span className="ml-auto max-w-[52%] truncate font-mono text-3xs text-content-secondary">
                 {folder.path}
               </span>
               <button
                 type="button"
                 aria-label={`Remove ${folder.name}`}
                 onClick={() => tools.onRemoveFolder(folder.id)}
-                className="text-muted-foreground outline-none transition-colors hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="text-content-secondary outline-none transition-colors hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 <X className="size-3" />
               </button>
@@ -293,7 +293,7 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
               aria-checked={selected}
               onClick={() => onSelect(entryMode)}
               className={cn(
-                "flex h-[26px] min-w-0 items-center justify-center bg-card px-1 text-[9.5px] font-medium text-muted-foreground outline-none",
+                "flex h-[26px] min-w-0 items-center justify-center bg-card px-1 text-[9.5px] font-medium text-content-secondary outline-none",
                 "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
                 selected
                   ? cn(
@@ -309,7 +309,7 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
           );
         })}
       </div>
-      <p className="mt-2 text-[11px] leading-snug text-muted-foreground">
+      <p className="mt-2 text-[11px] leading-snug text-content-secondary">
         {ACCESS_MODE_DESCRIPTIONS[mode]}
       </p>
     </InspectorSection>

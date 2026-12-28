@@ -26,7 +26,7 @@ interface HeadProps {
  * only collapse control.
  */
 export const SidebarHead: React.FC<HeadProps> = ({ label, title }) => (
-  <header className="flex h-[42px] shrink-0 items-center border-b border-border bg-card px-3">
+  <header className="flex h-[2.625rem] shrink-0 items-center border-b border-border bg-card px-3">
     {title ?? (
       <span className="min-w-0 truncate text-xs font-semibold text-foreground">
         {label}
@@ -60,7 +60,7 @@ export const SidebarSwitcher: React.FC<SwitcherProps> = ({
             type="button"
             aria-label={`${description}: ${label}`}
             className={cn(
-              "-ml-2 flex h-[30px] min-w-0 max-w-[220px] items-center gap-1.5 rounded-md px-2",
+              "-ml-2 flex h-[1.875rem] min-w-0 max-w-[13.75rem] items-center gap-1.5 rounded-md px-2",
               "text-left outline-none transition-colors",
               "text-foreground hover:bg-accent",
               "focus-visible:ring-2 focus-visible:ring-ring/50",
@@ -78,7 +78,7 @@ export const SidebarSwitcher: React.FC<SwitcherProps> = ({
         <ChevronDown
           strokeWidth={2}
           className={cn(
-            "size-3 shrink-0 text-muted-foreground transition-transform duration-150",
+            "size-3 shrink-0 text-content-secondary transition-transform duration-150",
             open && "rotate-180",
           )}
         />
@@ -86,9 +86,9 @@ export const SidebarSwitcher: React.FC<SwitcherProps> = ({
       <DropdownMenuContent
         align="start"
         sideOffset={4}
-        className="w-[216px] rounded-xl border border-border bg-popover p-1 shadow-none"
+        className="w-[13.5rem] rounded-xl border border-border bg-popover p-1 shadow-none"
       >
-        <div className="flex flex-col gap-1">{children}</div>
+        <div className="flex flex-col">{children}</div>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -117,16 +117,16 @@ export const SidebarSearch: React.FC<SearchProps> = ({
   children,
 }) => (
   <div className="shrink-0 border-b border-border bg-background">
-    <div className="flex h-[34px] items-center gap-2 rounded-md pl-3 pr-2">
+    <div className="flex h-[2.125rem] items-center gap-2 rounded-md pl-3 pr-2">
       <Search
         strokeWidth={1.75}
-        className="size-3 shrink-0 text-muted-foreground"
+        className="size-3 shrink-0 text-content-secondary"
       />
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}
         aria-label={placeholder}
-        className="min-w-0 flex-1 bg-transparent p-0 text-[11px] text-foreground outline-none placeholder:text-muted-foreground"
+        className="min-w-0 flex-1 bg-transparent p-0 text-[0.6875rem] text-foreground outline-none placeholder:text-content-secondary"
         placeholder={placeholder}
       />
       {children}
@@ -135,7 +135,7 @@ export const SidebarSearch: React.FC<SearchProps> = ({
           type="button"
           aria-label="Clear search"
           onClick={() => onChange("")}
-          className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="flex size-6 shrink-0 items-center justify-center rounded-md text-content-secondary outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           <X className="size-3" strokeWidth={1.75} />
         </button>
@@ -147,7 +147,7 @@ export const SidebarSearch: React.FC<SearchProps> = ({
           aria-keyshortcuts={addShortcut ? shortcutAria(addShortcut) : undefined}
           title={addShortcut ? shortcutLabel(addShortcut) : undefined}
           onClick={onAdd}
-          className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="flex size-6 shrink-0 items-center justify-center rounded-md text-content-secondary outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           <Plus className="size-3" strokeWidth={1.75} />
         </button>
@@ -169,7 +169,7 @@ interface SectionProps {
 
 /** The panel's foot bar: every sidebar ends on the same 36px strip. */
 export const sidebarFooterClassName =
-  "flex h-9 shrink-0 items-center gap-2 border-t border-border bg-card px-3 text-[9.5px] text-muted-foreground";
+  "flex h-9 shrink-0 items-center gap-2 border-t border-border bg-card px-3 text-[0.59375rem] text-content-secondary";
 
 /** A flat natural-case group label with a mono count. */
 export const SidebarSection: React.FC<SectionProps> = ({
@@ -183,7 +183,7 @@ export const SidebarSection: React.FC<SectionProps> = ({
 }) => {
   const headClassName = cn(
     "flex min-h-7 w-full items-center gap-2 rounded-md px-3 pt-3 pb-1 text-left",
-    "text-[9.5px] font-medium tracking-[0.01em] text-muted-foreground",
+    "text-[0.59375rem] font-medium tracking-[0.01em] text-content-secondary",
   );
 
   const head = (
@@ -192,7 +192,7 @@ export const SidebarSection: React.FC<SectionProps> = ({
         <Icon strokeWidth={1.75} className="size-3 shrink-0" />
       ) : null}
       <span className="truncate">{title}</span>
-      <span className="ml-auto font-mono text-[9px] tabular-nums text-muted-foreground">
+      <span className="ml-auto font-mono text-[0.5625rem] tabular-nums text-content-tertiary">
         {count}
       </span>
     </>

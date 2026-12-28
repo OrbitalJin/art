@@ -53,7 +53,7 @@ const Reveal: React.FC<{
 const SectionLabel: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => (
-  <div className="mb-1 flex items-center gap-2.5 text-2xs font-medium text-muted-foreground/60">
+  <div className="mb-1 flex items-center gap-2.5 text-2xs font-medium text-content-tertiary">
     <span>{children}</span>
     <span aria-hidden className="h-px flex-1 bg-border/50" />
   </div>
@@ -69,15 +69,15 @@ const RecentRow: React.FC<{
   );
 
   const titleClassName = cn(
-    "min-w-0 flex-1 truncate text-sm text-muted-foreground/70",
+    "min-w-0 flex-1 truncate text-sm text-content-tertiary",
     "transition-colors duration-150",
     "group-hover:text-foreground group-focus-visible:text-foreground",
   );
 
   const timeClassName = cn(
-    "shrink-0 text-2xs tabular-nums text-muted-foreground/45",
+    "shrink-0 text-2xs tabular-nums text-content-tertiary",
     "transition-colors duration-150",
-    "group-hover:text-muted-foreground/70 group-focus-visible:text-muted-foreground/70",
+    "group-hover:text-content-tertiary group-focus-visible:text-content-tertiary",
   );
 
   return (
@@ -93,7 +93,7 @@ const ShortcutRow: React.FC<{
   tokens: readonly string[];
 }> = ({ label, tokens }) => (
   <div className="flex w-full items-center gap-4 py-1.5 text-left">
-    <span className="min-w-0 flex-1 truncate text-sm font-light text-muted-foreground/70">
+    <span className="min-w-0 flex-1 truncate text-sm font-light text-content-tertiary">
       {label}
     </span>
     <ShortcutHint tokens={tokens} compact className="shrink-0 opacity-70" />
@@ -140,7 +140,7 @@ const WelcomeMessage: React.FC = () => {
         <h1 className="font-serif text-4xl leading-[1.12] tracking-[-0.01em] text-foreground">
           {greeting}, {firstName}.
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground/60">
+        <p className="mt-2 text-sm text-content-tertiary">
           What should we get done?
         </p>
       </Reveal>

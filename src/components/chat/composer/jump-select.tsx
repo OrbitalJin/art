@@ -96,7 +96,7 @@ const RoleBadge = ({ role }: { role: ChatUIMessage["role"] }) => {
   const Icon = isUser ? User : Asterisk;
   const iconClassName = cn(
     "size-3.5",
-    isUser ? "text-primary" : "text-muted-foreground",
+    isUser ? "text-primary" : "text-content-secondary",
   );
 
   return (
@@ -108,13 +108,13 @@ const RoleBadge = ({ role }: { role: ChatUIMessage["role"] }) => {
 
 const ContentTypeIcon = ({ msg }: { msg: ChatUIMessage }) => {
   if (attachmentsOf(msg)?.length) {
-    return <Paperclip className="size-3 shrink-0 text-muted-foreground/60" />;
+    return <Paperclip className="size-3 shrink-0 text-content-tertiary" />;
   }
 
   if (textOf(msg).trim()) return null;
 
   if (blocksOf(msg).length) {
-    return <Wrench className="size-3 shrink-0 text-muted-foreground/60" />;
+    return <Wrench className="size-3 shrink-0 text-content-tertiary" />;
   }
   return null;
 };
@@ -156,13 +156,13 @@ const MessageResultItem = ({
   );
 
   const previewClassName = cn(
-    "flex-1 truncate text-sm leading-snug text-foreground/80",
+    "flex-1 truncate text-sm leading-snug text-content-primary",
     "group-data-[selected=true]:text-foreground",
   );
 
   const indexClassName = cn(
     "ml-1 w-5 shrink-0 text-right text-2xs tabular-nums",
-    "text-muted-foreground/40",
+    "text-content-tertiary",
   );
 
   return (
@@ -190,8 +190,8 @@ const EmptyState = ({ hasMessages }: { hasMessages: boolean }) => {
 
   return (
     <div className="flex flex-col items-center gap-2 py-8">
-      <SearchX strokeWidth={1.5} className="size-5 text-muted-foreground/40" />
-      <p className="text-xs text-muted-foreground">{message}</p>
+      <SearchX strokeWidth={1.5} className="size-5 text-content-tertiary" />
+      <p className="text-xs text-content-secondary">{message}</p>
     </div>
   );
 };
@@ -199,7 +199,7 @@ const EmptyState = ({ hasMessages }: { hasMessages: boolean }) => {
 const Hint = ({ keys, label }: { keys: string; label: string }) => {
   const keysClassName = cn(
     "rounded-md border border-border/50 bg-background/40 px-1.5 py-0.5",
-    "text-2xs font-medium text-muted-foreground/70",
+    "text-2xs font-medium text-content-tertiary",
   );
 
   return (
@@ -213,7 +213,7 @@ const Hint = ({ keys, label }: { keys: string; label: string }) => {
 const ResultsFooter = ({ count }: { count: number }) => {
   const footerClassName = cn(
     "flex items-center justify-between border-t border-border/40",
-    "px-3 py-2 text-2xs text-muted-foreground/60",
+    "px-3 py-2 text-2xs text-content-tertiary",
   );
 
   const label = count === 1 ? "1 message" : `${count} messages`;

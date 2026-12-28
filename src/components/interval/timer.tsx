@@ -41,16 +41,13 @@ export const Timer: React.FC<TimerProps> = ({
         <TimerSettings fullscreen={fullscreen} setFullscreen={setFullscreen} />
       )}
 
-      <div className="mx-auto flex flex-col items-center gap-4">
-        <p className="tracking-widest text-muted-foreground">
+      <div className="mx-auto flex flex-col items-center gap-3">
+        <p className="tracking-widest text-content-secondary">
           {capitalize(session.variant)}
         </p>
 
         <p
-          className={cn(
-            "text-[clamp(1.75rem,13cqmin,3.25rem)] text-foreground/80",
-            "transition-opacity opacity-70 group-hover:opacity-100",
-          )}
+          className="text-[clamp(1.75rem,13cqmin,3.25rem)] text-content-primary"
           style={{ fontFamily: "monospace" }}
         >
           {session.minutes}:

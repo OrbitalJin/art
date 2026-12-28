@@ -11,7 +11,7 @@ import WelcomeMessage from "../welcome";
 import { MessageBroker } from "./broker";
 import { MessageRail } from "./rail";
 import { BranchOriginMarker } from "./markers/branch-origin";
-import { ScopeMarker } from "./markers/scope";
+import { ScopeMarker, SettingsChangesMarker } from "./markers/scope";
 import {
   createdAtOf,
   type ChatUIMessage,
@@ -26,10 +26,14 @@ interface Props {
   messages: readonly ChatUIMessage[];
 }
 
-/** A message or a scope change, in timeline order. */
+/** A message, a scope change, or a run of scope changes, in timeline order. */
 type TimelineItem =
   | { kind: "message"; message: ChatUIMessage }
-  | { kind: "event"; event: ScopeEvent };
+  | { kind: "event"; event: ScopeEvent }
+  | { kind: "settings-group"; events: ScopeEvent[] };
+
+const isSettingsChange = (event: ScopeEvent): boolean =>
+  event.kind === "access" || event.kind === "tool";
 
 const buildTimeline = (
   messages: readonly ChatUIMessage[],
@@ -43,17 +47,26 @@ const buildTimeline = (
   const items: TimelineItem[] = [];
   let cursor = 0;
 
-  // Back-to-back access changes are one decision, not several: keep only the
-  // latest so flipping through modes doesn't litter the thread.
   const pushEvent = (event: ScopeEvent) => {
-    const prev = items[items.length - 1];
-    if (
-      event.kind === "access" &&
-      prev?.kind === "event" &&
-      prev.event.kind === "access"
-    ) {
-      items[items.length - 1] = { kind: "event", event };
-      return;
+    if (isSettingsChange(event)) {
+      const previous = items[items.length - 1];
+      if (previous?.kind === "settings-group") {
+        items[items.length - 1] = {
+          kind: "settings-group",
+          events: [...previous.events, event],
+        };
+        return;
+      }
+      if (
+        previous?.kind === "event" &&
+        isSettingsChange(previous.event)
+      ) {
+        items[items.length - 1] = {
+          kind: "settings-group",
+          events: [previous.event, event],
+        };
+        return;
+      }
     }
     items.push({ kind: "event", event });
   };
@@ -185,20 +198,30 @@ export const MessageList: React.FC<Props> = ({ messages }) => {
             className="mx-auto w-full min-w-0 max-w-3xl overflow-x-hidden select-text my-8"
           >
             <BranchOriginMarker />
-            {timeline.map((item) =>
-              item.kind === "message" ? (
-                <MessageScrollerItem
-                  key={item.message.id}
-                  messageId={item.message.id}
-                >
-                  <MessageBroker {...item.message} />
-                </MessageScrollerItem>
-              ) : (
+            {timeline.map((item) => {
+              if (item.kind === "message") {
+                return (
+                  <MessageScrollerItem
+                    key={item.message.id}
+                    messageId={item.message.id}
+                  >
+                    <MessageBroker {...item.message} />
+                  </MessageScrollerItem>
+                );
+              }
+              if (item.kind === "settings-group") {
+                return (
+                  <div key={`settings-${item.events[0].id}`} className="-my-2">
+                    <SettingsChangesMarker events={item.events} />
+                  </div>
+                );
+              }
+              return (
                 <div key={item.event.id} className="-my-2">
                   <ScopeMarker event={item.event} />
                 </div>
-              ),
-            )}
+              );
+            })}
           </MessageScrollerContent>
         </MessageScrollerViewport>
         <MessageScrollerButton variant="outline" />

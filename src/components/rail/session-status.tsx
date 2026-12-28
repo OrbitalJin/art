@@ -56,7 +56,7 @@ const stepGlyph = (status: "pending" | "in_progress" | "completed") => {
     return <Circle strokeWidth={2} className="size-3 text-primary" />;
   }
   return (
-    <Circle strokeWidth={1.5} className="size-3 text-muted-foreground" />
+    <Circle strokeWidth={1.5} className="size-3 text-content-secondary" />
   );
 };
 
@@ -81,9 +81,9 @@ export const PlanSection: React.FC<{ sessionId: string }> = ({
   const stepClassName = (status: string) =>
     cn(
       "flex items-start gap-2 rounded-md px-1.5 py-[5px] text-[11.5px] leading-[1.4]",
-      status === "completed" && "text-muted-foreground",
+      status === "completed" && "text-content-secondary",
       status === "in_progress" && "bg-accent text-foreground",
-      status === "pending" && "text-muted-foreground",
+      status === "pending" && "text-content-secondary",
     );
 
   return (

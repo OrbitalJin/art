@@ -49,7 +49,7 @@ const ControlButton: React.FC<ControlButtonProps> = ({
   children,
 }) => {
   const buttonClassName = cn(
-    "size-8 shrink-0 rounded-md text-muted-foreground transition-colors duration-150",
+    "size-8 shrink-0 rounded-md text-content-secondary transition-colors duration-150",
     "hover:bg-accent hover:text-accent-foreground",
     active && "bg-accent text-primary",
   );
@@ -208,7 +208,7 @@ const Artwork: React.FC = () => {
         <div className="flex size-full items-center justify-center">
           <Music
             strokeWidth={1.75}
-            className="size-6 text-muted-foreground/60"
+            className="size-6 text-content-tertiary"
           />
         </div>
       )}
@@ -227,7 +227,7 @@ const TrackInfo: React.FC = () => {
       <p className="truncate text-sm font-medium text-foreground" title={title}>
         {title}
       </p>
-      <p className="truncate text-xs text-muted-foreground" title={author}>
+      <p className="truncate text-xs text-content-secondary" title={author}>
         {author}
       </p>
     </div>
@@ -257,7 +257,7 @@ const PlayerProgress: React.FC = () => {
   const progress = useProgress();
 
   const timeClassName = cn(
-    "w-9 shrink-0 font-mono text-2xs tabular-nums text-muted-foreground",
+    "w-9 shrink-0 font-mono text-2xs tabular-nums text-content-secondary",
   );
 
   return (

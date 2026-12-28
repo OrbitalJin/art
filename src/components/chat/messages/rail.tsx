@@ -119,13 +119,13 @@ const RailChevron: React.FC<RailChevronProps> = ({
 
   const className = cn(
     "pointer-events-none flex w-8 shrink-0 cursor-pointer items-center justify-start pl-0.5",
-    "rounded-full text-muted-foreground outline-none select-none",
+    "rounded-full text-content-secondary outline-none select-none",
     "scale-95 opacity-0 transition-[opacity,scale,color] duration-200 ease-out",
     "motion-reduce:transition-none",
     "group-hover/rail:pointer-events-auto group-hover/rail:scale-100 group-hover/rail:opacity-100",
     "group-focus-within/rail:pointer-events-auto group-focus-within/rail:scale-100 group-focus-within/rail:opacity-100",
     "focus-visible:pointer-events-auto focus-visible:scale-100 focus-visible:opacity-100",
-    "hover:text-foreground disabled:cursor-default disabled:text-muted-foreground/40",
+    "hover:text-foreground disabled:cursor-default disabled:text-content-tertiary",
   );
 
   return (
@@ -166,7 +166,7 @@ const RailTooltip: React.FC<RailTooltipProps> = ({
 
   const headerClassName = cn(
     "flex items-center justify-between text-2xs font-medium tracking-wide",
-    "text-muted-foreground",
+    "text-content-secondary",
   );
 
   const bodyClassName = cn(

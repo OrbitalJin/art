@@ -2,6 +2,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 import {
   INPUT_CLASSES,
   SettingsPage,
@@ -82,6 +83,14 @@ export const IdentitiesSettingsTab = () => {
   const setUserProfile = useSettingsStore((state) => state.setUserProfile);
   const agentProfile = useSettingsStore((state) => state.agentProfile);
   const setAgentProfile = useSettingsStore((state) => state.setAgentProfile);
+  const resetIdentityDefaults = useSettingsStore(
+    (state) => state.resetIdentityDefaults,
+  );
+
+  const resetIdentities = () => {
+    resetIdentityDefaults();
+    toast.success("Identities defaults restored");
+  };
 
   const userFields: ProfileFieldSpec[] = [
     {
@@ -165,6 +174,13 @@ export const IdentitiesSettingsTab = () => {
       title="Identities"
       description="Shape who you are and who Art is."
       className="gap-4"
+      restore={{
+        label: "Restore Identities defaults",
+        title: "Restore Identities defaults?",
+        description:
+          "Restores your profile and Art's persona to the built-in defaults.",
+        onConfirm: resetIdentities,
+      }}
     >
       <SettingsSection
         title="You"

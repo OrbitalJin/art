@@ -13,10 +13,10 @@ interface Props {
 
 const RecallLine: FC<{ entry: RecalledShard }> = ({ entry }) => (
   <div className="flex min-w-0 items-baseline gap-2 py-0.5">
-    <span className="min-w-0 flex-1 truncate text-xs text-foreground/80">
+    <span className="min-w-0 flex-1 truncate text-xs text-content-primary">
       {entry.statement}
     </span>
-    <span className="shrink-0 text-2xs text-muted-foreground/60">
+    <span className="shrink-0 text-2xs text-content-tertiary">
       {KIND_LABELS[entry.kind]} · {sourceLabel(entry)}
     </span>
   </div>
@@ -44,7 +44,7 @@ export const RecallHint: FC<Props> = ({ entries, defaultOpen }) => {
       open={open}
       onToggle={() => setManual(!open)}
     >
-      <div className="mb-1 flex items-center gap-2 text-2xs text-muted-foreground/60">
+      <div className="mb-1 flex items-center gap-2 text-2xs text-content-tertiary">
         <span>Looked up in this reply</span>
       </div>
       <ul className="flex flex-col gap-0.5">

@@ -9,19 +9,19 @@ import {
 } from "./helpers";
 
 const headerCellClasses =
-  "sticky border-b border-border/40 bg-muted px-3 py-1.5 text-2xs font-normal select-none text-muted-foreground/60";
+  "sticky border-b border-border/40 bg-muted px-3 py-1.5 text-2xs font-normal select-none text-content-tertiary";
 
 const GridCell: FC<{ value: unknown }> = ({ value }) => {
   const { text, numeric } = describeCell(value);
 
   const cellClasses = cn(
-    "max-w-[24rem] truncate border-b border-border/25 px-3 py-1.5 align-top text-foreground/80 group-last:border-b-0",
+    "max-w-[24rem] truncate border-b border-border/25 px-3 py-1.5 align-top text-content-primary group-last:border-b-0",
     numeric && "text-right tabular-nums",
   );
 
   return (
     <td title={text || undefined} className={cellClasses}>
-      {text || <span className="text-muted-foreground/30">—</span>}
+      {text || <span className="text-content-tertiary">—</span>}
     </td>
   );
 };

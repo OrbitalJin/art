@@ -1,6 +1,15 @@
 import { differenceInCalendarDays, startOfDay } from "date-fns";
 import { hasUnmetDependencies } from "./dependency-utils";
-import type { ProjectScope, Task, TaskFilter } from "@/lib/store/tasks/types";
+import {
+  COLUMNS,
+  type ProjectScope,
+  type Task,
+  type TaskFilter,
+} from "@/lib/store/tasks/types";
+
+/** Tasks in a real board column; unknown legacy statuses render nowhere. */
+export const isTaskInColumn = (task: Task): boolean =>
+  COLUMNS.some((column) => column === task.status);
 
 const dayOf = (value?: string) => (value ? startOfDay(new Date(value)) : null);
 

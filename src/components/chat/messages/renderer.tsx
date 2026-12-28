@@ -46,7 +46,7 @@ const streamingRemarkPlugins: PluggableList = [
 const rehypePlugins: PluggableList = [rehypeKatex];
 
 const rootClasses =
-  "max-w-none wrap-break-word text-sm leading-relaxed text-foreground/90";
+  "max-w-none wrap-break-word text-sm leading-relaxed text-content-primary";
 
 const h1Classes =
   "mb-3 mt-6 text-xl font-semibold tracking-tight text-foreground first:mt-0";
@@ -58,7 +58,7 @@ const h4Classes =
   "mb-1.5 mt-4 text-sm font-semibold text-foreground first:mt-0";
 const h5Classes = "mb-1 mt-3 text-sm font-semibold text-foreground first:mt-0";
 const h6Classes =
-  "mb-1 mt-3 text-sm font-medium text-muted-foreground first:mt-0";
+  "mb-1 mt-3 text-sm font-medium text-content-secondary first:mt-0";
 
 const linkClasses =
   "cursor-pointer break-words text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary";
@@ -154,7 +154,7 @@ const RendererComponent: React.FC<Props> = ({
 
           li({ children }) {
             return (
-              <li className="pl-0.5 marker:text-muted-foreground/70">
+              <li className="pl-0.5 marker:text-content-tertiary">
                 {children}
               </li>
             );
@@ -171,7 +171,7 @@ const RendererComponent: React.FC<Props> = ({
 
           blockquote({ children }) {
             return (
-              <blockquote className="my-4 border-l-2 border-border pl-4 text-foreground/70 first:mt-0 last:mb-0">
+              <blockquote className="my-4 border-l-2 border-border pl-4 text-content-primary first:mt-0 last:mb-0">
                 {children}
               </blockquote>
             );
@@ -195,7 +195,7 @@ const RendererComponent: React.FC<Props> = ({
 
           del({ children }) {
             return (
-              <del className="text-foreground/50 line-through">{children}</del>
+              <del className="text-content-primary line-through">{children}</del>
             );
           },
 
@@ -285,7 +285,7 @@ const RendererComponent: React.FC<Props> = ({
 
           td({ children }) {
             return (
-              <td className="border-b border-border/30 px-3 py-2 align-middle text-foreground/85">
+              <td className="border-b border-border/30 px-3 py-2 align-middle text-content-primary">
                 {children}
               </td>
             );

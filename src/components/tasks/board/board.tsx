@@ -48,7 +48,7 @@ const MobileDropZone = ({
 
   const zoneStyle = isOver
     ? "bg-primary text-primary-foreground"
-    : "bg-muted/50 text-muted-foreground";
+    : "bg-muted/50 text-content-secondary";
 
   const iconStyle = isOver ? "animate-pulse" : "opacity-50";
 

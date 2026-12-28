@@ -1,6 +1,16 @@
 import { useMemo } from "react";
+import { ChevronRight } from "lucide-react";
 import { useSessionIndex } from "@/lib/store/session/index-store";
-import { accessModeLabel, type AccessMode } from "@/lib/store/session/types";
+import { useUIStateStore } from "@/lib/store/use-ui-state-store";
+import {
+  accessModeLabel,
+  type SessionMeta,
+} from "@/lib/store/session/types";
+import { modelDisplayOf } from "@/lib/ai/model-display";
+import { useModelCatalog } from "@/lib/store/use-model-catalog-store";
+import { formatTokens, useContextUsage } from "@/hooks/use-context-usage";
+import { usePendingCount } from "./use-pending-prompts";
+import { cn } from "@/lib/utils";
 import { RailShell, type InspectorTab } from "./rail-shell";
 import { NeedsYouSection, PlanSection } from "./session-status";
 import {
@@ -10,45 +20,131 @@ import {
   ToolsSection,
 } from "./session-scope";
 import { BudgetSection, SourcesSection } from "./session-telemetry";
+import { InspectorSection } from "./panel";
+import { enabledToolCount } from "./tool-scope";
 
-/**
- * The session inspector, Pi-Roam style: five flat tabs over the session's
- * scope. Overview lists every section; each other tab filters down to its own
- * slice. Sources keeps the context budget at its foot.
- */
-const ACCESS_TAB_TONE: Record<AccessMode, "emerald" | "amber" | "red"> = {
-  readonly: "emerald",
-  confirm: "amber",
-  autonomous: "red",
+interface SummaryRowProps {
+  label: string;
+  value: string;
+  onOpen: () => void;
+}
+
+const SummaryRow: React.FC<SummaryRowProps> = ({
+  label,
+  value,
+  onOpen,
+}) => (
+  <button
+    type="button"
+    onClick={onOpen}
+    className={cn(
+      "group flex min-h-8 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left",
+      "outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
+    )}
+  >
+    <span className="min-w-0 flex-1 text-[11.5px] text-content-secondary">
+      {label}
+    </span>
+    <span className="max-w-[62%] truncate text-right font-mono text-[10px] tabular-nums text-content-primary">
+      {value}
+    </span>
+    <ChevronRight
+      aria-hidden
+      strokeWidth={1.75}
+      className="size-3 shrink-0 text-content-tertiary transition-transform group-hover:translate-x-0.5"
+    />
+  </button>
+);
+
+const SessionOverview: React.FC<{
+  session: SessionMeta;
+  onOpenTab: (id: string) => void;
+}> = ({ session, onOpenTab }) => {
+  const pendingCount = usePendingCount(session.id);
+  const catalogModels = useModelCatalog();
+  const model = modelDisplayOf(session.modelId, catalogModels);
+  const usage = useContextUsage(session);
+  const toolCount = enabledToolCount(session);
+
+  const accessLabel = accessModeLabel(session.accessMode ?? "confirm");
+  const needsYouValue =
+    pendingCount === 0
+      ? "Nothing waiting"
+      : pendingCount === 1
+        ? "1 waiting"
+        : `${pendingCount} waiting`;
+  const toolsValue = toolCount === 1 ? "1 enabled" : `${toolCount} enabled`;
+  const budgetValue = `${Math.round(usage.pct)}% · ${formatTokens(usage.context)} of ${formatTokens(usage.limit)}`;
+
+  return (
+    <>
+      <InspectorSection label="Status">
+        <div className="flex flex-col gap-0.5">
+          <SummaryRow
+            label="Needs you"
+            value={needsYouValue}
+            onOpen={() => onOpenTab("needs")}
+          />
+          <SummaryRow
+            label="Access"
+            value={accessLabel}
+            onOpen={() => onOpenTab("access")}
+          />
+          <SummaryRow
+            label="Model"
+            value={model.name}
+            onOpen={() => onOpenTab("model")}
+          />
+          <SummaryRow
+            label="Tools"
+            value={toolsValue}
+            onOpen={() => onOpenTab("tools")}
+          />
+          <SummaryRow
+            label="Budget"
+            value={budgetValue}
+            onOpen={() => onOpenTab("sources")}
+          />
+        </div>
+      </InspectorSection>
+      {session.groups?.plan ? (
+        <PlanSection sessionId={session.id} />
+      ) : null}
+    </>
+  );
 };
 
+/**
+ * The session inspector, Pi-Roam style: six flat tabs over the session's
+ * scope. Overview is a status summary; each row opens the tab holding its
+ * controls.
+ */
 export const ContextRail = () => {
   const session = useSessionIndex((state) =>
     state.sessions.find((entry) => entry.id === state.activeId),
   );
-  const accessMode = session?.accessMode ?? "confirm";
-  const accessLabel = accessModeLabel(accessMode);
-  const accessTone = ACCESS_TAB_TONE[accessMode];
+  const setChatState = useUIStateStore((state) => state.setChatState);
 
   const tabs = useMemo<InspectorTab[]>(() => {
     if (!session) return [];
+
+    const accessLabel = accessModeLabel(session.accessMode ?? "confirm");
 
     return [
       {
         id: "overview",
         label: "Overview",
         panel: (
-          <>
-            <NeedsYouSection sessionId={session.id} />
-            {session.groups?.plan ? <PlanSection sessionId={session.id} /> : null}
-            <AccessSection session={session} />
-            <ModelSection session={session} />
-            <FoldersSection session={session} />
-            <ToolsSection session={session} />
-            <SourcesSection session={session} />
-            <BudgetSection session={session} />
-          </>
+          <SessionOverview
+            session={session}
+            onOpenTab={(id) => setChatState({ railSection: id })}
+          />
         ),
+      },
+      {
+        id: "needs",
+        label: "Needs you",
+        panel: <NeedsYouSection sessionId={session.id} />,
       },
       {
         id: "model",
@@ -63,7 +159,6 @@ export const ContextRail = () => {
       {
         id: "access",
         label: "Access",
-        tone: accessTone,
         title: `Access · ${accessLabel}`,
         panel: (
           <>
@@ -83,7 +178,7 @@ export const ContextRail = () => {
         ),
       },
     ];
-  }, [session, accessLabel, accessTone]);
+  }, [session, setChatState]);
 
   if (!session) return null;
 

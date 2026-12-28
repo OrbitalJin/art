@@ -36,8 +36,6 @@ interface Props {
   pinned?: boolean;
   active: boolean;
   updatedAt: number;
-  tags: string[];
-  wordCount: number;
 }
 
 const PageMenu: React.FC<{
@@ -184,8 +182,6 @@ export const PageListItem: React.FC<Props> = ({
   pinned,
   active,
   updatedAt,
-  tags,
-  wordCount,
 }) => {
   const updateTitle = useJournalIndex((state) => state.updateTitle);
   const { generating, generateTitle } = useGeneratePageTitle();
@@ -224,93 +220,59 @@ export const PageListItem: React.FC<Props> = ({
   };
 
   const titleLabel = generating ? "Generating title…" : title;
-  const stats =
-    wordCount > 0
-      ? `${wordCount.toLocaleString("en-US")} words · ${Math.max(1, Math.ceil(wordCount / 200))} min`
-      : "Empty";
-  const visibleTags = tags.slice(0, 2);
-  const hiddenTagCount = tags.length - visibleTags.length;
 
   return (
     <SidebarRowFrame
       active={active}
       canOpen={canOpen}
       onOpen={handleOpen}
-      className="flex-col items-stretch gap-[5px] rounded-md border border-transparent px-1.5 pt-[7px] pb-2 text-[11.5px] aria-[current=page]:border-border"
+      className="h-[1.875rem] items-center gap-1.5 rounded-md px-1.5 text-[0.71875rem]"
     >
-      <div className="flex min-w-0 items-center gap-1.5">
-        {generating ? (
-          <Spinner className="size-3 shrink-0 text-muted-foreground" />
-        ) : null}
+      {generating ? (
+        <Spinner className="size-3 shrink-0 text-content-tertiary" />
+      ) : null}
 
-        {editing ? (
-          <SidebarTitleInput
-            value={text}
-            onChange={setText}
-            onSubmit={handleSubmit}
-            onCancel={handleCancel}
-            aria-label="Page title"
-            className="-mx-1 min-w-0 flex-1 text-xs"
-          />
-        ) : (
-          <span
-            title={titleLabel}
-            className={cn(
-              "block min-w-0 flex-1 truncate text-[11.5px] leading-[1.35] font-medium",
-              generating && "text-muted-foreground",
-            )}
-          >
-            {titleLabel}
-          </span>
-        )}
-
-        <SidebarRowTrailing
-          timeLabel={formatDateAsAgo(updatedAt)}
-          swapWithMenu={showMenu}
-          hidden={hideTime}
-          className="shrink-0"
-        >
-          {showMenu && (
-            <div className="relative col-start-1 row-start-1">
-              <PageMenu
-                id={id}
-                title={title}
-                pinned={!!pinned}
-                onRename={handleStartEditing}
-                onGenerate={() => void generateTitle(id)}
-                menu={menu}
-              />
-            </div>
-          )}
-        </SidebarRowTrailing>
-      </div>
-
-      <div className="flex min-w-0 items-center gap-1 overflow-hidden">
-        {visibleTags.map((tag) => (
-          <span
-            key={tag}
-            className={cn(
-              "shrink-0 rounded-none border border-border px-1 font-mono text-[8px] leading-[1.6] whitespace-nowrap text-muted-foreground",
-              active && "border-foreground/25 text-foreground",
-            )}
-          >
-            {tag}
-          </span>
-        ))}
-        {hiddenTagCount > 0 ? (
-          <span className="shrink-0 font-mono text-[8px] leading-[1.6] text-muted-foreground">
-            +{hiddenTagCount}
-          </span>
-        ) : null}
+      {editing ? (
+        <SidebarTitleInput
+          value={text}
+          onChange={setText}
+          onSubmit={handleSubmit}
+          onCancel={handleCancel}
+          aria-label="Page title"
+          className="-mx-1 min-w-0 flex-1 text-xs"
+        />
+      ) : (
         <span
+          title={titleLabel}
           className={cn(
-            "shrink-0 font-mono text-[8.5px] tabular-nums whitespace-nowrap text-muted-foreground",
-            tags.length > 0 && "ml-auto",
+            "block min-w-0 flex-1 truncate text-[0.71875rem] font-medium leading-[1.35]",
+            generating && "text-content-tertiary",
           )}
         >
-          {stats}
+          {titleLabel}
         </span>
-      </div>
+      )}
+
+      <SidebarRowTrailing
+        timeLabel={formatDateAsAgo(updatedAt)}
+        active={active}
+        swapWithMenu={showMenu}
+        hidden={hideTime}
+        className="shrink-0"
+      >
+        {showMenu && (
+          <div className="relative col-start-1 row-start-1">
+            <PageMenu
+              id={id}
+              title={title}
+              pinned={!!pinned}
+              onRename={handleStartEditing}
+              onGenerate={() => void generateTitle(id)}
+              menu={menu}
+            />
+          </div>
+        )}
+      </SidebarRowTrailing>
     </SidebarRowFrame>
   );
 };

@@ -61,7 +61,7 @@ export const MemoryHint: React.FC<MemoryHintProps> = ({
         {label}
       </span>
       {detail ? (
-        <span className="min-w-0 truncate text-muted-foreground/65">
+        <span className="min-w-0 truncate text-content-tertiary">
           {detail}
         </span>
       ) : null}
@@ -69,7 +69,7 @@ export const MemoryHint: React.FC<MemoryHintProps> = ({
         <ChevronDown
           aria-hidden
           className={cn(
-            "size-3 shrink-0 text-muted-foreground/45 transition-transform",
+            "size-3 shrink-0 text-content-tertiary transition-transform",
             !open && "-rotate-90",
           )}
         />

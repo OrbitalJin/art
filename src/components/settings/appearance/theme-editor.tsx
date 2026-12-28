@@ -160,16 +160,16 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
               }}
             />
             {initial.builtin ? null : (
-              <span className="shrink-0 rounded-full border border-border/70 bg-muted/50 px-2 py-0.5 text-[10.5px] font-semibold text-muted-foreground">
+              <span className="shrink-0 rounded-full border border-border/70 bg-muted/50 px-2 py-0.5 text-[10.5px] font-semibold text-content-secondary">
                 Custom
               </span>
             )}
             <Pencil
               aria-hidden
-              className="size-3.5 shrink-0 text-muted-foreground/60"
+              className="size-3.5 shrink-0 text-content-tertiary"
             />
           </div>
-          <p className="mt-1 pl-1 text-xs text-muted-foreground">
+          <p className="mt-1 pl-1 text-xs text-content-secondary">
             Saved on this device · Applies when this theme is active
           </p>
         </div>
@@ -195,7 +195,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                   "transition-colors focus-visible:ring-2 focus-visible:ring-ring/50",
                   selected
                     ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground",
+                    : "text-content-secondary hover:text-foreground",
                 )}
               >
                 <Icon className="size-3.5" />
@@ -216,10 +216,10 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
         <div className="flex min-w-0 flex-col gap-4">
           <section className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-2">
-              <h3 className="text-[11.5px] font-semibold text-foreground/80">
+              <h3 className="text-[11.5px] font-semibold text-content-primary">
                 Core colors
               </h3>
-              <span className="text-[10.5px] text-muted-foreground/70">
+              <span className="text-[10.5px] text-content-tertiary">
                 background, text, accent
               </span>
             </div>
@@ -255,7 +255,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                     <span className="min-w-0 flex-1 truncate text-xs">
                       {THEME_TOKEN_LABELS[token]}
                     </span>
-                    <span className="shrink-0 font-mono text-[10.5px] text-muted-foreground">
+                    <span className="shrink-0 font-mono text-[10.5px] text-content-secondary">
                       {hex ?? value}
                     </span>
                     <Button
@@ -266,7 +266,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                       aria-label={`Reset ${THEME_TOKEN_LABELS[token]} to previous color`}
                       title="Reset to previous color"
                       className={cn(
-                        "shrink-0 text-muted-foreground",
+                        "shrink-0 text-content-secondary",
                         !resettable && "invisible",
                       )}
                     >
@@ -281,10 +281,10 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
           {GROUPS.map((group) => (
             <section key={group.title} className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-[11.5px] font-semibold text-foreground/80">
+                <h3 className="text-[11.5px] font-semibold text-content-primary">
                   {group.title}
                 </h3>
-                <span className="text-[10.5px] text-muted-foreground/70">
+                <span className="text-[10.5px] text-content-tertiary">
                   {group.hint}
                 </span>
               </div>
@@ -309,10 +309,10 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                           className="size-3.5 shrink-0 rounded-[3px] border border-border"
                           style={{ background: value }}
                         />
-                        <span className="truncate text-[11px] text-muted-foreground">
+                        <span className="truncate text-[11px] text-content-secondary">
                           {THEME_TOKEN_LABELS[token]}
                         </span>
-                        <span className="ml-auto shrink-0 font-mono text-[9.5px] text-muted-foreground/60">
+                        <span className="ml-auto shrink-0 font-mono text-[9.5px] text-content-tertiary">
                           {hex ?? ""}
                         </span>
                         <input
@@ -336,7 +336,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                           onClick={() => resetToken(token)}
                           aria-label={`Reset ${THEME_TOKEN_LABELS[token]} to previous color`}
                           title="Reset to previous color"
-                          className="absolute top-1/2 right-0.5 z-10 flex size-5 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground"
+                          className="absolute top-1/2 right-0.5 z-10 flex size-5 -translate-y-1/2 items-center justify-center rounded text-content-secondary hover:text-foreground"
                         >
                           <RotateCcw className="size-3" />
                         </button>
@@ -377,7 +377,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
 
         <div className="flex min-w-0 flex-col gap-2 self-start lg:sticky lg:top-0">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10.5px] text-muted-foreground/70">
+            <span className="text-[10.5px] text-content-tertiary">
               Preview
             </span>
             <div
@@ -397,7 +397,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                     "focus-visible:ring-2 focus-visible:ring-ring/50",
                     previewTab === option.value
                       ? "bg-background text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground",
+                      : "text-content-secondary hover:text-foreground",
                   )}
                 >
                   {option.label}
@@ -416,7 +416,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
               Save theme
             </Button>
           </div>
-          <p className="flex items-center gap-1.5 text-[10.5px] text-muted-foreground/70">
+          <p className="flex items-center gap-1.5 text-[10.5px] text-content-tertiary">
             <span className="size-1.5 rounded-full bg-emerald-500" />
             Stored locally, applied to every surface
           </p>

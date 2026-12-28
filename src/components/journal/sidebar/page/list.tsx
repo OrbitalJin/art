@@ -9,11 +9,30 @@ import {
   getTimeGroup,
   type SidebarGroupKey,
 } from "@/lib/sidebar-groups";
+import type { PageMeta } from "@/lib/store/journal/types";
 
 interface Props {
   query: string;
   selectedTags: string[];
 }
+
+const PageRows: React.FC<{
+  pages: PageMeta[];
+  activeId: string | null;
+}> = ({ pages, activeId }) => (
+  <div className="flex flex-col gap-1">
+    {pages.map((page) => (
+      <PageListItem
+        key={page.id}
+        id={page.id}
+        pinned={page.pinned}
+        title={page.title}
+        active={page.id === activeId}
+        updatedAt={page.updatedAt}
+      />
+    ))}
+  </div>
+);
 
 export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
   const currentTab = useJournalIndex((state) => state.currentWorkspace);
@@ -38,9 +57,10 @@ export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
       return matchesSearch && matchesTags && matchesWorkspace;
     };
 
-    const filtered = pages
-      .filter(matchesQuery)
-      .sort((a, b) => b.createdAt - a.createdAt);
+    const byUpdated = (a: PageMeta, b: PageMeta) =>
+      b.updatedAt - a.updatedAt;
+
+    const filtered = pages.filter(matchesQuery).sort(byUpdated);
 
     return {
       pinned: filtered.filter((page) => page.pinned && !page.archived),
@@ -48,7 +68,7 @@ export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
       archived: pages
         .filter((page) => page.archived)
         .filter(matchesQuery)
-        .sort((a, b) => b.createdAt - a.createdAt),
+        .sort(byUpdated),
     };
   }, [pages, query, selectedTags, currentTab]);
 
@@ -56,76 +76,112 @@ export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
     const groups = {
       today: [],
       yesterday: [],
-      last7Days: [],
+      thisWeek: [],
+      thisMonth: [],
       older: [],
-    } as Record<SidebarGroupKey, typeof regular>;
+    } as Record<SidebarGroupKey, PageMeta[]>;
     for (const page of regular) {
-      groups[getTimeGroup(page.createdAt)].push(page);
+      groups[getTimeGroup(page.updatedAt)].push(page);
     }
     return groups;
   }, [regular]);
-
-  const folds = {
-    pinned: { open: journalState.pinnedOpen, set: (open: boolean) => setJournalState({ pinnedOpen: open }) },
-    today: { open: journalState.todayOpen, set: (open: boolean) => setJournalState({ todayOpen: open }) },
-    yesterday: { open: journalState.yesterdayOpen, set: (open: boolean) => setJournalState({ yesterdayOpen: open }) },
-    last7Days: { open: journalState.last7DaysOpen, set: (open: boolean) => setJournalState({ last7DaysOpen: open }) },
-    older: { open: journalState.olderOpen, set: (open: boolean) => setJournalState({ olderOpen: open }) },
-    archived: { open: journalState.archivedOpen, set: (open: boolean) => setJournalState({ archivedOpen: open }) },
-  } as const;
-
-  const sections = [
-    { key: "pinned", title: "Pinned", items: pinned },
-    ...(["today", "yesterday", "last7Days", "older"] as const).map((key) => ({
-      key,
-      title: GROUP_TITLES[key],
-      items: byGroup[key],
-    })),
-    { key: "archived", title: "Archived", items: archived },
-  ].map((section) => ({
-    ...section,
-    ...folds[section.key as keyof typeof folds],
-  }));
 
   const isEmpty =
     pinned.length === 0 && regular.length === 0 && archived.length === 0;
   const emptyLabel =
     query.trim() || selectedTags.length > 0 ? "No matches" : "No pages yet";
 
-  const rows = (items: typeof regular) =>
-    items.map((page) => (
-      <PageListItem
-        key={page.id}
-        id={page.id}
-        pinned={page.pinned}
-        title={page.title}
-        active={page.id === activeId}
-        updatedAt={page.updatedAt}
-        tags={page.tags}
-        wordCount={page.wordCount}
-      />
-    ));
+  const hasPinned = pinned.length > 0;
+  const hasToday = byGroup.today.length > 0;
+  const hasYesterday = byGroup.yesterday.length > 0;
+  const hasThisWeek = byGroup.thisWeek.length > 0;
+  const hasThisMonth = byGroup.thisMonth.length > 0;
+  const hasOlder = byGroup.older.length > 0;
+  const hasArchived = archived.length > 0;
 
   return (
     <div className="min-w-0 flex-1 overflow-hidden">
       <ScrollArea className="h-full scroll-fade-y [&>[data-slot=scroll-area-viewport]>div]:block!">
         <div className="flex min-w-0 flex-col pb-3">
-          {sections.map((section) =>
-            section.items.length === 0 ? null : (
-              <SidebarSection
-                key={section.key}
-                title={section.title}
-                count={section.items.length}
-                open={section.open}
-                setOpen={section.set}
-              >
-                {rows(section.items)}
-              </SidebarSection>
-            ),
-          )}
+          {hasPinned ? (
+            <SidebarSection
+              title="Pinned"
+              count={pinned.length}
+              open={journalState.pinnedOpen}
+              setOpen={(open) => setJournalState({ pinnedOpen: open })}
+            >
+              <PageRows pages={pinned} activeId={activeId} />
+            </SidebarSection>
+          ) : null}
+
+          {hasToday ? (
+            <SidebarSection
+              title={GROUP_TITLES.today}
+              count={byGroup.today.length}
+              open={journalState.todayOpen}
+              setOpen={(open) => setJournalState({ todayOpen: open })}
+            >
+              <PageRows pages={byGroup.today} activeId={activeId} />
+            </SidebarSection>
+          ) : null}
+
+          {hasYesterday ? (
+            <SidebarSection
+              title={GROUP_TITLES.yesterday}
+              count={byGroup.yesterday.length}
+              open={journalState.yesterdayOpen}
+              setOpen={(open) => setJournalState({ yesterdayOpen: open })}
+            >
+              <PageRows pages={byGroup.yesterday} activeId={activeId} />
+            </SidebarSection>
+          ) : null}
+
+          {hasThisWeek ? (
+            <SidebarSection
+              title={GROUP_TITLES.thisWeek}
+              count={byGroup.thisWeek.length}
+              open={journalState.thisWeekOpen}
+              setOpen={(open) => setJournalState({ thisWeekOpen: open })}
+            >
+              <PageRows pages={byGroup.thisWeek} activeId={activeId} />
+            </SidebarSection>
+          ) : null}
+
+          {hasThisMonth ? (
+            <SidebarSection
+              title={GROUP_TITLES.thisMonth}
+              count={byGroup.thisMonth.length}
+              open={journalState.thisMonthOpen}
+              setOpen={(open) => setJournalState({ thisMonthOpen: open })}
+            >
+              <PageRows pages={byGroup.thisMonth} activeId={activeId} />
+            </SidebarSection>
+          ) : null}
+
+          {hasOlder ? (
+            <SidebarSection
+              title={GROUP_TITLES.older}
+              count={byGroup.older.length}
+              open={journalState.olderOpen}
+              setOpen={(open) => setJournalState({ olderOpen: open })}
+            >
+              <PageRows pages={byGroup.older} activeId={activeId} />
+            </SidebarSection>
+          ) : null}
+
+          {hasArchived ? (
+            <SidebarSection
+              title="Archived"
+              count={archived.length}
+              open={journalState.archivedOpen}
+              setOpen={(open) => setJournalState({ archivedOpen: open })}
+            >
+              <PageRows pages={archived} activeId={activeId} />
+            </SidebarSection>
+          ) : null}
 
           {isEmpty && (
-            <div className="flex h-full items-center justify-center px-3 py-8 text-[11px] text-muted-foreground">
+            <div className="flex h-full items-center justify-center px-3 py-8 text-[0.6875rem] text-content-tertiary">
               {emptyLabel}
             </div>
           )}

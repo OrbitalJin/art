@@ -21,7 +21,7 @@ const EnergyButton = ({ level, value, onSelect }: EnergyButtonProps) => {
       className={cn(
         "rounded-sm p-0.5 transition-transform hover:scale-110",
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        isActive ? "text-primary" : "text-muted-foreground/25",
+        isActive ? "text-primary" : "text-content-tertiary",
       )}
     >
       <Zap className="size-4" fill={isActive ? "currentColor" : "none"} />
@@ -52,7 +52,7 @@ export const TaskEnergySelector: React.FC<TaskEnergySelectorProps> = ({
         <EnergyButton level={4} value={value} onSelect={onChange} />
         <EnergyButton level={5} value={value} onSelect={onChange} />
       </div>
-      <span className="text-xs font-medium tabular-nums text-muted-foreground">
+      <span className="text-xs font-medium tabular-nums text-content-secondary">
         {value} / 5
       </span>
     </div>

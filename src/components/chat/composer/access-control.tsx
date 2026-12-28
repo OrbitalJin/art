@@ -79,7 +79,7 @@ export const AccessControl: React.FC<Props> = ({
         <ChevronDown
           strokeWidth={2}
           className={cn(
-            "size-3 shrink-0 text-muted-foreground transition-transform duration-150",
+            "size-3 shrink-0 text-content-secondary transition-transform duration-150",
             open && "rotate-180",
           )}
           aria-hidden
@@ -120,7 +120,7 @@ export const AccessControl: React.FC<Props> = ({
                   <span className="flex items-center gap-1.5 text-xs font-medium leading-tight text-foreground">
                     {accessModeLabel(entryMode)}
                   </span>
-                  <span className="text-[10px] leading-snug text-muted-foreground">
+                  <span className="text-[10px] leading-snug text-content-secondary">
                     {ACCESS_MODE_DESCRIPTIONS[entryMode]}
                   </span>
                 </span>

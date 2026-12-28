@@ -13,7 +13,7 @@ interface Props {
 }
 
 const iconButtonClassName = cn(
-  "flex size-5 items-center justify-center rounded-md text-muted-foreground",
+  "flex size-5 items-center justify-center rounded-md text-content-secondary",
   "outline-none transition-colors hover:bg-accent hover:text-accent-foreground",
   "focus-visible:ring-2 focus-visible:ring-ring/50",
 );
@@ -46,12 +46,12 @@ export const TaskRow: React.FC<Props> = ({
       onClick={onSelect}
       onKeyDown={handleKeyDown}
       className={cn(
-        "group flex h-[30px] w-full min-w-0 cursor-pointer items-center gap-2 select-none",
-        "rounded-md px-1.5 text-[11.5px] outline-none transition-colors",
+        "group flex h-[1.875rem] w-full min-w-0 cursor-pointer items-center gap-2 select-none",
+        "rounded-md px-1.5 text-[0.71875rem] outline-none transition-colors",
         "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
         active
           ? "bg-accent text-foreground"
-          : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+          : "text-content-secondary hover:bg-accent hover:text-accent-foreground",
       )}
     >
       <span className="flex size-4 shrink-0 items-center justify-center">
@@ -63,7 +63,8 @@ export const TaskRow: React.FC<Props> = ({
       <span className="relative grid shrink-0 items-center justify-items-end">
         <span
           className={cn(
-            "col-start-1 row-start-1 font-mono text-3xs text-muted-foreground",
+            "col-start-1 row-start-1 font-mono text-3xs",
+            active ? "text-content-primary" : "text-content-tertiary",
             hasActions && "group-hover:opacity-0 group-focus-within:opacity-0",
           )}
         >

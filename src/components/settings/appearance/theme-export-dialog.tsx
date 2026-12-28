@@ -81,7 +81,7 @@ export const ThemeExportDialog = ({ theme, onOpenChange }: Props) => {
                   {theme.name}
                 </p>
                 {theme.description ? (
-                  <p className="truncate text-2xs text-muted-foreground">
+                  <p className="truncate text-2xs text-content-secondary">
                     {theme.description}
                   </p>
                 ) : null}

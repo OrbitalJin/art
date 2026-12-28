@@ -75,13 +75,13 @@ const KeyEditor: React.FC<KeyEditorProps> = ({
 
   const toggleClasses = cn(
     "absolute top-1/2 right-1.5 flex size-6 -translate-y-1/2 cursor-pointer",
-    "items-center justify-center rounded-sm text-muted-foreground/70",
+    "items-center justify-center rounded-sm text-content-tertiary",
     "outline-none transition-colors duration-150",
     "hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
   );
 
   const removeClasses = cn(
-    "cursor-pointer rounded-sm text-xs text-muted-foreground",
+    "cursor-pointer rounded-sm text-xs text-content-secondary",
     "outline-none transition-colors duration-150",
     "hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring/50",
   );
@@ -153,7 +153,7 @@ const KeyErrorTrace: React.FC<KeyErrorTraceProps> = ({ error }) => {
   const { copied, copy } = useCopy(message);
 
   const copyClasses = cn(
-    "-ml-2 w-fit gap-1.5 px-2 text-xs text-muted-foreground",
+    "-ml-2 w-fit gap-1.5 px-2 text-xs text-content-secondary",
     "hover:text-foreground",
     copied && "text-emerald-600 dark:text-emerald-400",
   );
@@ -226,7 +226,7 @@ export const SecretKeyField: React.FC<SecretKeyFieldProps> = ({
 
   const previewClasses = cn(
     "font-mono text-xs",
-    failed ? "text-destructive" : "text-muted-foreground",
+    failed ? "text-destructive" : "text-content-secondary",
   );
 
   const handleSave = (next: string) => {
@@ -249,7 +249,7 @@ export const SecretKeyField: React.FC<SecretKeyFieldProps> = ({
         <div className="flex items-center gap-3">
           {loading && (
             <Loader2
-              className="size-3 animate-spin text-muted-foreground"
+              className="size-3 animate-spin text-content-secondary"
               aria-label="Resolving key"
             />
           )}

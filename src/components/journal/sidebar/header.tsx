@@ -126,7 +126,7 @@ export const SidebarHeader: React.FC<Props> = ({
                         <Icon
                           strokeWidth={1.75}
                           className={cn(
-                            "size-3 shrink-0 text-muted-foreground",
+                            "size-3 shrink-0 text-content-secondary",
                             active && "text-primary",
                           )}
                         />
@@ -135,7 +135,7 @@ export const SidebarHeader: React.FC<Props> = ({
                       active={active}
                       aria-current={active ? "true" : undefined}
                       trailing={
-                        <span className="font-mono text-2xs text-muted-foreground">
+                        <span className="font-mono text-2xs text-content-tertiary">
                           {workspaceCounts[workspace] ?? 0}
                         </span>
                       }
@@ -187,7 +187,7 @@ export const SidebarHeader: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setSelectedTags([])}
-            className="ml-0.5 text-3xs text-muted-foreground transition-colors hover:text-destructive"
+            className="ml-0.5 text-3xs text-content-secondary transition-colors hover:text-destructive"
           >
             Clear
           </button>

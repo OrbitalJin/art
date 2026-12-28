@@ -51,11 +51,11 @@ const DependencyOption = ({
     </span>
     <span className="min-w-0 flex-1">
       <span className="block truncate text-sm font-medium">{title}</span>
-      <span className="block truncate text-2xs text-muted-foreground">
+      <span className="block truncate text-2xs text-content-secondary">
         {meta}
       </span>
     </span>
-    <span className="shrink-0 text-2xs text-muted-foreground">{status}</span>
+    <span className="shrink-0 text-2xs text-content-secondary">{status}</span>
   </button>
 );
 
@@ -71,7 +71,7 @@ const DependencyChip = ({ title, onRemove }: DependencyChipProps) => (
       type="button"
       aria-label={`Remove ${title}`}
       onClick={onRemove}
-      className="text-muted-foreground transition-colors hover:text-destructive"
+      className="text-content-secondary transition-colors hover:text-destructive"
     >
       <X className="size-3" />
     </button>
@@ -176,29 +176,29 @@ export function TaskDependenciesPopover({
             <span
               className={cn(
                 "truncate text-left",
-                !hasSelection && "text-muted-foreground",
+                !hasSelection && "text-content-secondary",
               )}
             >
               {triggerText}
             </span>
-            <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
+            <ChevronsUpDown className="size-4 shrink-0 text-content-secondary" />
         </PopoverTrigger>
 
         <PopoverContent className="w-80 p-0" align="start">
           <div className="flex items-center gap-2 border-b px-3">
-            <Search className="size-3.5 shrink-0 text-muted-foreground" />
+            <Search className="size-3.5 shrink-0 text-content-secondary" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               autoFocus
               placeholder="Search tasks..."
-              className="h-10 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+              className="h-10 flex-1 bg-transparent text-sm outline-none placeholder:text-content-secondary"
             />
           </div>
 
           <div className="max-h-64 overflow-y-auto p-1">
             {filtered.length === 0 ? (
-              <div className="px-3 py-6 text-center text-sm text-muted-foreground">
+              <div className="px-3 py-6 text-center text-sm text-content-secondary">
                 {query ? (
                   <div className="space-y-1">
                     <p>No tasks found</p>
@@ -242,14 +242,14 @@ export function TaskDependenciesPopover({
           </div>
 
           <div className="flex items-center justify-between border-t px-3 py-1.5">
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-content-secondary">
               {selectedCount} selected
             </p>
             <Button
               variant="ghost"
               size="sm"
               type="button"
-              className="h-7 text-xs text-muted-foreground hover:text-destructive"
+              className="h-7 text-xs text-content-secondary hover:text-destructive"
               onClick={onClear}
               disabled={!hasSelection}
             >

@@ -40,7 +40,7 @@ const PartialFooter: React.FC<PartialFooterProps> = ({
   createdAt,
 }) => {
   const copyButtonClasses = cn(
-    "size-6 text-muted-foreground/60 hover:bg-transparent",
+    "size-6 text-content-tertiary hover:bg-transparent",
     "hover:text-foreground",
   );
 
@@ -61,7 +61,7 @@ const PartialFooter: React.FC<PartialFooterProps> = ({
         )}
       </Button>
 
-      <div className="flex items-center gap-1.5 text-xs text-muted-foreground/50">
+      <div className="flex items-center gap-1.5 text-xs text-content-tertiary">
         {modelName && <span>{modelName}</span>}
         {modelName && createdAt !== undefined && <span aria-hidden>·</span>}
         {createdAt !== undefined && (
@@ -139,7 +139,7 @@ export const AbortedMessage: React.FC<ChatUIMessage> = (message) => {
 
       {isOpen && (
         <div className={bodyClasses}>
-          <div className="text-foreground/80">
+          <div className="text-content-primary">
             <Renderer content={content} />
           </div>
 

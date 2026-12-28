@@ -4,7 +4,12 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { type Task, type View } from "@/lib/store/tasks/types";
-import { matchesFilter, matchesQuery, matchesScope } from "@/lib/tasks/filters";
+import {
+  isTaskInColumn,
+  matchesFilter,
+  matchesQuery,
+  matchesScope,
+} from "@/lib/tasks/filters";
 import { shortcutKeys } from "@/lib/shortcuts";
 import { useTasksView } from "@/hooks/use-tasks-view";
 
@@ -44,6 +49,7 @@ export const useTaskManager = () => {
     () =>
       tasks.filter(
         (task) =>
+          isTaskInColumn(task) &&
           matchesScope(task, activeProjectId) &&
           matchesFilter(task, filter, tasks) &&
           matchesQuery(task, query),

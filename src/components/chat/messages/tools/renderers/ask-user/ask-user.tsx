@@ -50,8 +50,8 @@ const OptionLine: FC<{
     </TraceIcon>
     <TraceTitle
       className={cn(
-        chosen && "text-foreground/90",
-        answered && !chosen && "text-muted-foreground/45",
+        chosen && "text-content-primary",
+        answered && !chosen && "text-content-tertiary",
       )}
     >
       {label}

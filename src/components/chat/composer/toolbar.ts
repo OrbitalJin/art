@@ -5,6 +5,6 @@ import { cn } from "@/lib/utils";
  * default so the row stays quiet, brightening only on hover or focus.
  */
 export const composerControlClasses = cn(
-  "size-7 text-muted-foreground shadow-none transition-colors",
+  "size-7 text-content-secondary shadow-none transition-colors",
   "hover:bg-accent hover:text-accent-foreground",
 );

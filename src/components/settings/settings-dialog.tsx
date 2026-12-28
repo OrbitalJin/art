@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { ModelPickerDialog } from "@/components/models/model-picker-dialog";
 import { getVersion } from "@tauri-apps/api/app";
 import { useMemoryStore } from "@/lib/memory/store";
-import { useAppearanceStore } from "@/lib/store/use-appearance-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { cn } from "@/lib/utils";
@@ -19,7 +17,6 @@ import {
   CloudDownload,
   DatabaseBackup,
   Globe,
-  RotateCcw,
   Palette,
   Search,
   Shield,
@@ -29,7 +26,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
 import { useAppUpdater } from "@/hooks/use-app-updater";
 import { AccessSettingsTab } from "./tabs/access";
 import { AppearanceSettingTab } from "./tabs/appearance";
@@ -119,7 +115,7 @@ const itemClasses = (active: boolean) =>
     "transition-colors duration-100 focus-visible:ring-2 focus-visible:ring-ring/50",
     active
       ? "bg-muted font-medium text-foreground"
-      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+      : "text-content-secondary hover:bg-muted/60 hover:text-foreground",
   );
 
 export const SettingsDialog = () => {
@@ -135,7 +131,6 @@ export const SettingsDialog = () => {
   );
   const defaultModel = useSettingsStore((state) => state.defaultModel);
   const setDefaultModel = useSettingsStore((state) => state.setDefaultModel);
-  const resetSettings = useSettingsStore((state) => state.resetSettings);
   const activeId = useUIStateStore((state) => state.settingsSection);
   const setActiveId = useUIStateStore((state) => state.setSettingsSection);
   const setUpdateAvailable = useUIStateStore(
@@ -231,12 +226,6 @@ export const SettingsDialog = () => {
     };
   }, []);
 
-  const handleRestore = () => {
-    resetSettings();
-    useAppearanceStore.getState().reset();
-    toast.success("Settings restored to defaults");
-  };
-
   const ActiveSection = active.component;
   const crumbs = ["Settings", active.label, ...trail];
 
@@ -265,7 +254,7 @@ export const SettingsDialog = () => {
 
             <div className="px-3 pb-2">
               <div className="relative">
-                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground/70" />
+                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-content-tertiary" />
                 <Input
                   ref={searchRef}
                   value={query}
@@ -274,7 +263,7 @@ export const SettingsDialog = () => {
                   aria-label="Search settings"
                   className="h-8 pr-8 pl-8 text-xs shadow-none"
                 />
-                <kbd className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border border-border/70 px-1 font-mono text-[10px] leading-4 text-muted-foreground/70">
+                <kbd className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border border-border/70 px-1 font-mono text-[10px] leading-4 text-content-tertiary">
                   /
                 </kbd>
               </div>
@@ -292,7 +281,7 @@ export const SettingsDialog = () => {
 
                 return (
                   <div key={group} className="pt-2 first:pt-1">
-                    <div className="px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground/80">
+                    <div className="px-2.5 py-1.5 text-[11px] font-medium text-content-tertiary">
                       {group}
                     </div>
                     <div className="flex flex-col gap-0.5">
@@ -333,13 +322,13 @@ export const SettingsDialog = () => {
               })}
 
               {filteredSections.length === 0 ? (
-                <p className="px-2.5 py-6 text-xs text-muted-foreground">
+                <p className="px-2.5 py-6 text-xs text-content-secondary">
                   No settings match “{query.trim()}”.
                 </p>
               ) : null}
             </nav>
 
-            <div className="flex items-center justify-between border-t px-4 py-2.5 text-[11px] text-muted-foreground">
+            <div className="flex items-center justify-between border-t px-4 py-2.5 text-[11px] text-content-secondary">
               <span>Art</span>
               <span className="font-mono tabular-nums">
                 {version ? `v${version}` : ""}
@@ -348,7 +337,7 @@ export const SettingsDialog = () => {
           </aside>
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <header className="flex h-[52px] shrink-0 items-center gap-2 border-b px-4 text-[12.5px] text-muted-foreground md:px-6">
+            <header className="flex h-[52px] shrink-0 items-center gap-2 border-b px-4 text-[12.5px] text-content-secondary md:px-6">
               <Globe className="size-3.5 md:hidden" />
               {crumbs.map((crumb, index) => {
                 const last = index === crumbs.length - 1;
@@ -358,7 +347,7 @@ export const SettingsDialog = () => {
                     {index > 0 ? (
                       <span
                         aria-hidden
-                        className="text-muted-foreground/40"
+                        className="text-content-tertiary"
                       >
                         /
                       </span>
@@ -377,29 +366,12 @@ export const SettingsDialog = () => {
               })}
 
               <div className="ml-auto flex shrink-0 items-center gap-1">
-                <ConfirmDialog
-                  trigger={
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 gap-1.5 px-2 text-xs font-normal text-muted-foreground hover:text-foreground"
-                    >
-                      <RotateCcw className="size-3.5" />
-                      <span className="hidden lg:inline">Restore defaults</span>
-                    </Button>
-                  }
-                  title="Restore defaults?"
-                  description="This resets preferences, appearance and access on this device. Your themes and saved data stay."
-                  confirmLabel="Restore defaults"
-                  onConfirm={handleRestore}
-                />
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon-sm"
                   aria-label="Close settings"
-                  className="size-7 text-muted-foreground hover:text-foreground"
+                  className="size-7 text-content-secondary hover:text-foreground"
                   onClick={() => setSettingsOpen(false)}
                 >
                   <X className="size-3.5" />
@@ -422,7 +394,7 @@ export const SettingsDialog = () => {
                       "flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs",
                       selected
                         ? "bg-muted font-medium text-foreground"
-                        : "text-muted-foreground",
+                        : "text-content-secondary",
                     )}
                   >
                     <Icon className="size-3.5" />

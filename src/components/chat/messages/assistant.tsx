@@ -31,7 +31,7 @@ const MessageMeta: React.FC<{
   const hasMeta = tokens > 0 || hasModel;
 
   return (
-    <div className="flex cursor-default items-center gap-1.5 text-xs text-muted-foreground/60 select-none">
+    <div className="flex cursor-default items-center gap-1.5 text-xs text-content-tertiary select-none">
       {tokens > 0 && (
         <span className="tabular-nums">{tokens.toLocaleString()} tokens</span>
       )}
@@ -91,7 +91,7 @@ export const AssistantMessage: React.FC<ChatUIMessage> = (message) => {
 
   return (
     <div className="group relative w-full min-w-0 animate-in fade-in duration-100 select-auto">
-      <div className="min-w-0 leading-7 text-foreground/80 text-base">
+      <div className="min-w-0 leading-7 text-content-primary text-base">
         <MessageBody message={message} streaming={isStreamingMessage} />
 
         {/* The recall hint is always visible, unlike the hover-only action row. */}

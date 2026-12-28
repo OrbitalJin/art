@@ -9,8 +9,6 @@ export interface InspectorTab {
   label: string;
   /** Longer title for the tab button, e.g. "Access · Ask to write". */
   title?: string;
-  /** State pigment for the tab label while inactive (Access reflects its mode). */
-  tone?: "emerald" | "amber" | "red";
   panel: ReactNode;
 }
 
@@ -26,12 +24,6 @@ interface Props {
  * cells. The top bar's square toggle (or Mod+.) is the only collapse control;
  * closing removes the pane completely. Clicking the active tab stays on it.
  */
-const TAB_TONE: Record<NonNullable<InspectorTab["tone"]>, string> = {
-  emerald: "text-emerald-600 dark:text-emerald-400",
-  amber: "text-amber-600 dark:text-amber-400",
-  red: "text-red-600 dark:text-red-400",
-};
-
 export const RailShell: React.FC<Props> = ({ label, tabs }) => {
   const railOpen = useUIStateStore((state) => state.chatState.railOpen);
   const railSection = useUIStateStore((state) => state.chatState.railSection);
@@ -59,7 +51,7 @@ export const RailShell: React.FC<Props> = ({ label, tabs }) => {
         className="flex h-full min-h-0 w-[308px] shrink-0 flex-col overflow-hidden border-l border-border bg-card"
       >
         <header className="flex h-[34px] shrink-0 items-center border-b border-border px-3">
-          <span className="text-xs font-semibold text-foreground">
+          <span className="text-xs font-semibold text-content-primary">
             {label}
           </span>
         </header>
@@ -83,12 +75,11 @@ export const RailShell: React.FC<Props> = ({ label, tabs }) => {
                   title={tab.title ?? tab.label}
                   onClick={() => setChatState({ railSection: tab.id })}
                   className={cn(
-                    "min-w-0 flex-1 basis-0 overflow-hidden border-r border-border px-0.5 text-ellipsis whitespace-nowrap rounded-none text-[9.5px] font-medium text-muted-foreground outline-none transition-colors last:border-r-0",
-                    "hover:bg-accent hover:text-foreground",
+                    "min-w-0 flex-1 basis-auto overflow-hidden border-r border-border px-1 text-ellipsis whitespace-nowrap rounded-none text-[9.5px] font-medium text-content-secondary outline-none transition-colors last:border-r-0",
+                    "hover:bg-accent hover:text-accent-foreground",
                     "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
                     isActive &&
-                      "bg-accent text-foreground shadow-[inset_0_-2px_0_var(--primary)]",
-                    tab.tone && !isActive && TAB_TONE[tab.tone],
+                      "bg-accent text-content-primary shadow-[inset_0_-2px_0_var(--primary)]",
                   )}
                 >
                   {tab.label}

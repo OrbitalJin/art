@@ -24,7 +24,7 @@ export const ToolCard: FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
   return (
     <CardShell className="bg-transparent">
       <CardHeader
-        icon={<Icon className="size-3.5 shrink-0 text-muted-foreground" />}
+        icon={<Icon className="size-3.5 shrink-0 text-content-secondary" />}
         title={surfaceTitle(block, entry)}
         meta={Summary ? <Summary block={block} input={input} output={output} /> : null}
         open={body ? open : undefined}

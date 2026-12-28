@@ -1,6 +1,7 @@
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { ACCESS_MODE_TONES } from "@/lib/store/session/types";
 import React from "react";
+import { toast } from "sonner";
 import { RadioOption } from "./chat-radio";
 import {
   CARD_CLASSES,
@@ -16,11 +17,26 @@ export const AccessSettingsTab: React.FC = () => {
   const setDefaultAccessMode = useSettingsStore(
     (state) => state.setDefaultAccessMode,
   );
+  const resetAccessDefaults = useSettingsStore(
+    (state) => state.resetAccessDefaults,
+  );
+
+  const resetAccess = () => {
+    resetAccessDefaults();
+    toast.success("Access & tools defaults restored");
+  };
 
   return (
     <SettingsPage
       title="Access & tools"
       description="What the assistant may do in a new session."
+      restore={{
+        label: "Restore Access & tools defaults",
+        title: "Restore Access & tools defaults?",
+        description:
+          "Resets the default access mode for new sessions. Connected folders and session history stay untouched.",
+        onConfirm: resetAccess,
+      }}
     >
       <SettingsSection
         title="Default access mode"

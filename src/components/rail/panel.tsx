@@ -19,11 +19,11 @@ export const InspectorSection: React.FC<{
     )}
   >
     <header className="flex min-h-6 items-center gap-2 pb-2">
-      <h4 className="text-[9.5px] font-medium tracking-[0.01em] text-muted-foreground">
+      <h4 className="text-[9.5px] font-medium tracking-[0.01em] text-content-secondary">
         {label}
       </h4>
       {summary !== undefined && summary !== null ? (
-        <span className="ml-auto flex min-w-0 items-center justify-end gap-1.5 truncate font-mono text-[9px] tabular-nums text-muted-foreground">
+        <span className="ml-auto flex min-w-0 items-center justify-end gap-1.5 truncate font-mono text-[9px] tabular-nums text-content-tertiary">
           {summary}
         </span>
       ) : null}

@@ -103,7 +103,7 @@ export const DEFAULT_LAYOUTS: Record<
   Record<Orientation, Layout>
 > = {
   outer: {
-    horizontal: { main: 52, side: 48 },
+    horizontal: { main: 60, side: 40 },
     vertical: { main: 40, side: 60 },
   },
   inner: {

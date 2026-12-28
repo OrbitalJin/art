@@ -22,7 +22,7 @@ export const MemoryItemDetail: FC<{ item: Shard }> = ({ item }) => (
       items={[KIND_LABELS[item.kind], STATUS_LABELS[item.status], sourceLabel(item)]}
     />
     {item.detail ? (
-      <p className="whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">
+      <p className="whitespace-pre-wrap text-xs leading-relaxed text-content-secondary">
         {item.detail}
       </p>
     ) : null}

@@ -85,6 +85,10 @@ interface SettingsState {
   setMemoryMode: (mode: MemoryMode) => void;
   setMemoryNewSessions: (enabled: boolean) => void;
   setMemorySensitive: (mode: MemorySensitive) => void;
+  resetModelsAndKeysDefaults: () => void;
+  resetMemoryDefaults: () => void;
+  resetAccessDefaults: () => void;
+  resetIdentityDefaults: () => void;
   resetSettings: () => void;
 }
 
@@ -192,6 +196,28 @@ export const useSettingsStore = create<SettingsState>()(
         set({ memoryNewSessions: enabled }),
       setMemorySensitive: (mode: MemorySensitive) =>
         set({ memorySensitive: mode }),
+      // Resets this page's preferences and deliberately keeps stored keys.
+      resetModelsAndKeysDefaults: () =>
+        set({
+          keySource: initialState.keySource,
+          defaultModel: initialState.defaultModel,
+          enterKeySends: initialState.enterKeySends,
+          globalModelPicker: initialState.globalModelPicker,
+          favoriteModels: initialState.favoriteModels,
+        }),
+      resetMemoryDefaults: () =>
+        set({
+          memoryMode: initialState.memoryMode,
+          memoryNewSessions: initialState.memoryNewSessions,
+          memorySensitive: initialState.memorySensitive,
+        }),
+      resetAccessDefaults: () =>
+        set({ defaultAccessMode: initialState.defaultAccessMode }),
+      resetIdentityDefaults: () =>
+        set({
+          userProfile: { ...DEFAULT_USER_PROFILE },
+          agentProfile: { ...DEFAULT_AGENT_PROFILE },
+        }),
       resetSettings: () => set(initialState),
     }),
     {

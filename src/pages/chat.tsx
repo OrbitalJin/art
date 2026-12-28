@@ -111,7 +111,7 @@ export const Chat = () => {
           <MessageList messages={messages} />
           {settledAt ? (
             <div className="mx-auto flex w-full max-w-3xl shrink-0 justify-center px-2 pb-2">
-              <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card py-1 pl-2.5 pr-1 text-2xs text-muted-foreground">
+              <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card py-1 pl-2.5 pr-1 text-2xs text-content-secondary">
                 <span
                   aria-hidden
                   className="flex size-4 shrink-0 items-center justify-center rounded-md bg-muted text-foreground"

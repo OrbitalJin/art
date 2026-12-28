@@ -49,7 +49,7 @@ const RevertAction: React.FC<{
                 variant="ghost"
                 aria-label="Revert to here"
                 disabled={disabled}
-                className="size-7 text-muted-foreground/70 hover:bg-destructive/10 hover:text-destructive"
+                className="size-7 text-content-tertiary hover:bg-destructive/10 hover:text-destructive"
               />
             }
           />
@@ -142,7 +142,7 @@ export const MessageFooter: React.FC<FooterProps> = ({
         <time
           dateTime={new Date(createdAt).toISOString()}
           title={formatDate(createdAt)}
-          className="mr-1 text-xs tabular-nums text-muted-foreground/60 select-none"
+          className="mr-1 text-xs tabular-nums text-content-tertiary select-none"
         >
           {formatMessageTime(createdAt)}
         </time>

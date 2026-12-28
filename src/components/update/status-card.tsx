@@ -21,7 +21,7 @@ const TONE_DOT: Record<Tone, string> = {
 };
 
 const TONE_ICON: Record<Tone, string> = {
-  default: "text-muted-foreground",
+  default: "text-content-secondary",
   success: "text-emerald-500",
   error: "text-destructive",
   info: "text-amber-500",
@@ -80,7 +80,7 @@ export const StatusCard: React.FC<Props> = ({
         {title || badge ? (
           <div className="flex flex-wrap items-center gap-2">
             {title ? (
-              <p className="text-sm font-medium text-foreground/90">
+              <p className="text-sm font-medium text-content-primary">
                 {title}
               </p>
             ) : null}
@@ -90,7 +90,7 @@ export const StatusCard: React.FC<Props> = ({
 
         {children ??
           (description ? (
-            <p className="mt-0.5 text-xs leading-snug break-words text-muted-foreground">
+            <p className="mt-0.5 text-xs leading-snug break-words text-content-secondary">
               {description}
             </p>
           ) : null)}

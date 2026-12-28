@@ -34,12 +34,12 @@ export const TaskDueDatePicker: React.FC<TaskDueDatePickerProps> = ({
                 variant="outline"
                 className={cn(
                   "min-w-0 flex-1 justify-start gap-2 font-normal h-9",
-                  !value && "text-muted-foreground",
+                  !value && "text-content-secondary",
                 )}
               />
             }
           >
-              <CalendarIcon className="size-4 shrink-0 text-muted-foreground" />
+              <CalendarIcon className="size-4 shrink-0 text-content-secondary" />
               <span className="truncate">{label}</span>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-2" align="start">

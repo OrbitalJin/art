@@ -24,11 +24,11 @@ const isKind = (value: string): value is ShardKind =>
   SHARD_KINDS.includes(value as ShardKind);
 
 const labelClassName =
-  "font-mono text-[9.5px] font-normal tracking-[0.01em] text-muted-foreground/60";
+  "font-mono text-[9.5px] font-normal tracking-[0.01em] text-content-tertiary";
 const lineFieldClassName =
-  "h-8 rounded-none border-x-0 border-t-0 border-b border-border/60 bg-transparent px-0 pb-1 pt-0 text-[12.5px] tracking-[-0.003em] text-foreground shadow-none outline-none transition-colors placeholder:text-muted-foreground/45 focus-visible:border-foreground/35 focus-visible:ring-0 md:text-[12.5px] dark:border-border/60 dark:bg-transparent dark:hover:bg-transparent dark:focus-visible:border-foreground/35";
+  "h-8 rounded-none border-x-0 border-t-0 border-b border-border/60 bg-transparent px-0 pb-1 pt-0 text-[12.5px] tracking-[-0.003em] text-foreground shadow-none outline-none transition-colors placeholder:text-content-tertiary focus-visible:border-foreground/35 focus-visible:ring-0 md:text-[12.5px] dark:border-border/60 dark:bg-transparent dark:hover:bg-transparent dark:focus-visible:border-foreground/35";
 const lineTextareaClassName =
-  "min-h-0 resize-none rounded-none border-x-0 border-t-0 border-b border-border/60 bg-transparent px-0 py-0 text-[12px] leading-[1.62] tracking-[0.001em] text-foreground/85 shadow-none outline-none transition-colors placeholder:text-muted-foreground/45 focus-visible:border-foreground/35 focus-visible:ring-0 md:text-[12px] dark:border-border/60 dark:bg-transparent dark:focus-visible:border-foreground/35";
+  "min-h-0 resize-none rounded-none border-x-0 border-t-0 border-b border-border/60 bg-transparent px-0 py-0 text-[12px] leading-[1.62] tracking-[0.001em] text-content-primary shadow-none outline-none transition-colors placeholder:text-content-tertiary focus-visible:border-foreground/35 focus-visible:ring-0 md:text-[12px] dark:border-border/60 dark:bg-transparent dark:focus-visible:border-foreground/35";
 const lineFieldStyle = { borderWidth: "0 0 1px", borderRadius: 0 } as const;
 
 interface MemoryFormPageProps {
@@ -79,7 +79,7 @@ export const MemoryFormPage = ({
           type="button"
           onClick={onBack}
           aria-label="Back to memory"
-          className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[12px] font-[500] text-muted-foreground/80 outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[12px] font-[500] text-content-tertiary outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           <ArrowLeft className="size-3.5" strokeWidth={1.75} />
           Memory
@@ -92,7 +92,7 @@ export const MemoryFormPage = ({
           type="button"
           aria-label="Close memory"
           onClick={onClose}
-          className="ml-auto inline-flex size-7 flex-none items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="ml-auto inline-flex size-7 flex-none items-center justify-center rounded-md text-content-secondary outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           <X className="size-3.5" strokeWidth={1.75} />
         </button>
@@ -115,7 +115,7 @@ export const MemoryFormPage = ({
               }
               autoFocus
               style={lineFieldStyle}
-              className="min-h-[56px] resize-none rounded-none border-x-0 border-t-0 border-b border-border/60 bg-transparent px-0 py-0 text-[18px] font-[540] leading-[1.38] tracking-[-0.015em] text-foreground shadow-none outline-none transition-colors placeholder:text-muted-foreground/35 focus-visible:border-foreground/35 focus-visible:ring-0 md:text-[18px] dark:border-border/60 dark:bg-transparent dark:focus-visible:border-foreground/35"
+              className="min-h-[56px] resize-none rounded-none border-x-0 border-t-0 border-b border-border/60 bg-transparent px-0 py-0 text-[18px] font-[540] leading-[1.38] tracking-[-0.015em] text-foreground shadow-none outline-none transition-colors placeholder:text-content-tertiary focus-visible:border-foreground/35 focus-visible:ring-0 md:text-[18px] dark:border-border/60 dark:bg-transparent dark:focus-visible:border-foreground/35"
             />
           </div>
 
@@ -237,7 +237,7 @@ export const MemoryFormPage = ({
                 style={lineFieldStyle}
                 className={lineFieldClassName}
               />
-              <p className="text-[10.8px] leading-relaxed text-muted-foreground/55">
+              <p className="text-[10.8px] leading-relaxed text-content-tertiary">
                 Optional, for events. Leave empty for a memory that stays.
               </p>
             </div>
@@ -252,14 +252,14 @@ export const MemoryFormPage = ({
       </div>
 
       <footer className="flex h-[46px] flex-none items-center justify-between gap-4 border-t border-border/60 bg-background/20 px-5">
-        <span className="hidden font-mono text-[9.2px] tracking-[0.02em] text-muted-foreground/50 sm:inline">
+        <span className="hidden font-mono text-[9.2px] tracking-[0.02em] text-content-tertiary sm:inline">
           esc back
         </span>
         <div className="ml-auto flex items-center gap-4">
           <button
             type="button"
             onClick={onBack}
-            className="rounded-sm px-1.5 py-1 text-[11.5px] font-[500] text-muted-foreground/80 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="rounded-sm px-1.5 py-1 text-[11.5px] font-[500] text-content-tertiary outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             Cancel
           </button>

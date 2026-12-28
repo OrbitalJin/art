@@ -49,6 +49,25 @@ html :where(*, *::before, *::after) {
     0px 20px 25px -5px hsl(0 0% 0% / 0.1), 0px 8px 10px -6px hsl(0 0% 0% / 0.1);
   --shadow-2xl: 0px 25px 50px -12px hsl(0 0% 0% / 0.25);
   --shadow-panel: 0 12px 32px oklch(0.2 0.01 265 / 0.16);
+
+  /* Derived text hierarchy: every theme gets all four levels from its own
+     foreground, muted-foreground and background tokens. */
+  --text-primary: var(--foreground);
+  --text-secondary: color-mix(
+    in oklch,
+    var(--foreground) 50%,
+    var(--muted-foreground)
+  );
+  --text-tertiary: color-mix(
+    in oklch,
+    var(--muted-foreground) 85%,
+    var(--foreground)
+  );
+  --text-disabled: color-mix(
+    in oklch,
+    var(--muted-foreground) 55%,
+    var(--background)
+  );
 }
 
 @custom-variant dark (&:is(.dark *));
@@ -144,6 +163,10 @@ body {
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-foreground: var(--foreground);
+  --color-content-primary: var(--text-primary);
+  --color-content-secondary: var(--text-secondary);
+  --color-content-tertiary: var(--text-tertiary);
+  --color-content-disabled: var(--text-disabled);
   --color-background: var(--background);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);

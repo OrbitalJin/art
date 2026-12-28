@@ -29,10 +29,6 @@ import {
 } from "@/lib/interval/layout";
 import { useIntervalPrefsStore } from "@/lib/store/use-interval-prefs-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
-import {
-  useIntervalTimer,
-  type SessionVariant,
-} from "@/contexts/interval-context";
 import { cn } from "@/lib/utils";
 
 // The gutter is the separator itself: 8px wide, transparent, tinted on hover.
@@ -180,8 +176,8 @@ const IntervalContent = () => {
             title="Drag to rearrange"
             onPointerDown={(event) => dnd.startDrag(tile, event)}
             className={cn(
-              "absolute top-2 right-2 z-10 cursor-grab touch-none rounded-md text-muted-foreground",
-              "opacity-0 transition-opacity group-hover/tile:opacity-70 hover:bg-accent hover:text-foreground hover:opacity-100 focus-visible:opacity-100",
+              "absolute top-2 right-2 z-10 cursor-grab touch-none rounded-md text-content-secondary",
+              "opacity-70 transition-opacity hover:bg-accent hover:text-foreground hover:opacity-100 focus-visible:opacity-100",
               "active:cursor-grabbing",
             )}
           >
@@ -277,31 +273,11 @@ const IntervalContent = () => {
   );
 };
 
-const VARIANT_LABEL: Record<SessionVariant, string> = {
-  focus: "Focus",
-  shortBreak: "Short break",
-  longBreak: "Long break",
-};
-
-const TimerContext = () => {
-  const { variant, minutes, seconds } = useIntervalTimer();
-  const clock = `${minutes}:${seconds.toString().padStart(2, "0")}`;
-
-  return (
-    <span className="flex items-center gap-1.5 tabular-nums">
-      <span>{VARIANT_LABEL[variant]}</span>
-      <span aria-hidden className="text-muted-foreground/50">
-        ·
-      </span>
-      <span>{clock}</span>
-    </span>
-  );
-};
-
-// The provider lives above the routes (see App.tsx) so a running session
-// survives navigation; this page only renders the timer's view.
+// The provider lives above the routes (see App.tsx) but that running session
+// survives navigation; this page only renders the timer's view. The header
+// timer stays out of the way because the large timer tile is always on screen.
 export const Interval = () => (
-  <PageFrame title={<TimerContext />}>
+  <PageFrame>
     <IntervalContent />
   </PageFrame>
 );

@@ -81,6 +81,11 @@ describe("normalizeIntervalState", () => {
     expect(state.inner.vertical).toEqual({ "side-0": 30, "side-1": 70 });
   });
 
+  test("uses the 60/40 default column split", () => {
+    const state = normalizeIntervalState(null);
+    expect(state.outer.horizontal).toEqual({ main: 60, side: 40 });
+  });
+
   test("rejects a side list that repeats the big tile", () => {
     const state = normalizeIntervalState({
       big: "memo",
