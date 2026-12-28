@@ -31,7 +31,7 @@ export const Memo: React.FC<Props> = ({ className }) => {
   return (
     <EditorContent
       editor={editor}
-      className={cn(className, "h-full p-5 pr-10 text-sm")}
+      className={cn("memo-editor min-h-0 flex-1 overflow-y-auto", className)}
     />
   );
 };

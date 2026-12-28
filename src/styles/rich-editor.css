@@ -235,3 +235,56 @@
     }
   }
 }
+
+
+/* Interval memo: same rich-text surface as the journal, sized for a page
+   column beside the timer instead of a full-width note. */
+.memo-editor .rich-editor {
+  @apply text-[13px] leading-[1.68] text-foreground;
+  min-height: 100%;
+  padding-bottom: 16px;
+}
+
+.memo-editor .rich-editor::after {
+  display: none;
+}
+
+.memo-editor .rich-editor > :first-child {
+  margin-top: 0;
+}
+
+.memo-editor .rich-editor p {
+  @apply my-2;
+}
+
+.memo-editor .rich-editor p.is-empty::before,
+.memo-editor .rich-editor h1.is-empty::before,
+.memo-editor .rich-editor h2.is-empty::before,
+.memo-editor .rich-editor h3.is-empty::before {
+  @apply text-muted-foreground;
+}
+
+.memo-editor .rich-editor h1,
+.memo-editor .rich-editor h2,
+.memo-editor .rich-editor h3 {
+  @apply mt-4 mb-2 text-[15px] tracking-[-0.015em] text-foreground;
+}
+
+.memo-editor .rich-editor h4,
+.memo-editor .rich-editor h5,
+.memo-editor .rich-editor h6 {
+  @apply mt-3 mb-1.5 text-[13px];
+}
+
+.memo-editor .rich-editor ul,
+.memo-editor .rich-editor ol {
+  @apply my-2 pl-5;
+}
+
+.memo-editor .rich-editor li {
+  @apply my-1;
+}
+
+.memo-editor .rich-editor mark {
+  @apply rounded-sm bg-primary/20 px-0.5 text-foreground;
+}

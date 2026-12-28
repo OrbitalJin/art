@@ -1,113 +1,129 @@
-import { memo } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Pause, Play, RotateCcw, SkipForward } from "lucide-react";
-import {
-  useIntervalTimer,
-  type SessionVariant,
-} from "@/contexts/interval-context";
+import { useIntervalTimer } from "@/contexts/interval-context";
 
-interface SessionDotsProps {
-  current: number;
+interface TimerTicksProps {
+  completed: number;
   total: number;
+  tone: string;
 }
 
-export const SessionDots: React.FC<SessionDotsProps> = ({ current, total }) => (
-  <div className="mx-auto flex w-[9.5rem] flex-wrap justify-center gap-2">
-    {[...Array(total).keys()].map((i) => (
-      <div
-        key={i}
+export const TimerTicks: React.FC<TimerTicksProps> = ({
+  completed,
+  total,
+  tone,
+}) => (
+  <span className="flex flex-wrap items-center gap-1" aria-hidden="true">
+    {Array.from({ length: total }, (_, index) => (
+      <span
+        key={index}
         className={cn(
-          "h-4 w-2 rounded-full",
-          i < current ? "bg-primary" : "bg-primary/30",
+          "h-[3px] w-4 rounded-full",
+          index < completed ? tone : "bg-muted",
         )}
       />
     ))}
-  </div>
+  </span>
 );
+
+interface TimerProgressProps {
+  progress: number;
+  tone: string;
+  className?: string;
+}
+
+export const TimerProgress: React.FC<TimerProgressProps> = ({
+  progress,
+  tone,
+  className,
+}) => {
+  const clamped = Math.max(0, Math.min(100, progress));
+
+  return (
+    <div
+      role="progressbar"
+      aria-label="Session progress"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(clamped)}
+      className={cn(
+        "h-0.5 w-full overflow-hidden rounded-full bg-muted",
+        className,
+      )}
+    >
+      <div
+        className={cn("h-full rounded-full", tone)}
+        style={{ width: `${clamped}%` }}
+      />
+    </div>
+  );
+};
 
 interface TimerControlsProps {
   session: ReturnType<typeof useIntervalTimer>;
+  size?: "default" | "fullscreen";
 }
 
-export const TimerControls: React.FC<TimerControlsProps> = ({ session }) => {
+export const TimerControls: React.FC<TimerControlsProps> = ({
+  session,
+  size = "default",
+}) => {
+  const large = size === "fullscreen";
   const primaryLabel = session.isRunning ? "Pause timer" : "Start timer";
+  const iconButtonClassName = cn(
+    "size-7 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+    large && "size-9 rounded-lg",
+  );
 
   return (
     <div
       className={cn(
-        "mt-3 flex items-center gap-2 rounded-full border border-border bg-background/70 p-1.5 shadow-sm backdrop-blur",
+        "flex items-center gap-1.5",
+        large && "gap-2.5",
       )}
     >
       <Button
+        type="button"
         variant="ghost"
         size="icon"
         aria-label="Reset timer"
         title="Reset timer"
-        className="size-7 rounded-full"
         onClick={session.reset}
+        className={iconButtonClassName}
       >
-        <RotateCcw className="h-3.5 w-3.5" />
+        <RotateCcw className={cn("size-3.5", large && "size-4")} />
       </Button>
 
       <Button
+        type="button"
         size="sm"
         aria-label={primaryLabel}
         onClick={session.isRunning ? session.pause : session.resume}
-        className="h-7 gap-1.5 rounded-full px-3 shadow-sm"
+        className={cn(
+          "h-[30px] gap-1.5 rounded-lg px-3 text-[11px] font-medium",
+          large && "h-10 gap-2 rounded-xl px-5 text-xs",
+        )}
       >
         {session.isRunning ? (
-          <Pause className="h-3.5 w-3.5" />
+          <Pause className={cn("size-3 fill-current", large && "size-3.5")} />
         ) : (
-          <Play className="h-3.5 w-3.5" />
+          <Play className={cn("size-3 fill-current", large && "size-3.5")} />
         )}
         <span>{session.isRunning ? "Pause" : "Start"}</span>
       </Button>
 
       <Button
+        type="button"
         variant="ghost"
         size="icon"
         aria-label="Skip session"
         title="Skip session"
-        className="size-7 rounded-full"
         onClick={session.skip}
+        className={iconButtonClassName}
       >
-        <SkipForward className="h-3.5 w-3.5" />
+        <SkipForward className={cn("size-3.5", large && "size-4")} />
       </Button>
     </div>
   );
 };
-
-const VARIANT_BG: Record<SessionVariant, string> = {
-  focus: "bg-primary",
-  shortBreak: "bg-green-300",
-  longBreak: "bg-blue-300",
-};
-
-interface TimerFillProps {
-  progress: number;
-  variant: SessionVariant;
-}
-
-export const TimerFill = memo<TimerFillProps>(
-  ({ progress, variant }) => {
-    const clamped = 100 - Math.max(0, Math.min(100, progress));
-
-    return (
-      <div
-        className={cn(
-          "pointer-events-none absolute inset-[8px]",
-          "overflow-hidden rounded-lg transition-all group-hover:inset-0",
-        )}
-      >
-        <div
-          className={cn(
-            "absolute right-0 bottom-0 left-0 opacity-10 transition-[height] duration-300 ease-linear",
-            VARIANT_BG[variant],
-          )}
-          style={{ height: `${clamped}%` }}
-        />
-      </div>
-    );
-  },
-);
