@@ -95,7 +95,7 @@ export const TasksSidebarContent: React.FC<Props> = ({
       />
 
       {currentView === "calendar" ? (
-        <div className="border-t border-border pt-1">
+        <div className="pt-1">
           <TaskCalendarNav />
         </div>
       ) : null}
