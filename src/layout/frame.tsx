@@ -352,9 +352,9 @@ const DESKTOP_QUERY = "(min-width: 1024px)";
 
 /**
  * The desktop frame: a full-height flat card sidebar owning the top-left
- * corner, then the right column with the 42px top bar over the flat main pane
- * and docked inspector. Panes stay edge-to-edge and pick up the theme's
- * corner radius token.
+ * corner, then the right column with the 42px top bar over the main pane and
+ * docked inspector. Open panes are separated from the main view by a gap-2
+ * gutter so both sidebars can be open without the three surfaces colliding.
  *
  * Below lg both panes leave the row and become exclusive overlays. The
  * compact overlay choice is local, so opening one panel over the other never
@@ -463,7 +463,13 @@ export const PageFrame: React.FC<PageFrameProps> = ({
             inspectorOpen={inspectorVisible}
             onToggleInspector={toggleInspector}
           />
-          <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
+          <div
+            className={cn(
+              "flex min-h-0 min-w-0 flex-1 overflow-hidden",
+              sidebarVisible && "lg:pl-2",
+              inspectorVisible && "lg:gap-2",
+            )}
+          >
             <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-none bg-background">
               {children}
             </main>

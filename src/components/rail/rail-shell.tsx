@@ -62,9 +62,9 @@ export const RailShell: React.FC<Props> = ({
       <div
         data-state={inspectorOpen ? "expanded" : "collapsed"}
         className={cn(
-          "flex min-h-0 shrink-0 overflow-hidden rounded-none",
+          "flex min-h-0 shrink-0 overflow-hidden rounded-none motion-reduce:transition-none",
           // Drawer below lg
-          "fixed inset-y-0 right-0 z-50 w-[85%] max-w-[308px] border-l border-border bg-card transition-transform duration-150",
+          "fixed inset-y-0 right-0 z-50 w-[85%] max-w-[308px] border-l border-border bg-card transition-[transform,width] duration-200 ease-out",
           inspectorOpen
             ? "translate-x-0"
             : "translate-x-full pointer-events-none",

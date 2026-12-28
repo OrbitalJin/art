@@ -6,15 +6,9 @@ import {
 } from "react";
 import { useChat } from "@ai-sdk/react";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-import {
-  ArrowUp,
-  Check,
-  Copy,
-  MessagesSquare,
-  Square,
-  X,
-} from "lucide-react";
+import { ArrowUp, Square, X } from "lucide-react";
 import { Renderer } from "@/components/chat/messages/renderer";
+import { ThinkingSection } from "@/components/chat/messages/thinking-section";
 import { useFrameLayout } from "@/layout/frame-context";
 import type { SideChatState } from "@/contexts/chat-context";
 import { useModelCatalog } from "@/lib/store/use-model-catalog-store";
@@ -32,44 +26,42 @@ import { cn } from "@/lib/utils";
 const STICK_THRESHOLD = 48;
 const MAX_INPUT_HEIGHT = 84;
 
-const footerActionClassName =
-  "-ml-1.5 flex h-[22px] items-center gap-[5px] rounded-[5px] px-1.5 text-[10px] font-medium leading-none text-content-secondary outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50";
+/** Reasoning parts joined in order; the fold always renders above the reply. */
+const reasoningOf = (message: ChatUIMessage): string =>
+  message.parts
+    .flatMap((part) => (part.type === "reasoning" ? [part.text] : []))
+    .filter((text) => text.trim().length > 0)
+    .join("\n\n");
 
-const StreamingIndicator: React.FC = () => (
-  <span className="inline-flex items-center gap-1.5 text-[10px] font-medium leading-none text-content-secondary">
-    <span
-      aria-hidden
-      className="size-1.5 animate-pulse rounded-full bg-emerald-500 motion-reduce:animate-none"
-    />
-    <span>Writing</span>
-    <span
-      aria-hidden
-      className="inline-block h-3 w-0.5 animate-pulse rounded-full bg-primary motion-reduce:animate-none"
-    />
+const WaitingIndicator: React.FC = () => (
+  <span className="inline-block animate-pulse text-[10.5px] leading-none text-content-secondary motion-reduce:animate-none">
+    Thinking
   </span>
 );
 
-const EmptySideChat: React.FC = () => (
-  <div className="flex min-h-full flex-col items-center justify-center px-[30px] pb-[52px] pt-5 text-center">
-    <span
-      aria-hidden
-      className="mb-3.5 grid size-10 place-items-center rounded-[11px] border border-border bg-muted text-content-secondary"
-    >
-      <MessagesSquare className="size-[17px]" strokeWidth={1.75} />
-    </span>
-    <h3 className="text-sm font-semibold leading-[1.32] tracking-[-0.012em] text-foreground">
-      Ask a quick aside.
-    </h3>
-    <p className="mt-1.5 max-w-[224px] text-[11.5px] leading-[1.62] text-content-secondary">
-      It can read this chat as it is now. Nothing here is saved, and the thread
-      stays untouched.
-    </p>
-    <div className="mt-3.5 flex flex-wrap items-center justify-center gap-1.5 text-[10px] leading-normal text-content-secondary">
-      <kbd className="inline-flex h-[19px] items-center rounded-sm border border-border bg-card px-1.5 font-mono text-[9px] leading-none text-foreground">
-        /btw
-      </kbd>
-      <span>in the main composer opens this pane.</span>
-    </div>
+const SIDE_CHAT_STARTERS = [
+  "Summarize this thread",
+  "Explain the last reply",
+  "What should I do next?",
+] as const;
+
+const EmptySideChat: React.FC<{ onPick: (text: string) => void }> = ({
+  onPick,
+}) => (
+  <div className="flex flex-col gap-1.5 px-[14px] pt-3">
+    {SIDE_CHAT_STARTERS.map((starter, index) => (
+      <button
+        key={starter}
+        type="button"
+        onClick={() => onPick(starter)}
+        className="flex w-full items-center justify-between gap-3 rounded-[7px] border border-border bg-card px-3 py-[7px] text-left text-[12px] leading-[1.4] text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
+      >
+        <span>{starter}</span>
+        <span className="shrink-0 font-mono text-[10px] leading-none text-content-tertiary">
+          {index + 1}
+        </span>
+      </button>
+    ))}
   </div>
 );
 
@@ -82,7 +74,7 @@ interface AssistantTurnProps {
   onCopy: () => void;
 }
 
-const AssistantTurnView: React.FC<AssistantTurnProps & { message: ChatUIMessage }> = ({
+const AssistantTurnView: React.FC<AssistantTurnProps> = ({
   message,
   text,
   streaming,
@@ -93,18 +85,27 @@ const AssistantTurnView: React.FC<AssistantTurnProps & { message: ChatUIMessage 
   const status = statusOf(message);
   const stopped = status === "aborted";
   const hasProse = text.trim().length > 0;
+  const reasoning = reasoningOf(message);
+  const hasReasoning = reasoning.trim().length > 0;
+  const reasoningActive = streaming && !hasProse;
 
-  if (!hasProse && !streaming && !stopped) return null;
+  if (!hasProse && !hasReasoning && !streaming && !stopped) return null;
 
   return (
     <div className="min-w-0 text-[12.5px] leading-[1.6] text-foreground">
+      {hasReasoning ? (
+        <ThinkingSection
+          reasoning={reasoning}
+          status={reasoningActive ? "streaming" : "done"}
+        />
+      ) : null}
       {hasProse ? (
         <div className="min-w-0 break-words">
           <Renderer
             content={text}
             streaming={streaming}
             className={cn(
-              "text-[12.5px] leading-[1.6] text-foreground",
+              "text-[12.5px] leading-[1.64] text-foreground",
               "[&_p]:my-2 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0",
               "[&_ul]:my-2 [&_ol]:my-2 [&_li]:my-0.5",
               "[&_pre]:text-[10.5px]",
@@ -112,33 +113,24 @@ const AssistantTurnView: React.FC<AssistantTurnProps & { message: ChatUIMessage 
           />
         </div>
       ) : null}
-      <div className="mt-1 flex min-h-[22px] items-center gap-2">
-        {streaming ? (
-          <StreamingIndicator />
-        ) : (
-          <>
-            {hasProse ? (
-              <button
-                type="button"
-                onClick={onCopy}
-                aria-label={copied ? "Copied reply" : "Copy reply"}
-                title="Copy"
-                className={footerActionClassName}
-              >
-                {copied ? (
-                  <Check className="size-[11px] text-emerald-500" />
-                ) : (
-                  <Copy className="size-[11px]" />
-                )}
-                <span>{copied ? "Copied" : "Copy"}</span>
-              </button>
-            ) : null}
-            <span className="ml-auto whitespace-nowrap font-mono text-[9px] leading-none text-content-secondary">
-              {stopped ? "Stopped" : modelName}
-            </span>
-          </>
-        )}
-      </div>
+      {streaming && !hasProse && !hasReasoning ? <WaitingIndicator /> : null}
+      {!streaming ? (
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <span className="font-mono text-[9px] leading-none text-content-tertiary">
+            {stopped ? "Stopped" : modelName}
+          </span>
+          {hasProse ? (
+            <button
+              type="button"
+              onClick={onCopy}
+              aria-label={copied ? "Copied reply" : "Copy reply"}
+              className="rounded-sm text-[10px] leading-none text-content-tertiary outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:underline"
+            >
+              {copied ? "Copied" : "Copy"}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 };
@@ -146,7 +138,7 @@ const AssistantTurnView: React.FC<AssistantTurnProps & { message: ChatUIMessage 
 const UserTurn: React.FC<{ message: ChatUIMessage }> = ({ message }) => {
   const text = message.metadata?.displayText ?? textOf(message);
   return (
-    <div className="ml-[18px] whitespace-pre-wrap break-words rounded-lg bg-muted px-2.5 py-2 text-[11.5px] font-normal leading-[1.5] text-foreground">
+    <div className="max-w-[88%] self-end rounded-[7px] bg-muted px-2.5 py-[7px] text-xs leading-[1.5] font-normal break-words whitespace-pre-wrap text-foreground">
       {text}
     </div>
   );
@@ -219,6 +211,25 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
     viewport.scrollTop = viewport.scrollHeight;
   }, [messages, status, error, sideChat.error]);
 
+  // Esc closes the aside, matching the empty-state hint.
+  useEffect(() => {
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing)
+        return;
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target.closest('[role="dialog"], [role="alertdialog"]')
+      ) {
+        return;
+      }
+      event.preventDefault();
+      onClose();
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [onClose]);
+
   useEffect(
     () => () => {
       if (copyTimerRef.current !== null) {
@@ -247,6 +258,12 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
     inputRef.current?.focus({ preventScroll: true });
   };
 
+  const handleSuggestion = (text: string) => {
+    if (streaming) return;
+    if (onSend(text)) setActionError(null);
+    inputRef.current?.focus({ preventScroll: true });
+  };
+
   const handleStop = () => {
     onStop();
     inputRef.current?.focus({ preventScroll: true });
@@ -254,6 +271,23 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (
+      visible.length === 0 &&
+      !errorMessage &&
+      draft.length === 0 &&
+      !streaming &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey &&
+      (event.key === "1" || event.key === "2" || event.key === "3")
+    ) {
+      const starter = SIDE_CHAT_STARTERS[Number(event.key) - 1];
+      if (starter) {
+        event.preventDefault();
+        handleSuggestion(starter);
+        return;
+      }
+    }
     if (event.key !== "Enter") return;
     const shouldSend = enterKeySends ? !event.shiftKey : event.shiftKey;
     if (!shouldSend) return;
@@ -289,40 +323,29 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
   };
 
   const lastMessageId = messages[messages.length - 1]?.id;
+  const isEmpty = visible.length === 0 && !errorMessage;
 
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card">
-      <header className="shrink-0 border-b border-border bg-background">
-        <div className="flex items-center gap-2 pl-4 pr-2 pt-[11px]">
-          <h2 className="min-w-0 flex-1 text-[13px] font-semibold leading-5 tracking-[-0.008em] text-foreground">
-            Side chat
-          </h2>
-          <span
-            className="inline-flex shrink-0 items-center gap-[5px] whitespace-nowrap text-[10px] font-medium leading-none text-content-secondary"
-            title="Transient: it closes with the side chat or when you leave this session."
-          >
-            <span
-              aria-hidden
-              className="size-1.5 shrink-0 rounded-full border-[1.5px] border-primary"
-            />
-            Ephemeral
-          </span>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close side chat and discard it"
-            title="Close side chat and discard"
-            className="flex size-[26px] shrink-0 items-center justify-center rounded-full text-content-secondary outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-          >
-            <X className="size-[15px]" strokeWidth={1.75} />
-          </button>
-        </div>
-        <div
-          aria-label="Read-only. Can read this chat, won't change anything."
-          className="mt-0.5 whitespace-nowrap pb-[11px] pl-4 pr-2 text-[10.5px] leading-[15px] text-content-secondary"
+    <div className="animate-in flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background duration-150 fade-in slide-in-from-right-1 motion-reduce:animate-none">
+      <header className="flex h-[42px] shrink-0 items-center gap-2 border-b border-border pr-2 pl-[14px]">
+        <h2 className="min-w-0 text-[13px] leading-5 font-semibold tracking-[-0.005em] text-foreground">
+          Aside
+        </h2>
+        <span
+          className="ml-auto shrink-0 text-[9.5px] leading-none whitespace-nowrap text-content-tertiary"
+          title="Read-only and not saved. Closes with the side chat or when you leave this session."
         >
-          Can read this chat, won't change anything.
-        </div>
+          Read-only · not saved
+        </span>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close side chat and discard it"
+          title="Close and discard"
+          className="flex size-6 shrink-0 items-center justify-center rounded-[5px] text-content-secondary outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
+        >
+          <X className="size-[13px]" strokeWidth={1.75} />
+        </button>
       </header>
 
       <div
@@ -331,7 +354,7 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
         {visible.length > 0 ? (
-          <div className="flex flex-col gap-[13px] px-3 pb-4 pt-3">
+          <div className="flex flex-col gap-[18px] px-[14px] pt-1.5 pb-[14px]">
             {visible.map((message, index) => {
               if (message.role === "user") {
                 return <UserTurn key={message.id} message={message} />;
@@ -355,56 +378,63 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
             })}
             {waitingForReply ? (
               <div className="min-w-0">
-                <StreamingIndicator />
+                <WaitingIndicator />
               </div>
             ) : null}
           </div>
         ) : errorMessage ? null : (
-          <EmptySideChat />
+          <EmptySideChat onPick={handleSuggestion} />
         )}
         {errorMessage ? (
           <div
             role="alert"
-            className={cn(
-              "px-3 pb-3",
-              visible.length === 0 && "pt-3",
-            )}
+            className={cn("px-[14px] pb-[14px]", visible.length === 0 && "pt-[14px]")}
           >
-            <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-2.5 py-2 text-[11px] leading-snug text-destructive">
+            <div className="rounded-[7px] border border-destructive/30 bg-destructive/5 px-2.5 py-2 text-[11px] leading-snug text-destructive">
               {errorMessage}
             </div>
           </div>
         ) : null}
       </div>
 
-      <footer className="shrink-0 border-t border-border bg-background px-3 pb-3 pt-2.5">
-        <div className="flex min-h-11 items-end gap-1.5 rounded-full border border-border bg-card py-[5px] pl-[15px] pr-[5px] shadow-sm transition-[border-color,box-shadow] duration-150 focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/25 motion-reduce:transition-none">
-          <textarea
-            ref={inputRef}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={handleKeyDown}
-            rows={1}
-            placeholder="Ask aside…"
-            aria-label="Ask aside"
-            spellCheck={false}
-            autoCapitalize="off"
-            className="block max-h-[84px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent py-1.5 text-[13px] leading-[22px] text-foreground caret-primary outline-none placeholder:text-content-secondary"
-          />
-          <button
-            type="button"
-            onClick={streaming ? handleStop : handleSend}
-            disabled={!streaming && !draft.trim()}
-            aria-label={streaming ? "Stop generating" : "Send aside"}
-            title={streaming ? "Stop" : "Send"}
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-30 disabled:hover:opacity-30"
-          >
-            {streaming ? (
-              <Square className="size-[11px] animate-pulse fill-current motion-reduce:animate-none" />
-            ) : (
-              <ArrowUp className="size-[15px]" strokeWidth={2} />
-            )}
-          </button>
+      <footer className="flex shrink-0 flex-col gap-4 px-[14px] pb-[10px]">
+        {isEmpty ? (
+          <p className="m-0 text-center text-[9.5px] leading-[1.4] text-content-tertiary">
+            Press 1–3 in an empty box · Esc closes · /btw reopens
+          </p>
+        ) : null}
+        <div className="flex flex-col gap-2 rounded-[9px] border border-border bg-card p-2.5">
+          <span className="inline-flex w-fit items-center rounded-[4px] bg-muted px-1.5 py-[3px] text-[9.5px] leading-none text-content-secondary">
+            Context: whole thread
+          </span>
+          <div className="flex items-end gap-2">
+            <textarea
+              ref={inputRef}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={handleKeyDown}
+              rows={1}
+              placeholder="Ask aside…"
+              aria-label="Ask aside"
+              spellCheck={false}
+              autoCapitalize="off"
+              className="block max-h-[84px] min-h-[22px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent p-0 text-[12.5px] leading-[22px] text-foreground caret-primary outline-none focus:outline-none focus-visible:outline-none placeholder:text-content-tertiary"
+            />
+            <button
+              type="button"
+              onClick={streaming ? handleStop : handleSend}
+              disabled={!streaming && !draft.trim()}
+              aria-label={streaming ? "Stop generating" : "Send aside"}
+              title={streaming ? "Stop" : "Send"}
+              className="flex size-[34px] shrink-0 items-center justify-center rounded-[7px] bg-primary text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:outline-none disabled:bg-muted disabled:text-content-tertiary disabled:opacity-100 disabled:hover:opacity-100"
+            >
+              {streaming ? (
+                <Square className="size-3 fill-current" />
+              ) : (
+                <ArrowUp className="size-4" strokeWidth={2} />
+              )}
+            </button>
+          </div>
         </div>
       </footer>
     </div>

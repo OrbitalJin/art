@@ -195,7 +195,7 @@ export const MessageList: React.FC<Props> = ({ messages }) => {
         <MessageScrollerViewport>
           <MessageScrollerContent
             aria-busy={isSending}
-            className="mx-auto w-full min-w-0 max-w-3xl overflow-x-hidden select-text my-8"
+            className="mx-auto w-full min-w-0 max-w-3xl overflow-x-hidden px-2 my-8 select-text"
           >
             <BranchOriginMarker />
             {timeline.map((item) => {

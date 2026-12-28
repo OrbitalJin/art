@@ -57,18 +57,20 @@ const sideChatWith = (
 });
 
 describe("SideChatPanel", () => {
-  test("renders the capsule header, empty state, and aside composer without a duplicate saved label", () => {
+  test("renders the plain header, empty state, and aside composer", () => {
     const markup = renderPanel(sideChatWith([]));
 
-    expect(markup).toContain("Side chat");
-    expect(markup).toContain("Ephemeral");
+    expect(markup).toContain("Aside");
+    expect(markup).toContain("Read-only · not saved");
+    expect(markup).toContain("Summarize this thread");
+    expect(markup).toContain("Explain the last reply");
+    expect(markup).toContain("What should I do next?");
     expect(markup).toContain(
-      'aria-label="Read-only. Can read this chat, won&#x27;t change anything."',
+      "Press 1–3 in an empty box · Esc closes · /btw reopens",
     );
-    expect(markup).toContain("Can read this chat, won&#x27;t change anything.");
-    expect(markup).not.toContain("Not saved");
-    expect(markup).toContain("Ask a quick aside.");
-    expect(markup).toContain("/btw");
+    expect(markup).toContain("Context: whole thread");
+    expect(markup).not.toContain("Ephemeral");
+    expect(markup).not.toContain("Ask a quick aside.");
     expect(markup).toContain("Ask aside…");
     expect(markup).toContain('aria-label="Close side chat and discard it"');
     expect(markup).toContain('aria-label="Send aside"');
@@ -102,6 +104,36 @@ describe("SideChatPanel", () => {
     expect(markup).toContain("Voltaire");
     expect(markup).toContain("Stopped");
     expect(markup).toContain("Inline send error");
-    expect(markup).not.toContain("Ask a quick aside.");
+    expect(markup).not.toContain("Summarize this thread");
+    expect(markup).not.toContain("Press 1–3 in an empty box");
+  });
+
+  test("renders one reasoning fold above the reply", () => {
+    const reasoningMessage = {
+      id: "reasoning-a",
+      role: "assistant",
+      parts: [
+        {
+          type: "reasoning",
+          text: "Because the column is text.",
+          state: "done",
+        },
+        { type: "text", text: "It is stored as text.", state: "done" },
+      ],
+      metadata: { createdAt: 2, modelId: "model-1", status: "complete" },
+    } as ChatUIMessage;
+
+    const markup = renderPanel(
+      sideChatWith([
+        message("ask-u", "user", "why?"),
+        reasoningMessage,
+      ]),
+    );
+
+    expect(markup).toContain("Reasoning");
+    const thinkingAt = markup.indexOf('data-slot="thinking"');
+    const answerAt = markup.indexOf("It is stored as text.");
+    expect(thinkingAt).toBeGreaterThan(-1);
+    expect(answerAt).toBeGreaterThan(thinkingAt);
   });
 });

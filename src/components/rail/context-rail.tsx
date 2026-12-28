@@ -204,7 +204,7 @@ export const ContextRail: React.FC<{
     <RailShell
       label="Session"
       tabs={tabs}
-      takeoverLabel="Side chat"
+      takeoverLabel="Aside"
       takeover={
         activeSideChat ? (
           <SideChatPanel
