@@ -20,6 +20,7 @@ import {
 import { createPage } from "@/lib/store/journal/commands";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
+import { useFrameLayout } from "@/layout/frame-context";
 import { AccessControl } from "./access-control";
 import { Attach } from "./attach";
 import { StashDialogs } from "./stash/stash-dialogs";
@@ -47,6 +48,7 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
     (state) => state.setSettingsDialogOpen
   );
   const setChatState = useUIStateStore((state) => state.setChatState);
+  const { setInspectorOpen, toggleSidebar, toggleInspector } = useFrameLayout();
   const enterKeySends = useSettingsStore((state) => state.enterKeySends);
   const hasKey = useHasKey("gateway");
   const hasUploadKey = useHasKey("uploads");
@@ -83,7 +85,8 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
 
   const openRail = (section: string | null) => {
     const tab = section === "plan" ? "overview" : section ?? "overview";
-    setChatState({ railOpen: true, railSection: tab });
+    setChatState({ railSection: tab });
+    setInspectorOpen(true);
   };
 
   const handleSend = () => {
@@ -114,14 +117,10 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
         setSettingsDialogOpen(true);
         break;
       case "sidebar":
-        setChatState({
-          sidebarOpen: !useUIStateStore.getState().chatState.sidebarOpen,
-        });
+        toggleSidebar();
         break;
       case "rail":
-        setChatState({
-          railOpen: !useUIStateStore.getState().chatState.railOpen,
-        });
+        toggleInspector();
         break;
       case "archive":
         if (!session) break;

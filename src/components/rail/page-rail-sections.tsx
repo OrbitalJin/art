@@ -5,6 +5,7 @@ import { cn, formatDate, formatDateAsAgo } from "@/lib/utils";
 import { usePageMarkdown } from "@/lib/store/journal/content-store";
 import { useJournalIndex } from "@/lib/store/journal/index-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
+import { useFrameLayout } from "@/layout/frame-context";
 import type { PageMeta } from "@/lib/store/journal/types";
 import { InspectorSection } from "./panel";
 import { EmptyNote, Row } from "./rail-rows";
@@ -98,15 +99,16 @@ export const TagsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
     (state) => state.journalState.selectedTags,
   );
   const setJournalState = useUIStateStore((state) => state.setJournalState);
+  const { setSidebarOpen } = useFrameLayout();
 
   const toggle = (tag: string) => {
     const active = selectedTags.includes(tag);
     setJournalState({
-      sidebarOpen: true,
       selectedTags: active
         ? selectedTags.filter((entry) => entry !== tag)
         : [...selectedTags, tag],
     });
+    setSidebarOpen(true);
   };
 
   return (
@@ -144,7 +146,7 @@ export const TagsSection: React.FC<{ page: PageMeta }> = ({ page }) => {
       )}
       <button
         type="button"
-        onClick={() => setJournalState({ sidebarOpen: true })}
+        onClick={() => setSidebarOpen(true)}
         className="mt-2 text-[11px] text-content-secondary outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         Filter the page list

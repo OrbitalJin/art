@@ -11,7 +11,7 @@ import type { Workspace } from "@/lib/store/journal/types";
 
 interface ChatState {
   sidebarOpen: boolean;
-  /** The right inspector sheet is open (otherwise it shrinks to the rail). */
+  /** The docked right inspector is open at lg and up. */
   railOpen: boolean;
   /** Active inspector tab; shared by the session and page inspectors. */
   railSection: string | null;

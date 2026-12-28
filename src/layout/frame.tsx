@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import {
@@ -27,6 +27,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Player } from "@/components/interval/player";
 import { FeatureSidebar } from "@/components/ui/feature-sidebar";
+import { FrameLayoutContext } from "@/layout/frame-context";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { WindowControls } from "@/components/layout/window-controls";
 import {
   useNavigation,
@@ -231,6 +233,8 @@ interface TopBarProps {
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
   hasInspector: boolean;
+  inspectorOpen: boolean;
+  onToggleInspector: () => void;
 }
 
 const TopBar = ({
@@ -239,10 +243,9 @@ const TopBar = ({
   sidebarOpen,
   onToggleSidebar,
   hasInspector,
+  inspectorOpen,
+  onToggleInspector,
 }: TopBarProps) => {
-  const inspectorOpen = useUIStateStore((state) => state.chatState.railOpen);
-  const setChatState = useUIStateStore((state) => state.setChatState);
-
   return (
     <header
       data-tauri-drag-region
@@ -306,7 +309,7 @@ const TopBar = ({
                   }
                   aria-pressed={inspectorOpen}
                   aria-keyshortcuts={shortcutAria("rail")}
-                  onClick={() => setChatState({ railOpen: !inspectorOpen })}
+                  onClick={onToggleInspector}
                   className={iconButtonClassName}
                 />
               }
@@ -343,11 +346,19 @@ interface PageFrameProps {
   children: ReactNode;
 }
 
+type CompactPanel = "sidebar" | "inspector" | null;
+
+const DESKTOP_QUERY = "(min-width: 1024px)";
+
 /**
  * The desktop frame: a full-height flat card sidebar owning the top-left
  * corner, then the right column with the 42px top bar over the flat main pane
  * and docked inspector. Panes stay edge-to-edge and pick up the theme's
  * corner radius token.
+ *
+ * Below lg both panes leave the row and become exclusive overlays. The
+ * compact overlay choice is local, so opening one panel over the other never
+ * clears the other panel's docked preference for when the window widens back.
  */
 export const PageFrame: React.FC<PageFrameProps> = ({
   title,
@@ -357,44 +368,109 @@ export const PageFrame: React.FC<PageFrameProps> = ({
   inspector,
   children,
 }) => {
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
+  const [compactPanel, setCompactPanel] = useState<CompactPanel>(null);
+  const railOpen = useUIStateStore((state) => state.chatState.railOpen);
+  const setChatState = useUIStateStore((state) => state.setChatState);
+
   const hasSidebar = sidebar !== undefined && sidebar !== null;
   const hasInspector = inspector !== undefined && inspector !== null;
 
-  useHotkey(
-    shortcutKeys("sidebar"),
-    () => {
-      if (!hasSidebar) return;
-      onSidebarOpenChange?.(!sidebarOpen);
-    },
-    { ignoreInputs: false },
-  );
+  const sidebarVisible =
+    hasSidebar &&
+    (isDesktop ? sidebarOpen : compactPanel === "sidebar" && sidebarOpen);
+  const inspectorVisible =
+    hasInspector &&
+    (isDesktop ? railOpen : compactPanel === "inspector" && railOpen);
+
+  const setSidebarOpen = (open: boolean) => {
+    onSidebarOpenChange?.(open);
+    if (isDesktop) return;
+    setCompactPanel((current) =>
+      open ? "sidebar" : current === "sidebar" ? null : current,
+    );
+  };
+
+  const setInspectorOpen = (open: boolean) => {
+    setChatState({ railOpen: open });
+    if (isDesktop) return;
+    setCompactPanel((current) =>
+      open ? "inspector" : current === "inspector" ? null : current,
+    );
+  };
+
+  const toggleSidebar = () => {
+    if (!hasSidebar) return;
+    setSidebarOpen(!sidebarVisible);
+  };
+
+  const toggleInspector = () => {
+    if (!hasInspector) return;
+    setInspectorOpen(!inspectorVisible);
+  };
+
+  useHotkey(shortcutKeys("sidebar"), toggleSidebar, { ignoreInputs: false });
+  useHotkey(shortcutKeys("rail"), toggleInspector, { ignoreInputs: false });
+
+  useEffect(() => {
+    if (isDesktop || !compactPanel) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target.closest('[role="dialog"], [role="alertdialog"]')
+      ) {
+        return;
+      }
+      if (compactPanel === "sidebar") onSidebarOpenChange?.(false);
+      else setChatState({ railOpen: false });
+      setCompactPanel(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isDesktop, compactPanel, onSidebarOpenChange, setChatState]);
+
+  const layout = {
+    compact: !isDesktop,
+    sidebarOpen: sidebarVisible,
+    inspectorOpen: inspectorVisible,
+    setSidebarOpen,
+    setInspectorOpen,
+    toggleSidebar,
+    toggleInspector,
+  };
 
   return (
-    <div className="flex h-full min-h-0 min-w-0 w-full flex-1 overflow-hidden rounded-none bg-background">
-      {hasSidebar ? (
-        <FeatureSidebar
-          isOpen={sidebarOpen}
-          onOpenChange={(open) => onSidebarOpenChange?.(open)}
-        >
-          {sidebar}
-        </FeatureSidebar>
-      ) : null}
+    <FrameLayoutContext.Provider value={layout}>
+      <div className="flex h-full min-h-0 min-w-0 w-full flex-1 overflow-hidden rounded-none bg-background">
+        {hasSidebar ? (
+          <FeatureSidebar
+            isOpen={sidebarVisible}
+            onOpenChange={setSidebarOpen}
+          >
+            {sidebar}
+          </FeatureSidebar>
+        ) : null}
 
-      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
-        <TopBar
-          title={title}
-          hasSidebar={hasSidebar}
-          sidebarOpen={sidebarOpen}
-          onToggleSidebar={() => onSidebarOpenChange?.(!sidebarOpen)}
-          hasInspector={hasInspector}
-        />
-        <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-          <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-none bg-background">
-            {children}
-          </main>
-          {inspector}
+        <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
+          <TopBar
+            title={title}
+            hasSidebar={hasSidebar}
+            sidebarOpen={sidebarVisible}
+            onToggleSidebar={toggleSidebar}
+            hasInspector={hasInspector}
+            inspectorOpen={inspectorVisible}
+            onToggleInspector={toggleInspector}
+          />
+          <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
+            <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-none bg-background">
+              {children}
+            </main>
+            {inspector}
+          </div>
         </div>
       </div>
-    </div>
+    </FrameLayoutContext.Provider>
   );
 };
