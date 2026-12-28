@@ -250,11 +250,11 @@ const TopBar = ({
     <header
       data-tauri-drag-region
       className={cn(
-        "grid h-[2.625rem] shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center",
+        "flex h-[2.625rem] shrink-0 items-center",
         "gap-1.5 rounded-none border-b border-border bg-card pr-2.5 pl-1.5",
       )}
     >
-      <div className="flex min-w-0 items-center gap-[3px] justify-self-start">
+      <div className="flex flex-1 basis-0 items-center gap-[3px]">
         {hasSidebar ? (
           <Tooltip>
             <TooltipTrigger
@@ -295,7 +295,7 @@ const TopBar = ({
         ) : null}
       </div>
 
-      <div className="flex min-w-0 items-center gap-[3px] justify-self-end">
+      <div className="flex flex-1 basis-0 items-center justify-end gap-[3px]">
         <MusicMenu />
         <SectionSwitcher />
         {hasInspector ? (
