@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { Fragment, useMemo, useState } from "react";
+import { ChevronRightIcon } from "lucide-react";
 import { formatElapsed, useElapsed } from "@/hooks/use-elapsed";
 import { cn } from "@/lib/utils";
 import { useApprovalStore } from "@/lib/store/use-approval-store";
@@ -21,15 +21,15 @@ const nodeClassName = (
   danger: boolean,
 ): string => {
   if (pending) {
-    return "border-amber-500 bg-background ring-4 ring-amber-500/10";
+    return "border-amber-500 bg-background ring-[3px] ring-amber-500/15";
   }
   if (state === "executing") {
-    return "border-emerald-500 bg-emerald-500 ring-4 ring-emerald-500/10 animate-pulse motion-reduce:animate-none";
+    return "border-primary bg-primary ring-[3px] ring-primary/15";
   }
   if (state === "error") return "border-red-500 bg-red-500";
   if (danger) return "border-red-500 bg-background";
   if (consequence === "write") return "border-foreground bg-foreground";
-  return "border-muted-foreground bg-background";
+  return "border-content-tertiary bg-background";
 };
 
 const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
@@ -46,63 +46,79 @@ const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
   const consequence = consequenceOf(entry);
   const hasDetail = block.input !== undefined || block.output !== undefined;
   const Detail = entry.Detail;
-
   const outcome = pending ? "waiting" : line.outcome;
+  const failed = block.state === "error";
+
   const outcomeClassName = cn(
-    "ml-auto shrink-0 font-mono text-2xs",
+    "ml-auto shrink-0 whitespace-nowrap pl-2 font-mono text-[0.85em] tracking-normal tabular-nums",
     pending
       ? "text-amber-600 dark:text-amber-400"
-      : block.state === "error"
+      : failed
         ? "text-red-600 dark:text-red-400"
         : line.outcome?.startsWith("+")
-          ? "text-emerald-500"
-          : "text-content-secondary",
-  );
-
-  const rowClassName = cn(
-    "group/row relative flex h-7 w-full items-center gap-2 rounded-md pr-1.5 text-left",
-    "outline-none transition-colors",
-    hasDetail ? "cursor-pointer" : "cursor-default",
-    "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
+          ? "text-emerald-600 dark:text-emerald-400"
+          : "text-content-tertiary",
   );
 
   return (
-    <div data-slot="ledger-row" className="relative">
+    <div
+      data-slot="ledger-row"
+      data-state={pending ? "pending" : block.state}
+      className="relative min-w-0"
+    >
+      {pending ? (
+        <span
+          aria-hidden
+          className="absolute bottom-2 left-[-19px] top-[12.5px] w-px bg-amber-500/50"
+        />
+      ) : null}
+      <span
+        aria-hidden
+        data-slot="ledger-node"
+        className={cn(
+          "absolute -left-[21.5px] top-[12.5px] size-[5px] -translate-y-1/2 rounded-full border",
+          nodeClassName(consequence, block.state, pending, Boolean(entry.danger)),
+        )}
+      />
       <button
         type="button"
         aria-expanded={hasDetail ? open : undefined}
         disabled={!hasDetail}
         onClick={() => setOpen((value) => !value)}
-        className={rowClassName}
+        className={cn(
+          "group/row flex h-[25px] w-full min-w-0 items-center gap-2 rounded-[4px] border-0 bg-transparent p-0 pr-0.5 text-left text-[0.8125rem] font-normal leading-[1.35] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
+          hasDetail ? "cursor-pointer" : "cursor-default",
+        )}
       >
-        <span
-          aria-hidden
-          data-slot="ledger-node"
-          className={cn(
-            "absolute -left-[18px] top-1/2 size-2 -translate-y-1/2 rounded-full border",
-            nodeClassName(consequence, block.state, pending, Boolean(entry.danger)),
-          )}
-        />
-        <span className="w-[50px] shrink-0 pl-1 text-xs font-medium text-foreground">
-          <span className={cn(pending && "text-amber-600 dark:text-amber-400")}>
-            {line.verb}
-          </span>
+        <span className="w-[3.7em] shrink-0 whitespace-nowrap text-[0.8125rem] font-normal leading-[1.35] tracking-[-0.006em] text-foreground">
+          {line.verb}
         </span>
-        <span className="min-w-0 truncate font-mono text-2xs text-content-secondary">
+        <span
+          className={cn(
+            "min-w-0 truncate font-mono text-[0.92em] leading-[1.35] tracking-[-0.01em] text-content-secondary",
+            hasDetail && "group-hover/row:text-foreground",
+          )}
+        >
           {line.object}
         </span>
         {outcome ? <span className={outcomeClassName}>{outcome}</span> : null}
+        {hasDetail ? (
+          <ChevronRightIcon
+            aria-hidden="true"
+            className="size-[0.8em] shrink-0 text-content-tertiary transition-transform duration-200 group-aria-expanded/row:rotate-90 motion-reduce:transition-none"
+          />
+        ) : null}
       </button>
 
-      {open && hasDetail && (
-        <div className="px-1 pb-2 pt-1">
+      {open && hasDetail ? (
+        <div className="min-w-0 pb-2.5 pt-0.5">
           {block.state === "error" || !Detail ? (
             <RawToolBody block={block} />
           ) : (
             <Detail block={block} input={input} output={output} />
           )}
         </div>
-      )}
+      ) : null}
 
       {approval?.status === "pending" ? (
         <ApprovalCard
@@ -120,9 +136,9 @@ const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
 };
 
 /**
- * A run of calls as one block with a spine. The header states what the run did
- * and lets a read-only run collapse; rows carry the consequence in their node,
- * so a read and a rename never look alike. Approvals render at their call site.
+ * A run of calls as one quiet trace: a header row (live glyph + timer while
+ * running, plain text once settled), then a hairline spine with consequence
+ * nodes. Approvals continue the pending node's hairline as its own inline flow.
  */
 export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
   const rows = useMemo(
@@ -160,7 +176,7 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
   const hasWrite = rows.some(
     (resolved) => consequenceOf(resolved.entry) === "write",
   );
-  const open = manual ?? (live || hasWrite);
+  const open = manual ?? (live || hasWrite || rows.length === 1);
 
   const step = Math.max(
     1,
@@ -175,100 +191,89 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
   );
 
   const steps = rows.length;
-  const title = live
-    ? `Working${elapsed !== null && elapsed > 0 ? ` for ${formatElapsed(elapsed)}` : ""}`
+  const stepWord = steps === 1 ? "step" : "steps";
+  const timerText = live
+    ? elapsed === null
+      ? "0s"
+      : formatElapsed(elapsed)
     : elapsed !== null
-      ? `Worked for ${formatElapsed(elapsed)}`
-      : `${steps} ${steps === 1 ? "step" : "steps"}`;
+      ? formatElapsed(elapsed)
+      : null;
+  const title = live
+    ? "Working"
+    : elapsed !== null
+      ? "Worked for"
+      : `${steps} ${stepWord}`;
 
   const meta: { text: string; tone?: "error" }[] = [];
   if (live) meta.push({ text: `step ${step} of ${steps}` });
-  else if (elapsed !== null)
-    meta.push({ text: `${steps} ${steps === 1 ? "step" : "steps"}` });
-  if (changed > 0)
+  else if (elapsed !== null) meta.push({ text: `${steps} ${stepWord}` });
+  if (changed > 0) {
     meta.push({
       text: `${changed} ${changed === 1 ? "file" : "files"} changed`,
     });
+  }
   if (errors > 0) meta.push({ text: `${errors} failed`, tone: "error" });
 
-  if (rows.length === 1) {
-    return (
-      <section data-slot="ledger" className="flex flex-col pl-1.5">
-        <div data-slot="ledger-body" className="relative pl-[18px]">
-          <span
-            aria-hidden
-            data-slot="ledger-spine"
-            className="absolute bottom-2 left-[3.5px] top-2 w-px bg-border"
-          />
-          <LedgerRow resolved={rows[0]} />
-        </div>
-      </section>
-    );
-  }
-
-  const ledClassName = cn(
-    "size-2 shrink-0 rounded-full",
-    pending > 0
-      ? "bg-amber-500 ring-[3px] ring-amber-500/15"
-      : errors > 0
-        ? "bg-red-500"
-        : live
-          ? "animate-pulse bg-emerald-500 motion-reduce:animate-none"
-          : "bg-muted-foreground/40",
-  );
-
-  const chevronClassName = cn(
-    "ml-auto size-3.5 shrink-0 text-content-secondary transition-transform duration-150",
-    !open && "-rotate-90",
-  );
-
   return (
-    <section data-slot="ledger" className="flex flex-col pl-1.5">
+    <section data-slot="ledger" className="flex min-w-0 flex-col">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setManual(!open)}
-        className={cn(
-          "flex h-[22px] w-full min-w-0 cursor-pointer items-center gap-2 rounded-sm text-left",
-          "outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
-        )}
+        className="group/ledger flex w-fit max-w-full cursor-pointer items-center gap-[0.5em] rounded-md border-0 bg-transparent py-[0.15em] pr-[0.35em] pl-0 text-left text-[0.8125rem] font-normal leading-[1.35] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50"
       >
-        <span aria-hidden className={cn(ledClassName, "shrink-0")} />
-        <span className="min-w-0 truncate text-xs font-medium text-foreground">
-          {title}
-        </span>
-        <span className="hidden min-w-0 items-center gap-2 @min-[18rem]:flex">
+        <span className="flex min-w-0 items-baseline gap-[0.38em] whitespace-nowrap text-[0.8125rem] leading-[1.35] tracking-[-0.006em] text-content-secondary group-hover/ledger:text-foreground">
+          <span>{title}</span>
+          {live ? (
+            <span aria-hidden="true" className="text-content-tertiary">
+              ·
+            </span>
+          ) : null}
+          {timerText !== null ? (
+            <span className="font-mono text-[0.85em] tracking-normal text-content-tertiary tabular-nums">
+              {timerText}
+            </span>
+          ) : null}
           {meta.map((entry) => (
-            <span key={entry.text} className="flex shrink-0 items-center gap-2">
-              <span aria-hidden className="h-2.5 w-px bg-border" />
+            <Fragment key={entry.text}>
+              <span aria-hidden="true" className="text-content-tertiary">
+                ·
+              </span>
               <span
                 className={cn(
-                  "font-mono text-2xs",
+                  "font-mono text-[0.85em] tracking-normal tabular-nums",
                   entry.tone === "error"
-                    ? "text-red-500"
-                    : "text-content-secondary",
+                    ? "text-red-600 dark:text-red-400"
+                    : "text-content-tertiary",
                 )}
               >
                 {entry.text}
               </span>
-            </span>
+            </Fragment>
           ))}
         </span>
-        <ChevronDown strokeWidth={2} className={chevronClassName} />
+        <ChevronRightIcon
+          aria-hidden="true"
+          className="size-[0.9em] shrink-0 text-content-tertiary transition-transform duration-200 group-aria-expanded/ledger:rotate-90 motion-reduce:transition-none"
+        />
       </button>
 
-      {open && (
-        <div data-slot="ledger-body" className="relative mt-1 pl-[18px]">
+      {open ? (
+        <div
+          data-slot="ledger-body"
+          className="relative mt-[0.18em] flex min-w-0 flex-col pl-[26px]"
+        >
           <span
             aria-hidden
             data-slot="ledger-spine"
-            className="absolute bottom-2 left-[3.5px] top-2 w-px bg-border"
+            className="absolute bottom-[0.85em] left-[7px] top-[11px] w-px bg-border"
           />
           {rows.map((resolved) => (
             <LedgerRow key={resolved.block.id} resolved={resolved} />
           ))}
         </div>
-      )}
+      ) : null}
     </section>
   );
 };
