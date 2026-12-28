@@ -186,37 +186,6 @@ export const AppearanceSettingTab = () => {
         onConfirm: resetAppearance,
       }}
     >
-      <ColorSchemeSection />
-
-      <SettingsSection
-        title="Themes"
-        description="A palette for the whole app. Duplicate one to make it yours."
-        action={
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={openCreate}>
-              <Brush />
-              Create theme
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setImportOpen(true)}
-            >
-              <Plus />
-              Add theme
-            </Button>
-          </div>
-        }
-      >
-        <ThemeGrid
-          themes={themes}
-          onDuplicate={openDuplicate}
-          onEdit={openEdit}
-          onExport={handleExport}
-          onDelete={handleDelete}
-        />
-      </SettingsSection>
-
       <SettingsSection title="Display">
         <SettingsCard>
           <SettingRow
@@ -266,6 +235,37 @@ export const AppearanceSettingTab = () => {
             />
           </SettingRow>
         </SettingsCard>
+      </SettingsSection>
+
+      <ColorSchemeSection />
+
+      <SettingsSection
+        title="Themes"
+        description="A palette for the whole app. Duplicate one to make it yours."
+        action={
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={openCreate}>
+              <Brush />
+              Create theme
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setImportOpen(true)}
+            >
+              <Plus />
+              Add theme
+            </Button>
+          </div>
+        }
+      >
+        <ThemeGrid
+          themes={themes}
+          onDuplicate={openDuplicate}
+          onEdit={openEdit}
+          onExport={handleExport}
+          onDelete={handleDelete}
+        />
       </SettingsSection>
 
       <ThemeImportDialog
