@@ -189,7 +189,9 @@ export const SidebarSection: React.FC<SectionProps> = ({
   const head = (
     <>
       {Icon ? (
-        <Icon strokeWidth={1.75} className="size-3 shrink-0" />
+        <span className="flex size-4 shrink-0 items-center justify-center">
+          <Icon strokeWidth={1.75} className="size-3" />
+        </span>
       ) : null}
       <span className="truncate">{title}</span>
       <span className="ml-auto font-mono text-[0.5625rem] tabular-nums text-content-tertiary">

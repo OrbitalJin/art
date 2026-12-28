@@ -101,13 +101,7 @@ export const TasksSidebarContent: React.FC<Props> = ({
       ) : null}
 
       <div className="min-h-0 flex-1 overflow-y-auto pb-2">
-        <SidebarSection
-          title="Projects"
-          count={projects.length}
-          open={projectsOpen}
-          setOpen={setProjectsOpen}
-          icon={Folder}
-        >
+        <div className="flex flex-col gap-1 px-1.5 pt-2">
           <TaskRow
             label="All tasks"
             count={counts.all}
@@ -133,7 +127,15 @@ export const TasksSidebarContent: React.FC<Props> = ({
               />
             }
           />
+        </div>
 
+        <SidebarSection
+          title="Projects"
+          count={projects.length}
+          open={projectsOpen}
+          setOpen={setProjectsOpen}
+          icon={Folder}
+        >
           {projects.map((project) => (
             <TaskRow
               key={project.id}
