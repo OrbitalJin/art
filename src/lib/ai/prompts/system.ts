@@ -147,7 +147,9 @@ export const system = ({
     section("MEMORY TOOLS", memoryGuidance(memory)),
     section(
       "ACCESS MODE",
-      acts && accessMode ? ACCESS_MODE_RULES[accessMode] : "",
+      accessMode && (acts || accessMode === "readonly")
+        ? ACCESS_MODE_RULES[accessMode]
+        : "",
     ),
     section(
       "WEB",

@@ -77,6 +77,7 @@ describe("session presets", () => {
     expect(preset.instructions).not.toContain(
       "You have tools and can take real actions.",
     );
+    expect(preset.instructions).not.toContain("You are in read-only mode.");
     expect(names(preset.tools)).toEqual(
       expect.arrayContaining([
         "web_search",
@@ -98,6 +99,10 @@ describe("session presets", () => {
     );
     expect(preset.instructions).not.toContain(
       "You have tools and can take real actions.",
+    );
+    expect(preset.instructions).toContain(
+      "You are in read-only mode. You can read, search, and ask questions, " +
+        "but you cannot create, edit, or delete anything.",
     );
     expect(preset.tools.read_file).toBeDefined();
     expect(preset.tools.journal_read).toBeDefined();
@@ -126,6 +131,10 @@ describe("session presets", () => {
 
     expect(preset.instructions).toContain(
       "You have tools and can take real actions.",
+    );
+    expect(preset.instructions).toContain(
+      "Write actions (creating, editing, and deleting) require the user's " +
+        "explicit approval and will pause for it.",
     );
     expect(preset.tools[PLAN_TOOL_NAME]).toBeDefined();
     expect(preset.tools[ASK_USER_TOOL_NAME]).toBeDefined();
