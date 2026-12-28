@@ -28,6 +28,17 @@ describe("reasoning grouping", () => {
     expect(markup).toContain("Done.");
   });
 
+  test("an empty streaming message shows the same live thinking row", () => {
+    const markup = renderToStaticMarkup(
+      <MessageBody message={message([])} streaming />,
+    );
+
+    expect(markup).toContain('data-slot="thinking"');
+    expect(markup).toContain("Thinking");
+    expect(markup).toContain('data-slot="thinking-mark"');
+    expect(markup).not.toContain("bg-emerald-500");
+  });
+
   test("text between reasoning keeps two folds", () => {
     const markup = renderToStaticMarkup(
       <MessageBody

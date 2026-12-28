@@ -65,10 +65,11 @@ export const MessageBody: React.FC<Props> = ({ message, streaming }) => {
 
   if (parts.length === 0) {
     if (!streaming) return null;
+    // Match the first reasoning fold's position and key so the listening row
+    // survives the transition from "no parts yet" to the first reasoning part.
     return (
-      <div className="mb-2 flex items-center gap-2 text-xs font-medium text-content-tertiary">
-        <span className="size-1.5 animate-pulse rounded-full bg-emerald-500 motion-reduce:animate-none" />
-        Thinking
+      <div className="space-y-2">
+        <ThinkingSection key="reason-0" reasoning="" status="streaming" />
       </div>
     );
   }
