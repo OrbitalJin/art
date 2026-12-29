@@ -3,8 +3,11 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   Coffee,
+  Maximize,
+  Minimize,
   Minus,
   Plus,
+  Settings2,
   Sunset,
   Timer as TimerIcon,
   X,
@@ -24,102 +27,93 @@ import {
 } from "../ui/dialog";
 import { useIntervalPrefsStore } from "@/lib/store/use-interval-prefs-store";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { INTERVAL_DESKTOP_QUERY } from "@/lib/interval/layout";
 
 const SAVED_HINT = "Changes apply to the next session.";
 
 interface TimerSettingsProps {
   fullscreen?: boolean;
   setFullscreen?: (fullscreen: boolean) => void;
-  className?: string;
 }
 
 export const TimerSettings: React.FC<TimerSettingsProps> = ({
-  fullscreen = false,
+  fullscreen,
   setFullscreen,
-  className,
 }) => {
   const [open, setOpen] = useState(false);
-  const isDesktop = useMediaQuery(INTERVAL_DESKTOP_QUERY);
-
-  const actionClassName =
-    "h-6 px-1.5 text-[9.5px] font-normal text-muted-foreground hover:bg-accent hover:text-accent-foreground";
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
 
   const settingsTrigger = (
     <Button
       variant="ghost"
-      size="sm"
+      size="icon"
       aria-label="Timer settings"
       title="Timer settings"
-      className={actionClassName}
+      className={cn(
+        "absolute top-2 left-2 h-8 w-8 rounded-full",
+        "text-content-secondary opacity-70 transition-opacity",
+        "hover:opacity-100 focus-visible:opacity-100",
+      )}
     >
-      Edit
+      <Settings2 className="h-4 w-4" />
     </Button>
   );
 
-  const fullscreenButton = setFullscreen ? (
+  const fullscreenButton = (
     <Button
       variant="ghost"
-      size="sm"
+      size="icon"
       aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
       title={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-      onClick={() => setFullscreen(!fullscreen)}
-      className={actionClassName}
+      onClick={() => setFullscreen?.(!fullscreen)}
+      className={cn(
+        "absolute bottom-2 right-2 h-8 w-8 rounded-full",
+        "text-content-secondary opacity-70 transition-opacity",
+        "hover:opacity-100 focus-visible:opacity-100",
+      )}
     >
-      {fullscreen ? "Exit" : "Full"}
+      {fullscreen ? (
+        <Minimize className="h-4 w-4" />
+      ) : (
+        <Maximize className="h-4 w-4" />
+      )}
     </Button>
-  ) : null;
-
-  const content = (
-    <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-sm">
-      <div className="border-b border-border px-5 py-4">
-        <DialogTitle className="text-base font-semibold">
-          Timer settings
-        </DialogTitle>
-        <DialogDescription className="mt-1 text-xs">
-          {SAVED_HINT}
-        </DialogDescription>
-      </div>
-      <div className="p-4">
-        <TimerSettingsContent />
-      </div>
-    </DialogContent>
   );
 
   if (isDesktop) {
     return (
-      <div
-        className={cn(
-          "ml-auto flex shrink-0 items-center gap-0.5",
-          className,
-        )}
-      >
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger render={settingsTrigger} />
-          {content}
-        </Dialog>
+      <Dialog open={open} onOpenChange={setOpen}>
         {fullscreenButton}
-      </div>
+        <DialogTrigger render={settingsTrigger} />
+        <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-sm">
+          <div className="border-b px-5 py-4">
+            <DialogTitle className="text-base font-semibold">
+              Timer settings
+            </DialogTitle>
+            <DialogDescription className="mt-1 text-xs">
+              {SAVED_HINT}
+            </DialogDescription>
+          </div>
+          <div className="p-4">
+            <TimerSettingsContent />
+          </div>
+        </DialogContent>
+      </Dialog>
     );
   }
 
   return (
-    <div
-      className={cn(
-        "ml-auto flex shrink-0 items-center gap-0.5",
-        className,
-      )}
-    >
+    <>
+      {fullscreenButton}
       <Drawer open={open} onOpenChange={setOpen} direction="bottom">
         <DrawerTrigger asChild>{settingsTrigger}</DrawerTrigger>
         <DrawerContent className="rounded-t-2xl">
           <div className="mx-auto w-full max-w-md">
-            <div className="mx-auto mt-3 mb-4 h-1 w-10 rounded-full bg-muted-foreground/20" />
+            <div className="mx-auto mb-4 mt-3 h-1 w-10 rounded-full bg-muted-foreground/20" />
             <div className="px-4 pb-6">
               <div className="mb-3 flex items-start justify-between">
                 <div>
                   <h2 className="text-base font-semibold">Timer settings</h2>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-1 text-xs text-content-secondary">
                     {SAVED_HINT}
                   </p>
                 </div>
@@ -127,10 +121,9 @@ export const TimerSettings: React.FC<TimerSettingsProps> = ({
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Close timer settings"
-                    className="size-7 rounded-md text-muted-foreground"
+                    className="h-8 w-8 rounded-full"
                   >
-                    <X className="size-4" />
+                    <X className="h-4 w-4" />
                   </Button>
                 </DrawerClose>
               </div>
@@ -139,8 +132,7 @@ export const TimerSettings: React.FC<TimerSettingsProps> = ({
           </div>
         </DrawerContent>
       </Drawer>
-      {fullscreenButton}
-    </div>
+    </>
   );
 };
 

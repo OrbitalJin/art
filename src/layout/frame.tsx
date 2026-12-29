@@ -85,12 +85,12 @@ const MusicMenu = () => {
           />
         }
       >
-        <Music strokeWidth={1.75} className="size-3.5 animate-pulse text-primary motion-reduce:animate-none" />
+        <Music strokeWidth={1.75} className="size-3.5 text-primary" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         side="bottom"
         align="end"
-        className="w-auto overflow-visible rounded-2xl border-0 bg-transparent p-0 shadow-none ring-0"
+        className="w-auto max-h-none overflow-visible rounded-2xl border-0 bg-transparent p-0 shadow-none ring-0"
       >
         <Player variant="floating" />
       </DropdownMenuContent>

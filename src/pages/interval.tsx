@@ -1,5 +1,4 @@
 import {
-  Fragment,
   useCallback,
   useEffect,
   useMemo,
@@ -9,27 +8,21 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { GripVertical, ListMusic } from "lucide-react";
+import { GripVertical } from "lucide-react";
 import { PageFrame } from "@/layout/frame";
 import { LayoutMenu } from "@/components/interval/layout-menu";
 import { Memo } from "@/components/interval/memo";
-import { MiniPlayer, QueuePanel } from "@/components/interval/queue";
-import { FullscreenTimer, Timer } from "@/components/interval/timer";
-import { Button } from "@/components/ui/button";
+import { PlayerPanel } from "@/components/interval/queue";
+import { Timer } from "@/components/interval/timer";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { usePlaylist } from "@/hooks/use-playlist";
 import {
-  fitColumnWidths,
   INTERVAL_DESKTOP_QUERY,
   layoutOf,
-  MAX_COLUMN_WIDTH,
-  MIN_COLUMN_WIDTH,
-  movePane,
+  MAX_CLOCK_PERCENT,
+  MIN_CLOCK_PERCENT,
+  clampClockPercent,
   replaceLayout,
-  resizeColumns,
-  type ColumnLayout,
-  type ColumnWidths,
-  type IntervalPreset,
+  swapOrder,
   type PaneId,
 } from "@/lib/interval/layout";
 import { useIntervalPrefsStore } from "@/lib/store/use-interval-prefs-store";
@@ -38,9 +31,8 @@ import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { cn } from "@/lib/utils";
 
 const PANE_LABEL: Record<PaneId, string> = {
-  timer: "Timer",
+  clock: "Clock",
   memo: "Memo",
-  queue: "Queue",
 };
 
 const countWords = (html: string) => {
@@ -61,7 +53,7 @@ const PaneGrip: React.FC<{
     type="button"
     draggable={false}
     aria-label={`Move ${label} pane`}
-    title={`Drag to reorder · click to move · ${label}`}
+    title={`Drag to swap sides · click to swap · ${label}`}
     onPointerDown={onPointerDown}
     onClick={onClick}
     className="flex size-[17px] shrink-0 cursor-grab touch-none items-center justify-center rounded-[4px] bg-muted text-muted-foreground outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50 active:cursor-grabbing"
@@ -109,21 +101,20 @@ const MemoPane: React.FC<{
 
 const IntervalContent = () => {
   const fullscreen = useIntervalPrefsStore((state) => state.fullscreen);
+  const setFullscreen = useIntervalPrefsStore((state) => state.setFullscreen);
   const intervalState = useUIStateStore((state) => state.intervalState);
   const setIntervalState = useUIStateStore((state) => state.setIntervalState);
+  const playerOpen = intervalState.playerOpen;
   const isDesktop = useMediaQuery(INTERVAL_DESKTOP_QUERY);
-  const queueLength = usePlaylist().length;
 
   const layout = layoutOf(intervalState);
-  const { order, timerWidth, queueWidth, queueCollapsed } = layout;
+  const { order, clockPercent } = layout;
   const preset = intervalState.preset;
 
   const [arranging, setArranging] = useState(false);
   const [layoutOpen, setLayoutOpen] = useState(false);
-  const [queueOpen, setQueueOpen] = useState(false);
-  const [boardWidth, setBoardWidth] = useState(0);
   const [resizing, setResizing] = useState(false);
-  const [resizeDraft, setResizeDraft] = useState<ColumnWidths | null>(null);
+  const [dragPercent, setDragPercent] = useState<number | null>(null);
   const [draggingPane, setDraggingPane] = useState<PaneId | null>(null);
   const [dropTargetPane, setDropTargetPane] = useState<PaneId | null>(null);
 
@@ -132,49 +123,27 @@ const IntervalContent = () => {
   const resizeRef = useRef<{
     pointerId: number;
     startX: number;
-    left: PaneId;
-    right: PaneId;
-    start: ColumnWidths;
-    visible: PaneId[];
     moved: boolean;
-    last: ColumnWidths;
+    clockOnLeft: boolean;
+    lastPercent: number;
+    left: number;
+    width: number;
   } | null>(null);
   const dragCleanupRef = useRef<(() => void) | null>(null);
   const suppressGripClickRef = useRef(false);
 
-  const visiblePanes = useMemo(
-    () =>
-      order.filter(
-        (pane) => !(queueCollapsed && pane === "queue"),
-      ),
-    [order, queueCollapsed],
-  );
-
-  const fitted = fitColumnWidths(
-    resizeDraft ?? { timerWidth, queueWidth },
-    visiblePanes,
-    boardWidth,
-  );
-
-  useEffect(() => {
-    if (!isDesktop || fullscreen) return;
-
-    const board = boardRef.current;
-    if (!board) return;
-
-    const measure = () => {
-      setBoardWidth(Math.round(board.getBoundingClientRect().width));
-    };
-    measure();
-
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(board);
-    return () => observer.disconnect();
-  }, [isDesktop, fullscreen]);
+  const [firstPane, secondPane] = order;
+  const clockOnLeft = firstPane === "clock";
+  const activePercent = dragPercent ?? clockPercent;
+  const firstPercent = clockOnLeft ? activePercent : 100 - activePercent;
 
   const updateLayout = useCallback(
-    (updater: (current: ColumnLayout) => ColumnLayout) => {
+    (
+      updater: (current: {
+        order: [PaneId, PaneId];
+        clockPercent: number;
+      }) => { order: [PaneId, PaneId]; clockPercent: number },
+    ) => {
       const current = useUIStateStore.getState().intervalState;
       setIntervalState(replaceLayout(current, updater(layoutOf(current))));
     },
@@ -182,57 +151,43 @@ const IntervalContent = () => {
   );
 
   const handleSelectPreset = useCallback(
-    (next: IntervalPreset) => {
+    (next: typeof preset) => {
       setIntervalState({ preset: next });
     },
     [setIntervalState],
   );
 
-  const cyclePane = useCallback(
-    (pane: PaneId) => {
-      const current = useUIStateStore.getState().intervalState;
-      const active = layoutOf(current);
-      const visible = active.order.filter(
-        (entry) => !(active.queueCollapsed && entry === "queue"),
-      );
-      if (visible.length < 2) return;
-
-      const index = visible.indexOf(pane);
-      if (index === -1) return;
-      const nextPane = visible[(index + 1) % visible.length];
-      const targetIndex = active.order.indexOf(nextPane);
-      const nextOrder = movePane(active.order, pane, targetIndex);
-      if (nextOrder === active.order) return;
-      setIntervalState(
-        replaceLayout(current, { ...active, order: nextOrder }),
-      );
+  const setPlayerOpen = useCallback(
+    (open: boolean) => {
+      setIntervalState({ playerOpen: open });
     },
     [setIntervalState],
   );
 
-  const handleResizeStart = (
-    left: PaneId,
-    right: PaneId,
-    event: ReactPointerEvent<HTMLDivElement>,
-  ) => {
+  const toggleOrder = useCallback(() => {
+    const current = useUIStateStore.getState().intervalState;
+    const active = layoutOf(current);
+    setIntervalState(
+      replaceLayout(current, { ...active, order: swapOrder(active.order) }),
+    );
+  }, [setIntervalState]);
+
+  const handleResizeStart = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
 
-    const current = layoutOf(useUIStateStore.getState().intervalState);
-    const width =
-      boardRef.current?.getBoundingClientRect().width ?? boardWidth;
-    const start = fitColumnWidths(current, visiblePanes, width);
+    const rect = boardRef.current?.getBoundingClientRect();
+    if (!rect) return;
 
     resizeRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
-      left,
-      right,
-      start,
-      visible: [...visiblePanes],
       moved: false,
-      last: start,
+      clockOnLeft,
+      lastPercent: clockPercent,
+      left: rect.left,
+      width: rect.width,
     };
     setResizing(true);
   };
@@ -243,18 +198,16 @@ const IntervalContent = () => {
     if (!drag.moved && Math.abs(event.clientX - drag.startX) < 2) return;
     drag.moved = true;
 
-    const width =
-      boardRef.current?.getBoundingClientRect().width ?? boardWidth;
-    const next = resizeColumns(
-      drag.start,
-      drag.visible,
-      drag.left,
-      drag.right,
-      event.clientX - drag.startX,
-      width,
-    );
-    drag.last = next;
-    setResizeDraft(next);
+    const rect = boardRef.current?.getBoundingClientRect();
+    const left = rect?.left ?? drag.left;
+    const width = rect?.width ?? drag.width;
+    if (width <= 0) return;
+
+    const pct = ((event.clientX - left) / width) * 100;
+    const raw = drag.clockOnLeft ? pct : 100 - pct;
+    const next = Math.round(clampClockPercent(raw) * 10) / 10;
+    drag.lastPercent = next;
+    setDragPercent(next);
   };
 
   const finishResize = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -267,80 +220,49 @@ const IntervalContent = () => {
     if (drag.moved) {
       updateLayout((active) => ({
         ...active,
-        timerWidth: drag.last.timerWidth,
-        queueWidth: drag.last.queueWidth,
+        clockPercent: drag.lastPercent,
       }));
     }
-    setResizeDraft(null);
+    setDragPercent(null);
     setResizing(false);
   };
 
   const cancelResize = () => {
     resizeRef.current = null;
-    setResizeDraft(null);
+    setDragPercent(null);
     setResizing(false);
   };
 
   const handleResizeKeyDown = (
-    left: PaneId,
-    right: PaneId,
     event: ReactKeyboardEvent<HTMLDivElement>,
   ) => {
-    const step = event.shiftKey ? 24 : 8;
+    const step = event.shiftKey ? 5 : 2;
     let delta: number | null = null;
-    if (event.key === "ArrowLeft") delta = -step;
-    if (event.key === "ArrowRight") delta = step;
+    if (event.key === "ArrowLeft") delta = clockOnLeft ? -step : step;
+    if (event.key === "ArrowRight") delta = clockOnLeft ? step : -step;
     if (delta === null) return;
 
     event.preventDefault();
-    const current = useUIStateStore.getState().intervalState;
-    const active = layoutOf(current);
-    const visible = active.order.filter(
-      (pane) => !(active.queueCollapsed && pane === "queue"),
-    );
-    const width =
-      boardRef.current?.getBoundingClientRect().width ?? boardWidth;
-    const next = resizeColumns(
-      active,
-      visible,
-      left,
-      right,
-      delta,
-      width,
-    );
-    setIntervalState(
-      replaceLayout(current, {
-        ...active,
-        timerWidth: next.timerWidth,
-        queueWidth: next.queueWidth,
-      }),
-    );
+    const next = clampClockPercent(clockPercent + delta);
+    updateLayout((active) => ({ ...active, clockPercent: next }));
   };
 
-  const findPaneAtPoint = (x: number, y: number, exclude: PaneId) => {
+  const findTargetPane = (x: number, y: number, exclude: PaneId) => {
     const board = boardRef.current;
     if (!board) return null;
     const bounds = board.getBoundingClientRect();
     if (x < bounds.left || x > bounds.right || y < bounds.top || y > bounds.bottom) {
       return null;
     }
-
-    let nearest: PaneId | null = null;
-    let nearestDistance = Number.POSITIVE_INFINITY;
     for (const element of board.querySelectorAll<HTMLElement>("[data-pane]")) {
       const pane = element.dataset.pane as PaneId | undefined;
-      if (!pane) continue;
+      if (!pane || pane === exclude) continue;
       const rect = element.getBoundingClientRect();
       if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
-        return pane === exclude ? null : pane;
-      }
-      const distance = Math.abs(x - (rect.left + rect.right) / 2);
-      if (distance < nearestDistance) {
-        nearestDistance = distance;
-        nearest = pane;
+        return pane;
       }
     }
-    return nearest === exclude ? null : nearest;
+    return null;
   };
 
   const startPaneDrag = (
@@ -383,7 +305,7 @@ const IntervalContent = () => {
       if (!moved) return;
       placeGhost(moveEvent.clientX, moveEvent.clientY);
       setDropTargetPane(
-        findPaneAtPoint(moveEvent.clientX, moveEvent.clientY, pane),
+        findTargetPane(moveEvent.clientX, moveEvent.clientY, pane),
       );
     };
 
@@ -395,22 +317,12 @@ const IntervalContent = () => {
       }, 0);
 
       if (!moved) {
-        cyclePane(pane);
+        toggleOrder();
         return;
       }
-
-      const target = findPaneAtPoint(upEvent.clientX, upEvent.clientY, pane);
-      if (!target) return;
-
-      const current = useUIStateStore.getState().intervalState;
-      const active = layoutOf(current);
-      const targetIndex = active.order.indexOf(target);
-      if (targetIndex === -1) return;
-      const nextOrder = movePane(active.order, pane, targetIndex);
-      if (nextOrder === active.order) return;
-      setIntervalState(
-        replaceLayout(current, { ...active, order: nextOrder }),
-      );
+      if (findTargetPane(upEvent.clientX, upEvent.clientY, pane)) {
+        toggleOrder();
+      }
     };
 
     const onCancel = () => cleanup();
@@ -421,12 +333,12 @@ const IntervalContent = () => {
     window.addEventListener("pointercancel", onCancel);
   };
 
-  const handleGripClick = (pane: PaneId) => {
+  const handleGripClick = () => {
     if (suppressGripClickRef.current) {
       suppressGripClickRef.current = false;
       return;
     }
-    cyclePane(pane);
+    toggleOrder();
   };
 
   useEffect(
@@ -440,37 +352,17 @@ const IntervalContent = () => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       if (layoutOpen) return;
-      if (queueOpen) {
-        setQueueOpen(false);
-        return;
-      }
       if (arranging) setArranging(false);
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [arranging, layoutOpen, queueOpen]);
-
-  const openQueue = () => {
-    setLayoutOpen(false);
-    setQueueOpen(true);
-  };
-
-  const collapseQueue = () => {
-    updateLayout((active) => ({ ...active, queueCollapsed: true }));
-  };
-
-  const expandQueue = () => {
-    updateLayout((active) => ({ ...active, queueCollapsed: false }));
-  };
+  }, [arranging, layoutOpen]);
 
   const layoutMenu = isDesktop ? (
     <LayoutMenu
       open={layoutOpen}
-      onOpenChange={(open) => {
-        if (open) setQueueOpen(false);
-        setLayoutOpen(open);
-      }}
+      onOpenChange={setLayoutOpen}
       preset={preset}
       onSelectPreset={handleSelectPreset}
       arranging={arranging}
@@ -479,176 +371,120 @@ const IntervalContent = () => {
   ) : null;
 
   const renderPane = (pane: PaneId) => {
-    const isQueue = pane === "queue";
     const grip = arranging ? (
       <PaneGrip
         label={PANE_LABEL[pane]}
         onPointerDown={(event) => startPaneDrag(pane, event)}
-        onClick={() => handleGripClick(pane)}
+        onClick={handleGripClick}
       />
     ) : undefined;
 
     return (
       <section
+        key={pane}
         data-pane={pane}
         aria-label={PANE_LABEL[pane]}
         className={cn(
-          "relative flex min-h-0 min-w-0 flex-col overflow-hidden",
-          isQueue ? "bg-card" : "bg-background",
+          "relative flex min-h-0 min-w-0 flex-col overflow-hidden bg-background",
           arranging &&
             "outline-1 outline-dashed outline-ring/50 outline-offset-[-5px]",
           draggingPane === pane && "opacity-60",
           dropTargetPane === pane && "outline-2 outline-primary",
         )}
       >
-        {pane === "timer" ? <Timer leading={grip} /> : null}
-        {pane === "memo" ? (
+        {pane === "clock" ? (
+          <>
+            <Timer setFullscreen={setFullscreen} />
+            {arranging ? (
+              <div className="absolute top-2 right-2 z-10">
+                <PaneGrip
+                  label={PANE_LABEL.clock}
+                  onPointerDown={(event) => startPaneDrag("clock", event)}
+                  onClick={handleGripClick}
+                />
+              </div>
+            ) : null}
+          </>
+        ) : (
           <MemoPane leading={grip} layoutMenu={layoutMenu} />
-        ) : null}
-        {pane === "queue" ? (
-          <QueuePanel leading={grip} onClose={collapseQueue} />
-        ) : null}
+        )}
       </section>
     );
   };
 
-  const renderSeam = (left: PaneId, right: PaneId) => {
-    const value =
-      left !== "memo"
-        ? left === "timer"
-          ? fitted.timerWidth
-          : fitted.queueWidth
-        : right === "timer"
-          ? fitted.timerWidth
-          : fitted.queueWidth;
-
-    return (
-      <div
-        key="seam"
-        role="separator"
-        aria-orientation="vertical"
-        aria-label="Resize columns"
-        aria-valuemin={MIN_COLUMN_WIDTH}
-        aria-valuemax={MAX_COLUMN_WIDTH}
-        aria-valuenow={Math.round(value)}
-        tabIndex={0}
-        onPointerDown={(event) => handleResizeStart(left, right, event)}
-        onPointerMove={handleResizeMove}
-        onPointerUp={finishResize}
-        onPointerCancel={cancelResize}
-        onKeyDown={(event) => handleResizeKeyDown(left, right, event)}
+  const seam = (
+    <div
+      key="seam"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize clock and memo"
+      aria-valuemin={MIN_CLOCK_PERCENT}
+      aria-valuemax={MAX_CLOCK_PERCENT}
+      aria-valuenow={Math.round(activePercent)}
+      tabIndex={0}
+      onPointerDown={handleResizeStart}
+      onPointerMove={handleResizeMove}
+      onPointerUp={finishResize}
+      onPointerCancel={cancelResize}
+      onKeyDown={handleResizeKeyDown}
+      className={cn(
+        "group relative z-10 w-px cursor-col-resize touch-none bg-border outline-none select-none after:absolute after:inset-y-0 after:-right-2 after:-left-2 after:content-[''] focus-visible:bg-primary focus-visible:ring-2 focus-visible:ring-ring/50",
+        resizing && "bg-primary",
+      )}
+    >
+      <span
+        aria-hidden="true"
         className={cn(
-          "group relative z-10 w-px cursor-col-resize touch-none bg-border outline-none select-none after:absolute after:inset-y-0 after:-right-2 after:-left-2 after:content-[''] focus-visible:bg-primary focus-visible:ring-2 focus-visible:ring-ring/50",
-          resizing && "bg-primary",
+          "pointer-events-none absolute top-1/2 left-1/2 h-7 w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100",
+          (arranging || resizing) && "opacity-100",
         )}
-      >
-        <span
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute top-1/2 left-1/2 h-7 w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100",
-            (arranging || resizing) && "opacity-100",
-          )}
-        />
-      </div>
-    );
-  };
-
-  const gridColumns = visiblePanes
-    .map((pane) =>
-      pane === "memo"
-        ? "minmax(0, 1fr)"
-        : `${pane === "timer" ? fitted.timerWidth : fitted.queueWidth}px`,
-    )
-    .join(" 1px ");
+      />
+    </div>
+  );
 
   return (
-    <PageFrame>
+    <PageFrame
+      sidebarOpen={playerOpen}
+      onSidebarOpenChange={setPlayerOpen}
+      sidebar={
+        fullscreen ? undefined : (
+          <PlayerPanel onClose={() => setPlayerOpen(false)} />
+        )
+      }
+    >
       <div className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
         {fullscreen ? (
-          <FullscreenTimer />
+          <Timer fullscreen setFullscreen={setFullscreen} />
         ) : (
           <>
-            <div className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
-              {isDesktop ? (
-                <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-                  <div
-                    ref={boardRef}
-                    className="grid min-h-0 min-w-0 flex-1"
-                    style={{ gridTemplateColumns: gridColumns }}
-                  >
-                    {visiblePanes.map((pane, index) => (
-                      <Fragment key={pane}>
-                        {renderPane(pane)}
-                        {index < visiblePanes.length - 1
-                          ? renderSeam(pane, visiblePanes[index + 1])
-                          : null}
-                      </Fragment>
-                    ))}
-                  </div>
-
-                  {queueCollapsed ? (
-                    <aside
-                      aria-label="Collapsed queue"
-                      className="flex w-8 shrink-0 flex-col items-center border-l border-border bg-card py-2.5"
-                    >
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        aria-label="Open queue"
-                        title="Open queue"
-                        onClick={expandQueue}
-                        className="h-auto w-7 flex-col gap-0.5 px-0 py-1.5 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-                      >
-                        <ListMusic className="size-3.5" />
-                        <span className="font-mono text-[8px] tabular-nums">
-                          {queueLength}
-                        </span>
-                      </Button>
-                    </aside>
-                  ) : null}
-                </div>
-              ) : (
-                <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-                  <section
-                    aria-label="Timer"
-                    className="shrink-0 border-b border-border bg-background"
-                  >
-                    <Timer
-                      compact
-                      footer={
-                        <MiniPlayer
-                          onOpenQueue={openQueue}
-                          queueOpen={queueOpen}
-                        />
-                      }
-                    />
-                  </section>
-                  <section
-                    aria-label="Memo"
-                    className="min-h-0 flex-1 bg-background"
-                  >
-                    <MemoPane compact />
-                  </section>
-                </div>
-              )}
-
-              {!isDesktop && queueOpen ? (
-                <>
-                  <button
-                    type="button"
-                    aria-label="Close queue"
-                    onClick={() => setQueueOpen(false)}
-                    className="absolute inset-0 z-20 cursor-default"
-                  />
-                  <QueuePanel
-                    variant="peek"
-                    onClose={() => setQueueOpen(false)}
-                    className="absolute top-3 right-3 bottom-3 z-30 w-[272px] max-w-[calc(100%-24px)]"
-                  />
-                </>
-              ) : null}
-            </div>
+            {isDesktop ? (
+              <div
+                ref={boardRef}
+                className="grid min-h-0 min-w-0 flex-1"
+                style={{
+                  gridTemplateColumns: `${firstPercent}fr 1px ${100 - firstPercent}fr`,
+                }}
+              >
+                {renderPane(firstPane)}
+                {seam}
+                {renderPane(secondPane)}
+              </div>
+            ) : (
+              <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+                <section
+                  aria-label="Clock"
+                  className="h-[260px] shrink-0 border-b border-border bg-background"
+                >
+                  <Timer setFullscreen={setFullscreen} />
+                </section>
+                <section
+                  aria-label="Memo"
+                  className="min-h-0 flex-1 overflow-hidden bg-background"
+                >
+                  <MemoPane compact />
+                </section>
+              </div>
+            )}
 
             <div
               ref={ghostRef}

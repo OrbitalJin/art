@@ -57,7 +57,15 @@ interface TasksUIState {
   filter: TaskFilter;
 }
 
-type IntervalUIState = IntervalState;
+type IntervalUIState = IntervalState & { playerOpen: boolean };
+
+const normalizeIntervalUIState = (value: unknown): IntervalUIState => {
+  const playerOpen =
+    value && typeof value === "object" && "playerOpen" in value
+      ? (value as { playerOpen?: unknown }).playerOpen !== false
+      : true;
+  return { ...normalizeIntervalState(value), playerOpen };
+};
 
 interface SettingsState {
   chatState: ChatState;
@@ -127,7 +135,7 @@ export const useUIStateStore = create<SettingsState>()(
         view: "stream",
         filter: "none",
       },
-      intervalState: normalizeIntervalState(null),
+      intervalState: normalizeIntervalUIState(null),
       settingsDialogOpen: false,
       memoryDialogOpen: false,
       memoryDialogRequest: null,
@@ -183,7 +191,7 @@ export const useUIStateStore = create<SettingsState>()(
           chatState: { ...current.chatState, ...saved.chatState },
           journalState: { ...current.journalState, ...saved.journalState },
           tasksState: { ...current.tasksState, ...saved.tasksState },
-          intervalState: normalizeIntervalState(saved.intervalState),
+          intervalState: normalizeIntervalUIState(saved.intervalState),
         } as SettingsState;
       },
     },

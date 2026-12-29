@@ -1,81 +1,62 @@
 import { describe, expect, test } from "bun:test";
 import {
   applyPreset,
-  clampColumnWidth,
+  clampClockPercent,
   DEFAULT_INTERVAL_STATE,
-  DEFAULT_ORDER,
   layoutOf,
-  MAX_COLUMN_WIDTH,
-  fitColumnWidths,
-  MIN_COLUMN_WIDTH,
-  movePane,
+  MAX_CLOCK_PERCENT,
+  MIN_CLOCK_PERCENT,
   normalizeIntervalState,
   replaceLayout,
-  resizeColumns,
+  swapOrder,
 } from "./layout";
 
 describe("defaults", () => {
-  test("Studio is the default preset with three columns", () => {
+  test("Split is the default preset at 50/50", () => {
     const state = normalizeIntervalState(null);
-    expect(state.preset).toBe("studio");
+    expect(state.preset).toBe("split");
     expect(layoutOf(state)).toEqual({
-      order: ["timer", "memo", "queue"],
-      timerWidth: 244,
-      queueWidth: 216,
-      queueCollapsed: false,
+      order: ["clock", "memo"],
+      clockPercent: 50,
     });
     expect(state).toEqual(DEFAULT_INTERVAL_STATE);
+  });
+
+  test("presets carry their own clock percentage", () => {
+    const state = normalizeIntervalState({ preset: "wide-memo", layouts: {} });
+    expect(layoutOf(state).clockPercent).toBe(40);
+    const wideClock = normalizeIntervalState({ preset: "wide-clock", layouts: {} });
+    expect(layoutOf(wideClock).clockPercent).toBe(60);
   });
 });
 
 describe("applyPreset / replaceLayout", () => {
-  test("presets remember their own order, widths and collapse state", () => {
+  test("layouts remember custom side and split per preset", () => {
     const base = normalizeIntervalState(null);
-    const customStudio = replaceLayout(base, {
-      order: ["memo", "timer", "queue"],
-      timerWidth: 300,
-      queueWidth: 240,
-      queueCollapsed: true,
+    const custom = replaceLayout(base, {
+      order: ["memo", "clock"],
+      clockPercent: 64,
     });
-    const onWideMemo = applyPreset(customStudio, "wide-memo");
-
-    expect(layoutOf(customStudio).timerWidth).toBe(300);
-    expect(layoutOf(onWideMemo).timerWidth).toBe(196);
-    expect(layoutOf(onWideMemo).queueCollapsed).toBe(false);
-
-    const back = applyPreset(onWideMemo, "studio");
-    expect(layoutOf(back)).toEqual({
-      order: ["memo", "timer", "queue"],
-      timerWidth: 300,
-      queueWidth: 240,
-      queueCollapsed: true,
+    const wideMemo = applyPreset(custom, "wide-memo");
+    expect(layoutOf(wideMemo)).toEqual({
+      order: ["clock", "memo"],
+      clockPercent: 40,
     });
+
+    const back = applyPreset(wideMemo, "split");
+    expect(layoutOf(back)).toEqual({ order: ["memo", "clock"], clockPercent: 64 });
   });
 });
 
-describe("movePane", () => {
-  test("moves a pane to a target slot like an array move", () => {
-    expect(movePane(DEFAULT_ORDER, "timer", 2)).toEqual([
-      "memo",
-      "queue",
-      "timer",
-    ]);
-    expect(movePane(DEFAULT_ORDER, "queue", 0)).toEqual([
-      "queue",
-      "timer",
-      "memo",
-    ]);
-    expect(movePane(DEFAULT_ORDER, "memo", 1)).toEqual(DEFAULT_ORDER);
-    expect(movePane(DEFAULT_ORDER, "timer", 99)).toEqual([
-      "memo",
-      "queue",
-      "timer",
-    ]);
+describe("swapOrder", () => {
+  test("flips the two columns", () => {
+    expect(swapOrder(["clock", "memo"])).toEqual(["memo", "clock"]);
+    expect(swapOrder(["memo", "clock"])).toEqual(["clock", "memo"]);
   });
 });
 
 describe("normalizeIntervalState", () => {
-  test("falls back for legacy bento and Margin shapes", () => {
+  test("falls back for older shapes", () => {
     expect(
       normalizeIntervalState({
         big: "memo",
@@ -86,121 +67,56 @@ describe("normalizeIntervalState", () => {
     expect(
       normalizeIntervalState({ side: "right", half: true, timerWidth: 300 }),
     ).toEqual(DEFAULT_INTERVAL_STATE);
+    expect(
+      normalizeIntervalState({
+        preset: "studio",
+        layouts: { studio: { order: ["timer", "memo", "queue"], timerWidth: 244 } },
+      }),
+    ).toEqual(DEFAULT_INTERVAL_STATE);
     expect(normalizeIntervalState("nope")).toEqual(DEFAULT_INTERVAL_STATE);
   });
 
-  test("repairs a partial layout without discarding valid fields", () => {
+  test("repairs invalid order and clamps the split", () => {
     const state = normalizeIntervalState({
-      preset: "wide-queue",
+      preset: "wide-clock",
       layouts: {
-        "wide-queue": {
-          order: ["queue", "memo", "queue"],
-          timerWidth: 9999,
-          queueWidth: 10,
-          queueCollapsed: true,
+        "wide-clock": {
+          order: ["clock", "clock"],
+          clockPercent: 99,
         },
       },
     });
 
-    expect(state.preset).toBe("wide-queue");
+    expect(state.preset).toBe("wide-clock");
     expect(layoutOf(state)).toEqual({
-      order: ["timer", "memo", "queue"],
-      timerWidth: MAX_COLUMN_WIDTH,
-      queueWidth: MIN_COLUMN_WIDTH,
-      queueCollapsed: true,
+      order: ["clock", "memo"],
+      clockPercent: MAX_CLOCK_PERCENT,
     });
-    // Untouched presets keep their defaults.
-    expect(state.layouts.studio).toEqual(DEFAULT_INTERVAL_STATE.layouts.studio);
+    expect(state.layouts.split).toEqual(DEFAULT_INTERVAL_STATE.layouts.split);
   });
 
-  test("accepts a valid custom order and ignores junk widths", () => {
+  test("keeps a valid custom order and ignores junk percentages", () => {
     const state = normalizeIntervalState({
       preset: "wide-memo",
       layouts: {
         "wide-memo": {
-          order: ["memo", "queue", "timer"],
-          timerWidth: Number.NaN,
-          queueWidth: 250,
+          order: ["memo", "clock"],
+          clockPercent: Number.NaN,
         },
       },
     });
 
     expect(layoutOf(state)).toEqual({
-      order: ["memo", "queue", "timer"],
-      timerWidth: 196,
-      queueWidth: 250,
-      queueCollapsed: false,
+      order: ["memo", "clock"],
+      clockPercent: 40,
     });
   });
 });
 
-describe("clampColumnWidth", () => {
-  test("clamps to the allowed rail range", () => {
-    expect(clampColumnWidth(10)).toBe(MIN_COLUMN_WIDTH);
-    expect(clampColumnWidth(300)).toBe(300);
-    expect(clampColumnWidth(9999)).toBe(MAX_COLUMN_WIDTH);
-  });
-});
-
-describe("fitColumnWidths / resizeColumns", () => {
-  test("scales rails down when a saved layout no longer fits", () => {
-    const fitted = fitColumnWidths(
-      { timerWidth: 420, queueWidth: 420 },
-      ["timer", "memo", "queue"],
-      900,
-    );
-    expect(fitted.timerWidth + fitted.queueWidth).toBeLessThanOrEqual(
-      900 - 2 - 280,
-    );
-    expect(fitted.timerWidth).toBeGreaterThanOrEqual(MIN_COLUMN_WIDTH);
-    expect(fitted.queueWidth).toBeGreaterThanOrEqual(MIN_COLUMN_WIDTH);
-  });
-
-  test("a seam beside the memo page resizes the fixed rail", () => {
-    const next = resizeColumns(
-      { timerWidth: 244, queueWidth: 216 },
-      ["timer", "memo", "queue"],
-      "timer",
-      "memo",
-      40,
-      950,
-    );
-    expect(next).toEqual({ timerWidth: 284, queueWidth: 216 });
-
-    const fromQueue = resizeColumns(
-      { timerWidth: 244, queueWidth: 216 },
-      ["timer", "memo", "queue"],
-      "memo",
-      "queue",
-      20,
-      950,
-    );
-    // Dragging the right seam to the right shrinks the queue rail.
-    expect(fromQueue.queueWidth).toBe(196);
-  });
-
-  test("two fixed rails split a delta without changing their total", () => {
-    const next = resizeColumns(
-      { timerWidth: 244, queueWidth: 216 },
-      ["timer", "queue", "memo"],
-      "timer",
-      "queue",
-      30,
-      1100,
-    );
-    expect(next).toEqual({ timerWidth: 274, queueWidth: 186 });
-    expect(next.timerWidth + next.queueWidth).toBe(460);
-  });
-
-  test("resizing respects the minimum column width", () => {
-    const tiny = resizeColumns(
-      { timerWidth: 244, queueWidth: 216 },
-      ["timer", "memo", "queue"],
-      "timer",
-      "memo",
-      9999,
-      950,
-    );
-    expect(tiny.timerWidth).toBeLessThanOrEqual(950 - 2 - 280 - 216);
+describe("clampClockPercent", () => {
+  test("clamps to the allowed range", () => {
+    expect(clampClockPercent(5)).toBe(MIN_CLOCK_PERCENT);
+    expect(clampClockPercent(50)).toBe(50);
+    expect(clampClockPercent(999)).toBe(MAX_CLOCK_PERCENT);
   });
 });
