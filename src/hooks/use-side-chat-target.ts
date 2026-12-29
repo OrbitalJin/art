@@ -1,5 +1,7 @@
 import { useEffect } from "react";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useSideChat } from "@/contexts/side-chat-context";
+import { shortcutKeys } from "@/lib/shortcuts";
 import type { SideChatState, SideChatTarget } from "@/lib/sidechat/types";
 
 /**
@@ -11,6 +13,7 @@ import type { SideChatState, SideChatTarget } from "@/lib/sidechat/types";
 export const useSideChatTarget = (target: SideChatTarget | null) => {
   const {
     sideChat,
+    openSideChat,
     toggleSideChat,
     showSideChat,
     hideSideChat,
@@ -34,10 +37,17 @@ export const useSideChatTarget = (target: SideChatTarget | null) => {
     sideChat && sideChat.target.key === targetKey ? sideChat : null;
   const visible = Boolean(sideChatForTarget?.visible);
 
+  const open = () => {
+    if (target) openSideChat(target);
+  };
+
+  useHotkey(shortcutKeys("sideChat"), open, { ignoreInputs: false });
+
   return {
     target,
     sideChat: sideChatForTarget,
     visible,
+    open,
     toggle: () => {
       if (target) toggleSideChat(target);
     },

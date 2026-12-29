@@ -58,6 +58,12 @@ export const SHORTCUTS = {
     keys: "Alt+M",
     tokens: [ALT_TOKEN, "M"],
   },
+  sideChat: {
+    label: "Open side chat",
+    group: "Global",
+    keys: "Alt+C",
+    tokens: [ALT_TOKEN, "C"],
+  },
   memory: {
     label: "Open memory",
     group: "Global",
