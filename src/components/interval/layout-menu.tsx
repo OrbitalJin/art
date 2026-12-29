@@ -84,7 +84,7 @@ export const LayoutMenu: React.FC<LayoutMenuProps> = ({
     </PopoverTrigger>
 
     <PopoverContent
-      align="start"
+      align="end"
       side="bottom"
       sideOffset={6}
       className="w-[212px] gap-0 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg ring-0"

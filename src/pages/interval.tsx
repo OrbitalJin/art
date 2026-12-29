@@ -433,7 +433,7 @@ const IntervalContent = () => {
   );
 
   return (
-    <PageFrame leading={layoutMenu}>
+    <PageFrame actions={layoutMenu}>
       <div className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
         {fullscreen ? (
           <Timer fullscreen setFullscreen={setFullscreen} />
