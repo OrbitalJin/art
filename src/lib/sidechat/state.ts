@@ -53,8 +53,7 @@ const sameTargetMetadata = (
   a.placeholder === b.placeholder &&
   sameStarters(a.starters, b.starters) &&
   a.fallbackModelId === b.fallbackModelId &&
-  a.readOnly === b.readOnly &&
-  a.emptyHint === b.emptyHint;
+  a.readOnly === b.readOnly;
 
 /** Refresh the target object on a same-key aside without disturbing its chat. */
 const withTargetMetadata = (

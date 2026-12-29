@@ -178,7 +178,6 @@ export const sessionSideChatTarget = (
       return useSessionIndex.getState().getMeta(sessionId)?.modelId ?? meta.modelId;
     },
     readOnly: true,
-    emptyHint: "Press 1–3 in an empty box · Esc closes · /btw reopens",
     isAvailable: () =>
       Boolean(useSessionIndex.getState().getMeta(sessionId)),
     create: () => {

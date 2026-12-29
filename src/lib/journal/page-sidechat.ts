@@ -20,9 +20,6 @@ export const PAGE_SIDE_CHAT_STARTERS = [
   "Suggest next steps",
 ] as const;
 
-export const PAGE_SIDE_CHAT_EMPTY_HINT =
-  "Press 1–3 in an empty box · Esc hides · X discards";
-
 export const PAGE_SIDE_CHAT_UNAVAILABLE = "This page is no longer available.";
 
 /** One model-only context block with the active page and its full Markdown. */
@@ -112,7 +109,6 @@ export const pageSideChatTarget = (pageId: string): SideChatTarget | null => {
       return useSettingsStore.getState().defaultModel;
     },
     readOnly: true,
-    emptyHint: PAGE_SIDE_CHAT_EMPTY_HINT,
     isAvailable: () => Boolean(useJournalIndex.getState().getPage(pageId)),
     create: () => {
       flushPageSaves();

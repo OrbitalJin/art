@@ -32,7 +32,6 @@ const target = (overrides: Partial<SideChatTarget> = {}): SideChatTarget => ({
   ],
   fallbackModelId: "model-1",
   readOnly: true,
-  emptyHint: "Press 1–3 in an empty box · Esc closes · /btw reopens",
   isAvailable: () => true,
   create: () => null,
   guardError: () => null,
@@ -79,24 +78,19 @@ describe("SideChatPanel", () => {
     expect(markup).toContain("Summarize this thread");
     expect(markup).toContain("Explain the last reply");
     expect(markup).toContain("What should I do next?");
-    expect(markup).toContain(
-      "Press 1–3 in an empty box · Esc closes · /btw reopens",
-    );
-    expect(markup.indexOf("Ask about this context")).toBeGreaterThan(-1);
-    expect(
-      markup.indexOf("Press 1–3 in an empty box · Esc closes · /btw reopens"),
-    ).toBeLessThan(markup.indexOf("Summarize this thread"));
+    expect(markup).toContain("Ask about this context");
+    expect(markup).toContain("This chat is ephemeral and will not be saved.");
+    expect(markup).not.toContain("Pick a suggestion");
+    expect(markup).not.toContain("Press 1–3");
     expect(markup).not.toContain("Context:");
     expect(markup).not.toContain("Aside");
-    expect(markup).not.toContain("Ephemeral");
-    expect(markup).not.toContain("Ask a quick aside.");
     expect(markup).toContain("Ask a question…");
     expect(markup).toContain('aria-label="Discard side chat"');
     expect(markup).toContain(">Discard</button>");
     expect(markup).toContain('aria-label="Send message"');
   });
 
-  test("takes title, subtitle, placeholder, starters, hint, and model from the target", () => {
+  test("takes title, subtitle, placeholder, starters, and model from the target", () => {
     const pageTarget = target({
       key: "page:page-1",
       title: "Quick chat",
@@ -105,7 +99,6 @@ describe("SideChatPanel", () => {
       starters: ["Outline this page"],
       fallbackModelId: "model-2",
       readOnly: false,
-      emptyHint: "Press 1 · Esc hides",
     });
     const markup = renderPanel(
       sideChatWith([], {}, pageTarget),
@@ -119,7 +112,7 @@ describe("SideChatPanel", () => {
     expect(markup).not.toContain("Read-only · not saved");
     expect(markup).toContain("Outline this page");
     expect(markup).not.toContain("Summarize this thread");
-    expect(markup).toContain("Press 1 · Esc hides");
+    expect(markup).not.toContain("Press 1");
     expect(markup).not.toContain("/btw reopens");
   });
 
@@ -152,7 +145,7 @@ describe("SideChatPanel", () => {
     expect(markup).toContain("Stopped");
     expect(markup).toContain("Inline send error");
     expect(markup).not.toContain("Summarize this thread");
-    expect(markup).not.toContain("Press 1–3 in an empty box");
+    expect(markup).not.toContain("This chat is ephemeral");
   });
 
   test("renders one reasoning fold above the reply", () => {

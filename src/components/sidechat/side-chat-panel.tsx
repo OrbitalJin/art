@@ -371,7 +371,7 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
                 Ask about this context
               </p>
               <p className="m-0 text-[11px] leading-[1.5] text-content-tertiary">
-                Pick a suggestion below, or write your own question.
+                This chat is ephemeral and will not be saved.
               </p>
             </div>
           </div>
@@ -390,12 +390,7 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
 
       <footer className="flex shrink-0 flex-col gap-2.5 px-[14px] pb-3 pt-2">
         {isEmpty ? (
-          <>
-            <p className="m-0 text-center text-[10px] leading-[1.4] text-content-tertiary">
-              {target.emptyHint}
-            </p>
-            <EmptySideChat starters={target.starters} onPick={handleSuggestion} />
-          </>
+          <EmptySideChat starters={target.starters} onPick={handleSuggestion} />
         ) : null}
         <div className="flex items-end gap-2 rounded-lg border border-border bg-card px-2.5 py-2">
           <textarea

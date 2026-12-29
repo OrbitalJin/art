@@ -27,7 +27,6 @@ import { PLAN_TOOL_NAME } from "@/lib/ai/tools/plan";
 import { CREATE_TASKS_TOOL_NAME } from "@/lib/ai/tools/tasks";
 import {
   formatPageContext,
-  PAGE_SIDE_CHAT_EMPTY_HINT,
   PAGE_SIDE_CHAT_STARTERS,
   PAGE_SIDE_CHAT_UNAVAILABLE,
   pageSideChatTarget,
@@ -131,7 +130,6 @@ describe("page sidechat target", () => {
     expect(target?.placeholder).toBe("Ask a question…");
     expect(target?.starters).toEqual([...PAGE_SIDE_CHAT_STARTERS]);
     expect(target?.readOnly).toBe(true);
-    expect(target?.emptyHint).toBe(PAGE_SIDE_CHAT_EMPTY_HINT);
 
     expect(target?.fallbackModelId).toBe("model-1");
     useSettingsStore.setState({ defaultModel: "model-2" });

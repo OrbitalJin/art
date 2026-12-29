@@ -24,7 +24,6 @@ const makeTarget = (
     starters: [],
     fallbackModelId: "model-1",
     readOnly: true,
-    emptyHint: "",
     isAvailable: () => true,
     create: () => {
       const chat = new Chat<ChatUIMessage>({
@@ -209,7 +208,6 @@ describe("side chat state transitions", () => {
       placeholder: "Updated placeholder",
       starters: ["New starter"],
       fallbackModelId: "model-2",
-      emptyHint: "New hint",
     });
     const synced = syncSideChatTargetState(hidden.state, updated.target);
     expect(synced.discarded).toBeNull();

@@ -122,6 +122,7 @@ export const Chat = () => {
         <TopBarActionButton
           label={sideChatLabel}
           icon={sideChatVisible ? PanelRight : PanelRightOpen}
+          shortcut="sideChat"
           onClick={sideChat.toggle}
         />
       }

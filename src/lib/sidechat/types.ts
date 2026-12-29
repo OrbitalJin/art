@@ -25,8 +25,6 @@ export interface SideChatTarget {
   /** Model named on replies that carry no model id of their own. */
   readonly fallbackModelId: ModelId;
   readonly readOnly: boolean;
-  /** Hint shown under an empty aside, e.g. how to reopen it. */
-  readonly emptyHint: string;
   /** Whether the target still exists; an unavailable target is discarded. */
   isAvailable: () => boolean;
   /** Build the transient chat and its hidden seed context. */
