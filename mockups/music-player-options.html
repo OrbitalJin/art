@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music player — six modal directions</title>
+<style>
+  :root {
+    --mono: var(--font-mono, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
+    --sans: var(--font-sans, "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+
+  /* ── Gallery shell ───────────────────────────────────────────── */
+  .gallery { display: flex; flex-direction: column; gap: 11px; padding-bottom: 4px; }
+
+  .masthead {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    gap: 28px;
+    align-items: end;
+    padding: 2px 2px 0;
+  }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .eyebrow i {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #d9875d;
+    box-shadow: 0 0 0 4px color-mix(in oklab, #d9875d 18%, transparent);
+  }
+  h1 {
+    margin: 11px 0 0;
+    font-size: clamp(34px, 5.6vw, 44px);
+    line-height: .96;
+    letter-spacing: -.045em;
+    font-weight: 660;
+    text-wrap: balance;
+  }
+  h1 em {
+    display: inline-block;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: -.035em;
+  }
+  .mast-copy { display: flex; flex-direction: column; gap: 11px; padding-bottom: 2px; }
+  .mast-copy p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.56;
+    color: var(--muted-foreground);
+    max-width: 40ch;
+  }
+  .mast-copy p strong { color: var(--foreground); font-weight: 580; }
+  .mast-meta {
+    display: flex; gap: 7px; flex-wrap: wrap;
+    font-family: var(--mono); font-size: 8.5px; letter-spacing: .04em;
+    color: var(--muted-foreground);
+  }
+  .mast-meta span {
+    padding: 3px 7px; border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+  }
+
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 9px 2px;
+    border-top: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+    border-bottom: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: var(--muted-foreground);
+  }
+  .principles span { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .principles b { font-family: var(--mono); font-size: 8.5px; font-weight: 600; color: #c87a51; letter-spacing: .02em; }
+
+  .option {
+    min-width: 0;
+    padding: 11px;
+    border-radius: 18px;
+    background: color-mix(in oklab, var(--foreground) 3.6%, transparent);
+    border: 1px solid color-mix(in oklab, var(--foreground) 9.5%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+
+  .opt-head { display: flex; flex-direction: column; gap: 2px; margin: 0 2px 7px; }
+  .opt-title-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .opt-num { font-family: var(--mono); font-size: 9px; font-weight: 600; letter-spacing: .03em; color: #c87a51; }
+  .opt-title { margin: 0; font-size: 15px; line-height: 1.25; font-weight: 640; letter-spacing: -.022em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .opt-tag {
+    margin-left: auto; flex: none;
+    font-family: var(--mono); font-size: 8px; line-height: 1; font-weight: 500;
+    letter-spacing: .075em; text-transform: uppercase;
+    color: var(--muted-foreground);
+    padding: 4px 6px; border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--foreground) 11%, transparent);
+  }
+  .opt-sub { margin: 0; font-size: 11.5px; line-height: 1.42; color: var(--muted-foreground); }
+
+  .opt-foot {
+    margin: 7px 2px 0; padding-top: 6px;
+    border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .opt-foot p { margin: 0; display: flex; align-items: baseline; gap: 7px; font-size: 10.5px; line-height: 1.42; color: var(--muted-foreground); }
+  .opt-foot b {
+    flex: none; width: 24px;
+    font-family: var(--mono); font-size: 8px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+    color: color-mix(in oklab, var(--foreground) 55%, transparent);
+  }
+  .opt-foot .win b { color: #6f9b82; }
+  .opt-foot .cost b { color: #c87a51; }
+
+  .verdict {
+    padding: 2px 2px 0;
+    font-size: 11.5px; line-height: 1.5; color: var(--muted-foreground);
+  }
+  .verdict b {
+    margin-right: 8px;
+    font-family: var(--mono); font-size: 8.5px; letter-spacing: .11em; text-transform: uppercase;
+    color: var(--foreground); font-weight: 600;
+  }
+  .verdict strong { color: var(--foreground); font-weight: 580; }
+
+  /* ── Stage + shared mockup atoms ─────────────────────────────── */
+  .stage {
+    position: relative; isolation: isolate; overflow: hidden;
+    border-radius: 13px;
+    border: 1px solid rgba(255, 255, 255, .07);
+    background: #0e0e0d;
+    color: #f2eee6;
+    display: flex; align-items: center; justify-content: center;
+    container-type: inline-size;
+    font-family: var(--sans);
+    --m-bg: #191816;
+    --m-panel: #1f1d1a;
+    --m-line: rgba(255, 255, 255, .075);
+    --m-line-strong: rgba(255, 255, 255, .115);
+    --m-text: #f2eee6;
+    --m-mut: #9a9489;
+    --m-dim: #736d64;
+    --m-faint: #5b564f;
+    --m-acc: #e3a173;
+    --m-acc-ink: #21150d;
+  }
+  .stage::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: radial-gradient(rgba(255, 255, 255, .22) .55px, transparent .85px);
+    background-size: 13px 13px;
+    opacity: .2;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 10%, transparent 78%);
+    mask-image: radial-gradient(ellipse at 50% 50%, #000 10%, transparent 78%);
+  }
+  .stage--feature { height: 274px; padding: 11px; background: radial-gradient(90% 130% at 82% 0%, rgba(223, 154, 88, .1), transparent 55%), #0d0d0c; }
+  .stage--now     { height: 334px; padding: 10px; background: radial-gradient(80% 58% at 50% 12%, rgba(223, 154, 88, .13), transparent 68%), #0e0e0d; }
+  .stage--sheet   { height: 336px; padding: 0; align-items: stretch; background: #0c0c0b; }
+  .stage--palette { height: 282px; padding: 10px; background: radial-gradient(100% 80% at 50% 0%, rgba(223, 154, 88, .06), transparent 65%), #0e0e0d; }
+  .stage--tabs    { height: 294px; padding: 10px; background: radial-gradient(90% 90% at 20% 0%, rgba(223, 154, 88, .07), transparent 62%), #0e0e0d; }
+  .stage--dock    { height: 272px; padding: 0; align-items: stretch; background: #10100f; }
+
+  .ic {
+    width: 1em; height: 1em; display: block; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round; overflow: visible;
+  }
+  .art { display: block; width: 100%; height: 100%; }
+  .art-wrap {
+    position: relative; flex: none; overflow: hidden; background: #e9dfc9;
+    box-shadow: 0 12px 22px -10px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .07);
+  }
+
+  .overline {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 8px; line-height: 1; font-weight: 600;
+    letter-spacing: .115em; text-transform: uppercase; color: var(--m-dim);
+  }
+  .overline.acc { color: var(--m-acc); }
+
+  .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 9px; width: 10px; color: var(--m-acc); flex: none; }
+  .eq i { width: 2px; height: 100%; border-radius: 1px; background: currentColor; transform-origin: bottom; animation: eq 950ms ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: -620ms; }
+  .eq i:nth-child(3) { animation-delay: -300ms; }
+  @keyframes eq { 0%, 100% { transform: scaleY(.32); } 50% { transform: scaleY(1); } }
+  @media (prefers-reduced-motion: reduce) { .eq i { animation: none; transform: scaleY(.65); } }
+
+  .iconbtn {
+    width: 25px; height: 25px; border-radius: 7px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #958f85; font-size: 13px;
+    transition: background .15s ease, color .15s ease;
+  }
+  .iconbtn:hover { background: rgba(255, 255, 255, .07); color: var(--m-text); }
+  .iconbtn.is-on { color: var(--m-acc); background: rgba(226, 162, 116, .12); }
+  .iconbtn.is-disabled { color: #514d46; }
+  .iconbtn.sm { width: 21px; height: 21px; border-radius: 6px; font-size: 12px; }
+
+  .ctl {
+    width: 28px; height: 28px; border-radius: 50%; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #9c968b; font-size: 13.5px;
+    transition: background .15s ease, color .15s ease;
+  }
+  .ctl:hover { background: rgba(255, 255, 255, .07); color: var(--m-text); }
+  .ctl.is-off { color: #57524b; }
+  .ctl.is-on { color: var(--m-acc); background: rgba(226, 162, 116, .12); }
+
+  .play {
+    border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center;
+    background: #f0e8da; color: #1b1712;
+    box-shadow: 0 8px 18px -6px rgba(0, 0, 0, .7), inset 0 1px 0 #fff;
+    transition: transform .16s ease, background .16s ease;
+  }
+  .play:hover { transform: scale(1.045); background: #fbf4e7; }
+  .play--lg { width: 40px; height: 40px; font-size: 16px; }
+  .play--md { width: 34px; height: 34px; font-size: 14px; }
+  .play--sm { width: 30px; height: 30px; font-size: 12px; }
+
+  .seek { display: flex; flex-direction: column; gap: 5px; }
+  .seek-track { position: relative; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .11); }
+  .seek-track i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--m-acc); }
+  .seek-track i::after {
+    content: ""; position: absolute; right: -3px; top: 50%; width: 7px; height: 7px; border-radius: 50%;
+    background: #f6ebdc; transform: translateY(-50%);
+    box-shadow: 0 1px 5px rgba(0, 0, 0, .6);
+  }
+  .times {
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 8.5px; letter-spacing: .01em; color: #837d73; font-variant-numeric: tabular-nums;
+  }
+
+  .link-field {
+    height: 28px; padding: 0 8px; border-radius: 8px;
+    display: flex; align-items: center; gap: 7px;
+    background: #121110; border: 1px solid rgba(255, 255, 255, .075);
+    color: #766f66; font-size: 10.5px; min-width: 0;
+  }
+  .link-field .ic { font-size: 12px; color: #8d867c; }
+  .link-field .ph { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .link-field kbd, .key {
+    font-family: var(--mono); font-size: 8px; line-height: 1; font-weight: 500;
+    min-width: 18px; height: 17px; padding: 0 4px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 4px; background: rgba(255, 255, 255, .06); color: #a19a8f;
+    border: 1px solid rgba(255, 255, 255, .055);
+  }
+  .composer {
+    height: 33px; border-radius: 9px; padding: 0 5px 0 9px;
+    display: flex; align-items: center; gap: 7px; flex: none;
+    background: #11100f; border: 1px solid rgba(255, 255, 255, .085);
+    color: #7a746a; font-size: 10.5px;
+  }
+  .composer > .ic { font-size: 12px; color: #8f887d; }
+  .composer .ph { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .composer .add {
+    width: 23px; height: 23px; border-radius: 6px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--m-acc); color: var(--m-acc-ink); font-size: 12px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3);
+  }
+  .composer .add.ghost { background: rgba(255, 255, 255, .06); color: #918b80; box-shadow: none; }
+
+  .count {
+    font-family: var(--mono); font-size: 8px; line-height: 1; font-weight: 500;
+    color: #8e887e; background: rgba(255, 255, 255, .06);
+    border-radius: 4px; padding: 3px 4px; vertical-align: middle;
+  }
+  .count.acc { color: var(--m-acc); background: rgba(226, 162, 116, .13); }
+
+  /* ── Ghost app behind dialogs ───────────────────────────────── */
+  .app-ghost { position: absolute; inset: 0; z-index: 0; pointer-events: none; user-select: none; color: #777168; }
+  .ghost-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 16px 0; font-size: 8.5px; letter-spacing: .02em; color: #6f6a62;
+  }
+  .ghost-bar b { color: #a29b90; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+  .ghost-bar b::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #b57d5b; opacity: .8; }
+  .ghost-timer {
+    position: absolute; left: 17px; bottom: 12px;
+    font-family: var(--mono); font-size: 40px; font-weight: 300; line-height: 1; letter-spacing: -.06em;
+    color: rgba(242, 238, 230, .13);
+  }
+  .ghost-memo { position: absolute; right: 17px; bottom: 17px; display: flex; flex-direction: column; gap: 6px; width: 108px; opacity: .55; }
+  .ghost-memo i { height: 4px; border-radius: 3px; background: rgba(255, 255, 255, .13); }
+  .ghost-memo i:nth-child(2) { width: 78%; }
+  .ghost-memo i:nth-child(3) { width: 44%; }
+
+  /* ── 01 The Deck ─────────────────────────────────────────────── */
+  .deck {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    width: 604px; max-width: 100%; height: 248px;
+    background: var(--m-bg); border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 30px 55px -20px rgba(0, 0, 0, .95), 0 0 0 1px rgba(0, 0, 0, .45);
+  }
+  .deck-player { min-width: 0; display: flex; flex-direction: column; padding: 10px 16px; }
+  .mock-top { display: flex; align-items: center; justify-content: space-between; height: 22px; flex: none; }
+  .top-actions { display: inline-flex; align-items: center; gap: 1px; }
+
+  .deck-main { display: flex; align-items: center; gap: 14px; margin-top: 7px; flex: none; }
+  .deck-art { width: 92px; height: 92px; border-radius: 10px; }
+  .deck-meta { min-width: 0; flex: 1; padding-right: 4px; }
+  .kicker { font-size: 8px; line-height: 1; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #8e887e; }
+  .deck-title {
+    margin: 6px 0 0; font-size: 20px; line-height: 1.1; font-weight: 640; letter-spacing: -.028em; color: var(--m-text);
+    text-wrap: balance;
+  }
+  .deck-artist { margin: 6px 0 0; font-size: 10.5px; line-height: 1.3; color: var(--m-mut); }
+  .deck-artist b { color: #c9c2b7; font-weight: 550; }
+
+  .deck .seek { margin-top: 7px; flex: none; }
+  .deck-controls { margin-top: 3px; display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; flex: none; }
+  .deck-link { margin-top: 4px; flex: none; }
+
+  .deck-queue {
+    min-width: 0; display: flex; flex-direction: column; padding: 10px 14px;
+    background: #151412; border-left: 1px solid rgba(255, 255, 255, .075);
+  }
+  .queue-head { display: flex; align-items: center; justify-content: space-between; height: 22px; flex: none; }
+  .q-title { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; letter-spacing: -.005em; color: var(--m-text); }
+  .now-row {
+    display: flex; align-items: center; gap: 9px; margin-top: 11px; padding: 8px; flex: none;
+    background: #1e1c19; border: 1px solid rgba(255, 255, 255, .055); border-radius: 10px;
+  }
+  .now-art { width: 34px; height: 34px; border-radius: 6px; }
+  .now-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .now-copy .overline { font-size: 7px; letter-spacing: .1em; }
+  .now-title { font-size: 10.5px; line-height: 1.2; font-weight: 600; color: #ece7dd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .now-artist { font-size: 9px; line-height: 1.2; color: #8a847a; }
+  .up-label { display: flex; align-items: center; justify-content: space-between; margin-top: 13px; flex: none; font-size: 8px; line-height: 1; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #777168; }
+  .empty-queue {
+    display: flex; align-items: center; gap: 9px; margin-top: 7px; padding: 10px;
+    border: 1px dashed rgba(255, 255, 255, .12); border-radius: 10px;
+  }
+  .empty-ic {
+    width: 28px; height: 28px; border-radius: 8px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #1e1c19; color: #716b62; font-size: 13px;
+  }
+  .empty-copy { min-width: 0; }
+  .empty-copy b { display: block; font-size: 10.5px; line-height: 1.25; font-weight: 550; color: #bdb6ab; }
+  .empty-copy span { display: block; margin-top: 2px; font-size: 9.5px; line-height: 1.35; color: #766f66; }
+  .queue-foot {
+    margin-top: auto; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, .06);
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--mono); font-size: 8px; color: #6c665d;
+  }
+  .queue-foot .danger { color: #7c665d; display: inline-flex; align-items: center; gap: 4px; }
+
+  /* ── 02 Now Playing ──────────────────────────────────────────── */
+  .np {
+    position: relative; z-index: 1; display: flex; flex-direction: column;
+    width: 268px; max-width: 100%; height: 312px; padding: 11px 13px 10px;
+    background: radial-gradient(110% 50% at 50% 0%, rgba(223, 154, 88, .1), transparent 62%), #191816;
+    border: 1px solid rgba(255, 255, 255, .09); border-radius: 21px;
+    box-shadow: 0 32px 50px -20px rgba(0, 0, 0, .95), 0 0 0 1px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .045);
+  }
+  .np-top { display: flex; align-items: center; justify-content: space-between; height: 22px; flex: none; }
+  .np-art { width: 100%; height: 118px; border-radius: 13px; margin-top: 7px; flex: none; }
+  .np-meta { display: flex; align-items: flex-start; gap: 8px; margin-top: 7px; flex: none; }
+  .np-copy { min-width: 0; flex: 1; }
+  .np-title { margin: 0; font-size: 15.5px; line-height: 1.18; font-weight: 640; letter-spacing: -.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .np-artist { margin: 3px 0 0; font-size: 10.5px; line-height: 1.3; color: var(--m-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .np-artist b { color: #c9c2b7; font-weight: 550; }
+  .np .seek { margin-top: 6px; flex: none; }
+  .np-controls { display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 5px; height: 40px; flex: none; }
+  .np-controls .ctl { width: 29px; height: 29px; font-size: 14px; }
+  .queue-peek {
+    margin-top: auto; height: 29px; padding: 0 8px; flex: none;
+    display: flex; align-items: center; gap: 6px;
+    background: #131210; border: 1px solid rgba(255, 255, 255, .065); border-radius: 9px;
+    font-size: 9.5px; color: #807a70;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .queue-peek:hover { background: #161513; border-color: rgba(255, 255, 255, .11); }
+  .queue-peek > .ic:first-child { font-size: 12px; color: #a39c91; }
+  .queue-peek b { color: #c2bbb0; font-weight: 550; }
+  .queue-peek .qp-label { color: #c2bbb0; font-weight: 550; }
+  .queue-peek .qp-dot { width: 2px; height: 2px; border-radius: 50%; background: #5d5850; }
+  .queue-peek .qp-chev { margin-left: auto; font-size: 12px; color: #8b857b; }
+
+  /* ── 03 Queue Sheet ──────────────────────────────────────────── */
+  .sheet-appbar {
+    position: absolute; inset: 0 0 auto 0; height: 33px; z-index: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; font-size: 8.5px; color: #756f66;
+  }
+  .sheet-appbar b { display: inline-flex; align-items: center; gap: 5px; color: #9f988d; font-weight: 600; }
+  .sheet-appbar b::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #b57d5b; }
+  .sheet-appbar .mono { font-family: var(--mono); font-size: 8px; letter-spacing: .01em; }
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; top: 32px; z-index: 1;
+    display: flex; flex-direction: column;
+    padding: 0 13px 10px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .025), transparent 20%), #191816;
+    border-top: 1px solid rgba(255, 255, 255, .12); border-radius: 20px 20px 0 0;
+    box-shadow: 0 -24px 45px -20px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .05);
+  }
+  .grabber { width: 30px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .2); margin: 7px auto 4px; flex: none; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; height: 24px; flex: none; }
+  .sheet-title { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 640; letter-spacing: -.015em; }
+  .sheet-title .ic { font-size: 13px; color: var(--m-acc); }
+  .sheet-actions { display: inline-flex; align-items: center; gap: 1px; }
+
+  .mini-now { display: flex; align-items: center; gap: 9px; margin-top: 7px; flex: none; }
+  .mini-art { width: 40px; height: 40px; border-radius: 8px; }
+  .mini-copy { flex: 1; min-width: 0; }
+  .mini-title { font-size: 11.5px; line-height: 1.25; font-weight: 610; letter-spacing: -.01em; color: #eee9df; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-artist { margin-top: 2px; font-size: 9px; line-height: 1.25; color: #8d877d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-controls { display: inline-flex; align-items: center; gap: 1px; flex: none; }
+  .mini-controls .ctl { width: 26px; height: 26px; font-size: 12.5px; }
+  .mini-controls .play { margin: 0 1px; }
+
+  .sheet-seek { margin-top: 7px; display: flex; align-items: center; gap: 8px; flex: none; }
+  .sheet-seek .mono { font-family: var(--mono); font-size: 8px; color: #837d73; font-variant-numeric: tabular-nums; }
+  .sheet-seek .seek-track { flex: 1; height: 2px; }
+  .sheet-seek .seek-track i::after { width: 6px; height: 6px; right: -2px; }
+
+  .sheet .composer { margin-top: 9px; }
+  .sheet-up { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; flex: none; }
+  .sheet-up .overline { color: #7d776d; }
+  .sheet-empty {
+    display: flex; align-items: center; gap: 10px; margin-top: 7px; padding: 11px 10px; flex: none;
+    border: 1px dashed rgba(255, 255, 255, .12); border-radius: 10px;
+  }
+  .sheet-empty .empty-ic { width: 30px; height: 30px; border-radius: 9px; font-size: 14px; }
+  .sheet-empty .empty-copy b { font-size: 11px; }
+  .sheet-empty .empty-copy span { font-size: 9.5px; }
+
+  .sheet-rail {
+    display: flex; align-items: center; gap: 2px; margin-top: auto; padding-top: 9px; flex: none;
+    border-top: 1px solid rgba(255, 255, 255, .065); color: #8c867c;
+  }
+  .sheet-rail .ctl { width: 25px; height: 25px; font-size: 12.5px; }
+  .sheet-rail .vol { display: flex; align-items: center; gap: 5px; margin-left: 3px; }
+  .vol-bar { width: 46px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .13); position: relative; }
+  .vol-bar i { position: absolute; inset: 0 auto 0 0; width: 68%; border-radius: 2px; background: #aca69b; }
+  .vol-bar i::after { content: ""; position: absolute; right: -2px; top: 50%; width: 6px; height: 6px; border-radius: 50%; background: #ece5d8; transform: translateY(-50%); }
+  .sheet-rail .clear { margin-left: auto; width: 25px; height: 25px; font-size: 12.5px; color: #80665b; }
+
+  /* ── 04 Command Palette ──────────────────────────────────────── */
+  .palette {
+    position: relative; z-index: 1; width: 288px; max-width: 100%;
+    background: #191816; border: 1px solid rgba(255, 255, 255, .1); border-radius: 14px; overflow: hidden;
+    box-shadow: 0 28px 48px -18px rgba(0, 0, 0, .95), 0 0 0 1px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .04);
+  }
+  .pal-input {
+    display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 11px;
+    border-bottom: 1px solid rgba(255, 255, 255, .07); background: #141312;
+  }
+  .pal-input > .ic { font-size: 13px; color: var(--m-acc); }
+  .pal-input .ph { flex: 1; min-width: 0; font-size: 11.5px; color: #a7a096; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pal-input .caret { width: 1px; height: 13px; background: var(--m-acc); margin-left: -3px; opacity: .85; animation: blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .pal-body { padding: 11px 12px 0; }
+  .pal-label-row { display: flex; align-items: center; justify-content: space-between; }
+  .pal-label-row .meta { font-family: var(--mono); font-size: 7.5px; color: #6c665e; letter-spacing: .02em; }
+  .pal-track { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .pal-art { width: 54px; height: 54px; border-radius: 8px; }
+  .pal-copy { flex: 1; min-width: 0; }
+  .pal-title { font-size: 14px; line-height: 1.16; font-weight: 640; letter-spacing: -.022em; color: #f1ece2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pal-artist { margin-top: 3px; font-size: 10px; line-height: 1.25; color: #969086; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pal-artist b { color: #c9c2b7; font-weight: 550; }
+  .pal-tag { display: inline-flex; margin-top: 5px; padding: 2.5px 5px; border-radius: 4px; font-family: var(--mono); font-size: 7px; letter-spacing: .03em; color: #c99b7c; background: rgba(226, 162, 116, .1); }
+  .pal-seek { margin-top: 9px; flex-direction: row; align-items: center; gap: 8px; }
+  .pal-seek .seek-track { flex: 1; height: 2px; }
+  .pal-seek .seek-track i::after { width: 6px; height: 6px; right: -2px; }
+  .pal-seek .times { gap: 0; }
+  .pal-rail { display: flex; align-items: center; gap: 2px; margin-top: 7px; }
+  .pal-rail .ctl { width: 25px; height: 25px; font-size: 12.5px; }
+  .pal-rail .spacer { flex: 1; }
+  .pal-rail .hint { font-family: var(--mono); font-size: 7.5px; color: #706a61; display: inline-flex; align-items: center; gap: 4px; }
+  .pal-divider { height: 1px; background: rgba(255, 255, 255, .065); margin-top: 8px; }
+  .pal-up { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding-bottom: 10px; }
+  .pal-up .left { display: inline-flex; align-items: center; gap: 6px; font-size: 9.5px; color: #827c72; }
+  .pal-up .left b { color: #b4ada2; font-weight: 550; }
+  .pal-up .right { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 7.5px; color: #716b62; }
+  .pal-foot {
+    display: flex; align-items: center; justify-content: space-between; height: 25px; padding: 0 11px;
+    border-top: 1px solid rgba(255, 255, 255, .065); background: #141312;
+    font-family: var(--mono); font-size: 7.5px; color: #746e65;
+  }
+  .pal-foot span { display: inline-flex; align-items: center; gap: 4px; }
+  .pal-foot kbd {
+    font-family: var(--mono); font-size: 7.5px; line-height: 1; padding: 2px 4px; border-radius: 3px;
+    background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .055); color: #9a9489;
+  }
+
+  /* ── 05 Tabs ─────────────────────────────────────────────────── */
+  .tabs-card {
+    position: relative; z-index: 1; width: 286px; max-width: 100%;
+    padding: 10px 12px 12px; background: #191816;
+    border: 1px solid rgba(255, 255, 255, .09); border-radius: 20px;
+    box-shadow: 0 28px 48px -18px rgba(0, 0, 0, .95), 0 0 0 1px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .04);
+  }
+  .tabs-top { display: flex; align-items: center; gap: 4px; }
+  .seg {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; height: 34px; padding: 3px;
+    background: #11100f; border: 1px solid rgba(255, 255, 255, .055); border-radius: 11px;
+  }
+  .tab-btn {
+    border: 0; background: transparent; border-radius: 8px; padding: 0 7px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    font-size: 10.5px; font-weight: 600; letter-spacing: -.005em; color: #8c867c; cursor: pointer;
+    transition: background .16s ease, color .16s ease;
+  }
+  .tab-btn .ic { font-size: 11px; }
+  .tab-btn .badge {
+    font-family: var(--mono); font-size: 7.5px; line-height: 1; padding: 2px 4px; border-radius: 4px;
+    background: rgba(255, 255, 255, .075); color: #a7a096;
+  }
+  .tab-btn:hover { color: #c9c2b7; }
+  .tab-btn.is-active { background: #efe8db; color: #1b1712; box-shadow: 0 3px 8px -2px rgba(0, 0, 0, .55), inset 0 1px 0 #fff; }
+  .tab-btn.is-active .badge { background: rgba(27, 23, 18, .11); color: #53483d; }
+  .tabs-close { width: 25px; height: 25px; flex: none; }
+
+  .tab-panel { height: 213px; padding-top: 10px; display: flex; flex-direction: column; }
+  .tp-main { display: flex; align-items: center; gap: 11px; flex: none; }
+  .tp-art { width: 84px; height: 84px; border-radius: 11px; }
+  .tp-copy { flex: 1; min-width: 0; }
+  .tp-title { margin: 5px 0 0; font-size: 15px; line-height: 1.13; font-weight: 640; letter-spacing: -.025em; color: #f2eee6; }
+  .tp-artist { margin: 5px 0 0; font-size: 10px; line-height: 1.3; color: #969086; }
+  .tp-artist b { color: #c9c2b7; font-weight: 550; }
+  .tabs-card .seek { margin-top: 9px; flex: none; }
+  .tp-controls { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; flex: none; }
+  .tp-controls .ctl { width: 28px; height: 28px; font-size: 13.5px; }
+  .tp-peek {
+    display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px; flex: none;
+    border-top: 1px solid rgba(255, 255, 255, .06); font-size: 9.5px; color: #7e786f;
+  }
+  .tp-peek .overline { color: #7e786f; }
+  .tp-peek .acc-link { margin-left: auto; border: 0; background: transparent; padding: 0; display: inline-flex; align-items: center; gap: 3px; font-size: 9.5px; font-weight: 550; color: var(--m-acc); cursor: pointer; }
+  .tp-peek .acc-link .ic { font-size: 10px; }
+
+  .tp-queue { gap: 0; }
+  .tp-queue .composer { height: 32px; }
+  .q-row {
+    display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 7px; flex: none;
+    background: #1f1d1a; border: 1px solid rgba(255, 255, 255, .055); border-radius: 9px;
+  }
+  .q-row-art { width: 30px; height: 30px; border-radius: 6px; }
+  .q-row-copy { flex: 1; min-width: 0; }
+  .q-row-title { font-size: 10.5px; line-height: 1.2; font-weight: 600; color: #ece7dd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .q-row-sub { margin-top: 2px; font-size: 8.5px; line-height: 1.2; color: #8b857b; }
+  .q-row .eq { margin-right: 2px; }
+  .q-row .iconbtn { width: 21px; height: 21px; font-size: 11px; }
+  .tp-queue .q-up { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; flex: none; }
+  .tp-queue .q-up .overline { color: #7e786f; }
+  .tp-empty {
+    display: flex; align-items: center; gap: 9px; margin-top: 6px; padding: 10px 9px; flex: none;
+    border: 1px dashed rgba(255, 255, 255, .115); border-radius: 9px;
+  }
+  .tp-empty .empty-ic { width: 25px; height: 25px; border-radius: 7px; font-size: 12px; }
+  .tp-empty .empty-copy b { font-size: 10px; }
+  .tp-empty .empty-copy span { font-size: 9px; }
+  .tp-queue .tp-peek { border-top: 0; padding-top: 0; }
+
+  /* ── 06 The Dock ─────────────────────────────────────────────── */
+  .dock-app { position: absolute; inset: 0; z-index: 0; padding: 14px 22px; user-select: none; pointer-events: none; }
+  .dock-top { display: flex; align-items: center; justify-content: space-between; color: #726c63; font-size: 8.5px; letter-spacing: .02em; }
+  .dock-brand { display: inline-flex; align-items: center; gap: 6px; color: #aaa398; font-weight: 600; font-size: 9.5px; }
+  .dock-brand i { width: 5px; height: 5px; border-radius: 50%; background: #c9855f; }
+  .dock-layout { display: grid; grid-template-columns: 215px minmax(0, 1fr); gap: 24px; margin-top: 13px; }
+  .dock-timer-label { font-size: 8px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #625d55; }
+  .dock-timer { margin-top: 6px; font-family: var(--mono); font-size: 44px; font-weight: 300; line-height: 1; letter-spacing: -.065em; color: rgba(242, 238, 230, .34); }
+  .dock-dots { display: flex; gap: 4px; margin-top: 11px; }
+  .dock-dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, .16); }
+  .dock-dots i:first-child { background: rgba(226, 162, 116, .55); }
+  .dock-memo { justify-self: end; width: 150px; display: flex; flex-direction: column; gap: 9px; padding: 4px 0 0 16px; border-left: 1px solid rgba(255, 255, 255, .07); }
+  .dock-memo .m-label { font-size: 8px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #625d55; }
+  .dock-memo i { display: block; height: 5px; border-radius: 4px; background: rgba(255, 255, 255, .105); }
+  .dock-memo i:nth-of-type(2) { width: 82%; }
+  .dock-memo i:nth-of-type(3) { width: 58%; }
+  .dock-memo i:nth-of-type(4) { width: 36%; }
+
+  .dock-pop {
+    position: absolute; z-index: 3; left: 50%; bottom: 76px; transform: translateX(-50%);
+    width: 288px; padding: 10px 12px 11px;
+    background: #1b1a18; border: 1px solid rgba(255, 255, 255, .115); border-radius: 14px;
+    box-shadow: 0 22px 40px -15px rgba(0, 0, 0, .95), 0 0 0 1px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .045);
+  }
+  .dock-pop::after {
+    content: ""; position: absolute; left: calc(50% + 91px); bottom: -5.5px; width: 10px; height: 10px;
+    background: #1b1a18; border-right: 1px solid rgba(255, 255, 255, .115); border-bottom: 1px solid rgba(255, 255, 255, .115);
+    transform: rotate(45deg);
+  }
+  .pop-head { display: flex; align-items: center; justify-content: space-between; height: 20px; }
+  .pop-title { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 640; letter-spacing: -.01em; }
+  .pop-head .right { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 7.5px; color: #736d64; }
+  .dock-pop .composer { margin-top: 8px; height: 32px; }
+  .pop-up { display: flex; align-items: center; justify-content: space-between; margin-top: 9px; }
+  .pop-empty {
+    display: flex; align-items: center; gap: 9px; margin-top: 6px; padding: 9px 9px;
+    border: 1px dashed rgba(255, 255, 255, .115); border-radius: 9px;
+  }
+  .pop-empty .empty-ic { width: 25px; height: 25px; border-radius: 7px; font-size: 12px; }
+  .pop-empty .empty-copy b { font-size: 10px; }
+  .pop-empty .empty-copy span { font-size: 9px; }
+
+  .dock {
+    position: absolute; z-index: 4; left: 50%; bottom: 13px; transform: translateX(-50%);
+    width: 408px; max-width: calc(100% - 20px); height: 55px; padding: 0 9px 0 10px;
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(27, 26, 24, .95); border: 1px solid rgba(255, 255, 255, .12); border-radius: 20px;
+    box-shadow: 0 20px 40px -12px rgba(0, 0, 0, .95), 0 0 0 1px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .055);
+  }
+  .dock-art { width: 36px; height: 36px; border-radius: 8px; }
+  .dock-copy { flex: 1; min-width: 0; margin-left: 1px; }
+  .dock-title { font-size: 11.5px; line-height: 1.2; font-weight: 610; letter-spacing: -.012em; color: #f0ebe1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dock-sub { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-family: var(--mono); font-size: 7.5px; line-height: 1; color: #888277; }
+  .dock-progress { width: 42px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .13); position: relative; overflow: hidden; }
+  .dock-progress i { position: absolute; inset: 0 auto 0 0; width: 2%; border-radius: 2px; background: var(--m-acc); }
+  .dock-controls { display: inline-flex; align-items: center; gap: 1px; flex: none; }
+  .dock-controls .ctl { width: 26px; height: 26px; font-size: 13px; }
+  .dock-divider { width: 1px; height: 22px; background: rgba(255, 255, 255, .09); margin: 0 1px; flex: none; }
+  .dock-queue {
+    position: relative; width: 30px; height: 30px; border-radius: 9px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(226, 162, 116, .14); color: var(--m-acc); font-size: 14px;
+    box-shadow: inset 0 0 0 1px rgba(226, 162, 116, .13);
+  }
+  .dock-queue b {
+    position: absolute; top: -4px; right: -4px; width: 13px; height: 13px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--m-acc); color: var(--m-acc-ink); font-family: var(--mono); font-size: 7px; font-weight: 700;
+    box-shadow: 0 0 0 2px #1b1a18;
+  }
+
+  /* ── Container adaptations ───────────────────────────────────── */
+  @container (max-width: 560px) {
+    .stage--feature { height: auto; padding: 12px; }
+    .deck { grid-template-columns: 1fr; height: auto; width: 100%; }
+    .deck-queue { display: none; }
+    .deck-player { padding: 13px 14px 14px; }
+    .deck-title { font-size: 19px; }
+    .ghost-memo { display: none; }
+  }
+  @container (max-width: 480px) {
+    .dock-app { padding: 13px 14px; }
+    .dock-layout { grid-template-columns: 1fr; }
+    .dock-memo { display: none; }
+    .dock-timer { font-size: 38px; }
+    .dock-pop { width: calc(100% - 20px); bottom: 74px; }
+    .dock-pop::after { left: auto; right: 86px; }
+    .dock { width: calc(100% - 16px); gap: 5px; padding: 0 7px 0 8px; }
+    .dock-art { width: 32px; height: 32px; }
+    .dock-sub { display: none; }
+    .dock-controls .ctl:first-child, .dock-controls .ctl:last-child { display: none; }
+    .dock-controls { gap: 2px; }
+    .dock-divider, .dock > .iconbtn { display: none; }
+  }
+  @media (max-width: 660px) {
+    .masthead { grid-template-columns: 1fr; gap: 13px; }
+    .mast-copy p { max-width: 52ch; }
+    .principles { grid-template-columns: 1fr; gap: 6px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Shared SVG artwork + icon sprite -->
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="cover-art" viewBox="0 0 500 500">
+      <rect width="500" height="500" fill="#e9dfc9"/>
+      <circle cx="356" cy="152" r="112" fill="#df9a58"/>
+      <circle cx="356" cy="152" r="82" fill="#eab674"/>
+      <path d="M250 94 C290 76 338 72 382 86" fill="none" stroke="#f3d9a5" stroke-width="6" stroke-linecap="round" opacity=".65"/>
+      <path d="M0 302 C86 262 172 284 252 326 C332 368 420 342 500 292 L500 500 L0 500 Z" fill="#93a797"/>
+      <path d="M0 366 C96 326 196 354 282 390 C370 426 444 410 500 382 L500 500 L0 500 Z" fill="#59796c"/>
+      <path d="M0 434 C112 410 224 436 332 455 C400 466 456 464 500 452 L500 500 L0 500 Z" fill="#2f4d51"/>
+      <g>
+        <path d="M92 380 C78 314 92 240 124 186 C140 240 146 312 132 384 Z" fill="#3f6556"/>
+        <path d="M108 366 C126 302 152 250 188 218 C186 278 166 338 136 382 Z" fill="#6f8d70"/>
+        <path d="M84 350 C54 306 40 260 46 216 C72 250 96 296 104 346 Z" fill="#395b52"/>
+      </g>
+      <g fill="#476d5b">
+        <ellipse cx="62" cy="212" rx="13" ry="35" transform="rotate(-36 62 212)"/>
+        <ellipse cx="92" cy="176" rx="12" ry="31" transform="rotate(20 92 176)"/>
+        <ellipse cx="48" cy="264" rx="11" ry="28" transform="rotate(-62 48 264)"/>
+      </g>
+      <g transform="translate(246 252)">
+        <ellipse cx="48" cy="124" rx="108" ry="16" fill="#203943" opacity=".28"/>
+        <path d="M-22 84 C12 68 72 70 114 86 C132 94 140 108 126 116 C82 120 26 116 -14 106 Z" fill="#2c3b50"/>
+        <path d="M80 92 C102 96 126 108 132 124 C106 126 84 118 70 108 Z" fill="#1f2a3c"/>
+        <path d="M-6 20 C20 4 64 8 82 34 L92 88 C56 100 4 98 -30 86 Z" fill="#c25c3c"/>
+        <path d="M18 26 C28 48 30 72 24 92" fill="none" stroke="#8d3f2b" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <path d="M-8 40 C-42 48 -72 66 -94 88" fill="none" stroke="#8b5a40" stroke-width="17" stroke-linecap="round"/>
+        <circle cx="-96" cy="90" r="10" fill="#8b5a40"/>
+        <circle cx="48" cy="-6" r="27" fill="#8b5a40"/>
+        <path d="M22 -12 C22 -46 72 -48 76 -14 C58 -24 38 -24 22 -12 Z" fill="#1e2a2a"/>
+        <path d="M44 10 C52 14 62 14 70 6" fill="none" stroke="#5e3627" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <g>
+        <path d="M420 458 C420 402 393 350 358 316" fill="none" stroke="#2f4f45" stroke-width="6" stroke-linecap="round"/>
+        <ellipse cx="366" cy="340" rx="12" ry="30" transform="rotate(36 366 340)" fill="#476d5b"/>
+        <ellipse cx="400" cy="398" rx="11" ry="27" transform="rotate(62 400 398)" fill="#37584f"/>
+        <circle cx="424" cy="310" r="13" fill="#d56642"/><circle cx="424" cy="310" r="5" fill="#f2d089"/>
+        <circle cx="184" cy="424" r="11" fill="#f2d089"/><circle cx="184" cy="424" r="4" fill="#b95636"/>
+        <circle cx="214" cy="406" r="7" fill="#e8e1d1"/>
+        <circle cx="156" cy="452" r="8" fill="#d56642"/>
+      </g>
+      <g fill="none" stroke="#f2e7cf" stroke-width="3" stroke-linecap="round" opacity=".9">
+        <path d="M144 104 q8 -8 16 0 q8 -8 16 0"/>
+        <path d="M194 74 q6 -6 12 0 q6 -6 12 0"/>
+      </g>
+      <text x="30" y="474" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="700" letter-spacing="5" fill="#f3ecdd">NUJABES</text>
+      <text x="31" y="490" font-family="ui-sans-serif, system-ui, sans-serif" font-size="8.5" font-weight="600" letter-spacing="2.2" fill="#cfc6b2">LUV(SIC) · SHING02</text>
+    </symbol>
+
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="13.4" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M19 6.2v11.6L9.5 12z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14"/><path d="M5 6.2v11.6L14.5 12z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-back10" viewBox="0 0 24 24"><path d="M5.2 9.2A7.5 7.5 0 1 1 4.8 14"/><path d="M5 4.8v4.6h4.6"/><text x="8.1" y="15.7" font-size="6.9" font-weight="700" fill="currentColor" stroke="none" font-family="ui-sans-serif, system-ui, sans-serif">10</text></symbol>
+    <symbol id="i-fwd10" viewBox="0 0 24 24"><path d="M18.8 9.2A7.5 7.5 0 1 0 19.2 14"/><path d="M19 4.8v4.6h-4.6"/><text x="8.1" y="15.7" font-size="6.9" font-weight="700" fill="currentColor" stroke="none" font-family="ui-sans-serif, system-ui, sans-serif">10</text></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+    <symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></symbol>
+    <symbol id="i-list-x" viewBox="0 0 24 24"><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/><path d="m16 15 5 5"/><path d="m21 15-5 5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-return" viewBox="0 0 24 24"><path d="M20 5v7a3 3 0 0 1-3 3H5"/><path d="m9 11-4 4 4 4"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  </defs>
+</svg>
+
+<main class="gallery">
+
+  <!-- Masthead -->
+  <header class="masthead">
+    <div>
+      <div class="eyebrow"><i></i>Interval / Music player</div>
+      <h1>Six ways to fix<br><em>the music modal.</em></h1>
+    </div>
+    <div class="mast-copy">
+      <p>The current dialog stacks three toolbars, squeezes the player into the basement, and gives seven buttons equal weight. <strong>Each direction below keeps the same features</strong> and picks a clearer centre of gravity.</p>
+      <div class="mast-meta"><span>6 concepts</span><span>Same track</span><span>Dark UI</span></div>
+    </div>
+  </header>
+
+  <div class="principles" aria-label="Shared design principles">
+    <span><b>01</b> Player before queue</span>
+    <span><b>02</b> One obvious primary action</span>
+    <span><b>03</b> Secondary controls tucked away</span>
+  </div>
+
+  <!-- 01 The Deck -->
+  <section class="option" aria-labelledby="t-deck">
+    <div class="opt-head">
+      <div class="opt-title-row">
+        <span class="opt-num">01</span>
+        <h2 class="opt-title" id="t-deck">The Deck</h2>
+        <span class="opt-tag">Desktop</span>
+      </div>
+      <p class="opt-sub">Give the player two-thirds of the dialog and let the queue ride alongside it.</p>
+    </div>
+
+    <div class="stage stage--feature">
+      <div class="deck mock" role="group" aria-label="The Deck music dialog mockup">
+        <div class="deck-player">
+          <div class="mock-top">
+            <span class="overline"><span class="eq"><i></i><i></i><i></i></span>Now playing</span>
+            <span class="top-actions">
+              <span class="iconbtn is-on" title="Loop track"><svg class="ic"><use href="#i-repeat"/></svg></span>
+              <span class="iconbtn" title="Mute"><svg class="ic"><use href="#i-volume"/></svg></span>
+              <span class="iconbtn" title="More options"><svg class="ic"><use href="#i-more"/></svg></span>
+            </span>
+          </div>
+
+          <div class="deck-main">
+            <div class="art-wrap deck-art"><svg class="art" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid slice"><use href="#cover-art"/></svg></div>
+            <div class="deck-meta">
+              <div class="kicker">Official audio · Track 01</div>
+              <h3 class="deck-title">Luv(sic) feat.&nbsp;Shing02</h3>
+              <p class="deck-artist"><b>Nujabes</b> · 4:41</p>
+            </div>
+          </div>
+
+          <div class="seek">
+            <div class="seek-track"><i style="width:2%"></i></div>
+            <div class="times"><span>0:00</span><span>−4:41</span></div>
+          </div>
+
+          <div class="deck-controls">
+            <span class="ctl" title="Previous track"><svg class="ic"><use href="#i-prev"/></svg></span>
+            <span class="ctl" title="Back 10 seconds"><svg class="ic"><use href="#i-back10"/></svg></span>
+            <span class="play play--lg" title="Play"><svg class="ic"><use href="#i-play"/></svg></span>
+            <span class="ctl" title="Forward 10 seconds"><svg class="ic"><use href="#i-fwd10"/></svg></span>
+            <span class="ctl is-off" title="Next track"><svg class="ic"><use href="#i-next"/></svg></span>
+          </div>
+
+          <div class="link-field deck-link">
+            <svg class="ic"><use href="#i-link"/></svg>
+            <span class="ph">Paste a YouTube link</span>
+            <kbd>↵</kbd>
+          </div>
+        </div>
+
+        <aside class="deck-queue">
+          <div class="queue-head">
+            <span class="q-title">Queue <span class="count">01</span></span>
+            <span class="iconbtn sm" title="Close"><svg class="ic"><use href="#i-x"/></svg></span>
+          </div>
+
+          <div class="now-row">
+            <div class="art-wrap now-art"><svg class="art" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid slice"><use href="#cover-art"/></svg></div>
+            <div class="now-copy">
+              <span class="overline acc">Playing now</span>
+              <span class="now-title">Luv(sic) feat. Shing02</span>
+              <span class="now-artist">Nujabes</span>
+            </div>
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+
+          <div class="up-label"><span>Up next</span><span class="count">0</span></div>
+          <div class="empty-queue">
+            <span class="empty-ic"><svg class="ic"><use href="#i-queue"/></svg></span>
+            <div class="empty-copy"><b>Nothing queued</b><span>Paste a link to line up the next track.</span></div>
+          </div>
+
+          <div class="queue-foot">
+            <span>1 track in session</span>
+            <span class="danger"><svg class="ic" style="font-size:11px"><use href="#i-list-x"/></svg>Clear</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="opt-foot">
+      <p class="win"><b>Why</b><span>The eye lands on the song, then controls, then what’s next.</span></p>
+      <p class="cost"><b>Cost</b><span>Needs ~600px of width; collapses into 02 on narrow windows.</span></p>
+    </div>
+  </section>
+
+  <!-- Grid: 02 + 03, then 04 + 05 -->
+  <div class="grid">
+
+    <!-- 02 Now Playing -->
+    <section class="option" aria-labelledby="t-now">
+      <div class="opt-head">
+        <div class="opt-title-row">
+          <span class="opt-num">02</span>
+          <h2 class="opt-title" id="t-now">Now Playing</h2>
+          <span class="opt-tag">Art-led</span>
+        </div>
+        <p class="opt-sub">Lead with the artwork. Keep the queue as one tappable drawer.</p>
+      </div>
+
+      <div class="stage stage--now">
+        <div class="np mock" role="group" aria-label="Now Playing dialog mockup">
+          <div class="np-top">
+            <span class="overline"><span class="eq"><i></i><i></i><i></i></span>Now playing</span>
+            <span class="top-actions">
+              <span class="iconbtn sm" title="More options"><svg class="ic"><use href="#i-more"/></svg></span>
+              <span class="iconbtn sm" title="Close"><svg class="ic"><use href="#i-x"/></svg></span>
+            </span>
+          </div>
+
+          <div class="art-wrap np-art"><svg class="art" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid slice"><use href="#cover-art"/></svg></div>
+
+          <div class="np-meta">
+            <div class="np-copy">
+              <h3 class="np-title">Luv(sic) feat. Shing02</h3>
+              <p class="np-artist"><b>Nujabes</b> · Official audio</p>
+            </div>
+          </div>
+
+          <div class="seek">
+            <div class="seek-track"><i style="width:2%"></i></div>
+            <div class="times"><span>0:00</span><span>−4:41</span></div>
+          </div>
+
+          <div class="np-controls">
+            <span class="ctl" title="Previous track"><svg class="ic"><use href="#i-prev"/></svg></span>
+            <span class="ctl" title="Back 10 seconds"><svg class="ic"><use href="#i-back10"/></svg></span>
+            <span class="play play--lg" title="Play"><svg class="ic"><use href="#i-play"/></svg></span>
+            <span class="ctl" title="Forward 10 seconds"><svg class="ic"><use href="#i-fwd10"/></svg></span>
+            <span class="ctl is-off" title="Next track"><svg class="ic"><use href="#i-next"/></svg></span>
+          </div>
+
+          <div class="queue-peek" role="button" aria-label="Open queue, nothing queued up next">
+            <svg class="ic"><use href="#i-queue"/></svg>
+            <span class="qp-label">Up next</span>
+            <span class="qp-dot"></span>
+            <span>Nothing queued</span>
+            <svg class="ic qp-chev"><use href="#i-chevron-up"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="opt-foot">
+        <p class="win"><b>Why</b><span>Feels like a player, not a settings panel; thumb-friendly anywhere.</span></p>
+        <p class="cost"><b>Cost</b><span>Up-next list, loop and link field sit one tap away.</span></p>
+      </div>
+    </section>
+
+    <!-- 03 Queue Sheet -->
+    <section class="option" aria-labelledby="t-sheet">
+      <div class="opt-head">
+        <div class="opt-title-row">
+          <span class="opt-num">03</span>
+          <h2 class="opt-title" id="t-sheet">Queue Sheet</h2>
+          <span class="opt-tag">Overlay</span>
+        </div>
+        <p class="opt-sub">Flip the stack: pin a mini player on top and let the queue fill a sheet.</p>
+      </div>
+
+      <div class="stage stage--sheet">
+        <div class="sheet-appbar" aria-hidden="true">
+          <b>Interval</b>
+          <span class="mono">Focus · 24:18</span>
+        </div>
+
+        <div class="sheet mock" role="group" aria-label="Queue Sheet dialog mockup">
+          <div class="grabber" aria-hidden="true"></div>
+          <div class="sheet-head">
+            <span class="sheet-title"><svg class="ic"><use href="#i-queue"/></svg>Queue <span class="count">01</span></span>
+            <span class="sheet-actions">
+              <span class="iconbtn sm" title="More options"><svg class="ic"><use href="#i-more"/></svg></span>
+              <span class="iconbtn sm" title="Close"><svg class="ic"><use href="#i-x"/></svg></span>
+            </span>
+          </div>
+
+          <div class="mini-now">
+            <div class="art-wrap mini-art"><svg class="art" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid slice"><use href="#cover-art"/></svg></div>
+            <div class="mini-copy">
+              <div class="mini-title">Luv(sic) feat. Shing02</div>
+              <div class="mini-artist">Nujabes · Official audio</div>
+            </div>
+            <div class="mini-controls">
+              <span class="ctl is-off" title="Previous track"><svg class="ic"><use href="#i-prev"/></svg></span>
+              <span class="play play--sm" title="Play"><svg class="ic"><use href="#i-play"/></svg></span>
+              <span class="ctl is-off" title="Next track"><svg class="ic"><use href="#i-next"/></svg></span>
+            </div>
+          </div>
+
+          <div class="sheet-seek">
+            <span class="mono">0:00</span>
+            <div class="seek-track"><i style="width:2%"></i></div>
+            <span class="mono">4:41</span>
+          </div>
+
+          <div class="composer">
+            <svg class="ic"><use href="#i-link"/></svg>
+            <span class="ph">Paste a YouTube link to queue it</span>
+            <span class="add" title="Add to queue"><svg class="ic"><use href="#i-plus"/></svg></span>
+          </div>
+
+          <div class="sheet-up">
+            <span class="overline">Up next</span>
+            <span class="count">0</span>
+          </div>
+          <div class="sheet-empty">
+            <span class="empty-ic"><svg class="ic"><use href="#i-queue"/></svg></span>
+            <div class="empty-copy"><b>Nothing queued yet</b><span>Paste a link above and it lands here, ready to reorder.</span></div>
+          </div>
+
+          <div class="sheet-rail" aria-label="Secondary controls">
+            <span class="ctl is-on" title="Loop track"><svg class="ic"><use href="#i-repeat"/></svg></span>
+            <span class="ctl" title="Back 10 seconds"><svg class="ic"><use href="#i-back10"/></svg></span>
+            <span class="ctl" title="Forward 10 seconds"><svg class="ic"><use href="#i-fwd10"/></svg></span>
+            <span class="vol" title="Volume 68%">
+              <svg class="ic" style="font-size:12px"><use href="#i-volume"/></svg>
+              <span class="vol-bar"><i></i></span>
+            </span>
+            <span class="ctl clear" title="Clear queue"><svg class="ic"><use href="#i-list-x"/></svg></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="opt-foot">
+        <p class="win"><b>Why</b><span>Queue gets the room; the current track never scrolls away.</span></p>
+        <p class="cost"><b>Cost</b><span>A bit heavy for a quick glance at what’s next.</span></p>
+      </div>
+    </section>
+
+    <!-- 04 Command Palette -->
+    <section class="option" aria-labelledby="t-palette">
+      <div class="opt-head">
+        <div class="opt-title-row">
+          <span class="opt-num">04</span>
+          <h2 class="opt-title" id="t-palette">Command Palette</h2>
+          <span class="opt-tag">Keyboard-first</span>
+        </div>
+        <p class="opt-sub">A compact strip to paste, play and manage without lifting your hands.</p>
+      </div>
+
+      <div class="stage stage--palette">
+        <div class="palette mock" role="group" aria-label="Command Palette music dialog mockup">
+          <div class="pal-input">
+            <svg class="ic"><use href="#i-link"/></svg>
+            <span class="ph">Paste a YouTube link…</span>
+            <span class="caret" aria-hidden="true"></span>
+            <kbd>⌘V</kbd>
+          </div>
+
+          <div class="pal-body">
+            <div class="pal-label-row">
+              <span class="overline"><span class="eq"><i></i><i></i><i></i></span>Now playing</span>
+              <span class="meta">1 of 1</span>
+            </div>
+
+            <div class="pal-track">
+              <div class="art-wrap pal-art"><svg class="art" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid slice"><use href="#cover-art"/></svg></div>
+              <div class="pal-copy">
+                <div class="pal-title">Luv(sic) feat. Shing02</div>
+                <div class="pal-artist"><b>Nujabes</b> · Official audio</div>
+                <span class="pal-tag">4:41 · from queue</span>
+              </div>
+              <span class="play play--md" title="Play"><svg class="ic"><use href="#i-play"/></svg></span>
+            </div>
+
+            <div class="seek pal-seek">
+              <span class="times">0:00</span>
+              <div class="seek-track"><i style="width:2%"></i></div>
+              <span class="times">4:41</span>
+            </div>
+
+            <div class="pal-rail">
+              <span class="ctl is-on" title="Loop track"><svg class="ic"><use href="#i-repeat"/></svg></span>
+              <span class="ctl" title="Previous track"><svg class="ic"><use href="#i-prev"/></svg></span>
+              <span class="ctl" title="Back 10 seconds"><svg class="ic"><use href="#i-back10"/></svg></span>
+              <span class="ctl" title="Forward 10 seconds"><svg class="ic"><use href="#i-fwd10"/></svg></span>
+              <span class="ctl is-off" title="Next track"><svg class="ic"><use href="#i-next"/></svg></span>
+              <span class="spacer"></span>
+              <span class="ctl" title="Mute"><svg class="ic"><use href="#i-volume"/></svg></span>
+            </div>
+
+            <div class="pal-divider"></div>
+
+            <div class="pal-up">
+              <span class="left"><svg class="ic" style="font-size:12px"><use href="#i-queue"/></svg><b>Up next</b> · nothing queued</span>
+              <span class="right"><span class="key">⌘↵</span> add</span>
+            </div>
+          </div>
+
+          <div class="pal-foot">
+            <span><kbd>Space</kbd> play / pause</span>
+            <span><kbd>L</kbd> loop &nbsp; <kbd>Esc</kbd> close</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="opt-foot">
+        <p class="win"><b>Why</b><span>Fastest route from link to sound; scales to long queues.</span></p>
+        <p class="cost"><b>Cost</b><span>Artwork and transport feel secondary; less inviting for pointer users.</span></p>
+      </div>
+    </section>
+
+    <!-- 05 Tabs -->
+    <section class="option" aria-labelledby="t-tabs">
+      <div class="opt-head">
+        <div class="opt-title-row">
+          <span class="opt-num">05</span>
+          <h2 class="opt-title" id="t-tabs">Tabs</h2>
+          <span class="opt-tag">Two modes</span>
+        </div>
+        <p class="opt-sub">One small card, two jobs. Playing and Queue stop competing for space.</p>
+      </div>
+
+      <div class="stage stage--tabs">
+        <div class="tabs-card mock" data-tabs-card role="group" aria-label="Tabbed music dialog mockup">
+          <div class="tabs-top">
+            <div class="seg" role="tablist" aria-label="Music dialog sections">
+              <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="playing">
+                <svg class="ic"><use href="#i-play"/></svg>Playing
+              </button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="queue">
+                <svg class="ic"><use href="#i-queue"/></svg>Queue <span class="badge">1</span>
+              </button>
+            </div>
+            <span class="iconbtn tabs-close" title="Close"><svg class="ic"><use href="#i-x"/></svg></span>
+          </div>
+
+          <div class="tab-panel tab-panel--playing" data-panel="playing" role="tabpanel">
+            <div class="tp-main">
+              <div class="art-wrap tp-art"><svg class="art" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid slice"><use href="#cover-art"/></svg></div>
+              <div class="tp-copy">
+                <span class="overline acc">Official audio</span>
+                <h3 class="tp-title">Luv(sic) feat. Shing02</h3>
+                <p class="tp-artist"><b>Nujabes</b> · 1 of 1</p>
+              </div>
+            </div>
+
+            <div class="seek">
+              <div class="times"><span>0:00</span><span>−4:41</span></div>
+              <div class="seek-track"><i style="width:2%"></i></div>
+            </div>
+
+            <div class="tp-controls">
+              <span class="ctl is-on" title="Loop track"><svg class="ic"><use href="#i-repeat"/></svg></span>
+              <span class="ctl" title="Previous track"><svg class="ic"><use href="#i-prev"/></svg></span>
+              <span class="ctl" title="Back 10 seconds"><svg class="ic"><use href="#i-back10"/></svg></span>
+              <span class="play play--md" title="Play"><svg class="ic"><use href="#i-play"/></svg></span>
+              <span class="ctl" title="Forward 10 seconds"><svg class="ic"><use href="#i-fwd10"/></svg></span>
+              <span class="ctl is-off" title="Next track"><svg class="ic"><use href="#i-next"/></svg></span>
+              <span class="ctl" title="Mute"><svg class="ic"><use href="#i-volume"/></svg></span>
+            </div>
+
+            <div class="tp-peek">
+              <span class="overline">Up next</span>
+              <span>Nothing queued</span>
+              <button type="button" class="acc-link" data-tab="queue">Add a track <svg class="ic"><use href="#i-arrow-right"/></svg></button>
+            </div>
+          </div>
+
+          <div class="tab-panel tp-queue" data-panel="queue" role="tabpanel" hidden>
+            <div class="composer">
+              <svg class="ic"><use href="#i-link"/></svg>
+              <span class="ph">Paste a YouTube link</span>
+              <span class="add" title="Add to queue"><svg class="ic"><use href="#i-plus"/></svg></span>
+            </div>
+
+            <div class="q-row">
+              <div class="art-wrap q-row-art"><svg class="art" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid slice"><use href="#cover-art"/></svg></div>
+              <div class="q-row-copy">
+                <div class="q-row-title">Luv(sic) feat. Shing02</div>
+                <div class="q-row-sub">Nujabes · playing now</div>
+              </div>
+              <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="iconbtn sm" title="Remove track"><svg class="ic"><use href="#i-x"/></svg></span>
+            </div>
+
+            <div class="q-up">
+              <span class="overline">Up next</span>
+              <span class="count">0</span>
+            </div>
+            <div class="tp-empty">
+              <span class="empty-ic"><svg class="ic"><use href="#i-queue"/></svg></span>
+              <div class="empty-copy"><b>Nothing queued</b><span>Paste a link above to add the next track.</span></div>
+            </div>
+
+            <div class="tp-peek">
+              <svg class="ic" style="font-size:11px"><use href="#i-clock"/></svg>
+              <span>4:41 remaining</span>
+              <button type="button" class="acc-link" data-tab="playing">Back to player <svg class="ic"><use href="#i-arrow-right"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="opt-foot">
+        <p class="win"><b>Why</b><span>Tiny footprint without cramming two jobs onto one screen.</span></p>
+        <p class="cost"><b>Cost</b><span>Switching modes adds a click; “up next” is hidden while playing.</span></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- 06 The Dock -->
+  <section class="option" aria-labelledby="t-dock">
+    <div class="opt-head">
+      <div class="opt-title-row">
+        <span class="opt-num">06</span>
+        <h2 class="opt-title" id="t-dock">The Dock</h2>
+        <span class="opt-tag">No modal</span>
+      </div>
+      <p class="opt-sub">Ditch the dialog. A persistent player dock sits in the app, and the queue lifts out when asked.</p>
+    </div>
+
+    <div class="stage stage--dock">
+      <div class="dock-app" aria-hidden="true">
+        <div class="dock-top">
+          <span class="dock-brand"><i></i>Interval</span>
+          <span>Focus · 24:18</span>
+        </div>
+        <div class="dock-layout">
+          <div>
+            <div class="dock-timer-label">Focus</div>
+            <div class="dock-timer">24:18</div>
+            <div class="dock-dots"><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="dock-memo">
+            <span class="m-label">Memo</span>
+            <i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Queue popover lifting out of the dock -->
+      <div class="dock-pop mock" role="group" aria-label="Queue popover mockup">
+        <div class="pop-head">
+          <span class="pop-title">Queue <span class="count">01</span></span>
+          <span class="right"><span class="key">⌘K</span></span>
+        </div>
+
+        <div class="composer">
+          <svg class="ic"><use href="#i-link"/></svg>
+          <span class="ph">Paste a YouTube link</span>
+          <span class="add" title="Add to queue"><svg class="ic"><use href="#i-plus"/></svg></span>
+        </div>
+
+        <div class="pop-up">
+          <span class="overline">Up next</span>
+          <span class="count">0</span>
+        </div>
+        <div class="pop-empty">
+          <span class="empty-ic"><svg class="ic"><use href="#i-queue"/></svg></span>
+          <div class="empty-copy"><b>Nothing queued</b><span>You’re on the last track. Paste a link to keep going.</span></div>
+        </div>
+      </div>
+
+      <!-- Persistent dock -->
+      <div class="dock mock" role="group" aria-label="Persistent music dock mockup">
+        <div class="art-wrap dock-art"><svg class="art" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid slice"><use href="#cover-art"/></svg></div>
+        <div class="dock-copy">
+          <div class="dock-title">Luv(sic) feat. Shing02</div>
+          <div class="dock-sub"><span>Nujabes</span><span class="dock-progress"><i></i></span><span>0:00</span></div>
+        </div>
+        <div class="dock-controls">
+          <span class="ctl is-off" title="Previous track"><svg class="ic"><use href="#i-prev"/></svg></span>
+          <span class="play play--md" title="Play"><svg class="ic"><use href="#i-play"/></svg></span>
+          <span class="ctl is-off" title="Next track"><svg class="ic"><use href="#i-next"/></svg></span>
+        </div>
+        <span class="dock-divider"></span>
+        <span class="dock-queue" title="Queue open"><svg class="ic"><use href="#i-queue"/></svg><b>1</b></span>
+        <span class="iconbtn" title="Loop, volume and clear queue"><svg class="ic"><use href="#i-more"/></svg></span>
+      </div>
+    </div>
+
+    <div class="opt-foot">
+      <p class="win"><b>Why</b><span>Music stays reachable while you work; the queue appears only on demand.</span></p>
+      <p class="cost"><b>Cost</b><span>Bigger build: persistence, focus management and small-screen rules.</span></p>
+    </div>
+  </section>
+
+  <div class="verdict">
+    <b>Verdict</b>
+    <span><strong>Ship 01 The Deck</strong> on desktop, with <strong>02 Now Playing</strong> as its narrow fallback. Keep <strong>06 The Dock</strong> as the bolder bet—it removes the modal entirely.</span>
+  </div>
+
+</main>
+
+<script>
+  document.querySelectorAll('[data-tabs-card]').forEach((card) => {
+    const activate = (name) => {
+      card.querySelectorAll('[data-tab]').forEach((btn) => {
+        const on = btn.dataset.tab === name;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', String(on));
+      });
+      card.querySelectorAll('[data-panel]').forEach((panel) => {
+        panel.hidden = panel.dataset.panel !== name;
+      });
+    };
+    card.querySelectorAll('[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => activate(btn.dataset.tab));
+    });
+    activate('playing');
+  });
+</script>
+</body>
+</html>
