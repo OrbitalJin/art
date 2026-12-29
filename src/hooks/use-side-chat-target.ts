@@ -13,7 +13,6 @@ import type { SideChatState, SideChatTarget } from "@/lib/sidechat/types";
 export const useSideChatTarget = (target: SideChatTarget | null) => {
   const {
     sideChat,
-    openSideChat,
     toggleSideChat,
     showSideChat,
     hideSideChat,
@@ -37,20 +36,17 @@ export const useSideChatTarget = (target: SideChatTarget | null) => {
     sideChat && sideChat.target.key === targetKey ? sideChat : null;
   const visible = Boolean(sideChatForTarget?.visible);
 
-  const open = () => {
-    if (target) openSideChat(target);
+  const toggle = () => {
+    if (target) toggleSideChat(target);
   };
 
-  useHotkey(shortcutKeys("sideChat"), open, { ignoreInputs: false });
+  useHotkey(shortcutKeys("sideChat"), toggle, { ignoreInputs: false });
 
   return {
     target,
     sideChat: sideChatForTarget,
     visible,
-    open,
-    toggle: () => {
-      if (target) toggleSideChat(target);
-    },
+    toggle,
     show: () => {
       if (target) showSideChat(target);
       else showSideChat();

@@ -59,7 +59,7 @@ export const SHORTCUTS = {
     tokens: [ALT_TOKEN, "M"],
   },
   sideChat: {
-    label: "Open side chat",
+    label: "Toggle side chat",
     group: "Global",
     keys: "Alt+C",
     tokens: [ALT_TOKEN, "C"],
