@@ -1,21 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { Chat } from "@ai-sdk/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { FrameLayoutContext } from "@/layout/frame-context";
 import type { SideChatState } from "@/contexts/chat-context";
 import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
 import { SideChatPanel } from "./side-chat-panel";
 
 const noop = () => {};
-const frameLayout = {
-  compact: false,
-  sidebarOpen: true,
-  inspectorOpen: true,
-  setSidebarOpen: noop,
-  setInspectorOpen: noop,
-  toggleSidebar: noop,
-  toggleInspector: noop,
-};
 
 const message = (
   id: string,
@@ -32,15 +22,13 @@ const message = (
 
 const renderPanel = (sideChat: SideChatState) =>
   renderToStaticMarkup(
-    <FrameLayoutContext.Provider value={frameLayout}>
-      <SideChatPanel
-        sideChat={sideChat}
-        fallbackModelId="model-1"
-        onClose={noop}
-        onSend={() => false}
-        onStop={noop}
-      />
-    </FrameLayoutContext.Provider>,
+    <SideChatPanel
+      sideChat={sideChat}
+      fallbackModelId="model-1"
+      onClose={noop}
+      onSend={() => false}
+      onStop={noop}
+    />,
   );
 
 const sideChatWith = (

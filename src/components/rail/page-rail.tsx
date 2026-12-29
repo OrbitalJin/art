@@ -1,4 +1,16 @@
-import { RailShell, type InspectorTab } from "./rail-shell";
+import { useMemo } from "react";
+import {
+  GitBranch,
+  Info,
+  LayoutDashboard,
+  List,
+  MessageSquare,
+  Tag as TagIcon,
+} from "lucide-react";
+import { useJournalIndex } from "@/lib/store/journal/index-store";
+import { useUIStateStore } from "@/lib/store/use-ui-state-store";
+import type { PageMeta } from "@/lib/store/journal/types";
+import { RailShell, type RailTab } from "./rail-shell";
 import { ContentsSection } from "./page-rail-contents";
 import {
   DetailsSection,
@@ -6,52 +18,91 @@ import {
   TagsSection,
   UsedInSection,
 } from "./page-rail-sections";
-import type { PageMeta } from "@/lib/store/journal/types";
 
 /**
- * The page inspector: overview of every section, then one filter tab per
- * section (outline, used-in, related, tags, and details).
+ * The page's floating rail: the current Overview, Outline, Used in, Related,
+ * Tags and Details sections on the peek/pin shelf.
  */
 export const PageRail: React.FC<{ page: PageMeta }> = ({ page }) => {
-  const tabs: InspectorTab[] = [
-    {
-      id: "overview",
-      label: "Overview",
-      panel: (
-        <>
-          <UsedInSection pageId={page.id} />
-          <RelatedSection page={page} />
-          <TagsSection page={page} />
-          <DetailsSection page={page} />
-        </>
-      ),
-    },
-    {
-      id: "outline",
-      label: "Outline",
-      panel: <ContentsSection pageId={page.id} />,
-    },
-    {
-      id: "used",
-      label: "Used in",
-      panel: <UsedInSection pageId={page.id} />,
-    },
-    {
-      id: "related",
-      label: "Related",
-      panel: <RelatedSection page={page} />,
-    },
-    {
-      id: "tags",
-      label: "Tags",
-      panel: <TagsSection page={page} />,
-    },
-    {
-      id: "details",
-      label: "Details",
-      panel: <DetailsSection page={page} />,
-    },
-  ];
+  const pages = useJournalIndex((state) => state.pages);
+  const railOpen = useUIStateStore((state) => state.journalState.railOpen);
+  const railPinned = useUIStateStore((state) => state.journalState.railPinned);
+  const railSection = useUIStateStore(
+    (state) => state.journalState.railSection,
+  );
+  const setJournalState = useUIStateStore((state) => state.setJournalState);
 
-  return <RailShell label="Page" tabs={tabs} />;
+  const relatedCount = useMemo(() => {
+    if (page.tags.length === 0) return 0;
+    return pages.filter(
+      (entry) =>
+        entry.id !== page.id &&
+        entry.tags.filter((tag) => page.tags.includes(tag)).length >= 2,
+    ).length;
+  }, [pages, page.id, page.tags]);
+
+  const tabs = useMemo<RailTab[]>(
+    () => [
+      {
+        id: "overview",
+        label: "Overview",
+        icon: LayoutDashboard,
+        // The full stack shows each underlying section once, in order.
+        inStack: false,
+        panel: (
+          <>
+            <UsedInSection pageId={page.id} />
+            <RelatedSection page={page} />
+            <TagsSection page={page} />
+            <DetailsSection page={page} />
+          </>
+        ),
+      },
+      {
+        id: "outline",
+        label: "Outline",
+        icon: List,
+        panel: <ContentsSection pageId={page.id} />,
+      },
+      {
+        id: "used",
+        label: "Used in",
+        icon: MessageSquare,
+        panel: <UsedInSection pageId={page.id} />,
+      },
+      {
+        id: "related",
+        label: "Related",
+        icon: GitBranch,
+        badge: relatedCount > 0 ? relatedCount : undefined,
+        panel: <RelatedSection page={page} />,
+      },
+      {
+        id: "tags",
+        label: "Tags",
+        icon: TagIcon,
+        panel: <TagsSection page={page} />,
+      },
+      {
+        id: "details",
+        label: "Details",
+        icon: Info,
+        panel: <DetailsSection page={page} />,
+      },
+    ],
+    [page, relatedCount],
+  );
+
+  return (
+    <RailShell
+      label="Page"
+      tabs={tabs}
+      rail={{
+        railOpen,
+        railPinned,
+        railSection,
+        setRail: setJournalState,
+      }}
+    />
+  );
 };

@@ -221,9 +221,9 @@ const JournalContent = () => {
         sidebar={
           <SidebarContent query={sidebarQuery} setQuery={setSidebarQuery} />
         }
-        inspector={<PageRail key={page.id} page={page} />}
       >
         <EditorPane />
+        <PageRail key={page.id} page={page} />
       </PageFrame>
     </JournalEditorProvider>
   );

@@ -6,9 +6,8 @@ import {
   Music,
   PanelLeft,
   PanelLeftOpen,
-  PanelRight,
-  PanelRightOpen,
   Settings,
+  type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ShortcutHint } from "@/components/ui/kbd";
@@ -44,6 +43,7 @@ import {
   shortcutAria,
   shortcutKeys,
   shortcutTokens,
+  type ShortcutId,
 } from "@/lib/shortcuts";
 
 /** Menu shorthand: compact on macOS (⌘1), readable elsewhere (Ctrl+1). */
@@ -66,6 +66,54 @@ const iconButtonClassName = cn(
   "text-content-secondary outline-none transition-colors",
   "hover:bg-accent hover:text-accent-foreground",
   "focus-visible:ring-2 focus-visible:ring-ring/50",
+);
+
+interface TopBarActionButtonProps {
+  label: string;
+  icon: LucideIcon;
+  onClick: () => void;
+  /** For toggle-style actions; omit for dialog triggers and one-shot actions. */
+  active?: boolean;
+  shortcut?: ShortcutId;
+}
+
+/**
+ * The shared page-action button for the 36px top bar. Pages pass these through
+ * `PageFrame`'s `actions` slot, next to the section switcher and window
+ * controls, so page-specific controls share spacing and icon sizing.
+ */
+export const TopBarActionButton: React.FC<TopBarActionButtonProps> = ({
+  label,
+  icon: Icon,
+  onClick,
+  active,
+  shortcut,
+}) => (
+  <Tooltip>
+    <TooltipTrigger
+      render={
+        <button
+          type="button"
+          aria-label={label}
+          aria-pressed={active}
+          aria-keyshortcuts={shortcut ? shortcutAria(shortcut) : undefined}
+          onClick={onClick}
+          className={cn(
+            iconButtonClassName,
+            active && "bg-accent text-accent-foreground",
+          )}
+        />
+      }
+    >
+      <Icon className="size-3.5" strokeWidth={1.75} />
+    </TooltipTrigger>
+    <TooltipContent side="bottom">
+      <span className="flex items-center gap-2">
+        <span>{label}</span>
+        {shortcut ? <ShortcutHint tokens={shortcutTokens(shortcut)} /> : null}
+      </span>
+    </TooltipContent>
+  </Tooltip>
 );
 
 const MusicMenu = () => {
@@ -232,9 +280,8 @@ interface TopBarProps {
   hasSidebar: boolean;
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
-  hasInspector: boolean;
-  inspectorOpen: boolean;
-  onToggleInspector: () => void;
+  /** Page-specific actions rendered before the window controls. */
+  actions?: ReactNode;
 }
 
 const TopBar = ({
@@ -242,15 +289,13 @@ const TopBar = ({
   hasSidebar,
   sidebarOpen,
   onToggleSidebar,
-  hasInspector,
-  inspectorOpen,
-  onToggleInspector,
+  actions,
 }: TopBarProps) => {
   return (
     <header
       data-tauri-drag-region
       className={cn(
-        "flex h-[2.625rem] shrink-0 items-center",
+        "flex h-9 shrink-0 items-center",
         "gap-1.5 rounded-none border-b border-border bg-card pr-2.5 pl-1.5",
       )}
     >
@@ -298,37 +343,10 @@ const TopBar = ({
       <div className="pointer-events-none flex flex-1 basis-0 items-center justify-end gap-[3px]">
         <MusicMenu />
         <SectionSwitcher />
-        {hasInspector ? (
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  aria-label={
-                    inspectorOpen ? "Collapse inspector" : "Open inspector"
-                  }
-                  aria-pressed={inspectorOpen}
-                  aria-keyshortcuts={shortcutAria("rail")}
-                  onClick={onToggleInspector}
-                  className={iconButtonClassName}
-                />
-              }
-            >
-              {inspectorOpen ? (
-                <PanelRight className="size-3.5" strokeWidth={1.75} />
-              ) : (
-                <PanelRightOpen className="size-3.5" strokeWidth={1.75} />
-              )}
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              <span className="flex items-center gap-2">
-                <span>
-                  {inspectorOpen ? "Collapse inspector" : "Open inspector"}
-                </span>
-                <ShortcutHint tokens={shortcutTokens("rail")} />
-              </span>
-            </TooltipContent>
-          </Tooltip>
+        {actions ? (
+          <div className="pointer-events-none flex items-center gap-[3px]">
+            {actions}
+          </div>
         ) : null}
         <span
           aria-hidden
@@ -345,64 +363,47 @@ interface PageFrameProps {
   sidebar?: ReactNode;
   sidebarOpen?: boolean;
   onSidebarOpenChange?: (open: boolean) => void;
-  inspector?: ReactNode;
-  /** Drop the gutters between sidebar, main pane and inspector so grid borders meet. */
+  /** Page-specific top-bar actions, rendered right of the section switcher. */
+  actions?: ReactNode;
+  /** Drop the gutter between sidebar and main content so grid borders meet. */
   flush?: boolean;
   children: ReactNode;
 }
-
-type CompactPanel = "sidebar" | "inspector" | null;
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
 
 /**
  * The desktop frame: a full-height flat card sidebar owning the top-left
- * corner, then the right column with the 42px top bar over the main pane and
- * docked inspector. Open panes are separated from the main view by a gap-2
- * gutter so both sidebars can be open without the three surfaces colliding.
+ * corner, then the right column with the 36px top bar over the page's own main
+ * content. Floating rails and other page-owned overlays live inside the main
+ * pane and never reserve layout width.
  *
- * Below lg both panes leave the row and become exclusive overlays. The
- * compact overlay choice is local, so opening one panel over the other never
- * clears the other panel's docked preference for when the window widens back.
+ * Below lg the sidebar leaves the row and becomes an overlay. Its compact
+ * visibility is local, so closing the overlay never clears the docked
+ * preference for when the window widens back.
  */
 export const PageFrame: React.FC<PageFrameProps> = ({
   title,
   sidebar,
   sidebarOpen = true,
   onSidebarOpenChange,
-  inspector,
+  actions,
   flush = false,
   children,
 }) => {
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
-  const [compactPanel, setCompactPanel] = useState<CompactPanel>(null);
-  const railOpen = useUIStateStore((state) => state.chatState.railOpen);
-  const setChatState = useUIStateStore((state) => state.setChatState);
+  const [compactSidebarOpen, setCompactSidebarOpen] = useState(false);
 
   const hasSidebar = sidebar !== undefined && sidebar !== null;
-  const hasInspector = inspector !== undefined && inspector !== null;
 
   const sidebarVisible =
     hasSidebar &&
-    (isDesktop ? sidebarOpen : compactPanel === "sidebar" && sidebarOpen);
-  const inspectorVisible =
-    hasInspector &&
-    (isDesktop ? railOpen : compactPanel === "inspector" && railOpen);
+    (isDesktop ? sidebarOpen : compactSidebarOpen && sidebarOpen);
 
   const setSidebarOpen = (open: boolean) => {
     onSidebarOpenChange?.(open);
     if (isDesktop) return;
-    setCompactPanel((current) =>
-      open ? "sidebar" : current === "sidebar" ? null : current,
-    );
-  };
-
-  const setInspectorOpen = (open: boolean) => {
-    setChatState({ railOpen: open });
-    if (isDesktop) return;
-    setCompactPanel((current) =>
-      open ? "inspector" : current === "inspector" ? null : current,
-    );
+    setCompactSidebarOpen(open);
   };
 
   const toggleSidebar = () => {
@@ -410,16 +411,10 @@ export const PageFrame: React.FC<PageFrameProps> = ({
     setSidebarOpen(!sidebarVisible);
   };
 
-  const toggleInspector = () => {
-    if (!hasInspector) return;
-    setInspectorOpen(!inspectorVisible);
-  };
-
   useHotkey(shortcutKeys("sidebar"), toggleSidebar, { ignoreInputs: false });
-  useHotkey(shortcutKeys("rail"), toggleInspector, { ignoreInputs: false });
 
   useEffect(() => {
-    if (isDesktop || !compactPanel) return;
+    if (isDesktop || !compactSidebarOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       const target = event.target;
@@ -429,22 +424,18 @@ export const PageFrame: React.FC<PageFrameProps> = ({
       ) {
         return;
       }
-      if (compactPanel === "sidebar") onSidebarOpenChange?.(false);
-      else setChatState({ railOpen: false });
-      setCompactPanel(null);
+      onSidebarOpenChange?.(false);
+      setCompactSidebarOpen(false);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isDesktop, compactPanel, onSidebarOpenChange, setChatState]);
+  }, [isDesktop, compactSidebarOpen, onSidebarOpenChange]);
 
   const layout = {
     compact: !isDesktop,
     sidebarOpen: sidebarVisible,
-    inspectorOpen: inspectorVisible,
     setSidebarOpen,
-    setInspectorOpen,
     toggleSidebar,
-    toggleInspector,
   };
 
   return (
@@ -465,21 +456,17 @@ export const PageFrame: React.FC<PageFrameProps> = ({
             hasSidebar={hasSidebar}
             sidebarOpen={sidebarVisible}
             onToggleSidebar={toggleSidebar}
-            hasInspector={hasInspector}
-            inspectorOpen={inspectorVisible}
-            onToggleInspector={toggleInspector}
+            actions={actions}
           />
           <div
             className={cn(
               "flex min-h-0 min-w-0 flex-1 overflow-hidden",
               sidebarVisible && !flush && "lg:pl-2",
-              inspectorVisible && !flush && "lg:gap-2",
             )}
           >
             <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-none bg-background">
               {children}
             </main>
-            {inspector}
           </div>
         </div>
       </div>

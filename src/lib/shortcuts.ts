@@ -47,7 +47,7 @@ export const SHORTCUTS = {
     tokens: [ALT_TOKEN, "S"],
   },
   rail: {
-    label: "Toggle inspector",
+    label: "Toggle rail",
     group: "Global",
     keys: "Mod+.",
     tokens: [MOD_TOKEN, "."],

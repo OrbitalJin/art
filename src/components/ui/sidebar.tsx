@@ -21,12 +21,12 @@ interface HeadProps {
 }
 
 /**
- * The panel's 42px top row, aligned with the frame's top bar. Its border is a
+ * The panel's 36px top row, aligned with the frame's top bar. Its border is a
  * single hard hairline under the card surface; the top bar's own toggle is the
  * only collapse control.
  */
 export const SidebarHead: React.FC<HeadProps> = ({ label, title }) => (
-  <header className="flex h-[2.625rem] shrink-0 items-center border-b border-border bg-card px-3">
+  <header className="flex h-9 shrink-0 items-center border-b border-border bg-card px-3">
     {title ?? (
       <span className="min-w-0 truncate text-xs font-semibold text-foreground">
         {label}

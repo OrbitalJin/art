@@ -1,6 +1,6 @@
 import { format } from "date-fns";
 import { Plus } from "lucide-react";
-import { RailShell, type InspectorTab } from "@/components/rail/rail-shell";
+import { DockedRail, type InspectorTab } from "@/components/rail/docked-rail";
 import { useCalendar } from "@/hooks/use-calendar";
 import { useTasksStore } from "@/lib/store/use-tasks-store";
 import type { Project, Task } from "@/lib/store/tasks/types";
@@ -11,6 +11,8 @@ interface Props {
   allTasks: Task[];
   projects: Project[];
   showProject: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   onTaskClick: (task: Task) => void;
   onDeleteTask: (id: string) => void;
   onDayClick?: (day: Date) => void;
@@ -26,6 +28,8 @@ export const CalendarRail: React.FC<Props> = ({
   allTasks,
   projects,
   showProject,
+  open,
+  onOpenChange,
   onTaskClick,
   onDeleteTask,
   onDayClick,
@@ -92,5 +96,12 @@ export const CalendarRail: React.FC<Props> = ({
     },
   ];
 
-  return <RailShell label="Calendar" tabs={tabs} />;
+  return (
+    <DockedRail
+      label="Calendar"
+      tabs={tabs}
+      open={open}
+      onOpenChange={onOpenChange}
+    />
+  );
 };

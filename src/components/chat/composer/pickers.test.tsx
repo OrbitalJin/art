@@ -183,7 +183,7 @@ describe("composer pickers", () => {
       {
         group: "App",
         label: "Rail",
-        description: "Show or hide the inspector rail",
+        description: "Show or hide the floating rail",
       },
     );
 
@@ -191,7 +191,7 @@ describe("composer pickers", () => {
       <SlashCommandList items={[...SLASH_COMMANDS]} command={noop} />,
     );
     expect(markup).toContain("Attach an image or PDF");
-    expect(markup).toContain("Show or hide the inspector rail");
+    expect(markup).toContain("Show or hide the floating rail");
   });
 
   test("filtered commands only include the surviving groups", () => {

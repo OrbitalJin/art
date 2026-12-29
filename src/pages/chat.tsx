@@ -108,7 +108,6 @@ export const Chat = () => {
       sidebar={
         <SidebarContent query={sidebarQuery} setQuery={setSidebarQuery} />
       }
-      inspector={<ContextRail onFocusMainComposer={focusMainComposer} />}
     >
       <div
         data-chat-thread
@@ -155,6 +154,7 @@ export const Chat = () => {
           <Composer composerRef={composerRef} />
         </MessageScrollerProvider>
       </div>
+      <ContextRail onFocusMainComposer={focusMainComposer} />
     </PageFrame>
   );
 };

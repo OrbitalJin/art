@@ -9,7 +9,6 @@ import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { ArrowUp, Square, X } from "lucide-react";
 import { Renderer } from "@/components/chat/messages/renderer";
 import { ThinkingSection } from "@/components/chat/messages/thinking-section";
-import { useFrameLayout } from "@/layout/frame-context";
 import type { SideChatState } from "@/contexts/chat-context";
 import { useModelCatalog } from "@/lib/store/use-model-catalog-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
@@ -150,10 +149,12 @@ interface SideChatPanelProps {
   onClose: () => void;
   onSend: (text: string) => boolean;
   onStop: () => void;
+  /** Whether the rail currently showing the aside is open and focused. */
+  active?: boolean;
 }
 
 /**
- * The ephemeral side chat that takes over the inspector rail while active.
+ * The ephemeral side chat that takes over the floating rail while active.
  * Its transcript lives only in the transient Chat instance; the draft is local
  * so typing never re-renders the app around it.
  */
@@ -163,8 +164,8 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
   onClose,
   onSend,
   onStop,
+  active = true,
 }) => {
-  const { inspectorOpen } = useFrameLayout();
   const { messages, status, error } = useChat({ chat: sideChat.chat });
   const catalogModels = useModelCatalog();
   const enterKeySends = useSettingsStore((state) => state.enterKeySends);
@@ -192,9 +193,9 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
   // Focus the aside input when opened, refocused, or shown again after a
   // collapse. Closing explicitly returns focus to the main composer instead.
   useEffect(() => {
-    if (!inspectorOpen) return;
+    if (!active) return;
     inputRef.current?.focus({ preventScroll: true });
-  }, [inspectorOpen, sideChat.focusToken, sideChat.chat.id]);
+  }, [active, sideChat.focusToken, sideChat.chat.id]);
 
   // Grow the plain textarea up to the compact cap.
   useEffect(() => {

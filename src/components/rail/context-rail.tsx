@@ -1,10 +1,18 @@
 import { useMemo } from "react";
-import { ChevronRight } from "lucide-react";
+import {
+  ChevronRight,
+  Cpu,
+  Layers,
+  LayoutDashboard,
+  Lock,
+  Shield,
+  Wrench,
+} from "lucide-react";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { useSideChat } from "@/contexts/chat-context";
-import { useFrameLayout } from "@/layout/frame-context";
 import {
+  ACCESS_MODE_TONES,
   accessModeLabel,
   type SessionMeta,
 } from "@/lib/store/session/types";
@@ -13,7 +21,8 @@ import { useModelCatalog } from "@/lib/store/use-model-catalog-store";
 import { formatTokens, useContextUsage } from "@/hooks/use-context-usage";
 import { usePendingCount } from "./use-pending-prompts";
 import { cn } from "@/lib/utils";
-import { RailShell, type InspectorTab } from "./rail-shell";
+import { RailShell, type RailTab } from "./rail-shell";
+import { railPeek } from "./floating-rail-state";
 import { NeedsYouSection, PlanSection } from "./session-status";
 import {
   AccessSection,
@@ -118,9 +127,8 @@ const SessionOverview: React.FC<{
 };
 
 /**
- * The session inspector, Pi-Roam style: six flat tabs over the session's
- * scope. Overview is a status summary; each row opens the tab holding its
- * controls.
+ * The session's floating context rail: the current Overview, Needs you, Model,
+ * Tools, Access and Sources sections on the restored peek/pin shelf.
  */
 export const ContextRail: React.FC<{
   onFocusMainComposer?: () => void;
@@ -128,46 +136,57 @@ export const ContextRail: React.FC<{
   const session = useSessionIndex((state) =>
     state.sessions.find((entry) => entry.id === state.activeId),
   );
+  const railOpen = useUIStateStore((state) => state.chatState.railOpen);
+  const railPinned = useUIStateStore((state) => state.chatState.railPinned);
+  const railSection = useUIStateStore((state) => state.chatState.railSection);
   const setChatState = useUIStateStore((state) => state.setChatState);
-  const { setInspectorOpen } = useFrameLayout();
+  const pendingCount = usePendingCount(session?.id);
+  const accessMode = session?.accessMode ?? "confirm";
+  const accessLabel = accessModeLabel(accessMode);
+  const accessTone = ACCESS_MODE_TONES[accessMode].text;
   const { sideChat, discardSideChat, sendSideChat, stopSideChat } =
     useSideChat();
 
-  const tabs = useMemo<InspectorTab[]>(() => {
+  const tabs = useMemo<RailTab[]>(() => {
     if (!session) return [];
-
-    const accessLabel = accessModeLabel(session.accessMode ?? "confirm");
 
     return [
       {
         id: "overview",
         label: "Overview",
+        icon: LayoutDashboard,
         panel: (
           <SessionOverview
             session={session}
-            onOpenTab={(id) => setChatState({ railSection: id })}
+            onOpenTab={(id) => setChatState(railPeek(id))}
           />
         ),
       },
       {
         id: "needs",
         label: "Needs you",
+        icon: Shield,
+        badge: pendingCount > 0 ? pendingCount : undefined,
         panel: <NeedsYouSection sessionId={session.id} />,
       },
       {
         id: "model",
         label: "Model",
+        icon: Cpu,
         panel: <ModelSection session={session} />,
       },
       {
         id: "tools",
         label: "Tools",
+        icon: Wrench,
         panel: <ToolsSection session={session} />,
       },
       {
         id: "access",
         label: "Access",
         title: `Access · ${accessLabel}`,
+        icon: Lock,
+        tone: accessTone,
         panel: (
           <>
             <AccessSection session={session} />
@@ -178,6 +197,7 @@ export const ContextRail: React.FC<{
       {
         id: "sources",
         label: "Sources",
+        icon: Layers,
         panel: (
           <>
             <SourcesSection session={session} />
@@ -186,7 +206,7 @@ export const ContextRail: React.FC<{
         ),
       },
     ];
-  }, [session, setChatState]);
+  }, [session, pendingCount, accessLabel, accessTone, setChatState]);
 
   if (!session) return null;
 
@@ -195,8 +215,11 @@ export const ContextRail: React.FC<{
   const closeSideChat = () => {
     const saved = discardSideChat();
     if (!saved) return;
-    setChatState({ railSection: saved.section });
-    setInspectorOpen(saved.open);
+    setChatState({
+      railOpen: saved.open,
+      railPinned: saved.open ? (saved.pinned ?? false) : false,
+      railSection: saved.section,
+    });
     onFocusMainComposer?.();
   };
 
@@ -204,6 +227,12 @@ export const ContextRail: React.FC<{
     <RailShell
       label="Session"
       tabs={tabs}
+      rail={{
+        railOpen,
+        railPinned,
+        railSection,
+        setRail: setChatState,
+      }}
       takeoverLabel="Aside"
       takeover={
         activeSideChat ? (
@@ -211,6 +240,7 @@ export const ContextRail: React.FC<{
             key={activeSideChat.chat.id}
             sideChat={activeSideChat}
             fallbackModelId={session.modelId}
+            active={railOpen && railPinned}
             onClose={closeSideChat}
             onSend={sendSideChat}
             onStop={stopSideChat}

@@ -1,151 +1,306 @@
-import type { ReactNode } from "react";
+import { Fragment, useEffect, type ReactNode } from "react";
+import { Maximize2, PanelRightOpen, X } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { useHotkey } from "@tanstack/react-hotkeys";
+import {
+  overlayScrimClassName,
+  overlaySurfaceClassName,
+} from "@/components/ui/overlay";
 import { cn } from "@/lib/utils";
-import { overlayScrimClassName } from "@/components/ui/overlay";
-import { useUIStateStore } from "@/lib/store/use-ui-state-store";
-import { useFrameLayout } from "@/layout/frame-context";
+import { shortcutAria, shortcutKeys, shortcutTokens } from "@/lib/shortcuts";
+import {
+  railClose,
+  railPin,
+  railSelect,
+  railToggle,
+  type FloatingRailChange,
+  type FloatingRailState,
+} from "./floating-rail-state";
 
-export interface InspectorTab {
+export interface RailTab {
   id: string;
   label: string;
-  /** Longer title for the tab button, e.g. "Access · Ask to write". */
+  icon: LucideIcon;
+  /** Longer title for tooltips, e.g. "Access · Ask to write". */
   title?: string;
   panel: ReactNode;
+  /** Include this tab's panel in the pinned full stack. Defaults to true. */
+  inStack?: boolean;
+  badge?: number;
+  /**
+   * State pigment for the strip icon, so a setting that changes what the
+   * surface may do is legible while the rail is closed (access mode).
+   */
+  tone?: string;
+}
+
+export interface FloatingRailControl extends FloatingRailState {
+  setRail: (partial: FloatingRailChange) => void;
 }
 
 interface Props {
-  /** Accessible name for the tab strip, e.g. "Session" or "Page". */
+  /** "Session" or "Page" — the rail is one object with two section sets. */
   label: string;
-  tabs: InspectorTab[];
-  /** Replaces the tabs and body full-height, e.g. the ephemeral side chat. */
+  tabs: RailTab[];
+  rail: FloatingRailControl;
+  /** Replaces the pinned stack, e.g. the ephemeral side chat. */
   takeover?: ReactNode;
-  /** Accessible name for the aside while a takeover is shown. */
   takeoverLabel?: string;
 }
 
+const panelIconButtonClassName = cn(
+  "flex size-6 shrink-0 items-center justify-center rounded-md",
+  "text-content-secondary outline-none transition-colors",
+  "hover:bg-accent hover:text-accent-foreground",
+  "focus-visible:ring-2 focus-visible:ring-ring/50",
+);
+
 /**
- * The right inspector: an in-flow 308px card pane at lg and up, or an overlay
- * sheet from the right below lg. Its header is the tab strip when there is
- * more than one panel; single-panel inspectors start straight at content.
- * At lg and up the top bar's square toggle (or Mod+.) opens and closes it.
- * Below lg it opens the same way; the scrim, Esc, or Mod+. dismiss it.
- * Clicking the active tab stays on it.
+ * The context shelf. A 44px strip of section icons floats at the right edge;
+ * clicking one peeks that section over the page with a scrim, and clicking it
+ * again (or the expand control, or `Mod+.`) pins the whole stack beside it.
+ * Nothing reserves a column, so page content keeps its full width until you
+ * actually open something.
  */
 export const RailShell: React.FC<Props> = ({
   label,
   tabs,
+  rail,
   takeover,
-  takeoverLabel = "Inspector",
+  takeoverLabel,
 }) => {
-  const { inspectorOpen, setInspectorOpen } = useFrameLayout();
-  const railSection = useUIStateStore((state) => state.chatState.railSection);
-  const setChatState = useUIStateStore((state) => state.setChatState);
+  const { railOpen, railPinned, railSection, setRail } = rail;
+  const railHint = shortcutTokens("rail").join("+");
 
-  const fallbackId = tabs[0]?.id ?? "";
-  const activeId = tabs.some((tab) => tab.id === railSection)
-    ? (railSection as string)
-    : fallbackId;
-  const active = tabs.find((tab) => tab.id === activeId);
+  const toggle = () => setRail(railToggle({ railOpen, railPinned }));
+
+  useHotkey(shortcutKeys("rail"), toggle, { ignoreInputs: false });
+
+  // Esc dismisses whatever the rail is showing, peek or pinned stack. A
+  // takeover owns its own Esc (the side chat closes itself).
+  const takeoverVisible = railOpen && railPinned && Boolean(takeover);
+
+  useEffect(() => {
+    if (!railOpen || takeoverVisible) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        event.isComposing
+      ) {
+        return;
+      }
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target.closest('[role="dialog"], [role="alertdialog"]')
+      ) {
+        return;
+      }
+      setRail(railClose());
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [railOpen, takeoverVisible, setRail]);
+
+  const peekTab =
+    railOpen && !railPinned
+      ? (tabs.find((tab) => tab.id === railSection) ?? tabs[0])
+      : undefined;
+
+  const strip = (
+    <aside
+      aria-label={`${label} rail`}
+      className={cn(
+        "absolute right-2 top-1/2 z-40 flex w-10 -translate-y-1/2 flex-col items-center gap-1",
+        "rounded-xl py-1.5 shadow-lg",
+        overlaySurfaceClassName,
+      )}
+    >
+      <button
+        type="button"
+        aria-label={`Toggle the ${label.toLowerCase()} rail (${railHint})`}
+        aria-keyshortcuts={shortcutAria("rail")}
+        aria-pressed={railOpen && railPinned}
+        title={`Toggle the ${label.toLowerCase()} rail (${railHint})`}
+        onClick={toggle}
+        className={cn(
+          "relative flex size-[30px] items-center justify-center rounded-[6px] text-content-tertiary outline-none transition-colors",
+          "hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+          railOpen && railPinned && "text-foreground",
+        )}
+      >
+        <PanelRightOpen className="size-3.5" strokeWidth={1.75} />
+      </button>
+      <span aria-hidden className="my-[3px] h-px w-4 bg-border" />
+      {tabs.map((tab) => {
+        const Icon = tab.icon;
+        const active = railOpen && tab.id === railSection;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            title={tab.title ?? tab.label}
+            aria-label={tab.label}
+            aria-pressed={active}
+            onClick={() =>
+              setRail(
+                railSelect({ railOpen, railPinned, railSection }, tab.id),
+              )
+            }
+            className={cn(
+              "relative flex size-[30px] items-center justify-center rounded-[6px] text-content-tertiary outline-none transition-colors",
+              "hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+              active && "bg-accent",
+              !tab.tone && active && "text-foreground",
+              tab.tone,
+            )}
+          >
+            <Icon className="size-3.5" strokeWidth={1.75} />
+            {tab.badge ? (
+              <span className="absolute -right-0.5 -top-0.5 flex size-3 items-center justify-center rounded-full bg-amber-500 font-mono text-3xs leading-none text-background">
+                {tab.badge}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+    </aside>
+  );
+
+  const panelClassName = cn(
+    "absolute right-[3.5rem] top-1/2 z-40 flex max-h-[calc(100%-2rem)] -translate-y-1/2 flex-col overflow-hidden",
+    "rounded-xl shadow-2xl",
+    overlaySurfaceClassName,
+    "animate-in fade-in duration-150 motion-reduce:animate-none",
+  );
+
+  if (railOpen && takeoverVisible && takeover) {
+    return (
+      <>
+        {strip}
+        <aside
+          aria-label={takeoverLabel ?? label}
+          className={cn(
+            panelClassName,
+            "h-[calc(100%-2rem)] w-[308px] max-w-[calc(100%-4.5rem)]",
+          )}
+        >
+          <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
+            {takeover}
+          </div>
+        </aside>
+      </>
+    );
+  }
+
+  if (peekTab) {
+    const PeekIcon = peekTab.icon;
+
+    return (
+      <>
+        {strip}
+        <div
+          className={cn(
+            "absolute inset-0 z-30 animate-in fade-in duration-150 motion-reduce:animate-none",
+            overlayScrimClassName,
+          )}
+          onClick={() => setRail(railClose())}
+        />
+        <aside
+          aria-label={`${peekTab.label} ${label}`}
+          className={cn(
+            panelClassName,
+            "w-[308px] max-w-[calc(100%-4.5rem)]",
+          )}
+        >
+          <header className="flex h-[38px] shrink-0 items-center gap-2 border-b border-border px-2 pl-3">
+            <PeekIcon
+              strokeWidth={1.75}
+              className="size-3.5 shrink-0 text-content-secondary"
+            />
+            <span className="truncate text-xs font-medium text-foreground">
+              {peekTab.label}
+            </span>
+            <div className="ml-auto flex items-center gap-0.5">
+              <button
+                type="button"
+                aria-label="Open the full rail"
+                title={`Open the full rail (${railHint})`}
+                onClick={() => setRail(railPin())}
+                className={panelIconButtonClassName}
+              >
+                <Maximize2 className="size-3.5" strokeWidth={1.75} />
+              </button>
+              <button
+                type="button"
+                aria-label="Close peek"
+                onClick={() => setRail(railClose())}
+                className={panelIconButtonClassName}
+              >
+                <X className="size-3.5" strokeWidth={1.75} />
+              </button>
+            </div>
+          </header>
+
+          <div className="min-h-0 overflow-y-auto overflow-x-hidden pb-2">
+            {peekTab.panel}
+          </div>
+
+          <footer className="flex h-[30px] shrink-0 items-center gap-2 border-t border-border px-3 text-2xs text-content-tertiary">
+            <span>Esc closes</span>
+            <button
+              type="button"
+              onClick={() => setRail(railPin())}
+              className="ml-auto font-mono text-3xs outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              {railHint} pin open
+            </button>
+          </footer>
+        </aside>
+      </>
+    );
+  }
 
   return (
     <>
-      <div
-        aria-hidden="true"
-        className={cn(
-          "fixed inset-0 z-40 transition-opacity duration-150 lg:hidden",
-          inspectorOpen
-            ? cn("opacity-100", overlayScrimClassName)
-            : "pointer-events-none bg-transparent opacity-0",
-        )}
-        onClick={() => setInspectorOpen(false)}
-      />
-
-      <div
-        data-state={inspectorOpen ? "expanded" : "collapsed"}
-        className={cn(
-          "flex min-h-0 shrink-0 overflow-hidden rounded-none motion-reduce:transition-none",
-          // Drawer below lg
-          "fixed inset-y-0 right-0 z-50 w-[85%] max-w-[308px] border-l border-border bg-card transition-[transform,width] duration-200 ease-out",
-          inspectorOpen
-            ? "translate-x-0"
-            : "translate-x-full pointer-events-none",
-          // In-flow column at lg and up
-          "lg:relative lg:inset-auto lg:right-auto lg:z-auto lg:h-full lg:max-w-none",
-          "lg:translate-x-0 lg:border-l lg:border-border lg:bg-card lg:pointer-events-auto",
-          inspectorOpen
-            ? "lg:w-[308px]"
-            : "lg:w-0 lg:border-l-0 lg:pointer-events-none",
-        )}
-      >
+      {strip}
+      {railOpen ? (
         <aside
-          aria-label={takeover ? takeoverLabel : "Inspector"}
-          inert={!inspectorOpen}
-          className="flex h-full min-h-0 w-full shrink-0 flex-col overflow-hidden lg:w-[308px]"
-        >
-          {takeover ? (
-            <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-              {takeover}
-            </div>
-          ) : (
-            <>
-              {tabs.length > 1 ? (
-                <div
-                  role="tablist"
-                  aria-label={`${label} inspector tabs`}
-                  className="flex h-[42px] shrink-0 items-stretch border-b border-border bg-background lg:h-8"
-                >
-                  {tabs.map((tab) => {
-                    const isActive = tab.id === activeId;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        id={`insp-tab-${tab.id}`}
-                        aria-selected={isActive}
-                        aria-controls={`insp-panel-${tab.id}`}
-                        title={tab.title ?? tab.label}
-                        onClick={() => setChatState({ railSection: tab.id })}
-                        className={cn(
-                          "min-w-0 flex-1 basis-auto overflow-hidden border-r border-border px-1 text-ellipsis whitespace-nowrap rounded-none text-[9.5px] font-medium text-content-secondary outline-none transition-colors last:border-r-0",
-                          "hover:bg-accent hover:text-accent-foreground",
-                          "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
-                          isActive &&
-                            "bg-accent text-content-primary shadow-[inset_0_-2px_0_var(--primary)]",
-                        )}
-                      >
-                        {tab.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : null}
-
-              <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
-                {active ? (
-                  tabs.length > 1 ? (
-                    <div
-                      key={active.id}
-                      id={`insp-panel-${active.id}`}
-                      role="tabpanel"
-                      aria-labelledby={`insp-tab-${active.id}`}
-                      className="flex h-full min-h-0 flex-col"
-                    >
-                      {active.panel}
-                    </div>
-                  ) : (
-                    <div
-                      key={active.id}
-                      className="flex h-full min-h-0 flex-col"
-                    >
-                      {active.panel}
-                    </div>
-                  )
-                ) : null}
-              </div>
-            </>
+          aria-label={`${label} rail`}
+          className={cn(
+            panelClassName,
+            "w-[288px] max-w-[calc(100%-4.5rem)]",
           )}
+        >
+          <header className="flex h-[38px] shrink-0 items-center gap-2 border-b border-border px-3">
+            <span className="text-2xs font-semibold tracking-[0.02em] text-content-secondary">
+              {label}
+            </span>
+            <div className="ml-auto flex items-center gap-1">
+              <kbd className="rounded border border-border px-1 font-mono text-2xs leading-4 text-content-tertiary">
+                {railHint}
+              </kbd>
+              <button
+                type="button"
+                aria-label="Close rail"
+                onClick={() => setRail(railClose())}
+                className={panelIconButtonClassName}
+              >
+                <X className="size-3.5" strokeWidth={1.75} />
+              </button>
+            </div>
+          </header>
+
+          <div className="min-h-0 overflow-y-auto overflow-x-hidden pb-2">
+            {tabs
+              .filter((tab) => tab.inStack !== false)
+              .map((tab) => (
+                <Fragment key={tab.id}>{tab.panel}</Fragment>
+              ))}
+          </div>
         </aside>
-      </div>
+      ) : null}
     </>
   );
 };

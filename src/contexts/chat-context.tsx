@@ -62,6 +62,7 @@ interface ChatMessagesValues {
 export interface SavedRailState {
   open: boolean;
   section: string | null;
+  pinned?: boolean;
 }
 
 export interface SideChatState {
@@ -69,7 +70,7 @@ export interface SideChatState {
   chat: Chat<ChatUIMessage>;
   /** Seed messages are hidden context; turns start after this index. */
   seedCount: number;
-  /** The inspector tab and visibility to restore on an explicit close. */
+  /** The floating rail state to restore on an explicit close. */
   savedRail: SavedRailState;
   /** Bumped when the aside input should take focus again. */
   focusToken: number;

@@ -104,7 +104,7 @@ export const SLASH_COMMANDS = [
     id: "rail",
     group: "App",
     label: "Rail",
-    description: "Show or hide the inspector rail",
+    description: "Show or hide the floating rail",
   },
   {
     id: "settings",
