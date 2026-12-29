@@ -102,7 +102,9 @@ export const RailShell: React.FC<Props> = ({ label, tabs, rail }) => {
       className={cn(
         "absolute right-2 top-1/2 z-40 flex w-10 -translate-y-1/2 flex-col items-center gap-1",
         "rounded-xl py-1.5 shadow-lg",
-        overlaySurfaceClassName,
+        "border border-border bg-popover/70 backdrop-blur-md",
+        "opacity-60 transition-opacity duration-200 motion-reduce:transition-none",
+        "hover:bg-popover hover:opacity-100 focus-within:bg-popover focus-within:opacity-100",
       )}
     >
       <button
