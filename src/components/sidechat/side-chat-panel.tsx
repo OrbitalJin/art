@@ -31,12 +31,6 @@ const reasoningOf = (message: ChatUIMessage): string =>
     .filter((text) => text.trim().length > 0)
     .join("\n\n");
 
-const WaitingIndicator: React.FC = () => (
-  <span className="inline-block animate-pulse text-[10.5px] leading-none text-content-secondary motion-reduce:animate-none">
-    Thinking
-  </span>
-);
-
 const EmptySideChat: React.FC<{
   starters: readonly string[];
   onPick: (text: string) => void;
@@ -81,15 +75,18 @@ const AssistantTurnView: React.FC<AssistantTurnProps> = ({
   const reasoning = reasoningOf(message);
   const hasReasoning = reasoning.trim().length > 0;
   const reasoningActive = streaming && !hasProse;
+  const showThinking = hasReasoning || (streaming && !hasProse);
 
   if (!hasProse && !hasReasoning && !streaming && !stopped) return null;
 
   return (
     <div className="min-w-0 text-[12.5px] leading-[1.6] text-foreground">
-      {hasReasoning ? (
+      {showThinking ? (
         <ThinkingSection
           reasoning={reasoning}
-          status={reasoningActive ? "streaming" : "done"}
+          status={
+            hasReasoning && !reasoningActive ? "done" : "streaming"
+          }
         />
       ) : null}
       {hasProse ? (
@@ -106,7 +103,6 @@ const AssistantTurnView: React.FC<AssistantTurnProps> = ({
           />
         </div>
       ) : null}
-      {streaming && !hasProse && !hasReasoning ? <WaitingIndicator /> : null}
       {!streaming ? (
         <div className="mt-2 flex items-center justify-between gap-2">
           <span className="font-mono text-[9px] leading-none text-content-tertiary">
@@ -359,7 +355,7 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
             })}
             {waitingForReply ? (
               <div className="min-w-0">
-                <WaitingIndicator />
+                <ThinkingSection reasoning="" status="streaming" />
               </div>
             ) : null}
           </div>
