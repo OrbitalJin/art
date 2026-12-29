@@ -184,7 +184,6 @@ const SectionSwitcher = () => {
             className="size-3.5 shrink-0 text-primary"
           />
         ) : null}
-        <span className="hidden sm:inline">{current?.label}</span>
         <ChevronDown
           strokeWidth={2}
           className={cn(
