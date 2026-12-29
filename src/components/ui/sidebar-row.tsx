@@ -110,7 +110,7 @@ export const SidebarTitleInput: React.FC<{
       onKeyDown={handleKeyDown}
       className={cn(
         "h-6 min-w-0 flex-1 rounded-md border border-input bg-background px-1.5",
-        "text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+        "text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         className,
       )}
     />

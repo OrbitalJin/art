@@ -226,7 +226,7 @@ export const PageListItem: React.FC<Props> = ({
       active={active}
       canOpen={canOpen}
       onOpen={handleOpen}
-      className="h-8 items-center gap-2 rounded-md px-2 text-sm"
+      className="h-8 items-center gap-2 rounded-md px-2 text-xs"
     >
       {generating ? (
         <Spinner className="size-3 shrink-0 text-content-tertiary" />
@@ -245,7 +245,7 @@ export const PageListItem: React.FC<Props> = ({
         <span
           title={titleLabel}
           className={cn(
-            "block min-w-0 flex-1 truncate text-sm font-medium leading-[1.35]",
+            "block min-w-0 flex-1 truncate text-xs font-medium leading-[1.35]",
             generating && "text-content-tertiary",
           )}
         >

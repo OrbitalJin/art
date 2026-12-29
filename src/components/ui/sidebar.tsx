@@ -28,7 +28,7 @@ interface HeadProps {
 export const SidebarHead: React.FC<HeadProps> = ({ label, title }) => (
   <header className="flex h-9 shrink-0 items-center border-b border-border bg-card px-2">
     {title ?? (
-      <span className="min-w-0 truncate px-2 text-sm font-semibold text-foreground">
+      <span className="min-w-0 truncate px-2 text-xs font-semibold text-foreground">
         {label}
       </span>
     )}
@@ -60,7 +60,7 @@ export const SidebarSwitcher: React.FC<SwitcherProps> = ({
             type="button"
             aria-label={`${description}: ${label}`}
             className={cn(
-              "flex h-8 min-w-0 max-w-[13.75rem] items-center gap-2 rounded-md px-2",
+              "flex h-8 min-w-0 max-w-[13.75rem] items-center gap-2 rounded-md pl-0.5 pr-2",
               "text-left outline-none transition-colors",
               "text-foreground hover:bg-accent hover:text-accent-foreground",
               "focus-visible:ring-2 focus-visible:ring-ring/50",
@@ -72,7 +72,7 @@ export const SidebarSwitcher: React.FC<SwitcherProps> = ({
         <span className="flex size-4 shrink-0 items-center justify-center text-primary">
           {icon}
         </span>
-        <span className="min-w-0 truncate text-sm font-semibold text-foreground">
+        <span className="min-w-0 truncate text-xs font-semibold text-foreground">
           {label}
         </span>
         <ChevronDown
@@ -187,7 +187,7 @@ export const SidebarSection: React.FC<SectionProps> = ({
     "flex h-8 w-full items-center gap-2 rounded-md px-2 text-left",
     "text-xs font-medium text-content-secondary",
     !isStatic &&
-      "outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+      "outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
   );
 
   const head = (
@@ -197,21 +197,19 @@ export const SidebarSection: React.FC<SectionProps> = ({
           <Icon strokeWidth={1.75} className="size-3" />
         </span>
       ) : null}
-      <span className="flex min-w-0 items-center gap-1">
-        <span className="truncate">{title}</span>
-        {!isStatic ? (
-          <ChevronDown
-            strokeWidth={1.75}
-            className={cn(
-              "size-3 shrink-0 text-content-tertiary transition-transform duration-150",
-              !open && "-rotate-90",
-            )}
-          />
-        ) : null}
-      </span>
+      <span className="min-w-0 truncate">{title}</span>
       <span className="ml-auto shrink-0 font-mono text-xs tabular-nums text-content-tertiary">
         {count}
       </span>
+      {!isStatic ? (
+        <ChevronDown
+          strokeWidth={1.75}
+          className={cn(
+            "size-3 shrink-0 text-content-tertiary transition-transform duration-150",
+            !open && "-rotate-90",
+          )}
+        />
+      ) : null}
     </>
   );
 
