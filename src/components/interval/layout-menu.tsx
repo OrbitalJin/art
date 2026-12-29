@@ -1,5 +1,4 @@
 import { Check, Move, SlidersHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
@@ -67,24 +66,25 @@ export const LayoutMenu: React.FC<LayoutMenuProps> = ({
   <Popover open={open} onOpenChange={onOpenChange}>
     <PopoverTrigger
       render={
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          size="sm"
+          aria-label="Layout"
           title="Layout"
           className={cn(
-            "h-6 gap-1 rounded-md px-1.5 text-[9.5px] font-normal text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-            (open || arranging) && "bg-muted text-foreground",
+            "pointer-events-auto flex size-[1.875rem] shrink-0 items-center justify-center rounded-md",
+            "text-content-secondary outline-none transition-colors",
+            "hover:bg-accent hover:text-accent-foreground",
+            "focus-visible:ring-2 focus-visible:ring-ring/50",
+            (open || arranging) && "bg-accent text-accent-foreground",
           )}
         />
       }
     >
-      <SlidersHorizontal className="size-3" />
-      Layout
+      <SlidersHorizontal className="size-3.5" strokeWidth={1.75} />
     </PopoverTrigger>
 
     <PopoverContent
-      align="end"
+      align="start"
       side="bottom"
       sideOffset={6}
       className="w-[212px] gap-0 rounded-[10px] border border-border bg-popover p-1.5 text-popover-foreground shadow-lg ring-0"

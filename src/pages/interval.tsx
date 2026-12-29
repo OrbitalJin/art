@@ -64,9 +64,8 @@ const PaneGrip: React.FC<{
 
 const MemoPane: React.FC<{
   leading?: ReactNode;
-  layoutMenu?: ReactNode;
   compact?: boolean;
-}> = ({ leading, layoutMenu, compact = false }) => {
+}> = ({ leading, compact = false }) => {
   const memoContent = useIntervalStore((state) => state.memoContent);
   const words = useMemo(() => countWords(memoContent), [memoContent]);
   const saved = words
@@ -86,11 +85,10 @@ const MemoPane: React.FC<{
           <span className="shrink-0 text-[10px] font-medium text-muted-foreground">
             Memo
           </span>
-          <span className="ml-auto flex shrink-0 items-center gap-2">
+          <span className="ml-auto flex shrink-0 items-center">
             <span className="font-mono text-[8px] text-muted-foreground tabular-nums">
               {saved}
             </span>
-            {layoutMenu}
           </span>
         </div>
         <Memo className="mt-2.5" />
@@ -406,7 +404,7 @@ const IntervalContent = () => {
             ) : null}
           </>
         ) : (
-          <MemoPane leading={grip} layoutMenu={layoutMenu} />
+          <MemoPane leading={grip} />
         )}
       </section>
     );
@@ -444,6 +442,7 @@ const IntervalContent = () => {
 
   return (
     <PageFrame
+      leading={layoutMenu}
       sidebarOpen={playerOpen}
       onSidebarOpenChange={setPlayerOpen}
       sidebar={

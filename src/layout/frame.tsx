@@ -277,6 +277,8 @@ const SectionSwitcher = () => {
 interface TopBarProps {
   /** The page's context, e.g. the open page's title or today's date. */
   title?: ReactNode;
+  /** Page-specific controls rendered at the far left of the top bar. */
+  leading?: ReactNode;
   hasSidebar: boolean;
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
@@ -286,6 +288,7 @@ interface TopBarProps {
 
 const TopBar = ({
   title,
+  leading,
   hasSidebar,
   sidebarOpen,
   onToggleSidebar,
@@ -300,6 +303,7 @@ const TopBar = ({
       )}
     >
       <div className="pointer-events-none flex flex-1 basis-0 items-center gap-[3px]">
+        {leading}
         {hasSidebar ? (
           <Tooltip>
             <TooltipTrigger
@@ -360,6 +364,8 @@ const TopBar = ({
 
 interface PageFrameProps {
   title?: ReactNode;
+  /** Page-specific controls rendered at the far left of the top bar. */
+  leading?: ReactNode;
   sidebar?: ReactNode;
   sidebarOpen?: boolean;
   onSidebarOpenChange?: (open: boolean) => void;
@@ -389,6 +395,7 @@ const DESKTOP_QUERY = "(min-width: 1024px)";
  */
 export const PageFrame: React.FC<PageFrameProps> = ({
   title,
+  leading,
   sidebar,
   sidebarOpen = true,
   onSidebarOpenChange,
@@ -459,6 +466,7 @@ export const PageFrame: React.FC<PageFrameProps> = ({
         <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
           <TopBar
             title={title}
+            leading={leading}
             hasSidebar={hasSidebar}
             sidebarOpen={sidebarVisible}
             onToggleSidebar={toggleSidebar}
