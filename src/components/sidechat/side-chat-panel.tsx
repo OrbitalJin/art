@@ -332,7 +332,7 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-fade-y"
       >
         {visible.length > 0 ? (
           <div className="flex flex-col gap-[18px] px-[14px] pt-1.5 pb-[14px]">
