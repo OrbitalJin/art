@@ -1,98 +1,87 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Pause, Play, RotateCcw, SkipForward } from "lucide-react";
 import { useIntervalTimer } from "@/contexts/interval-context";
 
-interface TimerTicksProps {
-  completed: number;
+interface SessionSegmentsProps {
   total: number;
-  tone: string;
-}
-
-export const TimerTicks: React.FC<TimerTicksProps> = ({
-  completed,
-  total,
-  tone,
-}) => (
-  <span className="flex flex-wrap items-center gap-1" aria-hidden="true">
-    {Array.from({ length: total }, (_, index) => (
-      <span
-        key={index}
-        className={cn(
-          "h-[3px] w-4 rounded-full",
-          index < completed ? tone : "bg-muted",
-        )}
-      />
-    ))}
-  </span>
-);
-
-interface TimerProgressProps {
+  completed: number;
   progress: number;
+  active: boolean;
   tone: string;
   className?: string;
 }
 
-export const TimerProgress: React.FC<TimerProgressProps> = ({
+export const SessionSegments: React.FC<SessionSegmentsProps> = ({
+  total,
+  completed,
   progress,
+  active,
   tone,
   className,
-}) => {
-  const clamped = Math.max(0, Math.min(100, progress));
-
-  return (
-    <div
-      role="progressbar"
-      aria-label="Session progress"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(clamped)}
-      className={cn(
-        "h-0.5 w-full overflow-hidden rounded-full bg-muted",
-        className,
-      )}
-    >
-      <div
-        className={cn("h-full rounded-full", tone)}
-        style={{ width: `${clamped}%` }}
-      />
-    </div>
-  );
-};
+}) => (
+  <div
+    role="progressbar"
+    aria-label="Session progress"
+    aria-valuemin={0}
+    aria-valuemax={100}
+    aria-valuenow={Math.round(
+      active ? progress : (completed / Math.max(1, total)) * 100,
+    )}
+    className={cn("flex h-0.5 gap-1", total > 10 && "gap-0.5", className)}
+  >
+    {Array.from({ length: total }, (_, index) => {
+      const fill =
+        index < completed
+          ? 100
+          : active && index === completed
+            ? Math.max(0, Math.min(100, progress))
+            : 0;
+      return (
+        <span
+          key={index}
+          className="relative h-full flex-1 overflow-hidden rounded-full bg-muted"
+        >
+          <span
+            className={cn("absolute inset-y-0 left-0 rounded-full", tone)}
+            style={{ width: `${fill}%` }}
+          />
+        </span>
+      );
+    })}
+  </div>
+);
 
 interface TimerControlsProps {
   session: ReturnType<typeof useIntervalTimer>;
   size?: "default" | "fullscreen";
+  /** False on the stacked mobile timer, where a full-width primary is too loud. */
+  fill?: boolean;
 }
 
 export const TimerControls: React.FC<TimerControlsProps> = ({
   session,
   size = "default",
+  fill = true,
 }) => {
   const large = size === "fullscreen";
   const primaryLabel = session.isRunning ? "Pause timer" : "Start timer";
-  const iconButtonClassName = cn(
-    "size-7 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-    large && "size-9 rounded-lg",
+  const actionClassName = cn(
+    "h-7 px-1.5 text-[9.5px] font-normal text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+    large && "h-9 px-2 text-[11px]",
   );
 
   return (
-    <div
-      className={cn(
-        "flex items-center gap-1.5",
-        large && "gap-2.5",
-      )}
-    >
+    <div className={cn("flex items-center gap-2", large && "gap-2.5")}>
       <Button
         type="button"
         variant="ghost"
-        size="icon"
+        size="sm"
         aria-label="Reset timer"
         title="Reset timer"
         onClick={session.reset}
-        className={iconButtonClassName}
+        className={actionClassName}
       >
-        <RotateCcw className={cn("size-3.5", large && "size-4")} />
+        Reset
       </Button>
 
       <Button
@@ -101,28 +90,24 @@ export const TimerControls: React.FC<TimerControlsProps> = ({
         aria-label={primaryLabel}
         onClick={session.isRunning ? session.pause : session.resume}
         className={cn(
-          "h-[30px] gap-1.5 rounded-lg px-3 text-[11px] font-medium",
-          large && "h-10 gap-2 rounded-xl px-5 text-xs",
+          "h-[29px] rounded-[5px] px-2 text-[10px] font-medium",
+          fill ? "flex-1" : "px-5",
+          large && "h-10 flex-none rounded-lg px-5 text-xs",
         )}
       >
-        {session.isRunning ? (
-          <Pause className={cn("size-3 fill-current", large && "size-3.5")} />
-        ) : (
-          <Play className={cn("size-3 fill-current", large && "size-3.5")} />
-        )}
-        <span>{session.isRunning ? "Pause" : "Start"}</span>
+        {session.isRunning ? "Pause" : "Start"}
       </Button>
 
       <Button
         type="button"
         variant="ghost"
-        size="icon"
+        size="sm"
         aria-label="Skip session"
         title="Skip session"
         onClick={session.skip}
-        className={iconButtonClassName}
+        className={actionClassName}
       >
-        <SkipForward className={cn("size-3.5", large && "size-4")} />
+        Skip
       </Button>
     </div>
   );

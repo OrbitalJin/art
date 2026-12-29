@@ -3,11 +3,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   Coffee,
-  Maximize,
-  Minimize,
   Minus,
   Plus,
-  Settings2,
   Sunset,
   Timer as TimerIcon,
   X,
@@ -45,35 +42,31 @@ export const TimerSettings: React.FC<TimerSettingsProps> = ({
   const [open, setOpen] = useState(false);
   const isDesktop = useMediaQuery(INTERVAL_DESKTOP_QUERY);
 
-  const triggerClassName =
-    "size-6 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground";
+  const actionClassName =
+    "h-6 px-1.5 text-[9.5px] font-normal text-muted-foreground hover:bg-accent hover:text-accent-foreground";
 
   const settingsTrigger = (
     <Button
       variant="ghost"
-      size="icon"
+      size="sm"
       aria-label="Timer settings"
       title="Timer settings"
-      className={triggerClassName}
+      className={actionClassName}
     >
-      <Settings2 className="size-3.5" />
+      Edit
     </Button>
   );
 
   const fullscreenButton = setFullscreen ? (
     <Button
       variant="ghost"
-      size="icon"
+      size="sm"
       aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
       title={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
       onClick={() => setFullscreen(!fullscreen)}
-      className={triggerClassName}
+      className={actionClassName}
     >
-      {fullscreen ? (
-        <Minimize className="size-3.5" />
-      ) : (
-        <Maximize className="size-3.5" />
-      )}
+      {fullscreen ? "Exit" : "Full"}
     </Button>
   ) : null;
 
@@ -95,7 +88,12 @@ export const TimerSettings: React.FC<TimerSettingsProps> = ({
 
   if (isDesktop) {
     return (
-      <div className={cn("flex shrink-0 items-center gap-0.5", className)}>
+      <div
+        className={cn(
+          "ml-auto flex shrink-0 items-center gap-0.5",
+          className,
+        )}
+      >
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger render={settingsTrigger} />
           {content}
@@ -106,7 +104,12 @@ export const TimerSettings: React.FC<TimerSettingsProps> = ({
   }
 
   return (
-    <div className={cn("flex shrink-0 items-center gap-0.5", className)}>
+    <div
+      className={cn(
+        "ml-auto flex shrink-0 items-center gap-0.5",
+        className,
+      )}
+    >
       <Drawer open={open} onOpenChange={setOpen} direction="bottom">
         <DrawerTrigger asChild>{settingsTrigger}</DrawerTrigger>
         <DrawerContent className="rounded-t-2xl">

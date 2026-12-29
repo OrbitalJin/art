@@ -13,129 +13,98 @@ const PRESET_COPY: Record<
   IntervalPreset,
   { label: string; description: string }
 > = {
-  margin: { label: "Margin", description: "Timer left, memo page" },
-  mirror: { label: "Mirror", description: "Memo left, timer right" },
-  half: { label: "Half", description: "Equal columns" },
+  studio: { label: "Three columns", description: "Timer · memo · queue" },
+  "wide-memo": { label: "Wide memo", description: "Thin rails, more page" },
+  "wide-queue": { label: "Wide queue", description: "More room for up next" },
 };
 
-const PRESET_ORDER: readonly IntervalPreset[] = ["margin", "mirror", "half"];
+const PRESET_ORDER: readonly IntervalPreset[] = [
+  "studio",
+  "wide-memo",
+  "wide-queue",
+];
 
 const PresetGlyph: React.FC<{ preset: IntervalPreset }> = ({ preset }) => {
-  if (preset === "margin") {
+  if (preset === "studio") {
     return (
-      <svg viewBox="0 0 24 17" className="size-[22px]" aria-hidden="true">
-        <rect x="1" y="1" width="7" height="15" rx="2" fill="currentColor" />
+      <svg viewBox="0 0 24 16" className="size-[22px]" aria-hidden="true">
+        <rect x="1" y="1" width="6" height="14" rx="1.4" fill="currentColor" />
         <rect
-          x="10.5"
-          y="1.5"
-          width="12"
-          height="1.4"
-          rx=".7"
+          x="9"
+          y="1"
+          width="6"
+          height="14"
+          rx="1.4"
           fill="currentColor"
-          opacity=".38"
+          opacity=".35"
         />
         <rect
-          x="10.5"
-          y="5"
-          width="12.5"
-          height="1.4"
-          rx=".7"
+          x="17"
+          y="1"
+          width="6"
+          height="14"
+          rx="1.4"
           fill="currentColor"
-          opacity=".38"
-        />
-        <rect
-          x="10.5"
-          y="8.5"
-          width="9"
-          height="1.4"
-          rx=".7"
-          fill="currentColor"
-          opacity=".38"
-        />
-        <rect
-          x="10.5"
-          y="12"
-          width="11"
-          height="1.4"
-          rx=".7"
-          fill="currentColor"
-          opacity=".38"
+          opacity=".55"
         />
       </svg>
     );
   }
 
-  if (preset === "mirror") {
+  if (preset === "wide-memo") {
     return (
-      <svg viewBox="0 0 24 17" className="size-[22px]" aria-hidden="true">
+      <svg viewBox="0 0 24 16" className="size-[22px]" aria-hidden="true">
         <rect
           x="1"
-          y="1.5"
+          y="1"
+          width="4"
+          height="14"
+          rx="1.2"
+          fill="currentColor"
+          opacity=".45"
+        />
+        <rect
+          x="6.5"
+          y="1"
           width="11"
-          height="1.4"
-          rx=".7"
+          height="14"
+          rx="1.4"
           fill="currentColor"
-          opacity=".38"
         />
         <rect
-          x="1"
-          y="5"
-          width="12"
-          height="1.4"
-          rx=".7"
+          x="19"
+          y="1"
+          width="4"
+          height="14"
+          rx="1.2"
           fill="currentColor"
-          opacity=".38"
+          opacity=".45"
         />
-        <rect
-          x="1"
-          y="8.5"
-          width="9"
-          height="1.4"
-          rx=".7"
-          fill="currentColor"
-          opacity=".38"
-        />
-        <rect
-          x="1"
-          y="12"
-          width="11"
-          height="1.4"
-          rx=".7"
-          fill="currentColor"
-          opacity=".38"
-        />
-        <rect x="16" y="1" width="7" height="15" rx="2" fill="currentColor" />
       </svg>
     );
   }
 
   return (
-    <svg viewBox="0 0 24 17" className="size-[22px]" aria-hidden="true">
+    <svg viewBox="0 0 24 16" className="size-[22px]" aria-hidden="true">
       <rect
         x="1"
         y="1"
-        width="10.2"
-        height="15"
-        rx="1.8"
+        width="4"
+        height="14"
+        rx="1.2"
         fill="currentColor"
+        opacity=".45"
       />
       <rect
-        x="12.8"
+        x="6.5"
         y="1"
-        width="10.2"
-        height="15"
-        rx="1.8"
+        width="8"
+        height="14"
+        rx="1.4"
         fill="currentColor"
-        opacity=".32"
-      />
-      <path
-        d="M4.5 5h3.2M4.5 8h2.4M16 5h4M16 8h3"
-        stroke="currentColor"
-        strokeWidth="1.1"
-        strokeLinecap="round"
         opacity=".55"
-        fill="none"
       />
+      <rect x="16" y="1" width="7" height="14" rx="1.4" fill="currentColor" />
     </svg>
   );
 };
@@ -166,7 +135,7 @@ export const LayoutMenu: React.FC<LayoutMenuProps> = ({
           size="sm"
           title="Layout"
           className={cn(
-            "h-6 gap-1 rounded-md px-1.5 text-[10px] font-normal text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+            "h-6 gap-1 rounded-md px-1.5 text-[9.5px] font-normal text-muted-foreground hover:bg-accent hover:text-accent-foreground",
             (open || arranging) && "bg-muted text-foreground",
           )}
         />
@@ -246,7 +215,7 @@ export const LayoutMenu: React.FC<LayoutMenuProps> = ({
             Arrange panes
           </span>
           <span className="block text-[9px] leading-tight text-muted-foreground">
-            Drag to swap, resize the seam
+            Drag grips · drag seams
           </span>
         </span>
         <Switch
@@ -258,8 +227,8 @@ export const LayoutMenu: React.FC<LayoutMenuProps> = ({
       </div>
 
       <p className="mx-1 mt-1 border-t border-border pt-2 text-[9px] leading-relaxed text-muted-foreground">
-        Saved with this layout. Drag the seam to resize; drag a pane grip to
-        swap.
+        Saved with this layout. Drag a seam to resize; drag a pane grip to
+        reorder.
       </p>
     </PopoverContent>
   </Popover>
