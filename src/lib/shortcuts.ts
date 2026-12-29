@@ -52,6 +52,12 @@ export const SHORTCUTS = {
     keys: "Mod+.",
     tokens: [MOD_TOKEN, "."],
   },
+  playlistMenu: {
+    label: "Open playlist",
+    group: "Global",
+    keys: "Alt+M",
+    tokens: [ALT_TOKEN, "M"],
+  },
 
   // Quick create: one binding, and the mounted page decides what it makes.
   newItem: {

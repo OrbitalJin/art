@@ -65,7 +65,7 @@ export interface TasksUIState {
   filter: TaskFilter;
 }
 
-export type IntervalUIState = IntervalState & { playerOpen: boolean };
+export type IntervalUIState = IntervalState;
 
 /** Shared by every side-chat target; the transcript itself is transient. */
 export interface SideChatUIState {
@@ -80,7 +80,7 @@ export interface PersistedUIState {
   sideChatState: SideChatUIState;
 }
 
-export const UI_STATE_VERSION = 3;
+export const UI_STATE_VERSION = 4;
 
 export const defaultChatState: ChatState = {
   sidebarOpen: true,
@@ -154,13 +154,7 @@ const readStringArray = (value: unknown, fallback: string[]): string[] =>
 
 export const normalizeIntervalUIState = (
   value: unknown,
-): IntervalUIState => {
-  const playerOpen =
-    value && typeof value === "object" && "playerOpen" in value
-      ? (value as { playerOpen?: unknown }).playerOpen !== false
-      : true;
-  return { ...normalizeIntervalState(value), playerOpen };
-};
+): IntervalUIState => normalizeIntervalState(value);
 
 export function normalizeChatState(value: unknown): ChatState {
   const raw = asRecord(value);
@@ -282,6 +276,8 @@ export function migratePersistedUIState(
   const raw = asRecord(value);
   const next = normalizePersistedUIState(value);
 
+  // Version 4 drops the persisted Interval player sidebar flag entirely;
+  // normalizing the interval state above already strips it from older data.
   if (fromVersion < 2) {
     next.chatState.railOpen = false;
     next.chatState.railPinned = false;

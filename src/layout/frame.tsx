@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import {
   ChevronDown,
-  Music,
   PanelLeft,
   PanelLeftOpen,
   Settings,
@@ -24,7 +23,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Player } from "@/components/interval/player";
 import { FeatureSidebar } from "@/components/ui/feature-sidebar";
 import { FrameLayoutContext } from "@/layout/frame-context";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -33,7 +31,6 @@ import {
   useNavigation,
   type NavigationItem,
 } from "@/components/layout/navigation";
-import { useIntervalStore } from "@/lib/store/use-interval-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import {
   ALT_TOKEN,
@@ -115,36 +112,6 @@ export const TopBarActionButton: React.FC<TopBarActionButtonProps> = ({
     </TooltipContent>
   </Tooltip>
 );
-
-const MusicMenu = () => {
-  const playing = useIntervalStore((state) => state.playing);
-
-  if (!playing) return null;
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <button
-            type="button"
-            aria-label="Music player"
-            title="Music player"
-            className={iconButtonClassName}
-          />
-        }
-      >
-        <Music strokeWidth={1.75} className="size-3.5 text-primary" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        side="bottom"
-        align="end"
-        className="w-auto max-h-none overflow-visible rounded-2xl border-0 bg-transparent p-0 shadow-none ring-0"
-      >
-        <Player variant="floating" />
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-};
 
 interface SectionRowProps {
   item: NavigationItem;
@@ -345,7 +312,6 @@ const TopBar = ({
       </div>
 
       <div className="pointer-events-none flex flex-1 basis-0 items-center justify-end gap-[3px]">
-        <MusicMenu />
         <SectionSwitcher />
         {actions ? (
           <div className="pointer-events-none flex items-center gap-[3px]">

@@ -1,174 +1,146 @@
-import type React from "react";
-import { useIntervalStore } from "@/lib/store/use-interval-store";
-import { useIntervalPrefsStore } from "@/lib/store/use-interval-prefs-store";
-import { useCurrentItem, usePlaylist, useProgress } from "@/hooks/use-playlist";
-import { Slider } from "@/components/ui/slider";
-import { cn, getYoutubeThumbnail } from "@/lib/utils";
+import { useState } from "react";
 import {
-  Ellipsis,
-  ListMusic,
-  Music,
+  FastForward,
   Pause,
   Play,
   Repeat2,
+  Rewind,
   SkipBack,
   SkipForward,
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "../ui/popover";
-import { Switch } from "../ui/switch";
+} from "@/components/ui/popover";
+import { Slider } from "@/components/ui/slider";
+import { PlaybackSeekBar } from "@/components/interval/seek-bar";
+import { PlaylistMenuButton } from "@/components/interval/playlist-menu";
+import { useCurrentItem, usePlaylist } from "@/hooks/use-playlist";
+import {
+  SKIP_STEP_SECONDS,
+  hasSeekableDuration,
+  skipSeekTarget,
+} from "@/lib/interval/seek";
+import { useIntervalPrefsStore } from "@/lib/store/use-interval-prefs-store";
+import { useIntervalStore } from "@/lib/store/use-interval-store";
+import { cn, getYoutubeThumbnail } from "@/lib/utils";
 
-const formatTime = (seconds: number) => {
-  if (!Number.isFinite(seconds)) return "0:00";
+const railButtonClassName =
+  "size-7 shrink-0 rounded-full text-content-secondary hover:bg-accent hover:text-accent-foreground";
 
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
+const TrackArtwork: React.FC<{ item: { url: string; title?: string } | null }> = ({
+  item,
+}) => {
+  const thumbnailUrl = getYoutubeThumbnail(item?.url || "");
 
-  return `${m}:${s.toString().padStart(2, "0")}`;
+  return (
+    <span className="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-muted text-muted-foreground">
+      {thumbnailUrl ? (
+        <img
+          src={thumbnailUrl}
+          alt=""
+          draggable={false}
+          className="size-full object-cover"
+        />
+      ) : (
+        <span className="text-[8px]">Album art</span>
+      )}
+    </span>
+  );
 };
 
-const VolumeToggle: React.FC = () => {
-  const item = useCurrentItem();
+const VolumeControl: React.FC<{
+  disabled: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}> = ({ disabled, open, onOpenChange }) => {
   const volume = useIntervalPrefsStore((state) => state.volume);
   const muted = useIntervalPrefsStore((state) => state.muted);
+  const setVolume = useIntervalPrefsStore((state) => state.setVolume);
   const toggleMute = useIntervalPrefsStore((state) => state.toggleMute);
-
-  const hasTrack = Boolean(item?.url);
   const silent = muted || volume === 0;
 
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      aria-label={silent ? "Unmute" : "Mute"}
-      title={silent ? "Unmute" : "Mute"}
-      disabled={!hasTrack}
-      onClick={toggleMute}
-      className="size-6 shrink-0 rounded-full text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-40"
-    >
-      {silent ? (
-        <VolumeX className="size-3.5" />
-      ) : (
-        <Volume2 className="size-3.5" />
-      )}
-    </Button>
-  );
-};
-
-const VolumeSlider: React.FC = () => {
-  const item = useCurrentItem();
-  const volume = useIntervalPrefsStore((state) => state.volume);
-  const setVolume = useIntervalPrefsStore((state) => state.setVolume);
-  const hasTrack = Boolean(item?.url);
-
-  return (
-    <Slider
-      min={0}
-      max={1}
-      step={0.05}
-      value={[volume]}
-      onValueChange={(v) => setVolume(Array.isArray(v) ? v[0] : v)}
-      disabled={!hasTrack}
-    />
-  );
-};
-
-const PlayerOptions: React.FC = () => {
-  const volume = useIntervalPrefsStore((state) => state.volume);
-  const muted = useIntervalPrefsStore((state) => state.muted);
-  const loop = useIntervalPrefsStore((state) => state.loop);
-  const toggleLoop = useIntervalPrefsStore((state) => state.toggleLoop);
-
-  return (
-    <Popover>
+    <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger
         render={
-          <button
+          <Button
             type="button"
-            aria-label="Player options"
-            title="Player options"
-            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white outline-hidden backdrop-blur-md transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/60"
+            variant="ghost"
+            size="icon"
+            aria-label="Volume"
+            title="Volume"
+            disabled={disabled}
+            className={railButtonClassName}
           />
         }
       >
-        <Ellipsis className="size-4" />
+        {silent ? (
+          <VolumeX className="size-3.5" />
+        ) : (
+          <Volume2 className="size-3.5" />
+        )}
       </PopoverTrigger>
 
       <PopoverContent
-        align="end"
-        sideOffset={6}
-        className="w-56 gap-3 rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-none ring-0"
+        align="center"
+        side="top"
+        sideOffset={20}
+        className="w-auto min-w-0 gap-0 rounded-full border border-border bg-popover p-0 text-popover-foreground shadow-lg ring-0"
       >
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between text-[10px] text-muted-foreground">
-            <span>Volume</span>
-            <span className="font-mono tabular-nums">
-              {muted ? "Muted" : `${Math.round(volume * 100)}%`}
-            </span>
+        <div className="flex items-center gap-2.5 py-1.5 pr-3 pl-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={silent ? "Unmute" : "Mute"}
+            title={silent ? "Unmute" : "Mute"}
+            onClick={toggleMute}
+            disabled={disabled}
+            className="size-6 shrink-0 rounded-full text-content-secondary hover:bg-accent hover:text-foreground"
+          >
+            {silent ? (
+              <VolumeX className="size-3" />
+            ) : (
+              <Volume2 className="size-3" />
+            )}
+          </Button>
+          <div className="w-[112px]">
+            <Slider
+              orientation="horizontal"
+              aria-label="Volume"
+              min={0}
+              max={1}
+              step={0.05}
+              value={[volume]}
+              disabled={disabled}
+              onValueChange={(value) => {
+                const next = Array.isArray(value) ? value[0] : value;
+                setVolume(next);
+                if (next > 0 && muted) toggleMute();
+              }}
+            />
           </div>
-          <div className="flex items-center gap-2">
-            <VolumeToggle />
-            <VolumeSlider />
-          </div>
-        </div>
-
-        <div className="h-px bg-border" />
-
-        <div className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2 text-xs text-foreground">
-            <Repeat2 className="size-3.5 text-muted-foreground" />
-            Loop track
+          <span className="min-w-8 text-right font-mono text-[10px] leading-none text-muted-foreground tabular-nums">
+            {silent ? "Muted" : `${Math.round(volume * 100)}%`}
           </span>
-          <Switch
-            size="sm"
-            checked={loop}
-            onCheckedChange={toggleLoop}
-            aria-label="Loop track"
-          />
         </div>
       </PopoverContent>
     </Popover>
   );
 };
 
-const FloatingControl: React.FC<{
-  label: string;
-  onClick?: () => void;
-  disabled?: boolean;
-  active?: boolean;
-  large?: boolean;
-  children: React.ReactNode;
-}> = ({ label, onClick, disabled = false, active = false, large = false, children }) => (
-  <button
-    type="button"
-    aria-label={label}
-    title={label}
-    aria-pressed={active || undefined}
-    disabled={disabled}
-    onClick={onClick}
-    className={cn(
-      "flex shrink-0 items-center justify-center rounded-full text-white outline-hidden backdrop-blur-md transition-colors",
-      "hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/60",
-      "disabled:pointer-events-none disabled:opacity-35",
-      large ? "size-11 bg-white/15" : "size-9 bg-white/10",
-      active && "bg-white/25",
-    )}
-  >
-    {children}
-  </button>
-);
-
-const FloatingPlayer: React.FC = () => {
+/**
+ * The Interval page's footer player. It owns a real row in the page layout, so
+ * it never overlaps the timer's controls (including fullscreen) or the memo.
+ */
+export const PlayerRail: React.FC = () => {
   const item = useCurrentItem();
   const playlist = usePlaylist();
-  const progress = useProgress();
 
   const currentIndex = useIntervalStore((state) => state.currentIndex);
   const playing = useIntervalStore((state) => state.playing);
@@ -178,137 +150,157 @@ const FloatingPlayer: React.FC = () => {
   const togglePlay = useIntervalStore((state) => state.togglePlay);
   const playNext = useIntervalStore((state) => state.playNext);
   const playPrevious = useIntervalStore((state) => state.playPrevious);
+  const requestSeek = useIntervalStore((state) => state.requestSeek);
 
   const loop = useIntervalPrefsStore((state) => state.loop);
   const toggleLoop = useIntervalPrefsStore((state) => state.toggleLoop);
+  const [openMenu, setOpenMenu] = useState<"playlist" | "volume" | null>(null);
 
-  const thumbnailUrl = getYoutubeThumbnail(item?.url || "");
-  const title = item?.title || "Nothing playing";
-  const artist = item ? item.author || "Unknown artist" : "Add a track from the queue";
   const hasTrack = Boolean(item?.url);
+  const canSeek = hasTrack && hasSeekableDuration(duration);
   const noPrevious = currentIndex <= 0;
   const noNext = currentIndex < 0 || currentIndex >= playlist.length - 1;
-  const clampedProgress = Math.max(0, Math.min(100, progress));
+  const title = item?.title || (item ? "Untitled track" : "Nothing playing");
+  const artist = item ? item.author || "Unknown artist" : "Queue empty";
+
+  const skipBy = (delta: number) => {
+    const target = skipSeekTarget(playedSeconds, duration, delta);
+    if (target !== null) requestSeek(target);
+  };
 
   return (
-    <div className="relative isolate w-[340px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-[calc(var(--radius,0.5rem)*2.75)] border border-white/10 bg-card text-white shadow-xl">
-      {thumbnailUrl ? (
-        <img
-          src={thumbnailUrl}
-          alt=""
-          draggable={false}
-          className="absolute inset-0 -z-20 size-full scale-[1.8] object-cover blur-[3px] brightness-[0.55] saturate-[0.85]"
-        />
-      ) : (
-        <div className="absolute inset-0 -z-20 bg-card" />
-      )}
-      <div
-        className={cn(
-          "absolute inset-0 -z-10",
-          thumbnailUrl
-            ? "bg-gradient-to-b from-black/45 via-black/55 to-black/75"
-            : "bg-black/65",
-        )}
-      />
+    <footer
+      data-slot="player-rail"
+      aria-label="Music player"
+      className="flex h-[52px] shrink-0 items-center gap-1.5 border-t border-border bg-card px-2 sm:gap-2 sm:px-3 lg:gap-3"
+    >
+      <TrackArtwork item={item} />
 
-      <div className="relative flex flex-col px-4 pt-3.5 pb-5">
-        <div className="flex items-center justify-between gap-3 text-[11px] font-medium text-white/80">
-          <span className="truncate">Now playing</span>
-          <span className="inline-flex shrink-0 items-center gap-1 text-white/70">
-            <ListMusic className="size-3.5" />
-            <span className="font-mono text-[9px] tabular-nums">
-              {playlist.length}
-            </span>
-          </span>
-        </div>
-
-        <div className="mt-3.5 flex min-w-0 items-center justify-center gap-1.5 px-1">
-          <Music className="size-3.5 shrink-0 text-white/85" />
-          <p
-            className="min-w-0 truncate text-[13px] leading-tight font-semibold tracking-[-0.01em] text-white"
-            title={item ? `${title} · ${artist}` : title}
-          >
-            {title}
-            {item?.author ? (
-              <span className="font-normal text-white/75"> · {artist}</span>
-            ) : null}
-          </p>
-        </div>
-
-        <div
-          role="progressbar"
-          aria-label="Playback progress"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(clampedProgress)}
-          className="relative mt-4 h-1.5 w-full rounded-full bg-white/25"
+      <div className="min-w-0 flex-1 sm:w-[132px] sm:flex-none lg:w-[190px] xl:w-[260px] 2xl:w-[320px]">
+        <p
+          className="truncate text-[0.71875rem] leading-[1.25] font-semibold text-foreground"
+          title={title}
         >
-          <div
-            className="absolute inset-y-0 left-0 rounded-full bg-white"
-            style={{ width: `${clampedProgress}%` }}
-          />
-          <span
-            aria-hidden="true"
-            className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_4px_rgba(255,255,255,0.18)]"
-            style={{ left: `${clampedProgress}%` }}
-          />
-        </div>
-
-        <div className="mt-1.5 flex items-center justify-between font-mono text-[10px] text-white/70 tabular-nums">
-          <span>{formatTime(playedSeconds)}</span>
-          <span>{formatTime(duration)}</span>
-        </div>
-
-        {error ? (
-          <p
-            role="alert"
-            className="mt-2 rounded-md bg-destructive/25 px-2 py-1 text-[10px] text-white"
-          >
-            {error}
-          </p>
-        ) : null}
-
-        <div className="mt-3 flex items-center justify-center gap-3">
-          <FloatingControl
-            label={loop ? "Disable loop" : "Loop track"}
-            active={loop}
-            onClick={toggleLoop}
-          >
-            <Repeat2 className="size-4" />
-          </FloatingControl>
-          <FloatingControl
-            label="Play previous track"
-            disabled={noPrevious}
-            onClick={playPrevious}
-          >
-            <SkipBack className="size-4" />
-          </FloatingControl>
-          <FloatingControl
-            large
-            label={playing ? "Pause" : "Play"}
-            disabled={!hasTrack}
-            onClick={togglePlay}
-          >
-            {playing ? (
-              <Pause className="size-4 fill-current" />
-            ) : (
-              <Play className="size-4 fill-current" />
-            )}
-          </FloatingControl>
-          <FloatingControl
-            label="Play next track"
-            disabled={noNext}
-            onClick={playNext}
-          >
-            <SkipForward className="size-4" />
-          </FloatingControl>
-          <PlayerOptions />
-        </div>
+          {title}
+        </p>
+        <p
+          role={error ? "alert" : undefined}
+          className={cn(
+            "mt-0.5 truncate text-[10px] leading-[1.25]",
+            error ? "text-destructive" : "text-content-secondary",
+          )}
+          title={error ?? artist}
+        >
+          {error ?? artist}
+        </p>
       </div>
-    </div>
+
+      <div
+        className="flex shrink-0 items-center gap-0.5 sm:gap-1"
+        role="group"
+        aria-label="Playback controls"
+      >
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Play previous track"
+          title="Play previous track"
+          disabled={noPrevious}
+          onClick={playPrevious}
+          className={cn(railButtonClassName, "hidden sm:inline-flex")}
+        >
+          <SkipBack className="size-3.5" />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Skip back 10 seconds"
+          title="Skip back 10 seconds"
+          disabled={!canSeek}
+          onClick={() => skipBy(-SKIP_STEP_SECONDS)}
+          className={cn(railButtonClassName, "hidden sm:inline-flex")}
+        >
+          <Rewind className="size-3.5" />
+        </Button>
+        <Button
+          type="button"
+          size="icon"
+          aria-label={playing ? "Pause" : "Play"}
+          title={playing ? "Pause" : "Play"}
+          disabled={!hasTrack}
+          onClick={togglePlay}
+          className="size-8 rounded-full shadow-sm"
+        >
+          {playing ? (
+            <Pause className="size-4 fill-current" />
+          ) : (
+            <Play className="size-4 fill-current" />
+          )}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Skip forward 10 seconds"
+          title="Skip forward 10 seconds"
+          disabled={!canSeek}
+          onClick={() => skipBy(SKIP_STEP_SECONDS)}
+          className={cn(railButtonClassName, "hidden sm:inline-flex")}
+        >
+          <FastForward className="size-3.5" />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Play next track"
+          title="Play next track"
+          disabled={noNext}
+          onClick={playNext}
+          className={cn(railButtonClassName, "hidden sm:inline-flex")}
+        >
+          <SkipForward className="size-3.5" />
+        </Button>
+      </div>
+
+      <PlaybackSeekBar variant="dock" />
+
+      <div className="flex shrink-0 items-center gap-0.5 lg:gap-1">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={loop ? "Disable loop" : "Loop track"}
+          title={loop ? "Disable loop" : "Loop track"}
+          aria-pressed={loop}
+          onClick={toggleLoop}
+          className={cn(
+            railButtonClassName,
+            "hidden md:inline-flex",
+            loop && "bg-accent text-primary",
+          )}
+        >
+          <Repeat2 className="size-3.5" />
+        </Button>
+        <span className="hidden md:inline-flex">
+          <VolumeControl
+            disabled={!hasTrack}
+            open={openMenu === "volume"}
+            onOpenChange={(nextOpen) =>
+              setOpenMenu(nextOpen ? "volume" : null)
+            }
+          />
+        </span>
+        <PlaylistMenuButton
+          playlist={playlist}
+          open={openMenu === "playlist"}
+          onOpenChange={(nextOpen) =>
+            setOpenMenu(nextOpen ? "playlist" : null)
+          }
+        />
+      </div>
+    </footer>
   );
 };
-
-export const Player: React.FC<{ variant?: "floating" }> = () => (
-  <FloatingPlayer />
-);

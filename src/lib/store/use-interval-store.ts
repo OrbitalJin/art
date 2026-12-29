@@ -3,6 +3,12 @@ import { persist } from "zustand/middleware";
 import { createFileStorage } from "@/lib/store/persisted-storage";
 import { toast } from "sonner";
 import { isYoutubeUrl } from "@/hooks/use-audio-metadata";
+import { clampSeekTime } from "@/lib/interval/seek";
+
+export interface SeekRequest {
+  seconds: number;
+  nonce: number;
+}
 
 interface PlayerState {
   currentIndex: number;
@@ -11,12 +17,15 @@ interface PlayerState {
   error: string | null;
   playedSeconds: number;
   duration: number;
+  /** Applied once by the hidden audio element, keyed by nonce. */
+  seekRequest: SeekRequest | null;
 
   setCurrentIndex: (index: number) => void;
   setPlaying: (state: boolean) => void;
   setError: (error: string | null) => void;
   setPlayedSeconds: (seconds: number) => void;
   setDuration: (duration: number) => void;
+  requestSeek: (seconds: number) => void;
   togglePlay: () => void;
   addToPlaylist: (url: string) => void;
   removeFromPlaylist: (index: number) => void;
@@ -39,13 +48,21 @@ export const useIntervalStore = create<IntervalState>()(
       error: null,
       playedSeconds: 0,
       duration: 0,
+      seekRequest: null,
 
       playlist: ["https://youtu.be/8ugK6BCZzyY?si=wcd5O2Or7W0eMK0Q"],
       memoContent: "",
 
       setCurrentIndex: (index: number) => {
-        set(() => ({
+        set((state) => ({
           currentIndex: index,
+          ...(index !== state.currentIndex
+            ? {
+                playedSeconds: 0,
+                duration: 0,
+                seekRequest: null,
+              }
+            : {}),
         }));
       },
 
@@ -61,7 +78,14 @@ export const useIntervalStore = create<IntervalState>()(
         set({
           playlist: newPlaylist,
           ...(state.currentIndex === -1
-            ? { currentIndex: state.playlist.length, playing: true, playedSeconds: 0 }
+            ? {
+                currentIndex: state.playlist.length,
+                playing: true,
+                playedSeconds: 0,
+                duration: 0,
+                seekRequest: null,
+                error: null,
+              }
             : {}),
         });
       },
@@ -72,15 +96,23 @@ export const useIntervalStore = create<IntervalState>()(
         if (!url) return;
         const newPlaylist = state.playlist.filter((u) => u !== url);
         const { currentIndex } = state;
+        const removingCurrent = index === currentIndex;
         set({
           playlist: newPlaylist,
-          currentIndex:
-            index === currentIndex
-              ? -1
-              : currentIndex > index
-                ? currentIndex - 1
-                : currentIndex,
-          playing: index === currentIndex ? false : state.playing,
+          currentIndex: removingCurrent
+            ? -1
+            : currentIndex > index
+              ? currentIndex - 1
+              : currentIndex,
+          playing: removingCurrent ? false : state.playing,
+          ...(removingCurrent
+            ? {
+                playedSeconds: 0,
+                duration: 0,
+                seekRequest: null,
+                error: null,
+              }
+            : {}),
         });
       },
 
@@ -89,6 +121,10 @@ export const useIntervalStore = create<IntervalState>()(
           playlist: [],
           currentIndex: -1,
           playing: false,
+          playedSeconds: 0,
+          duration: 0,
+          seekRequest: null,
+          error: null,
         });
       },
 
@@ -101,11 +137,34 @@ export const useIntervalStore = create<IntervalState>()(
       },
 
       setPlayedSeconds: (seconds: number) => {
-        set({ playedSeconds: seconds });
+        set({
+          playedSeconds: Number.isFinite(seconds) ? Math.max(0, seconds) : 0,
+        });
       },
 
       setDuration: (duration: number) => {
-        set({ duration });
+        set({
+          duration:
+            Number.isFinite(duration) && duration > 0 ? duration : 0,
+        });
+      },
+
+      requestSeek: (seconds: number) => {
+        const state = get();
+        const hasTrack =
+          state.currentIndex >= 0 &&
+          state.currentIndex < state.playlist.length;
+        if (!hasTrack) return;
+        const target = clampSeekTime(seconds, state.duration);
+        if (target === null) return;
+
+        set({
+          playedSeconds: target,
+          seekRequest: {
+            seconds: target,
+            nonce: (state.seekRequest?.nonce ?? 0) + 1,
+          },
+        });
       },
 
       togglePlay: () => {
@@ -118,19 +177,38 @@ export const useIntervalStore = create<IntervalState>()(
           set({ playing: false });
           return;
         }
-        set({ currentIndex: currentIndex + 1, playedSeconds: 0 });
+        set({
+          currentIndex: currentIndex + 1,
+          playedSeconds: 0,
+          duration: 0,
+          seekRequest: null,
+          error: null,
+        });
       },
 
       playPrevious: () => {
         const { currentIndex } = get();
         if (currentIndex <= 0) return;
-        set({ currentIndex: currentIndex - 1, playedSeconds: 0 });
+        set({
+          currentIndex: currentIndex - 1,
+          playedSeconds: 0,
+          duration: 0,
+          seekRequest: null,
+          error: null,
+        });
       },
 
       playAt: (index: number) => {
         const { playlist } = get();
         if (index < 0 || index >= playlist.length) return;
-        set({ currentIndex: index, playing: true, playedSeconds: 0 });
+        set({
+          currentIndex: index,
+          playing: true,
+          playedSeconds: 0,
+          duration: 0,
+          seekRequest: null,
+          error: null,
+        });
       },
 
       setMemoContent: (content: string) => {

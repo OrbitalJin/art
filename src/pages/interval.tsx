@@ -12,7 +12,7 @@ import { GripVertical } from "lucide-react";
 import { PageFrame } from "@/layout/frame";
 import { LayoutMenu } from "@/components/interval/layout-menu";
 import { Memo } from "@/components/interval/memo";
-import { PlayerPanel } from "@/components/interval/queue";
+import { PlayerRail } from "@/components/interval/player";
 import { Timer } from "@/components/interval/timer";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import {
@@ -79,7 +79,7 @@ const MemoPane: React.FC<{
         compact ? "px-5 py-3" : "px-6 pt-3.5 pb-3",
       )}
     >
-      <div className="mx-auto flex h-full min-h-0 w-full max-w-[460px] flex-col">
+      <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
         <div className="flex h-6 shrink-0 items-center gap-1.5">
           {leading}
           <span className="shrink-0 text-[10px] font-medium text-muted-foreground">
@@ -102,7 +102,6 @@ const IntervalContent = () => {
   const setFullscreen = useIntervalPrefsStore((state) => state.setFullscreen);
   const intervalState = useUIStateStore((state) => state.intervalState);
   const setIntervalState = useUIStateStore((state) => state.setIntervalState);
-  const playerOpen = intervalState.playerOpen;
   const isDesktop = useMediaQuery(INTERVAL_DESKTOP_QUERY);
 
   const layout = layoutOf(intervalState);
@@ -151,13 +150,6 @@ const IntervalContent = () => {
   const handleSelectPreset = useCallback(
     (next: typeof preset) => {
       setIntervalState({ preset: next });
-    },
-    [setIntervalState],
-  );
-
-  const setPlayerOpen = useCallback(
-    (open: boolean) => {
-      setIntervalState({ playerOpen: open });
     },
     [setIntervalState],
   );
@@ -441,16 +433,7 @@ const IntervalContent = () => {
   );
 
   return (
-    <PageFrame
-      leading={layoutMenu}
-      sidebarOpen={playerOpen}
-      onSidebarOpenChange={setPlayerOpen}
-      sidebar={
-        fullscreen ? undefined : (
-          <PlayerPanel onClose={() => setPlayerOpen(false)} />
-        )
-      }
-    >
+    <PageFrame leading={layoutMenu}>
       <div className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
         {fullscreen ? (
           <Timer fullscreen setFullscreen={setFullscreen} />
@@ -484,6 +467,8 @@ const IntervalContent = () => {
                 </section>
               </div>
             )}
+
+            <PlayerRail />
 
             <div
               ref={ghostRef}

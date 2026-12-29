@@ -66,7 +66,7 @@ describe("persisted UI state migration", () => {
       view: "calendar",
       filter: "today",
     });
-    expect(migrated.intervalState.playerOpen).toBe(false);
+    expect("playerOpen" in migrated.intervalState).toBe(false);
     expect(migrated.intervalState.preset).toBe("wide-memo");
   });
 
@@ -159,7 +159,7 @@ describe("persisted UI state migration", () => {
     );
     expect(normalized.tasksState.view).toBe(defaultTasksState.view);
     expect(normalized.tasksState.filter).toBe(defaultTasksState.filter);
-    expect(normalized.intervalState.playerOpen).toBe(true);
+    expect("playerOpen" in normalized.intervalState).toBe(false);
   });
 });
 
@@ -211,6 +211,23 @@ describe("persisted side chat dock state", () => {
     });
     expect(migrated.journalState.workspace).toBe("research");
     expect(migrated.tasksState.calendarRailOpen).toBe(false);
+    expect("playerOpen" in migrated.intervalState).toBe(false);
+  });
+
+  test("migrating v3 drops the removed interval player sidebar flag", () => {
+    const migrated = migratePersistedUIState(
+      {
+        intervalState: {
+          preset: "split",
+          layouts: {},
+          playerOpen: false,
+        },
+      },
+      3,
+    );
+
+    expect(migrated.intervalState.preset).toBe("split");
+    expect("playerOpen" in migrated.intervalState).toBe(false);
   });
 
   test("a persisted side chat width survives normalization", () => {

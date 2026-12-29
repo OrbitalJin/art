@@ -4,6 +4,7 @@ import type CustomVideoElement from "youtube-video-element";
 import { useIntervalStore } from "@/lib/store/use-interval-store";
 import { useIntervalPrefsStore } from "@/lib/store/use-interval-prefs-store";
 import { useCurrentItem, usePlaylist } from "@/hooks/use-playlist";
+import { clampSeekTime } from "@/lib/interval/seek";
 
 /**
  * The one audio source for the interval player. The app only ever queues
@@ -20,6 +21,7 @@ export const HiddenPlayer = () => {
   const loop = useIntervalPrefsStore((state) => state.loop);
   const setPlayedSeconds = useIntervalStore((state) => state.setPlayedSeconds);
   const setDuration = useIntervalStore((state) => state.setDuration);
+  const seekRequest = useIntervalStore((state) => state.seekRequest);
   const setError = useIntervalStore((state) => state.setError);
   const setCurrentIndex = useIntervalStore((state) => state.setCurrentIndex);
   const playNext = useIntervalStore((state) => state.playNext);
@@ -43,6 +45,26 @@ export const HiddenPlayer = () => {
     }
   }, [playing, src]);
 
+  // Seek requests are one-shot: apply the clamped target once per request and
+  // leave play/pause untouched so seeking works whether playing or paused.
+  useEffect(() => {
+    const element = videoRef.current;
+    if (!element || !seekRequest) return;
+
+    const duration = Number.isFinite(element.duration)
+      ? element.duration
+      : useIntervalStore.getState().duration;
+    const target = clampSeekTime(seekRequest.seconds, duration);
+    if (target === null) return;
+
+    try {
+      element.currentTime = target;
+      setPlayedSeconds(target);
+    } catch {
+      // The source can still be loading; the request is a safe no-op then.
+    }
+  }, [seekRequest, setPlayedSeconds]);
+
   useEffect(() => {
     if (videoRef.current) videoRef.current.volume = volume;
   }, [volume]);
@@ -60,7 +82,17 @@ export const HiddenPlayer = () => {
     const onError = () => setError("Playback error");
     const onEnded = () => {
       if (loop) {
+        try {
+          element.currentTime = 0;
+        } catch {
+          // Ignore an element that is no longer ready; playback state resets.
+        }
         setPlayedSeconds(0);
+        if (useIntervalStore.getState().playing) {
+          void element.play().catch(() => {
+            // Autoplay can be refused; the play control retries.
+          });
+        }
       } else if (currentIndex >= 0 && currentIndex < playlist.length - 1) {
         playNext();
       } else {
