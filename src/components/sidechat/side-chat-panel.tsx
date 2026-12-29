@@ -142,10 +142,10 @@ interface SideChatPanelProps {
 }
 
 /**
- * The target-agnostic ephemeral aside. Title, context label, starters, model
- * fallback, and copy come from the active target. Its transcript lives only in
- * the transient Chat instance; the draft is local so typing never re-renders
- * the app around it.
+ * The target-agnostic ephemeral side chat. Title, subtitle, placeholder,
+ * starters, model fallback, and copy come from the active target. Its
+ * transcript lives only in the transient Chat instance; the draft is local so
+ * typing never re-renders the app around it.
  */
 export const SideChatPanel: React.FC<SideChatPanelProps> = ({
   sideChat,
