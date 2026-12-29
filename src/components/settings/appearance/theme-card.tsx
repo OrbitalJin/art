@@ -62,7 +62,12 @@ const ThemeCardImpl = ({
       </div>
 
       <div className="mt-2 flex min-w-0 items-center gap-1.5 pr-8 pl-0.5">
-        <span className="truncate text-xs font-medium text-foreground">
+        <span
+          className={cn(
+            "truncate text-xs font-medium transition-colors group-hover:text-foreground",
+            selected ? "text-foreground" : "text-content-secondary",
+          )}
+        >
           {theme.name}
         </span>
         {theme.builtin ? null : (

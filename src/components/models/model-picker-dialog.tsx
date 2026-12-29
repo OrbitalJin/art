@@ -156,7 +156,12 @@ const ModelRow: React.FC<ModelRowProps> = ({
       />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate text-sm leading-tight font-medium text-foreground">
+          <span
+            className={cn(
+              "truncate text-sm leading-tight font-medium transition-colors group-hover:text-foreground",
+              selected ? "text-foreground" : "text-content-secondary",
+            )}
+          >
             {model.name}
           </span>
           <span
@@ -221,7 +226,7 @@ const GroupHead: React.FC<{
           className="size-[18px] text-content-tertiary"
         />
       )}
-      <span className="text-xs font-medium text-content-primary">
+      <span className="text-xs font-medium text-content-secondary">
         {art ? "Art picks" : provider ? providerMeta(provider).name : ""}
       </span>
       <span className="font-mono text-xs text-content-tertiary">{count}</span>
@@ -528,7 +533,12 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
                 )}
               >
                 <span className="flex min-w-0 items-center gap-1.5 pr-4">
-                  <span className="truncate text-sm font-medium">
+                  <span
+                    className={cn(
+                      "truncate text-sm font-medium transition-colors",
+                      selected ? "text-foreground" : "text-content-secondary",
+                    )}
+                  >
                     {preset.displayName}
                   </span>
                   <span
@@ -825,7 +835,10 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
                     role="menuitemcheckbox"
                     aria-checked={on}
                     onClick={() => toggleFilter(tag)}
-                    className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-content-primary outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                    className={cn(
+                      "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
+                      on ? "text-foreground" : "text-content-secondary",
+                    )}
                   >
                     <span
                       className={cn(

@@ -362,8 +362,8 @@ const MemoryBrowserDialogInstance = () => {
       >
         <span
           className={cn(
-            "line-clamp-2 text-sm font-[505] leading-[1.42] tracking-[-0.005em]",
-            isSelected ? "text-foreground" : "text-content-primary",
+            "line-clamp-2 text-sm font-[505] leading-[1.42] tracking-[-0.005em] transition-colors",
+            isSelected ? "text-foreground" : "text-content-secondary",
           )}
         >
           {item.statement}
@@ -408,8 +408,8 @@ const MemoryBrowserDialogInstance = () => {
         >
           <span
             className={cn(
-              "line-clamp-2 text-sm font-[505] leading-[1.42] tracking-[-0.005em]",
-              isSelected ? "text-foreground" : "text-content-primary",
+              "line-clamp-2 text-sm font-[505] leading-[1.42] tracking-[-0.005em] transition-colors",
+              isSelected ? "text-foreground" : "text-content-secondary",
             )}
           >
             {item.statement}

@@ -104,7 +104,7 @@ export const LayoutMenu: React.FC<LayoutMenuProps> = ({
               aria-pressed={active}
               onClick={() => onSelectPreset(id)}
               className={cn(
-                "flex h-8 w-full items-center gap-2 rounded-md px-1.5 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50",
+                "flex h-8 w-full items-center gap-2 rounded-md px-1.5 text-left text-content-secondary outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50",
                 "hover:bg-accent hover:text-accent-foreground",
                 active && "bg-accent text-accent-foreground",
               )}

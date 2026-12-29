@@ -118,7 +118,7 @@ export const TaskCalendarNav: React.FC = () => {
                     "focus-visible:ring-2 focus-visible:ring-ring/50",
                     active
                       ? "bg-accent font-medium text-foreground"
-                      : "text-content-primary hover:bg-accent hover:text-foreground"
+                      : "text-content-secondary hover:bg-accent hover:text-foreground"
                   )}
                 >
                   {label}

@@ -129,10 +129,10 @@ export const PlaylistMenuButton: React.FC<{
                     <span className="min-w-0 flex-1">
                       <span
                         className={cn(
-                          "block truncate text-sm leading-[1.3] font-medium",
+                          "block truncate text-sm leading-[1.3] font-medium transition-colors",
                           current
                             ? "text-foreground"
-                            : "text-foreground group-hover/row:text-accent-foreground group-focus-within/row:text-accent-foreground",
+                            : "text-content-secondary group-hover/row:text-accent-foreground group-focus-within/row:text-accent-foreground",
                         )}
                       >
                         {entryTitle}

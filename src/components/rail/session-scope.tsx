@@ -63,7 +63,12 @@ const ChoiceRow: React.FC<ChoiceRowProps> = ({
   >
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
       <span className="flex items-baseline gap-1.5">
-        <span className="text-xs font-medium leading-tight text-foreground">
+        <span
+          className={cn(
+            "text-xs font-medium leading-tight transition-colors group-hover:text-foreground",
+            selected ? "text-foreground" : "text-content-secondary",
+          )}
+        >
           {title}
         </span>
         {meta ? (
@@ -151,10 +156,22 @@ export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
               <Icon
                 size={12}
                 aria-hidden
-                className="shrink-0 text-content-secondary"
+                className={cn(
+                  "shrink-0",
+                  enabled
+                    ? "text-content-secondary"
+                    : "text-content-tertiary",
+                )}
               />
               <span className="flex min-w-0 flex-1 flex-col gap-px">
-                <span className="truncate text-xs text-foreground">
+                <span
+                  className={cn(
+                    "truncate text-xs",
+                    enabled
+                      ? "text-foreground"
+                      : "text-content-secondary",
+                  )}
+                >
                   {group.label}
                 </span>
                 <span className="truncate text-xs leading-snug text-content-secondary">

@@ -34,7 +34,7 @@ export const RadioOption: React.FC<RadioOptionProps> = ({
 
   const labelClasses = cn(
     "text-sm font-medium",
-    selected ? "text-foreground" : "text-content-primary",
+    selected ? "text-foreground" : "text-content-secondary",
   );
 
   return (

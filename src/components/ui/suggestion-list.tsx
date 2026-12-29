@@ -167,7 +167,7 @@ export const PickerRow: React.FC<PickerRowProps> = ({
       "text-left text-sm outline-none transition-colors duration-150",
       selected
         ? "bg-accent text-foreground"
-        : "text-content-primary hover:bg-accent/60",
+        : "text-content-secondary hover:bg-accent/60 hover:text-foreground",
     )}
   >
     <Icon
@@ -237,7 +237,9 @@ export const SuggestionRow: React.FC<SuggestionRowProps> = ({
   const rowClassName = cn(
     "group/row flex w-full cursor-default items-center gap-2 rounded-lg px-2.5 py-1.5",
     "text-left text-sm outline-none transition-colors duration-150",
-    selected ? "bg-accent text-foreground" : "text-content-primary",
+    selected
+      ? "bg-accent text-foreground"
+      : "text-content-secondary hover:text-foreground",
     className,
   );
 

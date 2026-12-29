@@ -128,7 +128,7 @@ const SectionRow = ({ item, selected, onSelect }: SectionRowProps) => {
       aria-current={selected ? "page" : undefined}
       className={cn(
         "group/row relative flex h-7 w-full cursor-default items-center gap-2 rounded-md px-2 text-sm outline-hidden select-none",
-        "text-foreground transition-colors",
+        "text-content-secondary transition-colors",
         "focus:bg-accent focus:text-accent-foreground",
         "hover:bg-accent hover:text-accent-foreground",
         selected && "bg-accent text-foreground",

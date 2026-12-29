@@ -67,7 +67,9 @@ const TagRow: React.FC<TagRowProps> = ({ tag, count, selected, onToggle }) => {
     "flex h-7 cursor-pointer items-center gap-2 rounded-md px-2 text-xs outline-none transition-colors duration-150",
     "hover:bg-accent",
     "focus-visible:ring-2 focus-visible:ring-ring/50",
-    selected ? "bg-accent text-foreground" : "text-foreground",
+    selected
+      ? "bg-accent text-foreground"
+      : "text-content-secondary hover:text-foreground",
   );
 
   const checkClassName = cn(

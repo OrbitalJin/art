@@ -156,7 +156,7 @@ const MessageResultItem = ({
   );
 
   const previewClassName = cn(
-    "flex-1 truncate text-sm leading-snug text-content-primary",
+    "flex-1 truncate text-sm leading-snug text-content-secondary transition-colors",
     "group-data-[selected=true]:text-foreground",
   );
 

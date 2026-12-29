@@ -51,9 +51,12 @@ const MonthCell: React.FC<{
           <span
             key={task.id}
             className={cn(
-              "truncate rounded-none px-1 text-xs leading-[0.9375rem] text-content-primary",
-              task.status === "completed" &&
-                "text-content-tertiary line-through",
+              "truncate rounded-none px-1 text-xs leading-[0.9375rem] transition-colors",
+              task.status === "completed"
+                ? "text-content-tertiary line-through"
+                : selected
+                  ? "text-foreground"
+                  : "text-content-secondary",
             )}
           >
             {task.title}
