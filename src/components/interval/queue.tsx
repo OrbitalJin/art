@@ -43,9 +43,11 @@ const iconButtonClassName =
 const TrackArtwork = ({
   item,
   className,
+  fallbackClassName,
 }: {
   item: { url: string; title?: string } | null;
   className?: string;
+  fallbackClassName?: string;
 }) => {
   const thumbnailUrl = getYoutubeThumbnail(item?.url || "");
 
@@ -63,7 +65,7 @@ const TrackArtwork = ({
           className="size-full object-cover"
         />
       ) : (
-        <span className="text-[10px]">Album art</span>
+        <span className={cn("text-[10px]", fallbackClassName)}>Album art</span>
       )}
     </span>
   );
@@ -259,29 +261,17 @@ export const PlayerPanel: React.FC<{ onClose: () => void }> = ({
   };
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden pt-3 pb-3.5 text-foreground">
-      <div className="shrink-0 px-4">
-      <div className="flex h-6 shrink-0 items-center gap-1">
-        <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold tracking-[-0.005em]">
-          <ListMusic className="size-3.5 text-muted-foreground" />
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-card text-foreground">
+      <div className="flex h-[2.625rem] shrink-0 items-center gap-1.5 border-b border-border bg-card pr-2 pl-3">
+        <span className="flex min-w-0 items-center gap-[7px] text-xs font-semibold text-foreground">
+          <ListMusic className="size-3.5 shrink-0 text-primary" />
           Queue
-          <span className="align-baseline font-mono text-[8px] font-normal text-muted-foreground tabular-nums">
+          <span className="ml-px font-mono text-[0.5625rem] font-normal text-content-tertiary tabular-nums">
             {playlist.length}
           </span>
         </span>
-        <span className="ml-auto flex shrink-0 items-center gap-0.5">
+        <span className="ml-auto flex shrink-0 items-center gap-px">
           <QueueOptions hasTracks={playlist.length > 0} />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Add track"
-            title="Add track"
-            onClick={() => inputRef.current?.focus()}
-            className={iconButtonClassName}
-          >
-            <Plus className="size-3.5" />
-          </Button>
           <Button
             type="button"
             variant="ghost"
@@ -296,231 +286,244 @@ export const PlayerPanel: React.FC<{ onClose: () => void }> = ({
         </span>
       </div>
 
-      <TrackArtwork
-        item={item}
-        className="mx-auto mt-3 aspect-square w-full max-w-[160px] rounded-[6px]"
-      />
-
-      <div className="mt-2.5 min-w-0 shrink-0">
-        <p
-          className="truncate text-[10.5px] leading-tight font-medium text-foreground"
-          title={title}
-        >
-          {title}
-        </p>
-        <p
-          className="mt-1 truncate text-[9px] leading-tight text-muted-foreground"
-          title={artist}
-        >
-          {artist}
-        </p>
-      </div>
-
-      <div
-        role="progressbar"
-        aria-label="Playback progress"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(Math.max(0, Math.min(100, progress)))}
-        className="mt-2.5 h-[2px] w-full shrink-0 overflow-hidden rounded-full bg-muted"
-      >
-        <div
-          className="h-full rounded-full bg-primary"
-          style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
-        />
-      </div>
-      <div className="mt-1.5 flex shrink-0 items-center justify-between font-mono text-[8px] text-muted-foreground tabular-nums">
-        <span>{formatTime(playedSeconds)}</span>
-        <span>{formatTime(duration)}</span>
-      </div>
-
-      <div className="mt-2.5 flex shrink-0 items-center justify-center gap-1.5">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={loop ? "Disable loop" : "Loop track"}
-          title={loop ? "Disable loop" : "Loop track"}
-          aria-pressed={loop}
-          onClick={toggleLoop}
-          className={cn(
-            "size-7 rounded-full text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-            loop && "bg-accent text-primary",
-          )}
-        >
-          <Repeat2 className="size-3.5" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Play previous track"
-          title="Play previous track"
-          disabled={noPrevious}
-          onClick={playPrevious}
-          className="size-7 rounded-full text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-        >
-          <SkipBack className="size-3.5" />
-        </Button>
-        <Button
-          type="button"
-          size="icon"
-          aria-label={playing ? "Pause" : "Play"}
-          title={playing ? "Pause" : "Play"}
-          disabled={!hasTrack}
-          onClick={togglePlay}
-          className="mx-0.5 size-8 rounded-full shadow-sm"
-        >
-          {playing ? (
-            <Pause className="size-3.5 fill-current" />
-          ) : (
-            <Play className="size-3.5 fill-current" />
-          )}
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Play next track"
-          title="Play next track"
-          disabled={noNext}
-          onClick={playNext}
-          className="size-7 rounded-full text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-        >
-          <SkipForward className="size-3.5" />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={silent ? "Unmute" : "Mute"}
-          title={silent ? "Unmute" : "Mute"}
-          disabled={!hasTrack}
-          onClick={toggleMute}
-          className="size-7 rounded-full text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-        >
-          {silent ? (
-            <VolumeX className="size-3.5" />
-          ) : (
-            <Volume2 className="size-3.5" />
-          )}
-        </Button>
-      </div>
-
-      {error ? (
-        <p
-          role="alert"
-          className="mt-2 rounded-md border border-destructive/20 bg-destructive/10 px-2 py-1 text-[10px] text-destructive"
-        >
-          {error}
-        </p>
-      ) : null}
-      </div>
-
-      <div className="my-3 h-px shrink-0 bg-border" />
-
-      <div className="flex shrink-0 items-center gap-1.5 px-4 text-[9.5px] font-medium text-muted-foreground">
-        <ListMusic className="size-3" />
-        Up next
-        {upNext.length > 0 ? (
-          <span className="ml-auto font-mono text-[8px] tabular-nums">
-            {upNext.length}
-          </span>
-        ) : null}
-      </div>
-
-      {upNext.length > 0 ? (
-        <div className="mt-1 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
-          {upNext.map(({ entry, index }) => {
-            const entryTitle = entry.title || "Untitled";
-            return (
-              <div
-                key={entry.url}
-                className="group/row mx-2 flex h-8 min-w-0 shrink-0 items-center gap-0.5 rounded-md px-2 text-foreground hover:bg-accent hover:text-accent-foreground focus-within:bg-accent focus-within:text-accent-foreground"
-              >
-                <button
-                  type="button"
-                  onClick={() => playAt(index)}
-                  className="flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-sm text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50"
-                  title={`Play ${entryTitle}`}
-                >
-                  <span className="w-3 shrink-0 font-mono text-[7.5px] text-muted-foreground tabular-nums group-hover/row:text-accent-foreground group-focus-within/row:text-accent-foreground">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-[9.5px] font-medium">
-                    {entryTitle}
-                  </span>
-                  <span className="max-w-[34%] min-w-0 truncate text-[8.5px] text-muted-foreground group-hover/row:text-accent-foreground group-focus-within/row:text-accent-foreground">
-                    {entry.author}
-                  </span>
-                </button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Play ${entryTitle}`}
-                  title="Play track"
-                  onClick={() => playAt(index)}
-                  className="size-5 shrink-0 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground group-hover/row:text-accent-foreground group-focus-within/row:text-accent-foreground"
-                >
-                  <Play className="size-2.5 fill-current" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Remove ${entryTitle}`}
-                  title="Remove track"
-                  onClick={() => removeFromPlaylist(index)}
-                  className="size-5 shrink-0 rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive group-hover/row:text-accent-foreground group-focus-within/row:text-accent-foreground"
-                >
-                  <X className="size-2.5" />
-                </Button>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="mx-4 mt-1.5 flex shrink-0 items-center gap-2 rounded-md border border-dashed border-border px-3 py-2 text-[9px] text-muted-foreground">
-          <ListMusic className="size-3.5 shrink-0" />
-          <span>
-            {playlist.length === 0
-              ? "Queue is empty. Paste a link below."
-              : "Nothing queued after this track."}
-          </span>
-        </div>
-      )}
-
       <form
-        className="mt-auto flex shrink-0 items-center gap-1.5 px-4 pt-2"
+        className="flex h-[34px] shrink-0 items-center gap-2 border-b border-border bg-background pr-2 pl-3"
         onSubmit={(event) => {
           event.preventDefault();
           handleAdd();
         }}
       >
-        <div className="relative min-w-0 flex-1">
-          <Link2 className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            ref={inputRef}
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            placeholder="Paste a YouTube link"
-            aria-label="Add a YouTube link"
-            className="h-8 w-full rounded-[6px] border border-border bg-card pr-2.5 pl-8 text-[10px] text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 md:text-[10px]"
+        <Link2 className="size-3 shrink-0 text-content-secondary" />
+        <Input
+          ref={inputRef}
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          placeholder="Paste a YouTube link"
+          aria-label="Add a YouTube link"
+          className="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-[0.6875rem] text-foreground placeholder:text-content-secondary focus-visible:border-0 focus-visible:ring-0 md:text-[0.6875rem]"
+        />
+        <Button
+          type="submit"
+          variant="ghost"
+          size="icon"
+          aria-label="Add track"
+          title="Add track"
+          disabled={!value.trim()}
+          className="size-6 shrink-0 rounded-md text-content-secondary hover:bg-accent hover:text-accent-foreground"
+        >
+          <Plus className="size-3.5" />
+        </Button>
+      </form>
+
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {error ? (
+          <p
+            role="alert"
+            className="mx-3 mt-3 rounded-md border border-destructive/20 bg-destructive/10 px-2.5 py-1.5 text-[10px] text-destructive"
+          >
+            {error}
+          </p>
+        ) : null}
+
+        <div className="flex items-center gap-1.5 px-3 pt-3 pb-1 text-[0.59375rem] font-medium tracking-[0.01em] text-content-secondary">
+          Up next
+          {upNext.length > 0 ? (
+            <span className="ml-auto font-mono text-[0.5625rem] font-normal text-content-tertiary tabular-nums">
+              {upNext.length}
+            </span>
+          ) : null}
+        </div>
+
+        {upNext.length > 0 ? (
+          <div className="flex flex-col gap-1 px-1.5">
+            {upNext.map(({ entry, index }) => {
+              const entryTitle = entry.title || "Untitled";
+              return (
+                <div
+                  key={entry.url}
+                  className="group/row flex h-[1.875rem] min-w-0 shrink-0 items-center gap-[7px] rounded-md px-1.5 transition-colors hover:bg-accent focus-within:bg-accent"
+                >
+                  <button
+                    type="button"
+                    onClick={() => playAt(index)}
+                    className="flex h-full min-w-0 flex-1 items-center gap-[7px] rounded-md text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50"
+                    title={`Play ${entryTitle}`}
+                  >
+                    <span className="w-3.5 shrink-0 font-mono text-[0.5625rem] text-content-tertiary tabular-nums group-hover/row:text-accent-foreground group-focus-within/row:text-accent-foreground">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+                      <span className="min-w-0 flex-1 truncate text-[0.71875rem] font-medium text-foreground group-hover/row:text-accent-foreground group-focus-within/row:text-accent-foreground">
+                        {entryTitle}
+                      </span>
+                      <span className="max-w-12 shrink-0 truncate text-[10px] text-content-secondary group-hover/row:text-accent-foreground group-focus-within/row:text-accent-foreground">
+                        {entry.author}
+                      </span>
+                    </span>
+                  </button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Play ${entryTitle}`}
+                    title="Play track"
+                    onClick={() => playAt(index)}
+                    className="size-5 shrink-0 rounded-md text-content-secondary hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                  >
+                    <Play className="size-2.5 fill-current" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Remove ${entryTitle}`}
+                    title="Remove track"
+                    onClick={() => removeFromPlaylist(index)}
+                    className="size-5 shrink-0 rounded-md text-content-secondary hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring/50"
+                  >
+                    <X className="size-2.5" />
+                  </Button>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mx-3 mt-1 flex shrink-0 items-center gap-2 rounded-md border border-dashed border-border px-3 py-2 text-[10px] text-content-secondary">
+            <ListMusic className="size-3.5 shrink-0" />
+            <span>
+              {playlist.length === 0
+                ? "Queue is empty. Paste a link above."
+                : "Nothing queued after this track."}
+            </span>
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={() => inputRef.current?.focus()}
+          className="mx-1.5 mt-1 flex h-7 items-center gap-2 rounded-md px-1.5 text-2xs text-content-secondary outline-hidden transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        >
+          <span className="flex size-4 items-center justify-center">
+            <Plus strokeWidth={1.75} className="size-3" />
+          </span>
+          Add a track
+        </button>
+      </div>
+
+      <div className="flex shrink-0 flex-col border-t border-border bg-background px-3 pt-2.5 pb-3">
+        <div className="flex items-center gap-2.5">
+          <TrackArtwork
+            item={item}
+            className="size-11 rounded-[6px]"
+            fallbackClassName="text-[8px]"
+          />
+          <div className="min-w-0 flex-1">
+            <p
+              className="truncate text-[0.71875rem] leading-[1.3] font-semibold text-foreground"
+              title={title}
+            >
+              {title}
+            </p>
+            <p
+              className="mt-0.5 truncate text-[10px] leading-[1.3] text-content-secondary"
+              title={artist}
+            >
+              {artist}
+            </p>
+          </div>
+        </div>
+
+        <div
+          role="progressbar"
+          aria-label="Playback progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(Math.max(0, Math.min(100, progress)))}
+          className="mt-[9px] h-[2px] w-full overflow-hidden rounded-full bg-muted"
+        >
+          <div
+            className="h-full rounded-full bg-primary"
+            style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
           />
         </div>
-        {value.trim() ? (
+        <div className="mt-[5px] flex items-center justify-between font-mono text-[0.5625rem] text-muted-foreground tabular-nums">
+          <span>{formatTime(playedSeconds)}</span>
+          <span>{formatTime(duration)}</span>
+        </div>
+
+        <div className="mt-2 inline-flex items-center gap-1.5 self-center rounded-full border border-border bg-card p-1.5 shadow-sm">
           <Button
-            type="submit"
+            type="button"
+            variant="ghost"
             size="icon"
-            aria-label="Add track"
-            title="Add track"
-            className="size-8 shrink-0 rounded-[6px]"
+            aria-label={loop ? "Disable loop" : "Loop track"}
+            title={loop ? "Disable loop" : "Loop track"}
+            aria-pressed={loop}
+            onClick={toggleLoop}
+            className={cn(
+              "size-7 rounded-full text-content-secondary hover:bg-accent hover:text-accent-foreground",
+              loop && "bg-accent text-primary",
+            )}
           >
-            <Plus className="size-3.5" />
+            <Repeat2 className="size-3.5" />
           </Button>
-        ) : null}
-      </form>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Play previous track"
+            title="Play previous track"
+            disabled={noPrevious}
+            onClick={playPrevious}
+            className="size-7 rounded-full text-content-secondary hover:bg-accent hover:text-accent-foreground"
+          >
+            <SkipBack className="size-3.5" />
+          </Button>
+          <Button
+            type="button"
+            size="icon"
+            aria-label={playing ? "Pause" : "Play"}
+            title={playing ? "Pause" : "Play"}
+            disabled={!hasTrack}
+            onClick={togglePlay}
+            className="size-9 rounded-full shadow-sm"
+          >
+            {playing ? (
+              <Pause className="size-4 fill-current" />
+            ) : (
+              <Play className="size-4 fill-current" />
+            )}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Play next track"
+            title="Play next track"
+            disabled={noNext}
+            onClick={playNext}
+            className="size-7 rounded-full text-content-secondary hover:bg-accent hover:text-accent-foreground"
+          >
+            <SkipForward className="size-3.5" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={silent ? "Unmute" : "Mute"}
+            title={silent ? "Unmute" : "Mute"}
+            disabled={!hasTrack}
+            onClick={toggleMute}
+            className="size-7 rounded-full text-content-secondary hover:bg-accent hover:text-accent-foreground"
+          >
+            {silent ? (
+              <VolumeX className="size-3.5" />
+            ) : (
+              <Volume2 className="size-3.5" />
+            )}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 };
