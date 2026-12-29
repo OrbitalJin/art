@@ -1,20 +1,19 @@
 import { toast } from "sonner";
 import { loadRefBodies } from "@/lib/ai/prompts/journal-refs";
 import type { JournalRef } from "@/lib/journal/ref";
-import { resolveAttachmentUrl } from "@/lib/upload/url";
 import { sessionDataStore } from "@/lib/store/session/data-store";
 import { usePlanStore } from "@/lib/store/use-plan-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { appendMessage } from "@/lib/store/session/commands";
 import { isModelIdAllowed } from "@/lib/ai/models";
 import type { ChatAttachment, SessionMeta } from "@/lib/store/session/types";
-import {
-  hasPendingApproval,
-  type ChatUIMessage,
-} from "./message-adapter";
+import { hasPendingApproval } from "./message-adapter";
 import { modelTextOf } from "./persistence";
 import { ensureSessionChat, isBusy, liveModelId } from "./session-chat";
 import { turnBody } from "./transport";
+import { userParts } from "./user-parts";
+
+export { userParts };
 
 export interface SendTurnInput {
   /** Display text, without journal context. */
@@ -24,21 +23,6 @@ export interface SendTurnInput {
   /** The user message id when it was already persisted (edit/regenerate). */
   id?: string;
 }
-
-export const userParts = (
-  text: string,
-  attachments?: ChatAttachment[],
-): ChatUIMessage["parts"] => [
-  { type: "text", text, state: "done" },
-  ...(attachments ?? []).map((attachment) => ({
-    type: "file" as const,
-    mediaType: attachment.mimeType,
-    url: resolveAttachmentUrl(attachment.url),
-    ...(attachment.mimeType.startsWith("image/")
-      ? {}
-      : { filename: attachment.name }),
-  })),
-];
 
 /**
  * Persist the user turn, then hand it to the session's chat. The model-facing

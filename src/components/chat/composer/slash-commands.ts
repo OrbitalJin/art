@@ -24,7 +24,7 @@ export const SLASH_COMMANDS = [
     id: "btw",
     group: "Chat",
     label: "Side chat",
-    description: "Ask aside without derailing this chat",
+    description: "Ask without derailing this chat",
     trigger: "/btw",
     keywords: ["side", "aside", "quick", "btw"],
   },

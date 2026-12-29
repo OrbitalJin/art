@@ -18,12 +18,12 @@ const makeTarget = (
   const chats: Chat<ChatUIMessage>[] = [];
   const target: SideChatTarget = {
     key,
-    title: "Aside",
-    contextLabel: "Context",
+    title: "Side chat",
+    subtitle: "Thread",
+    placeholder: "Ask a question…",
     starters: [],
     fallbackModelId: "model-1",
     readOnly: true,
-    emptyHint: "",
     isAvailable: () => true,
     create: () => {
       const chat = new Chat<ChatUIMessage>({
@@ -193,6 +193,91 @@ describe("side chat state transitions", () => {
     expect(recreated.state).toBeNull();
     expect(recreated.discarded).toBe(chats[0]);
     expect(chats).toHaveLength(1);
+  });
+
+  test("same-key sync refreshes target metadata without discarding the chat", () => {
+    const first = makeTarget("session:a");
+    const opened = openSideChatState(null, first.target, () =>
+      first.target.create(),
+    );
+    const hidden = hideSideChatState(opened.state);
+
+    const updated = makeTarget("session:a", {
+      title: "Updated side chat",
+      subtitle: "Updated thread",
+      placeholder: "Updated placeholder",
+      starters: ["New starter"],
+      fallbackModelId: "model-2",
+    });
+    const synced = syncSideChatTargetState(hidden.state, updated.target);
+    expect(synced.discarded).toBeNull();
+    expect(synced.state?.chat).toBe(first.chats[0]);
+    expect(synced.state?.visible).toBe(false);
+    expect(synced.state?.focusToken).toBe(hidden.state?.focusToken);
+    expect(synced.state?.target).toBe(updated.target);
+    expect(synced.state?.target.title).toBe("Updated side chat");
+    expect(synced.state?.target.subtitle).toBe("Updated thread");
+    expect(synced.state?.target.placeholder).toBe("Updated placeholder");
+    expect(synced.state?.target.fallbackModelId).toBe("model-2");
+
+    // Re-syncing identical metadata keeps the exact state (no render loop).
+    const again = syncSideChatTargetState(synced.state, updated.target);
+    expect(again.state).toBe(synced.state);
+    expect(again.discarded).toBeNull();
+  });
+
+  test("same-key show refreshes target metadata and still refocuses", () => {
+    const first = makeTarget("session:a");
+    const opened = openSideChatState(null, first.target, () =>
+      first.target.create(),
+    );
+    const hidden = hideSideChatState(opened.state);
+    const updated = makeTarget("session:a", { title: "Live title" });
+
+    const shown = showSideChatState(hidden.state, updated.target);
+    expect(shown.discarded).toBeNull();
+    expect(shown.state?.chat).toBe(first.chats[0]);
+    expect(shown.state?.visible).toBe(true);
+    expect(shown.state?.focusToken).toBe(1);
+    expect(shown.state?.target).toBe(updated.target);
+  });
+
+  test("same-key toggle refreshes target metadata while hiding or showing", () => {
+    const first = makeTarget("session:a");
+    const opened = openSideChatState(null, first.target, () =>
+      first.target.create(),
+    );
+    const updated = makeTarget("session:a", { title: "Live title" });
+
+    const hidden = toggleSideChatState(opened.state, updated.target, () =>
+      updated.target.create(),
+    );
+    expect(hidden.discarded).toBeNull();
+    expect(hidden.state?.chat).toBe(first.chats[0]);
+    expect(hidden.state?.visible).toBe(false);
+    expect(hidden.state?.target).toBe(updated.target);
+
+    const shown = toggleSideChatState(hidden.state, first.target, () =>
+      first.target.create(),
+    );
+    expect(shown.discarded).toBeNull();
+    expect(shown.state?.chat).toBe(first.chats[0]);
+    expect(shown.state?.visible).toBe(true);
+    expect(shown.state?.target).toBe(first.target);
+  });
+
+  test("a same-key target that reports unavailable is discarded on sync", () => {
+    const first = makeTarget("session:a");
+    const opened = openSideChatState(null, first.target, () =>
+      first.target.create(),
+    );
+    const unavailable = makeTarget("session:a", {
+      isAvailable: () => false,
+    });
+
+    const synced = syncSideChatTargetState(opened.state, unavailable.target);
+    expect(synced.state).toBeNull();
+    expect(synced.discarded).toBe(first.chats[0]);
   });
 
   test("a target whose builder returns null leaves no aside", () => {

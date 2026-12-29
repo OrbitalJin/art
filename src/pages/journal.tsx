@@ -1,13 +1,16 @@
 import "@/styles/rich-editor.css";
 
 import { EditorContent } from "@tiptap/react";
-import { useCallback, useEffect, useState } from "react";
-import { Eye, Pen, ZoomIn, ZoomOut } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { Eye, PanelRight, PanelRightOpen, Pen, ZoomIn, ZoomOut } from "lucide-react";
 import { useHotkey } from "@tanstack/react-hotkeys";
 
 import { cn } from "@/lib/utils";
 import { SidebarContent } from "@/components/journal/sidebar/content";
-import { PageFrame } from "@/layout/frame";
+import { PageFrame, TopBarActionButton } from "@/layout/frame";
+import { SideChatDock } from "@/components/sidechat/side-chat-dock";
+import { useSideChatTarget } from "@/hooks/use-side-chat-target";
+import { pageSideChatTarget } from "@/lib/journal/page-sidechat";
 import { PageRail } from "@/components/rail/page-rail";
 import { EditorContextMenu } from "@/components/journal/editor/context-menu/context-menu";
 import {
@@ -198,6 +201,10 @@ const JournalContent = () => {
   }, [hydrated, pageId, setJournalState]);
 
   const [sidebarQuery, setSidebarQuery] = useState("");
+  const focusMainRef = useRef<(() => void) | null>(null);
+
+  const sideChatTarget = page ? pageSideChatTarget(page.id) : null;
+  const sideChat = useSideChatTarget(sideChatTarget);
 
   // Page-scoped create: here the new-item key makes a page in the open workspace.
   useHotkey(shortcutKeys("newItem"), () => {
@@ -212,6 +219,14 @@ const JournalContent = () => {
 
   if (!hydrated || !pageId || !page) return null;
 
+  const sideChatForTarget = sideChat.sideChat;
+  const sideChatVisible = sideChat.visible;
+  const sideChatLabel = sideChatVisible
+    ? "Hide page chat"
+    : sideChatForTarget
+      ? "Show page chat"
+      : "Chat with page";
+
   return (
     <JournalEditorProvider pageId={pageId}>
       <PageFrame
@@ -221,16 +236,50 @@ const JournalContent = () => {
         sidebar={
           <SidebarContent query={sidebarQuery} setQuery={setSidebarQuery} />
         }
+        actions={
+          <TopBarActionButton
+            label={sideChatLabel}
+            icon={sideChatVisible ? PanelRight : PanelRightOpen}
+            shortcut="sideChat"
+            onClick={sideChat.toggle}
+          />
+        }
+        dock={
+          sideChatVisible && sideChatForTarget ? (
+            <SideChatDock
+              sideChat={sideChatForTarget}
+              onHide={sideChat.hide}
+              onClose={() => {
+                sideChat.discard();
+                focusMainRef.current?.();
+              }}
+              onSend={sideChat.send}
+              onStop={sideChat.stop}
+            />
+          ) : undefined
+        }
       >
-        <EditorPane />
+        <EditorPane focusMainRef={focusMainRef} />
         <PageRail key={page.id} page={page} />
       </PageFrame>
     </JournalEditorProvider>
   );
 };
 
-const EditorPane = () => {
+const EditorPane = ({
+  focusMainRef,
+}: {
+  focusMainRef?: RefObject<(() => void) | null>;
+}) => {
   const { editor, isEditable, toggleEditable } = useJournalEditor();
+
+  useEffect(() => {
+    if (!focusMainRef) return;
+    focusMainRef.current = () => {
+      if (!editor || editor.isDestroyed) return;
+      editor.chain().focus().run();
+    };
+  }, [editor, focusMainRef]);
 
   const journalState = useUIStateStore((state) => state.journalState);
   const setJournalState = useUIStateStore((state) => state.setJournalState);
