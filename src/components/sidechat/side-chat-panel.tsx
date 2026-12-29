@@ -6,7 +6,7 @@ import {
 } from "react";
 import { useChat } from "@ai-sdk/react";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-import { ArrowUp, Square, X } from "lucide-react";
+import { ArrowUp, MessagesSquare, Square, X } from "lucide-react";
 import { Renderer } from "@/components/chat/messages/renderer";
 import { ThinkingSection } from "@/components/chat/messages/thinking-section";
 import type { SideChatState, SideChatTarget } from "@/lib/sidechat/types";
@@ -35,13 +35,13 @@ const EmptySideChat: React.FC<{
   starters: readonly string[];
   onPick: (text: string) => void;
 }> = ({ starters, onPick }) => (
-  <div className="flex flex-col gap-1.5 px-[14px] pt-3">
+  <div className="flex flex-col gap-1.5">
     {starters.map((starter, index) => (
       <button
         key={starter}
         type="button"
         onClick={() => onPick(starter)}
-        className="flex w-full items-center justify-between gap-3 rounded-md border border-border bg-card px-3 py-[7px] text-left text-[12px] leading-[1.4] text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
+        className="flex w-full items-center justify-between gap-3 rounded-md border border-border bg-card px-3 py-2 text-left text-[12px] leading-[1.4] text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
       >
         <span>{starter}</span>
         <span className="shrink-0 font-mono text-[10px] leading-none text-content-tertiary">
@@ -300,36 +300,27 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
 
   return (
     <div className="animate-in flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background duration-150 fade-in slide-in-from-right-1 motion-reduce:animate-none">
-      <header className="flex h-[42px] shrink-0 items-center gap-2 border-b border-border pr-2 pl-[14px]">
-        <div className="flex min-w-0 flex-1 flex-col justify-center">
-          <h2 className="truncate text-[13px] leading-4 font-semibold tracking-[-0.005em] text-foreground">
+      <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border pr-2 pl-3.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h2 className="truncate text-[13px] leading-[18px] font-medium tracking-[-0.01em] text-foreground">
             {target.title}
           </h2>
           <p
-            className="truncate text-[10px] leading-[13px] text-content-tertiary"
+            className="truncate text-[11px] leading-[15px] text-content-tertiary"
             title={target.subtitle}
           >
             {target.subtitle}
           </p>
         </div>
-        <span
-          className="ml-auto shrink-0 text-[9.5px] leading-none whitespace-nowrap text-content-tertiary"
-          title={
-            target.readOnly
-              ? "Read-only and not saved."
-              : "Not saved."
-          }
-        >
-          {target.readOnly ? "Read-only · not saved" : "Not saved"}
-        </span>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close side chat and discard it"
-          title="Close and discard"
-          className="flex size-6 shrink-0 items-center justify-center rounded-sm text-content-secondary outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
+          aria-label="Discard side chat"
+          title="Discard side chat"
+          className="flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-border bg-card pr-2.5 pl-2 text-[11px] leading-none font-medium text-content-secondary outline-none transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive focus-visible:border-destructive/40 focus-visible:bg-destructive/10 focus-visible:text-destructive"
         >
-          <X className="size-[13px]" strokeWidth={1.75} />
+          <X className="size-3" strokeWidth={1.75} />
+          Discard
         </button>
       </header>
 
@@ -367,12 +358,24 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
               </div>
             ) : null}
           </div>
-        ) : errorMessage ? null : (
-          <EmptySideChat
-            starters={target.starters}
-            onPick={handleSuggestion}
-          />
-        )}
+        ) : isEmpty ? (
+          <div className="flex min-h-full flex-col items-center justify-center gap-2.5 px-6 pb-8 text-center">
+            <span
+              aria-hidden
+              className="grid size-9 place-items-center rounded-lg border border-border bg-card text-content-tertiary"
+            >
+              <MessagesSquare className="size-4" strokeWidth={1.75} />
+            </span>
+            <div className="flex flex-col gap-1">
+              <p className="m-0 text-[12px] leading-[1.4] font-medium text-foreground">
+                Ask about this context
+              </p>
+              <p className="m-0 text-[11px] leading-[1.5] text-content-tertiary">
+                Pick a suggestion below, or write your own question.
+              </p>
+            </div>
+          </div>
+        ) : null}
         {errorMessage ? (
           <div
             role="alert"
@@ -385,13 +388,16 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
         ) : null}
       </div>
 
-      <footer className="flex shrink-0 flex-col gap-4 px-[14px] pb-[10px]">
+      <footer className="flex shrink-0 flex-col gap-2.5 px-[14px] pb-3 pt-2">
         {isEmpty ? (
-          <p className="m-0 text-center text-[9.5px] leading-[1.4] text-content-tertiary">
-            {target.emptyHint}
-          </p>
+          <>
+            <p className="m-0 text-center text-[10px] leading-[1.4] text-content-tertiary">
+              {target.emptyHint}
+            </p>
+            <EmptySideChat starters={target.starters} onPick={handleSuggestion} />
+          </>
         ) : null}
-        <div className="flex items-end gap-2 rounded-lg border border-border bg-card p-2.5">
+        <div className="flex items-end gap-2 rounded-lg border border-border bg-card px-2.5 py-2">
           <textarea
             ref={inputRef}
             value={draft}
@@ -402,7 +408,7 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
             aria-label="Ask a question"
             spellCheck={false}
             autoCapitalize="off"
-            className="block max-h-[84px] min-h-[22px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent p-0 text-[12.5px] leading-[22px] text-foreground caret-primary outline-none focus:outline-none focus-visible:outline-none placeholder:text-content-tertiary"
+            className="block max-h-[84px] min-h-[28px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent px-0 py-[3px] text-[12.5px] leading-[22px] text-foreground caret-primary outline-none focus:outline-none focus-visible:outline-none placeholder:text-content-tertiary"
           />
           <button
             type="button"
@@ -410,12 +416,12 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
             disabled={!streaming && !draft.trim()}
             aria-label={streaming ? "Stop generating" : "Send message"}
             title={streaming ? "Stop" : "Send"}
-            className="flex size-[34px] shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:outline-none disabled:bg-muted disabled:text-content-tertiary disabled:opacity-100 disabled:hover:opacity-100"
+            className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:outline-none disabled:bg-muted disabled:text-content-tertiary disabled:opacity-100 disabled:hover:opacity-100"
           >
             {streaming ? (
               <Square className="size-3 fill-current" />
             ) : (
-              <ArrowUp className="size-4" strokeWidth={2} />
+              <ArrowUp className="size-3.5" strokeWidth={2} />
             )}
           </button>
         </div>

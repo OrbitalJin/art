@@ -74,19 +74,25 @@ describe("SideChatPanel", () => {
 
     expect(markup).toContain("Side chat");
     expect(markup).toContain("Thread title");
-    expect(markup).toContain("Read-only · not saved");
+    expect(markup).not.toContain("Read-only · not saved");
+    expect(markup).not.toContain("Not saved");
     expect(markup).toContain("Summarize this thread");
     expect(markup).toContain("Explain the last reply");
     expect(markup).toContain("What should I do next?");
     expect(markup).toContain(
       "Press 1–3 in an empty box · Esc closes · /btw reopens",
     );
+    expect(markup.indexOf("Ask about this context")).toBeGreaterThan(-1);
+    expect(
+      markup.indexOf("Press 1–3 in an empty box · Esc closes · /btw reopens"),
+    ).toBeLessThan(markup.indexOf("Summarize this thread"));
     expect(markup).not.toContain("Context:");
     expect(markup).not.toContain("Aside");
     expect(markup).not.toContain("Ephemeral");
     expect(markup).not.toContain("Ask a quick aside.");
     expect(markup).toContain("Ask a question…");
-    expect(markup).toContain('aria-label="Close side chat and discard it"');
+    expect(markup).toContain('aria-label="Discard side chat"');
+    expect(markup).toContain(">Discard</button>");
     expect(markup).toContain('aria-label="Send message"');
   });
 
@@ -109,7 +115,7 @@ describe("SideChatPanel", () => {
     expect(markup).toContain("Quick chat");
     expect(markup).toContain("Page title");
     expect(markup).toContain("Ask about this page…");
-    expect(markup).toContain("Not saved");
+    expect(markup).not.toContain("Not saved");
     expect(markup).not.toContain("Read-only · not saved");
     expect(markup).toContain("Outline this page");
     expect(markup).not.toContain("Summarize this thread");
