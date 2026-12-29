@@ -7,8 +7,12 @@ import {
   useKeysLoading,
   useSettingsStore,
 } from "@/lib/store/use-settings-store";
-import { useChatInput, useSideChat } from "@/contexts/chat-context";
-import { parseBtwCommand } from "@/lib/ai/chat/sidechat";
+import { useChatInput } from "@/contexts/chat-context";
+import { useSideChat } from "@/contexts/side-chat-context";
+import {
+  parseBtwCommand,
+  sessionSideChatTarget,
+} from "@/lib/ai/chat/sidechat";
 import { useChatStream } from "@/hooks/use-chat-stream";
 import { JumpSelect } from "./jump-select";
 import { useSessionIndex } from "@/lib/store/session/index-store";
@@ -92,17 +96,10 @@ export const Composer: React.FC<Props> = ({ composerRef, className }) => {
   };
 
   const openSideChatFromComposer = (question?: string) => {
-    const { railOpen, railPinned, railSection } =
-      useUIStateStore.getState().chatState;
-    void openSideChat({
-      savedRail: {
-        open: railOpen,
-        section: railSection,
-        pinned: railPinned,
-      },
-      question,
-    });
-    setChatState({ railOpen: true, railPinned: true });
+    if (!session) return;
+    const target = sessionSideChatTarget(session.id);
+    if (!target) return;
+    openSideChat(target, { question });
   };
 
   const handleSend = () => {

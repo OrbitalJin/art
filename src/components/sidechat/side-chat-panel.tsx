@@ -9,11 +9,10 @@ import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { ArrowUp, Square, X } from "lucide-react";
 import { Renderer } from "@/components/chat/messages/renderer";
 import { ThinkingSection } from "@/components/chat/messages/thinking-section";
-import type { SideChatState } from "@/contexts/chat-context";
+import type { SideChatState, SideChatTarget } from "@/lib/sidechat/types";
 import { useModelCatalog } from "@/lib/store/use-model-catalog-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import { modelDisplayOf } from "@/lib/ai/model-display";
-import type { ModelId } from "@/lib/ai/models";
 import {
   modelIdOf,
   statusOf,
@@ -38,17 +37,12 @@ const WaitingIndicator: React.FC = () => (
   </span>
 );
 
-const SIDE_CHAT_STARTERS = [
-  "Summarize this thread",
-  "Explain the last reply",
-  "What should I do next?",
-] as const;
-
-const EmptySideChat: React.FC<{ onPick: (text: string) => void }> = ({
-  onPick,
-}) => (
+const EmptySideChat: React.FC<{
+  starters: readonly string[];
+  onPick: (text: string) => void;
+}> = ({ starters, onPick }) => (
   <div className="flex flex-col gap-1.5 px-[14px] pt-3">
-    {SIDE_CHAT_STARTERS.map((starter, index) => (
+    {starters.map((starter, index) => (
       <button
         key={starter}
         type="button"
@@ -145,26 +139,24 @@ const UserTurn: React.FC<{ message: ChatUIMessage }> = ({ message }) => {
 
 interface SideChatPanelProps {
   sideChat: SideChatState;
-  fallbackModelId: ModelId;
+  target: SideChatTarget;
   onClose: () => void;
   onSend: (text: string) => boolean;
   onStop: () => void;
-  /** Whether the rail currently showing the aside is open and focused. */
-  active?: boolean;
 }
 
 /**
- * The ephemeral side chat that takes over the floating rail while active.
- * Its transcript lives only in the transient Chat instance; the draft is local
- * so typing never re-renders the app around it.
+ * The target-agnostic ephemeral aside. Title, context label, starters, model
+ * fallback, and copy come from the active target. Its transcript lives only in
+ * the transient Chat instance; the draft is local so typing never re-renders
+ * the app around it.
  */
 export const SideChatPanel: React.FC<SideChatPanelProps> = ({
   sideChat,
-  fallbackModelId,
+  target,
   onClose,
   onSend,
   onStop,
-  active = true,
 }) => {
   const { messages, status, error } = useChat({ chat: sideChat.chat });
   const catalogModels = useModelCatalog();
@@ -190,12 +182,11 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
     actionError ??
     (error ? error.message.trim() || "Side chat failed." : null);
 
-  // Focus the aside input when opened, refocused, or shown again after a
-  // collapse. Closing explicitly returns focus to the main composer instead.
+  // Focus the aside input when opened or refocused. Closing explicitly returns
+  // focus to the main composer instead.
   useEffect(() => {
-    if (!active) return;
     inputRef.current?.focus({ preventScroll: true });
-  }, [active, sideChat.focusToken, sideChat.chat.id]);
+  }, [sideChat.focusToken, sideChat.chat.id]);
 
   // Grow the plain textarea up to the compact cap.
   useEffect(() => {
@@ -211,25 +202,6 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
     if (!viewport || !stickRef.current) return;
     viewport.scrollTop = viewport.scrollHeight;
   }, [messages, status, error, sideChat.error]);
-
-  // Esc closes the aside, matching the empty-state hint.
-  useEffect(() => {
-    const handleEsc = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing)
-        return;
-      const target = event.target;
-      if (
-        target instanceof Element &&
-        target.closest('[role="dialog"], [role="alertdialog"]')
-      ) {
-        return;
-      }
-      event.preventDefault();
-      onClose();
-    };
-    window.addEventListener("keydown", handleEsc);
-    return () => window.removeEventListener("keydown", handleEsc);
-  }, [onClose]);
 
   useEffect(
     () => () => {
@@ -272,6 +244,9 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    const starterIndex = /^[1-9]$/.test(event.key)
+      ? Number(event.key) - 1
+      : -1;
     if (
       visible.length === 0 &&
       !errorMessage &&
@@ -280,9 +255,10 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
       !event.metaKey &&
       !event.ctrlKey &&
       !event.altKey &&
-      (event.key === "1" || event.key === "2" || event.key === "3")
+      starterIndex >= 0 &&
+      starterIndex < target.starters.length
     ) {
-      const starter = SIDE_CHAT_STARTERS[Number(event.key) - 1];
+      const starter = target.starters[starterIndex];
       if (starter) {
         event.preventDefault();
         handleSuggestion(starter);
@@ -319,7 +295,7 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
   };
 
   const modelNameFor = (message: ChatUIMessage): string => {
-    const modelId = modelIdOf(message) ?? fallbackModelId;
+    const modelId = modelIdOf(message) ?? target.fallbackModelId;
     return modelDisplayOf(modelId, catalogModels).name;
   };
 
@@ -330,13 +306,17 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
     <div className="animate-in flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background duration-150 fade-in slide-in-from-right-1 motion-reduce:animate-none">
       <header className="flex h-[42px] shrink-0 items-center gap-2 border-b border-border pr-2 pl-[14px]">
         <h2 className="min-w-0 text-[13px] leading-5 font-semibold tracking-[-0.005em] text-foreground">
-          Aside
+          {target.title}
         </h2>
         <span
           className="ml-auto shrink-0 text-[9.5px] leading-none whitespace-nowrap text-content-tertiary"
-          title="Read-only and not saved. Closes with the side chat or when you leave this session."
+          title={
+            target.readOnly
+              ? "Read-only and not saved."
+              : "Not saved."
+          }
         >
-          Read-only · not saved
+          {target.readOnly ? "Read-only · not saved" : "Not saved"}
         </span>
         <button
           type="button"
@@ -384,7 +364,10 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
             ) : null}
           </div>
         ) : errorMessage ? null : (
-          <EmptySideChat onPick={handleSuggestion} />
+          <EmptySideChat
+            starters={target.starters}
+            onPick={handleSuggestion}
+          />
         )}
         {errorMessage ? (
           <div
@@ -401,12 +384,12 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
       <footer className="flex shrink-0 flex-col gap-4 px-[14px] pb-[10px]">
         {isEmpty ? (
           <p className="m-0 text-center text-[9.5px] leading-[1.4] text-content-tertiary">
-            Press 1–3 in an empty box · Esc closes · /btw reopens
+            {target.emptyHint}
           </p>
         ) : null}
         <div className="flex flex-col gap-2 rounded-[9px] border border-border bg-card p-2.5">
           <span className="inline-flex w-fit items-center rounded-[4px] bg-muted px-1.5 py-[3px] text-[9.5px] leading-none text-content-secondary">
-            Context: whole thread
+            {target.contextLabel}
           </span>
           <div className="flex items-end gap-2">
             <textarea

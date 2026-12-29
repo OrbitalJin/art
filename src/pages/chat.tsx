@@ -3,16 +3,19 @@ import { SidebarContent } from "@/components/chat/sidebar/content";
 import { Composer } from "@/components/chat/composer/composer";
 import type { ComposerHandle } from "@/components/chat/composer/editor";
 import { ContextRail } from "@/components/rail/context-rail";
+import { SideChatDock } from "@/components/sidechat/side-chat-dock";
 import { MessageScrollerProvider } from "@/components/ui/message-scroller";
-import { PageFrame } from "@/layout/frame";
-import { Check } from "lucide-react";
+import { PageFrame, TopBarActionButton } from "@/layout/frame";
+import { Check, PanelRight, PanelRightOpen } from "lucide-react";
 import { formatDate, formatMessageTime } from "@/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
-import { useChatMessages, useSideChat } from "@/contexts/chat-context";
+import { useChatMessages } from "@/contexts/chat-context";
+import { useSideChat } from "@/contexts/side-chat-context";
 import { useSessionIndex } from "@/lib/store/session/index-store";
+import { sessionSideChatTarget } from "@/lib/ai/chat/sidechat";
 import {
   createSession,
   toggleSessionSettled,
@@ -23,7 +26,15 @@ export const Chat = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
   const { messages } = useChatMessages();
-  const { discardSideChat } = useSideChat();
+  const {
+    sideChat,
+    toggleSideChat,
+    hideSideChat,
+    discardSideChat,
+    syncSideChatTarget,
+    sendSideChat,
+    stopSideChat,
+  } = useSideChat();
   const chatState = useUIStateStore((state) => state.chatState);
   const setChatState = useUIStateStore((state) => state.setChatState);
   const composerRef = useRef<ComposerHandle | null>(null);
@@ -37,6 +48,14 @@ export const Chat = () => {
     const id = sessionId ?? s.activeId;
     return (id ? s.getMeta(id)?.title : undefined) ?? "Sessions";
   });
+  const targetMeta = useSessionIndex((s) => {
+    const id = sessionId ?? s.activeId;
+    return id ? s.getMeta(id) : undefined;
+  });
+  const sideChatTarget = targetMeta
+    ? sessionSideChatTarget(targetMeta.id)
+    : null;
+  const sideChatTargetKey = sideChatTarget?.key ?? null;
   const [sidebarQuery, setSidebarQuery] = useState("");
 
   // The route owns which session is open. Without an id, resolve the active or
@@ -83,15 +102,26 @@ export const Chat = () => {
     setChatState({ sidebarOpen: open });
   };
 
-  // Leaving the chat page discards the ephemeral side chat.
-  useEffect(
-    () => () => {
-      void discardSideChat();
-    },
-    [discardSideChat],
-  );
+  // The page owns which target the aside is scoped to: a changed or missing
+  // session discards it, while leaving the page only hides it.
+  useEffect(() => {
+    syncSideChatTarget(sideChatTargetKey);
+  }, [sideChatTargetKey, syncSideChatTarget]);
+
+  // Leaving Chat hides the aside without discarding its transient chat, so
+  // returning to the same session can reopen the hidden conversation.
+  useEffect(() => () => hideSideChat(), [hideSideChat]);
 
   const focusMainComposer = () => composerRef.current?.focus();
+
+  const sideChatForTarget =
+    sideChat && sideChat.target.key === sideChatTargetKey ? sideChat : null;
+  const sideChatVisible = Boolean(sideChatForTarget?.visible);
+  const sideChatLabel = sideChatVisible
+    ? "Hide side chat"
+    : sideChatForTarget
+      ? "Show side chat"
+      : "Open side chat";
 
   useHotkey(shortcutKeys("focusComposer"), () => composerRef.current?.focus());
 
@@ -107,6 +137,30 @@ export const Chat = () => {
       onSidebarOpenChange={setIsOpen}
       sidebar={
         <SidebarContent query={sidebarQuery} setQuery={setSidebarQuery} />
+      }
+      actions={
+        <TopBarActionButton
+          label={sideChatLabel}
+          icon={sideChatVisible ? PanelRight : PanelRightOpen}
+          active={sideChatVisible}
+          onClick={() => {
+            if (sideChatTarget) toggleSideChat(sideChatTarget);
+          }}
+        />
+      }
+      dock={
+        sideChatForTarget?.visible ? (
+          <SideChatDock
+            sideChat={sideChatForTarget}
+            onHide={hideSideChat}
+            onClose={() => {
+              discardSideChat();
+              focusMainComposer();
+            }}
+            onSend={sendSideChat}
+            onStop={stopSideChat}
+          />
+        ) : undefined
       }
     >
       <div
@@ -154,7 +208,7 @@ export const Chat = () => {
           <Composer composerRef={composerRef} />
         </MessageScrollerProvider>
       </div>
-      <ContextRail onFocusMainComposer={focusMainComposer} />
+      <ContextRail />
     </PageFrame>
   );
 };

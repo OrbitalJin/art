@@ -43,9 +43,6 @@ interface Props {
   label: string;
   tabs: RailTab[];
   rail: FloatingRailControl;
-  /** Replaces the pinned stack, e.g. the ephemeral side chat. */
-  takeover?: ReactNode;
-  takeoverLabel?: string;
 }
 
 const panelIconButtonClassName = cn(
@@ -62,13 +59,7 @@ const panelIconButtonClassName = cn(
  * Nothing reserves a column, so page content keeps its full width until you
  * actually open something.
  */
-export const RailShell: React.FC<Props> = ({
-  label,
-  tabs,
-  rail,
-  takeover,
-  takeoverLabel,
-}) => {
+export const RailShell: React.FC<Props> = ({ label, tabs, rail }) => {
   const { railOpen, railPinned, railSection, setRail } = rail;
   const railHint = shortcutTokens("rail").join("+");
 
@@ -76,12 +67,9 @@ export const RailShell: React.FC<Props> = ({
 
   useHotkey(shortcutKeys("rail"), toggle, { ignoreInputs: false });
 
-  // Esc dismisses whatever the rail is showing, peek or pinned stack. A
-  // takeover owns its own Esc (the side chat closes itself).
-  const takeoverVisible = railOpen && railPinned && Boolean(takeover);
-
+  // Esc dismisses whatever the rail is showing, peek or pinned stack.
   useEffect(() => {
-    if (!railOpen || takeoverVisible) return;
+    if (!railOpen) return;
     const onKey = (event: KeyboardEvent) => {
       if (
         event.key !== "Escape" ||
@@ -101,7 +89,7 @@ export const RailShell: React.FC<Props> = ({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [railOpen, takeoverVisible, setRail]);
+  }, [railOpen, setRail]);
 
   const peekTab =
     railOpen && !railPinned
@@ -174,25 +162,6 @@ export const RailShell: React.FC<Props> = ({
     overlaySurfaceClassName,
     "animate-in fade-in duration-150 motion-reduce:animate-none",
   );
-
-  if (railOpen && takeoverVisible && takeover) {
-    return (
-      <>
-        {strip}
-        <aside
-          aria-label={takeoverLabel ?? label}
-          className={cn(
-            panelClassName,
-            "h-[calc(100%-2rem)] w-[308px] max-w-[calc(100%-4.5rem)]",
-          )}
-        >
-          <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
-            {takeover}
-          </div>
-        </aside>
-      </>
-    );
-  }
 
   if (peekTab) {
     const PeekIcon = peekTab.icon;

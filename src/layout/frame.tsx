@@ -365,6 +365,11 @@ interface PageFrameProps {
   onSidebarOpenChange?: (open: boolean) => void;
   /** Page-specific top-bar actions, rendered right of the section switcher. */
   actions?: ReactNode;
+  /**
+   * Page-owned right column at desktop. Pure layout: the page decides whether
+   * to render it and owns its open state, responsive overlay, and persistence.
+   */
+  dock?: ReactNode;
   /** Drop the gutter between sidebar and main content so grid borders meet. */
   flush?: boolean;
   children: ReactNode;
@@ -388,6 +393,7 @@ export const PageFrame: React.FC<PageFrameProps> = ({
   sidebarOpen = true,
   onSidebarOpenChange,
   actions,
+  dock,
   flush = false,
   children,
 }) => {
@@ -467,6 +473,14 @@ export const PageFrame: React.FC<PageFrameProps> = ({
             <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-none bg-background">
               {children}
             </main>
+            {dock ? (
+              <div
+                data-page-dock
+                className="flex min-h-0 shrink-0"
+              >
+                {dock}
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

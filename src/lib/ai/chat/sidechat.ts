@@ -2,12 +2,20 @@ import { Chat } from "@ai-sdk/react";
 import { smoothStream } from "ai";
 import { isModelIdAllowed } from "@/lib/ai/models";
 import { useSessionIndex } from "@/lib/store/session/index-store";
+import { sessionDataStore } from "@/lib/store/session/data-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import type { MessageStatus, SessionMeta } from "@/lib/store/session/types";
+import type { SideChatTarget } from "@/lib/sidechat/types";
 import { createSessionAgent } from "./agent";
-import type { ChatUIMessage } from "./message-adapter";
+import { hasPendingApproval, type ChatUIMessage } from "./message-adapter";
 import { userParts } from "./send";
-import { isBusy, liveModelId } from "./session-chat";
+import {
+  chatFor,
+  isAwaitingApproval,
+  isBusy,
+  lastStatusFor,
+  liveModelId,
+} from "./session-chat";
 import { SessionChatTransport, turnBody } from "./transport";
 
 export const SIDE_CHAT_MAX_STEPS = 3;
@@ -153,4 +161,96 @@ export const sendSideChatTurn = async (
     console.error("Side chat send failed", error);
     return error instanceof Error ? error.message : "Side chat failed to send.";
   }
+};
+
+const SESSION_SIDE_CHAT_STARTERS = [
+  "Summarize this thread",
+  "Explain the last reply",
+  "What should I do next?",
+] as const;
+
+/**
+ * Derive the main transcript's current view for seeding: the persisted
+ * messages until the live chat hydrates, then the live chat with the trailing
+ * assistant status applied, matching what the main thread renders.
+ */
+const mainThreadMessages = (
+  sessionId: string,
+  meta: SessionMeta,
+): ChatUIMessage[] => {
+  const mainChat = chatFor(sessionId, meta);
+  const stored =
+    sessionDataStore.getState().cache[sessionId]?.messages ?? [];
+  const ui = mainChat.messages;
+  if (ui.length === 0) return stored;
+
+  const live = mainChat.status === "submitted" || mainChat.status === "streaming";
+  const lastStatus = lastStatusFor(sessionId);
+
+  return ui.flatMap((message, index) => {
+    if (message.role === "system") return [];
+    const isLast = index === ui.length - 1;
+    const status =
+      isLast && message.role === "assistant"
+        ? live
+          ? ("streaming" as const)
+          : (lastStatus ?? undefined)
+        : undefined;
+    if (status === undefined) return [message];
+    return [
+      { ...message, metadata: { ...message.metadata, status } } satisfies ChatUIMessage,
+    ];
+  });
+};
+
+/**
+ * The one session-targeted sidechat adapter: seeds from the session's main
+ * thread, then answers through a transient read-only session agent. Never
+ * reads or writes the floating rail or the main transcript.
+ */
+export const sessionSideChatTarget = (
+  sessionId: string,
+): SideChatTarget | null => {
+  const meta = useSessionIndex.getState().getMeta(sessionId);
+  if (!meta) return null;
+
+  return {
+    key: `session:${sessionId}`,
+    title: "Aside",
+    contextLabel: "Context: whole thread",
+    starters: SESSION_SIDE_CHAT_STARTERS,
+    get fallbackModelId() {
+      return useSessionIndex.getState().getMeta(sessionId)?.modelId ?? meta.modelId;
+    },
+    readOnly: true,
+    emptyHint: "Press 1–3 in an empty box · Esc closes · /btw reopens",
+    isAvailable: () =>
+      Boolean(useSessionIndex.getState().getMeta(sessionId)),
+    create: () => {
+      const current = useSessionIndex.getState().getMeta(sessionId);
+      if (!current) return null;
+
+      const mainChat = chatFor(sessionId, current);
+      const mainBusy =
+        mainChat.status === "submitted" ||
+        mainChat.status === "streaming" ||
+        isBusy(mainChat);
+      const messages = mainThreadMessages(sessionId, current);
+      const pendingApproval =
+        Boolean(current.pendingApproval) ||
+        isAwaitingApproval(sessionId) ||
+        messages.some(hasPendingApproval);
+      const seed = seedSideChatMessages(messages, {
+        busy: mainBusy,
+        pendingApproval,
+      });
+
+      return {
+        chat: createSideChat({ sessionId, meta: current, seed }),
+        seedCount: seed.length,
+      };
+    },
+    guardError: (chat) => sideChatGuardError(chat, sessionId),
+    send: (chat, text) => sendSideChatTurn(chat, sessionId, text),
+  };
 };

@@ -2,9 +2,11 @@ import { describe, expect, test } from "bun:test";
 import {
   defaultChatState,
   defaultJournalState,
+  defaultSideChatState,
   defaultTasksState,
   migratePersistedUIState,
   normalizePersistedUIState,
+  normalizeSideChatState,
 } from "./ui-state";
 
 describe("persisted UI state migration", () => {
@@ -158,5 +160,63 @@ describe("persisted UI state migration", () => {
     expect(normalized.tasksState.view).toBe(defaultTasksState.view);
     expect(normalized.tasksState.filter).toBe(defaultTasksState.filter);
     expect(normalized.intervalState.playerOpen).toBe(true);
+  });
+});
+
+describe("persisted side chat dock state", () => {
+  test("normalizes stored widths into the shared bounds and falls back safely", () => {
+    expect(normalizeSideChatState({ dockWidth: 412 })).toEqual({
+      dockWidth: 412,
+    });
+    expect(normalizeSideChatState({ dockWidth: 120 })).toEqual({
+      dockWidth: 260,
+    });
+    expect(normalizeSideChatState({ dockWidth: 900 })).toEqual({
+      dockWidth: 560,
+    });
+    expect(normalizeSideChatState({ dockWidth: "wide" })).toEqual(
+      defaultSideChatState,
+    );
+    expect(normalizeSideChatState(null)).toEqual(defaultSideChatState);
+  });
+
+  test("migrating v2 adds the default width without touching page state", () => {
+    const migrated = migratePersistedUIState(
+      {
+        chatState: {
+          ...defaultChatState,
+          sidebarOpen: false,
+          railOpen: true,
+          railSection: "tools",
+        },
+        journalState: {
+          ...defaultJournalState,
+          workspace: "research",
+        },
+        tasksState: { ...defaultTasksState, calendarRailOpen: false },
+        intervalState: {
+          preset: "wide-memo",
+          layouts: {},
+          playerOpen: false,
+        },
+      },
+      2,
+    );
+
+    expect(migrated.sideChatState).toEqual(defaultSideChatState);
+    expect(migrated.chatState).toMatchObject({
+      sidebarOpen: false,
+      railOpen: true,
+      railSection: "tools",
+    });
+    expect(migrated.journalState.workspace).toBe("research");
+    expect(migrated.tasksState.calendarRailOpen).toBe(false);
+  });
+
+  test("a persisted side chat width survives normalization", () => {
+    const normalized = normalizePersistedUIState({
+      sideChatState: { dockWidth: 444 },
+    });
+    expect(normalized.sideChatState).toEqual({ dockWidth: 444 });
   });
 });

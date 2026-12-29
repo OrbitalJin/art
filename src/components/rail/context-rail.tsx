@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
-import { useSideChat } from "@/contexts/chat-context";
 import {
   ACCESS_MODE_TONES,
   accessModeLabel,
@@ -32,7 +31,6 @@ import {
 } from "./session-scope";
 import { BudgetSection, SourcesSection } from "./session-telemetry";
 import { InspectorSection } from "./panel";
-import { SideChatPanel } from "./side-chat-panel";
 import { enabledToolCount } from "./tool-scope";
 
 interface SummaryRowProps {
@@ -130,9 +128,7 @@ const SessionOverview: React.FC<{
  * The session's floating context rail: the current Overview, Needs you, Model,
  * Tools, Access and Sources sections on the restored peek/pin shelf.
  */
-export const ContextRail: React.FC<{
-  onFocusMainComposer?: () => void;
-}> = ({ onFocusMainComposer }) => {
+export const ContextRail: React.FC = () => {
   const session = useSessionIndex((state) =>
     state.sessions.find((entry) => entry.id === state.activeId),
   );
@@ -144,8 +140,6 @@ export const ContextRail: React.FC<{
   const accessMode = session?.accessMode ?? "confirm";
   const accessLabel = accessModeLabel(accessMode);
   const accessTone = ACCESS_MODE_TONES[accessMode].text;
-  const { sideChat, discardSideChat, sendSideChat, stopSideChat } =
-    useSideChat();
 
   const tabs = useMemo<RailTab[]>(() => {
     if (!session) return [];
@@ -210,19 +204,6 @@ export const ContextRail: React.FC<{
 
   if (!session) return null;
 
-  const activeSideChat =
-    sideChat && sideChat.sessionId === session.id ? sideChat : null;
-  const closeSideChat = () => {
-    const saved = discardSideChat();
-    if (!saved) return;
-    setChatState({
-      railOpen: saved.open,
-      railPinned: saved.open ? (saved.pinned ?? false) : false,
-      railSection: saved.section,
-    });
-    onFocusMainComposer?.();
-  };
-
   return (
     <RailShell
       label="Session"
@@ -233,20 +214,6 @@ export const ContextRail: React.FC<{
         railSection,
         setRail: setChatState,
       }}
-      takeoverLabel="Aside"
-      takeover={
-        activeSideChat ? (
-          <SideChatPanel
-            key={activeSideChat.chat.id}
-            sideChat={activeSideChat}
-            fallbackModelId={session.modelId}
-            active={railOpen && railPinned}
-            onClose={closeSideChat}
-            onSend={sendSideChat}
-            onStop={stopSideChat}
-          />
-        ) : undefined
-      }
     />
   );
 };

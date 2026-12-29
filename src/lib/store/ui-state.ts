@@ -8,6 +8,10 @@ import {
 } from "@/lib/session-filter";
 import type { TaskFilter, View } from "@/lib/store/tasks/types";
 import { WORKSPACES, type Workspace } from "@/lib/store/journal/types";
+import {
+  SIDECHAT_DOCK_DEFAULT_WIDTH,
+  clampSideChatWidth,
+} from "@/lib/sidechat/width";
 
 export interface RailUIState {
   /** The floating rail is showing, either as a peek or the pinned stack. */
@@ -63,14 +67,20 @@ export interface TasksUIState {
 
 export type IntervalUIState = IntervalState & { playerOpen: boolean };
 
+/** Shared by every side-chat target; the transcript itself is transient. */
+export interface SideChatUIState {
+  dockWidth: number;
+}
+
 export interface PersistedUIState {
   chatState: ChatState;
   journalState: JournalState;
   tasksState: TasksUIState;
   intervalState: IntervalUIState;
+  sideChatState: SideChatUIState;
 }
 
-export const UI_STATE_VERSION = 2;
+export const UI_STATE_VERSION = 3;
 
 export const defaultChatState: ChatState = {
   sidebarOpen: true,
@@ -111,6 +121,10 @@ export const defaultTasksState: TasksUIState = {
   calendarRailOpen: true,
   view: "stream",
   filter: "none",
+};
+
+export const defaultSideChatState: SideChatUIState = {
+  dockWidth: SIDECHAT_DOCK_DEFAULT_WIDTH,
 };
 
 const TASK_VIEWS: readonly string[] = ["stream", "board", "calendar"];
@@ -233,6 +247,15 @@ export function normalizeTasksState(value: unknown): TasksUIState {
   };
 }
 
+export function normalizeSideChatState(value: unknown): SideChatUIState {
+  const raw = asRecord(value);
+  const width =
+    typeof raw.dockWidth === "number" ? raw.dockWidth : Number.NaN;
+  return {
+    dockWidth: clampSideChatWidth(width),
+  };
+}
+
 export function normalizePersistedUIState(
   value: unknown,
 ): PersistedUIState {
@@ -242,6 +265,7 @@ export function normalizePersistedUIState(
     journalState: normalizeJournalState(raw.journalState),
     tasksState: normalizeTasksState(raw.tasksState),
     intervalState: normalizeIntervalUIState(raw.intervalState),
+    sideChatState: normalizeSideChatState(raw.sideChatState),
   };
 }
 

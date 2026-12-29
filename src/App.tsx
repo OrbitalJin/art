@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Layout } from "@/layout/layout";
 import { IntervalContextProvider } from "@/contexts/interval-context";
+import { SideChatProvider } from "@/contexts/side-chat-context";
 import { useAppearanceEffects } from "./hooks/use-appearance-effects";
 import { useRestoreFolderScope } from "./hooks/use-restore-folder-scope";
 import { useArtKeys } from "./hooks/use-art-keys";
@@ -26,30 +27,32 @@ export default function App() {
   useArtKeys();
 
   return (
-    <BrowserRouter>
-      {/* The interval timer outlives the page: navigating away must not stop
-          or reset a running session, so it owns its state above the routes. */}
-      <IntervalContextProvider>
-        <Layout>
-          <Suspense
-            fallback={
-              <div className="flex-1 flex items-center justify-center">
-                <Spinner className="size-8" />
-              </div>
-            }
-          >
-            <Routes>
-              <Route path="/" element={<Navigate to="/session" replace />} />
-              <Route path="/session" element={<Chat />} />
-              <Route path="/session/:sessionId" element={<Chat />} />
-              <Route path="/journal" element={<Journal />} />
-              <Route path="/journal/:pageId" element={<Journal />} />
-              <Route path="/tasks" element={<Tasks />} />
-              <Route path="/interval" element={<Interval />} />
-            </Routes>
-          </Suspense>
-        </Layout>
-      </IntervalContextProvider>
-    </BrowserRouter>
+    <SideChatProvider>
+      <BrowserRouter>
+        {/* The interval timer outlives the page: navigating away must not stop
+            or reset a running session, so it owns its state above the routes. */}
+        <IntervalContextProvider>
+          <Layout>
+            <Suspense
+              fallback={
+                <div className="flex-1 flex items-center justify-center">
+                  <Spinner className="size-8" />
+                </div>
+              }
+            >
+              <Routes>
+                <Route path="/" element={<Navigate to="/session" replace />} />
+                <Route path="/session" element={<Chat />} />
+                <Route path="/session/:sessionId" element={<Chat />} />
+                <Route path="/journal" element={<Journal />} />
+                <Route path="/journal/:pageId" element={<Journal />} />
+                <Route path="/tasks" element={<Tasks />} />
+                <Route path="/interval" element={<Interval />} />
+              </Routes>
+            </Suspense>
+          </Layout>
+        </IntervalContextProvider>
+      </BrowserRouter>
+    </SideChatProvider>
   );
 }

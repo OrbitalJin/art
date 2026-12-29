@@ -11,11 +11,14 @@ import {
   normalizeIntervalUIState,
   normalizeJournalState,
   normalizePersistedUIState,
+  normalizeSideChatState,
   normalizeTasksState,
+  defaultSideChatState,
   type ChatState,
   type IntervalUIState,
   type JournalState,
   type PersistedUIState,
+  type SideChatUIState,
   type TasksUIState,
 } from "@/lib/store/ui-state";
 
@@ -29,6 +32,7 @@ interface SettingsState {
   journalState: JournalState;
   tasksState: TasksUIState;
   intervalState: IntervalUIState;
+  sideChatState: SideChatUIState;
   settingsDialogOpen: boolean;
   /** Memory's browser opens over the workspace instead of owning a page. */
   memoryDialogOpen: boolean;
@@ -43,6 +47,7 @@ interface SettingsState {
   setJournalState: (partial: Partial<JournalState>) => void;
   setTasksState: (partial: Partial<TasksUIState>) => void;
   setIntervalState: (partial: Partial<IntervalUIState>) => void;
+  setSideChatState: (partial: Partial<SideChatUIState>) => void;
   openMemoryDialog: (request?: MemoryDialogRequest) => void;
   setMemoryDialogOpen: (open: boolean) => void;
   setSettingsDialogOpen: (open: boolean) => void;
@@ -58,6 +63,7 @@ export const useUIStateStore = create<SettingsState>()(
       journalState: { ...defaultJournalState },
       tasksState: { ...defaultTasksState },
       intervalState: normalizeIntervalUIState(null),
+      sideChatState: { ...defaultSideChatState },
       settingsDialogOpen: false,
       memoryDialogOpen: false,
       memoryDialogRequest: null,
@@ -82,6 +88,13 @@ export const useUIStateStore = create<SettingsState>()(
       setIntervalState: (partial: Partial<IntervalUIState>) =>
         set((state) => ({
           intervalState: { ...state.intervalState, ...partial },
+        })),
+      setSideChatState: (partial: Partial<SideChatUIState>) =>
+        set((state) => ({
+          sideChatState: normalizeSideChatState({
+            ...state.sideChatState,
+            ...partial,
+          }),
         })),
       openMemoryDialog: (request) =>
         set({ memoryDialogOpen: true, memoryDialogRequest: request ?? null }),
@@ -111,6 +124,7 @@ export const useUIStateStore = create<SettingsState>()(
         journalState: state.journalState,
         tasksState: state.tasksState,
         intervalState: state.intervalState,
+        sideChatState: state.sideChatState,
       }),
       migrate: (persisted, version) =>
         migratePersistedUIState(persisted, version),
@@ -124,6 +138,7 @@ export const useUIStateStore = create<SettingsState>()(
           journalState: saved.journalState,
           tasksState: saved.tasksState,
           intervalState: saved.intervalState,
+          sideChatState: saved.sideChatState,
         } as SettingsState;
       },
     },

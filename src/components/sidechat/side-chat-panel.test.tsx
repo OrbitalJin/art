@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { Chat } from "@ai-sdk/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { SideChatState } from "@/contexts/chat-context";
 import type { ChatUIMessage } from "@/lib/ai/chat/message-adapter";
+import type { SideChatState, SideChatTarget } from "@/lib/sidechat/types";
 import { SideChatPanel } from "./side-chat-panel";
 
 const noop = () => {};
@@ -20,11 +20,33 @@ const message = (
     metadata: { createdAt: 1, ...metadata },
   }) as ChatUIMessage;
 
-const renderPanel = (sideChat: SideChatState) =>
+const target = (overrides: Partial<SideChatTarget> = {}): SideChatTarget => ({
+  key: "session:session-1",
+  title: "Aside",
+  contextLabel: "Context: whole thread",
+  starters: [
+    "Summarize this thread",
+    "Explain the last reply",
+    "What should I do next?",
+  ],
+  fallbackModelId: "model-1",
+  readOnly: true,
+  emptyHint: "Press 1–3 in an empty box · Esc closes · /btw reopens",
+  isAvailable: () => true,
+  create: () => null,
+  guardError: () => null,
+  send: async () => null,
+  ...overrides,
+});
+
+const renderPanel = (
+  sideChat: SideChatState,
+  panelTarget: SideChatTarget = target(),
+) =>
   renderToStaticMarkup(
     <SideChatPanel
       sideChat={sideChat}
-      fallbackModelId="model-1"
+      target={panelTarget}
       onClose={noop}
       onSend={() => false}
       onStop={noop}
@@ -34,11 +56,12 @@ const renderPanel = (sideChat: SideChatState) =>
 const sideChatWith = (
   messages: ChatUIMessage[],
   overrides: Partial<SideChatState> = {},
+  panelTarget: SideChatTarget = target(),
 ): SideChatState => ({
-  sessionId: "session-1",
+  target: panelTarget,
   chat: new Chat<ChatUIMessage>({ id: "panel-test", messages }),
   seedCount: 0,
-  savedRail: { open: true, section: "tools" },
+  visible: true,
   focusToken: 0,
   error: null,
   ...overrides,
@@ -62,6 +85,31 @@ describe("SideChatPanel", () => {
     expect(markup).toContain("Ask aside…");
     expect(markup).toContain('aria-label="Close side chat and discard it"');
     expect(markup).toContain('aria-label="Send aside"');
+  });
+
+  test("takes title, context label, starters, hint, and model from the target", () => {
+    const pageTarget = target({
+      key: "page:page-1",
+      title: "Page aside",
+      contextLabel: "Context: current page",
+      starters: ["Outline this page"],
+      fallbackModelId: "model-2",
+      readOnly: false,
+      emptyHint: "Press 1 · Esc hides",
+    });
+    const markup = renderPanel(
+      sideChatWith([], {}, pageTarget),
+      pageTarget,
+    );
+
+    expect(markup).toContain("Page aside");
+    expect(markup).toContain("Not saved");
+    expect(markup).not.toContain("Read-only · not saved");
+    expect(markup).toContain("Context: current page");
+    expect(markup).toContain("Outline this page");
+    expect(markup).not.toContain("Summarize this thread");
+    expect(markup).toContain("Press 1 · Esc hides");
+    expect(markup).not.toContain("/btw reopens");
   });
 
   test("hides seed context and renders turns with copy, model, stopped, and inline error", () => {

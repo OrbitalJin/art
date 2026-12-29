@@ -4,10 +4,8 @@ import React, {
   useContext,
   useEffect,
   useMemo,
-  useRef,
-  useState,
 } from "react";
-import { Chat, useChat } from "@ai-sdk/react";
+import { useChat } from "@ai-sdk/react";
 import { toast } from "sonner";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { useSession, sessionDataStore } from "@/lib/store/session/data-store";
@@ -26,19 +24,11 @@ import {
   chatFor,
   ensureSessionChat,
   isAwaitingApproval,
-  isBusy,
   lastStatusFor,
 } from "@/lib/ai/chat/session-chat";
 import { sendToChat, userParts } from "@/lib/ai/chat/send";
 import {
-  createSideChat,
-  seedSideChatMessages,
-  sendSideChatTurn,
-  sideChatGuardError,
-} from "@/lib/ai/chat/sidechat";
-import {
   attachmentsOf,
-  hasPendingApproval,
   type ChatUIMessage,
 } from "@/lib/ai/chat/message-adapter";
 
@@ -59,39 +49,8 @@ interface ChatMessagesValues {
   editMessage: (messageId: string, text: string) => void;
 }
 
-export interface SavedRailState {
-  open: boolean;
-  section: string | null;
-  pinned?: boolean;
-}
-
-export interface SideChatState {
-  sessionId: string;
-  chat: Chat<ChatUIMessage>;
-  /** Seed messages are hidden context; turns start after this index. */
-  seedCount: number;
-  /** The floating rail state to restore on an explicit close. */
-  savedRail: SavedRailState;
-  /** Bumped when the aside input should take focus again. */
-  focusToken: number;
-  /** Inline send error; stream errors come from the chat itself. */
-  error: string | null;
-}
-
-interface SideChatValues {
-  sideChat: SideChatState | null;
-  openSideChat: (input: {
-    savedRail: SavedRailState;
-    question?: string;
-  }) => Promise<void>;
-  sendSideChat: (text: string) => boolean;
-  stopSideChat: () => void;
-  discardSideChat: () => SavedRailState | null;
-}
-
 const ChatInputContext = createContext<ChatInputValues | null>(null);
 const ChatMessagesContext = createContext<ChatMessagesValues | null>(null);
-const SideChatContext = createContext<SideChatValues | null>(null);
 
 /** Resolve the reference tokens in a draft to the entries that still exist. */
 const resolveRefs = (text: string): JournalRef[] => {
@@ -251,192 +210,6 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   }, [activeId, uiMessages, sessionData, chatStatus]);
 
-  const [sideChat, setSideChat] = useState<SideChatState | null>(null);
-  const sideChatRef = useRef<SideChatState | null>(null);
-  const sideChatEpochRef = useRef(0);
-
-  const updateSideChat = useCallback((next: SideChatState | null) => {
-    sideChatRef.current = next;
-    setSideChat(next);
-  }, []);
-
-  const discardSideChat = useCallback((): SavedRailState | null => {
-    sideChatEpochRef.current += 1;
-    const current = sideChatRef.current;
-    if (!current) return null;
-
-    sideChatRef.current = null;
-    setSideChat(null);
-    const saved = current.savedRail;
-    // Teardown is best effort; a closed side chat never touches session state.
-    void (async () => {
-      try {
-        await current.chat.stop();
-      } catch (error) {
-        console.error("Side chat stop failed", error);
-      }
-      try {
-        await current.chat.dispose();
-      } catch (error) {
-        console.error("Side chat dispose failed", error);
-      }
-    })();
-    return saved;
-  }, []);
-
-  // A side chat belongs to one session only; switching sessions discards it.
-  useEffect(() => {
-    const current = sideChatRef.current;
-    if (current && current.sessionId !== activeId) void discardSideChat();
-  }, [activeId, discardSideChat]);
-
-  useEffect(
-    () => () => {
-      void discardSideChat();
-    },
-    [discardSideChat],
-  );
-
-  const sendSideChatText = useCallback(
-    (side: SideChatState, text: string, epoch: number): boolean => {
-      const trimmed = text.trim();
-      if (!trimmed) return false;
-
-      const isCurrent = () =>
-        sideChatRef.current === side &&
-        sideChatEpochRef.current === epoch;
-
-      const guard = sideChatGuardError(side.chat, side.sessionId);
-      if (guard) {
-        if (isCurrent()) updateSideChat({ ...side, error: guard });
-        return false;
-      }
-
-      if (side.error !== null && isCurrent()) {
-        updateSideChat({ ...side, error: null });
-      }
-
-      void sendSideChatTurn(side.chat, side.sessionId, trimmed).then((error) => {
-        if (!error) return;
-        const current = sideChatRef.current;
-        if (current !== side || sideChatEpochRef.current !== epoch) return;
-        updateSideChat({ ...current, error });
-      });
-      return true;
-    },
-    [updateSideChat],
-  );
-
-  const openSideChat = useCallback(
-    async ({
-      savedRail,
-      question,
-    }: {
-      savedRail: SavedRailState;
-      question?: string;
-    }) => {
-      if (!activeId || !activeMeta) return;
-      const sessionId = activeId;
-      const existing = sideChatRef.current;
-
-      // Keep an active side chat; only refocus it and send into it.
-      if (existing && existing.sessionId === sessionId) {
-        const next = {
-          ...existing,
-          focusToken: existing.focusToken + 1,
-        };
-        updateSideChat(next);
-        if (question?.trim()) {
-          sendSideChatText(next, question, sideChatEpochRef.current);
-        }
-        return;
-      }
-
-      if (existing) discardSideChat();
-
-      const epoch = sideChatEpochRef.current + 1;
-      sideChatEpochRef.current = epoch;
-
-      const mainBusy =
-        chatStatus === "submitted" ||
-        chatStatus === "streaming" ||
-        isBusy(chat);
-      const pendingApproval =
-        Boolean(activeMeta.pendingApproval) ||
-        (activeId ? isAwaitingApproval(activeId) : false) ||
-        messages.some(hasPendingApproval);
-      const seed = seedSideChatMessages(messages, {
-        busy: mainBusy,
-        pendingApproval,
-      });
-
-      // The snapshot or an open could race a session switch or close.
-      if (
-        sideChatEpochRef.current !== epoch ||
-        useSessionIndex.getState().activeId !== sessionId
-      ) {
-        return;
-      }
-
-      const side: SideChatState = {
-        sessionId,
-        chat: createSideChat({ sessionId, meta: activeMeta, seed }),
-        seedCount: seed.length,
-        savedRail,
-        focusToken: 0,
-        error: null,
-      };
-      updateSideChat(side);
-      if (question?.trim()) {
-        sendSideChatText(side, question, epoch);
-      }
-    },
-    [
-      activeId,
-      activeMeta,
-      chatStatus,
-      chat,
-      messages,
-      updateSideChat,
-      discardSideChat,
-      sendSideChatText,
-    ],
-  );
-
-  const sendSideChat = useCallback(
-    (text: string): boolean => {
-      const current = sideChatRef.current;
-      if (!current) return false;
-      return sendSideChatText(current, text, sideChatEpochRef.current);
-    },
-    [sendSideChatText],
-  );
-
-  const stopSideChat = useCallback(() => {
-    const current = sideChatRef.current;
-    if (!current) return;
-    void current.chat.stop().catch((error) => {
-      console.error("Side chat stop failed", error);
-    });
-  }, []);
-
-  const sideChatValue = useMemo(
-    () => ({
-      sideChat,
-      openSideChat,
-      sendSideChat,
-      stopSideChat,
-      discardSideChat,
-    }),
-    [
-      sideChat,
-      openSideChat,
-      sendSideChat,
-      stopSideChat,
-      discardSideChat,
-    ],
-  );
-
   const inputValue = useMemo(
     () => ({
       prompt,
@@ -467,9 +240,7 @@ export const ChatProvider: React.FC<{ children: React.ReactNode }> = ({
   return (
     <ChatMessagesContext.Provider value={messagesValue}>
       <ChatInputContext.Provider value={inputValue}>
-        <SideChatContext.Provider value={sideChatValue}>
-          {children}
-        </SideChatContext.Provider>
+        {children}
       </ChatInputContext.Provider>
     </ChatMessagesContext.Provider>
   );
@@ -487,14 +258,6 @@ export const useChatMessages = () => {
   const context = useContext(ChatMessagesContext);
   if (!context) {
     throw new Error("useChatMessages must be used within ChatProvider");
-  }
-  return context;
-};
-
-export const useSideChat = () => {
-  const context = useContext(SideChatContext);
-  if (!context) {
-    throw new Error("useSideChat must be used within ChatProvider");
   }
   return context;
 };
