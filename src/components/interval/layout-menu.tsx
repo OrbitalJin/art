@@ -1,4 +1,4 @@
-import { Check, Move, SlidersHorizontal } from "lucide-react";
+import { Check, Move, PanelsLeftRight } from "lucide-react";
 import {
   Popover,
   PopoverContent,
@@ -80,7 +80,7 @@ export const LayoutMenu: React.FC<LayoutMenuProps> = ({
         />
       }
     >
-      <SlidersHorizontal className="size-3.5" strokeWidth={1.75} />
+      <PanelsLeftRight className="size-3.5" strokeWidth={1.75} />
     </PopoverTrigger>
 
     <PopoverContent
