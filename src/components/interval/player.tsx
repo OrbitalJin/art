@@ -30,7 +30,7 @@ import { useIntervalStore } from "@/lib/store/use-interval-store";
 import { cn, getYoutubeThumbnail } from "@/lib/utils";
 
 const railButtonClassName =
-  "size-7 shrink-0 rounded-full text-content-secondary hover:bg-accent hover:text-accent-foreground";
+  "size-7 shrink-0 rounded-md text-content-secondary hover:bg-accent hover:text-accent-foreground";
 
 const TrackArtwork: React.FC<{ item: { url: string; title?: string } | null }> = ({
   item,
@@ -38,7 +38,7 @@ const TrackArtwork: React.FC<{ item: { url: string; title?: string } | null }> =
   const thumbnailUrl = getYoutubeThumbnail(item?.url || "");
 
   return (
-    <span className="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-muted text-muted-foreground">
+    <span className="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-muted-foreground">
       {thumbnailUrl ? (
         <img
           src={thumbnailUrl}
@@ -90,7 +90,7 @@ const VolumeControl: React.FC<{
         align="center"
         side="top"
         sideOffset={20}
-        className="w-auto min-w-0 gap-0 rounded-full border border-border bg-popover p-0 text-popover-foreground shadow-lg ring-0"
+        className="w-auto min-w-0 gap-0 rounded-xl border border-border bg-popover p-0 text-popover-foreground shadow-lg ring-0"
       >
         <div className="flex items-center gap-2.5 py-1.5 pr-3 pl-2">
           <Button
@@ -101,7 +101,7 @@ const VolumeControl: React.FC<{
             title={silent ? "Unmute" : "Mute"}
             onClick={toggleMute}
             disabled={disabled}
-            className="size-6 shrink-0 rounded-full text-content-secondary hover:bg-accent hover:text-foreground"
+            className="size-6 shrink-0 rounded-md text-content-secondary hover:bg-accent hover:text-foreground"
           >
             {silent ? (
               <VolumeX className="size-3" />
@@ -231,7 +231,7 @@ export const PlayerRail: React.FC = () => {
           title={playing ? "Pause" : "Play"}
           disabled={!hasTrack}
           onClick={togglePlay}
-          className="size-8 rounded-full shadow-sm"
+          className="size-8 rounded-lg shadow-sm"
         >
           {playing ? (
             <Pause className="size-4 fill-current" />

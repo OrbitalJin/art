@@ -87,13 +87,10 @@ export const LayoutMenu: React.FC<LayoutMenuProps> = ({
       align="start"
       side="bottom"
       sideOffset={6}
-      className="w-[212px] gap-0 rounded-[10px] border border-border bg-popover p-1.5 text-popover-foreground shadow-lg ring-0"
+      className="w-[212px] gap-0 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg ring-0"
     >
-      <div className="flex items-center justify-between px-1.5 pt-0.5 pb-1">
-        <span className="text-[10.5px] font-semibold">Layout</span>
-        <kbd className="inline-flex h-4 items-center rounded-sm border border-border bg-muted px-1 font-mono text-[8px] text-muted-foreground">
-          Esc
-        </kbd>
+      <div className="flex items-center px-1.5 pt-0.5 pb-1 text-[10.5px] font-semibold">
+        Layout
       </div>
 
       <div className="flex flex-col gap-px">

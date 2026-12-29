@@ -110,18 +110,18 @@ export const PlaybackSeekBar: React.FC<PlaybackSeekBarProps> = ({
       >
         <div
           className={cn(
-            "relative w-full overflow-hidden rounded-full bg-muted",
+            "relative w-full overflow-hidden rounded-sm bg-muted",
             dock ? "h-[3px]" : "h-[2px]",
           )}
         >
           <div
-            className="absolute inset-y-0 left-0 rounded-full bg-primary"
+            className="absolute inset-y-0 left-0 rounded-sm bg-primary"
             style={{ width: `${progress}%` }}
           />
         </div>
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary ring-2 ring-background"
+          className="pointer-events-none absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-sm bg-primary ring-2 ring-background"
           style={{ left: `${progress}%` }}
         />
       </div>

@@ -60,13 +60,13 @@ export const PlaylistMenuButton: React.FC<{
             size="icon"
             aria-label="Open playlist"
             title="Open playlist"
-            className="relative size-7 rounded-md bg-accent text-primary hover:bg-accent hover:text-primary"
+            className="relative size-7 shrink-0 rounded-md text-content-secondary hover:bg-accent hover:text-accent-foreground"
           />
         }
       >
         <ListMusic className="size-3.5" />
         {playlist.length > 0 ? (
-          <span className="absolute -top-1 -right-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-0.5 font-mono text-[8px] leading-none font-semibold text-primary-foreground ring-2 ring-card tabular-nums">
+          <span className="absolute -top-1 -right-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-sm bg-primary px-0.5 font-mono text-[8px] leading-none font-semibold text-primary-foreground ring-2 ring-card tabular-nums">
             {playlist.length}
           </span>
         ) : null}
@@ -78,16 +78,13 @@ export const PlaylistMenuButton: React.FC<{
         sideOffset={20}
         className="w-[360px] max-w-[calc(100vw-1rem)] gap-0 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-lg ring-0"
       >
-        <div className="flex h-7 items-center justify-between px-1.5">
+        <div className="flex h-7 items-center px-1.5">
           <span className="flex items-baseline gap-1.5 text-[11px] font-semibold text-foreground">
             Playlist
             <span className="font-mono text-[9px] font-normal text-content-tertiary tabular-nums">
               {playlist.length}
             </span>
           </span>
-          <kbd className="inline-flex h-4 items-center rounded-sm border border-border bg-muted px-1 font-mono text-[8px] text-muted-foreground">
-            Esc
-          </kbd>
         </div>
 
         <div className="mt-1 flex max-h-[264px] flex-col gap-0.5 overflow-y-auto">
