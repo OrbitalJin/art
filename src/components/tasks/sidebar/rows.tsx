@@ -46,8 +46,8 @@ export const TaskRow: React.FC<Props> = ({
       onClick={onSelect}
       onKeyDown={handleKeyDown}
       className={cn(
-        "group flex h-[1.875rem] w-full min-w-0 cursor-pointer items-center gap-2 select-none",
-        "rounded-md px-1.5 text-sm outline-none transition-colors",
+        "group flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 select-none",
+        "rounded-md px-2 text-sm outline-none transition-colors",
         "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
         active
           ? "bg-accent text-foreground"

@@ -11,8 +11,8 @@ import {
 import { Button } from "@base-ui/react";
 
 const navButtonClassName = cn(
-  "flex size-7 shrink-0 items-center justify-center rounded-[6px] text-content-secondary",
-  "outline-none transition-colors hover:bg-accent hover:text-foreground",
+  "flex size-8 shrink-0 items-center justify-center rounded-md text-content-secondary",
+  "outline-none transition-colors hover:bg-accent hover:text-accent-foreground",
   "focus-visible:ring-2 focus-visible:ring-ring/50"
 );
 
@@ -45,7 +45,7 @@ export const TaskCalendarNav: React.FC = () => {
   const stepYear = (delta: number) => setPickerYear((year) => year + delta);
 
   return (
-    <div className="flex shrink-0 items-center gap-1 px-2 py-1">
+    <div className="mb-2 flex h-8 shrink-0 items-center gap-1 px-2">
       <button
         type="button"
         aria-label="Previous month"
@@ -64,7 +64,7 @@ export const TaskCalendarNav: React.FC = () => {
               className={cn(
                 "flex h-full min-w-0 flex-1 items-center justify-center",
                 "text-xs text-content-secondary outline-none cursor-pointer transition-colors",
-                "hover:text-content-primary focus-visible:ring-2 focus-visible:ring-ring/50"
+                "hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
               )}
             />
           }

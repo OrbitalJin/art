@@ -344,7 +344,7 @@ export const SessionListItem: React.FC<Props> = ({
       active={active}
       canOpen={canOpen}
       onOpen={handleOpen}
-      className="h-[1.875rem] items-center gap-2 rounded-md px-1.5 text-sm"
+      className="h-8 items-center gap-2 rounded-md px-2 text-sm"
     >
       {branchOf && (
         <BranchLink

@@ -5,6 +5,7 @@ import {
   Folder,
   Inbox,
   Layers,
+  ListFilter,
   LockKeyhole,
   Plus,
   Sun,
@@ -94,14 +95,10 @@ export const TasksSidebarContent: React.FC<Props> = ({
         addShortcut="newItem"
       />
 
-      {currentView === "calendar" ? (
-        <div className="pt-1">
-          <TaskCalendarNav />
-        </div>
-      ) : null}
+      {currentView === "calendar" ? <TaskCalendarNav /> : null}
 
-      <div className="min-h-0 flex-1 overflow-y-auto pb-2">
-        <div className="flex flex-col gap-1 px-1.5 pt-2">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="flex flex-col gap-2 px-2 pb-2">
           <TaskRow
             label="All tasks"
             count={counts.all}
@@ -164,9 +161,9 @@ export const TasksSidebarContent: React.FC<Props> = ({
               <button
                 type="button"
                 className={cn(
-                  "flex h-7 w-full items-center gap-2 rounded-md px-1.5",
-                  "text-xs text-content-secondary outline-none transition-colors",
-                  "hover:bg-accent hover:text-foreground",
+                  "flex h-8 w-full items-center gap-2 rounded-md px-2",
+                  "text-sm text-content-secondary outline-none transition-colors",
+                  "hover:bg-accent hover:text-accent-foreground",
                   "focus-visible:ring-2 focus-visible:ring-ring/50",
                 )}
               >
@@ -184,6 +181,7 @@ export const TasksSidebarContent: React.FC<Props> = ({
           count={VIEWS.length}
           open={viewsOpen}
           setOpen={setViewsOpen}
+          icon={ListFilter}
         >
           {VIEWS.map(({ id, label, icon: Icon }) => (
             <TaskRow
@@ -204,10 +202,12 @@ export const TasksSidebarContent: React.FC<Props> = ({
       </div>
 
       <div className={sidebarFooterClassName}>
-        <span
-          aria-hidden
-          className="size-1.5 shrink-0 rounded-full bg-amber-500 ring-[3px] ring-amber-500/15"
-        />
+        <span className="flex size-4 shrink-0 items-center justify-center">
+          <span
+            aria-hidden
+            className="size-1.5 rounded-full bg-amber-500 ring-[3px] ring-amber-500/15"
+          />
+        </span>
         {counts.due} due · {counts.blocked} blocked
       </div>
 

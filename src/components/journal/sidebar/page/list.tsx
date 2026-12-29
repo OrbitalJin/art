@@ -20,7 +20,7 @@ const PageRows: React.FC<{
   pages: PageMeta[];
   activeId: string | null;
 }> = ({ pages, activeId }) => (
-  <div className="flex flex-col gap-1">
+  <div className="flex flex-col gap-2">
     {pages.map((page) => (
       <PageListItem
         key={page.id}
@@ -98,11 +98,18 @@ export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
   const hasThisMonth = byGroup.thisMonth.length > 0;
   const hasOlder = byGroup.older.length > 0;
   const hasArchived = archived.length > 0;
+  const hasListedGroups =
+    hasPinned ||
+    hasToday ||
+    hasYesterday ||
+    hasThisWeek ||
+    hasThisMonth ||
+    hasOlder;
 
   return (
     <div className="min-w-0 flex-1 overflow-hidden">
       <ScrollArea className="h-full scroll-fade-y [&>[data-slot=scroll-area-viewport]>div]:block!">
-        <div className="flex min-w-0 flex-col pb-3">
+        <div className="flex min-w-0 flex-col">
           {hasPinned ? (
             <SidebarSection
               title="Pinned"
@@ -175,13 +182,16 @@ export const PageList: React.FC<Props> = ({ query, selectedTags }) => {
               count={archived.length}
               open={journalState.archivedOpen}
               setOpen={(open) => setJournalState({ archivedOpen: open })}
+              className={
+                hasListedGroups ? "border-t border-border" : undefined
+              }
             >
               <PageRows pages={archived} activeId={activeId} />
             </SidebarSection>
           ) : null}
 
           {isEmpty && (
-            <div className="flex h-full items-center justify-center px-3 py-8 text-sm text-content-tertiary">
+            <div className="flex h-full items-center justify-center px-4 py-10 text-sm text-content-tertiary">
               {emptyLabel}
             </div>
           )}

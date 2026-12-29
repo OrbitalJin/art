@@ -167,14 +167,14 @@ export const SidebarHeader: React.FC<Props> = ({
       </SidebarSearch>
 
       {selectedTags.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1 border-b border-border bg-card px-3 py-2">
+        <div className="flex flex-wrap items-center gap-2 px-4 pb-2">
           {selectedTags.map((tag) => (
             <button
               key={tag}
               type="button"
               onClick={() => clearTag(tag)}
               className={cn(
-                "inline-flex items-center gap-1 rounded-sm border border-border bg-muted px-1.5 py-0.5",
+                "inline-flex items-center gap-1 rounded-md border border-border bg-muted px-2 py-0.5",
                 "font-mono text-xs text-foreground outline-none transition-colors",
                 "hover:bg-accent hover:text-accent-foreground",
                 "focus-visible:ring-2 focus-visible:ring-ring/50",
@@ -187,7 +187,7 @@ export const SidebarHeader: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setSelectedTags([])}
-            className="ml-0.5 text-xs text-content-secondary transition-colors hover:text-destructive"
+            className="ml-1 text-xs text-content-secondary transition-colors hover:text-destructive"
           >
             Clear
           </button>

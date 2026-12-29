@@ -26,9 +26,9 @@ interface HeadProps {
  * only collapse control.
  */
 export const SidebarHead: React.FC<HeadProps> = ({ label, title }) => (
-  <header className="flex h-9 shrink-0 items-center border-b border-border bg-card px-3">
+  <header className="flex h-9 shrink-0 items-center border-b border-border bg-card px-2">
     {title ?? (
-      <span className="min-w-0 truncate text-sm font-semibold text-foreground">
+      <span className="min-w-0 truncate px-2 text-sm font-semibold text-foreground">
         {label}
       </span>
     )}
@@ -60,16 +60,16 @@ export const SidebarSwitcher: React.FC<SwitcherProps> = ({
             type="button"
             aria-label={`${description}: ${label}`}
             className={cn(
-              "-ml-2 flex h-[1.875rem] min-w-0 max-w-[13.75rem] items-center gap-1.5 rounded-md px-2",
+              "flex h-8 min-w-0 max-w-[13.75rem] items-center gap-2 rounded-md px-2",
               "text-left outline-none transition-colors",
-              "text-foreground hover:bg-accent",
+              "text-foreground hover:bg-accent hover:text-accent-foreground",
               "focus-visible:ring-2 focus-visible:ring-ring/50",
-              open && "bg-accent",
+              open && "bg-accent text-accent-foreground",
             )}
           />
         }
       >
-        <span className="flex size-3 shrink-0 items-center justify-center text-primary">
+        <span className="flex size-4 shrink-0 items-center justify-center text-primary">
           {icon}
         </span>
         <span className="min-w-0 truncate text-sm font-semibold text-foreground">
@@ -116,12 +116,14 @@ export const SidebarSearch: React.FC<SearchProps> = ({
   addShortcut,
   children,
 }) => (
-  <div className="shrink-0 border-b border-border bg-background">
-    <div className="flex h-[2.125rem] items-center gap-2 rounded-md pl-3 pr-2">
-      <Search
-        strokeWidth={1.75}
-        className="size-3 shrink-0 text-content-secondary"
-      />
+  <div className="shrink-0 px-2 py-2">
+    <div className="flex h-8 items-center gap-2 rounded-md bg-muted pl-2 pr-1 transition-shadow focus-within:ring-2 focus-within:ring-ring/50">
+      <span className="flex size-4 shrink-0 items-center justify-center">
+        <Search
+          strokeWidth={1.75}
+          className="size-3.5 text-content-secondary"
+        />
+      </span>
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -164,14 +166,15 @@ interface SectionProps {
   icon?: LucideIcon;
   /** A header for a list that cannot fold: filtered results, pinned blocks. */
   static?: boolean;
+  className?: string;
   children: ReactNode;
 }
 
 /** The panel's foot bar: every sidebar ends on the same 36px strip. */
 export const sidebarFooterClassName =
-  "flex h-9 shrink-0 items-center gap-2 border-t border-border bg-card px-3 text-xs text-content-secondary";
+  "flex h-9 shrink-0 items-center gap-2 border-t border-border bg-card px-4 text-xs text-content-secondary";
 
-/** A flat natural-case group label with a mono count. */
+/** A flat natural-case group label with a mono count and a fold chevron. */
 export const SidebarSection: React.FC<SectionProps> = ({
   title,
   count,
@@ -179,11 +182,14 @@ export const SidebarSection: React.FC<SectionProps> = ({
   setOpen,
   icon: Icon,
   static: isStatic = false,
+  className,
   children,
 }) => {
   const headClassName = cn(
-    "flex min-h-7 w-full items-center gap-2 rounded-md px-3 pt-3 pb-1 text-left",
-    "text-xs font-medium tracking-[0.01em] text-content-secondary",
+    "flex h-8 w-full items-center gap-2 rounded-md px-2 text-left",
+    "text-sm font-medium text-content-secondary",
+    !isStatic &&
+      "outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
   );
 
   const head = (
@@ -193,37 +199,42 @@ export const SidebarSection: React.FC<SectionProps> = ({
           <Icon strokeWidth={1.75} className="size-3" />
         </span>
       ) : null}
-      <span className="truncate">{title}</span>
-      <span className="ml-auto font-mono text-xs tabular-nums text-content-tertiary">
+      <span className="flex min-w-0 items-center gap-1">
+        <span className="truncate">{title}</span>
+        {!isStatic ? (
+          <ChevronDown
+            strokeWidth={1.75}
+            className={cn(
+              "size-3 shrink-0 text-content-tertiary transition-transform duration-150",
+              !open && "-rotate-90",
+            )}
+          />
+        ) : null}
+      </span>
+      <span className="ml-auto shrink-0 font-mono text-xs tabular-nums text-content-tertiary">
         {count}
       </span>
     </>
   );
 
   return (
-    <section className="pb-1">
-      <div className="px-0 pt-1">
-        {isStatic ? (
-          <div className={headClassName}>{head}</div>
-        ) : (
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-label={`${title}, ${count}`}
-            onClick={() => setOpen?.(!open)}
-            className={cn(
-              "outline-none transition-colors hover:text-foreground",
-              "focus-visible:ring-2 focus-visible:ring-ring/50",
-              headClassName,
-            )}
-          >
-            {head}
-          </button>
-        )}
-        {isStatic || open ? (
-          <div className="flex flex-col gap-1 px-1.5">{children}</div>
-        ) : null}
-      </div>
+    <section className={cn("px-2 pb-2", className)}>
+      {isStatic ? (
+        <div className={headClassName}>{head}</div>
+      ) : (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-label={`${title}, ${count}`}
+          onClick={() => setOpen?.(!open)}
+          className={headClassName}
+        >
+          {head}
+        </button>
+      )}
+      {isStatic || open ? (
+        <div className="mt-2 flex flex-col gap-2">{children}</div>
+      ) : null}
     </section>
   );
 };
