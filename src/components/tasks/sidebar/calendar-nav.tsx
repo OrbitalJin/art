@@ -45,7 +45,7 @@ export const TaskCalendarNav: React.FC = () => {
   const stepYear = (delta: number) => setPickerYear((year) => year + delta);
 
   return (
-    <div className="mb-2 flex h-8 shrink-0 items-center gap-1 px-2">
+    <div className="mt-2 flex h-8 shrink-0 items-center gap-1 px-2">
       <button
         type="button"
         aria-label="Previous month"

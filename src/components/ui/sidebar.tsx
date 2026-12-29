@@ -116,19 +116,17 @@ export const SidebarSearch: React.FC<SearchProps> = ({
   addShortcut,
   children,
 }) => (
-  <div className="shrink-0 px-2 py-2">
-    <div className="flex h-8 items-center gap-2 rounded-md bg-muted pl-2 pr-1 transition-shadow focus-within:ring-2 focus-within:ring-ring/50">
-      <span className="flex size-4 shrink-0 items-center justify-center">
-        <Search
-          strokeWidth={1.75}
-          className="size-3.5 text-content-secondary"
-        />
-      </span>
+  <div className="shrink-0 border-b border-border bg-background">
+    <div className="flex h-[2.125rem] items-center gap-2 rounded-md pl-3 pr-2">
+      <Search
+        strokeWidth={1.75}
+        className="size-3 shrink-0 text-content-secondary"
+      />
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}
         aria-label={placeholder}
-        className="min-w-0 flex-1 bg-transparent p-0 text-sm text-foreground outline-none placeholder:text-content-secondary"
+        className="min-w-0 flex-1 bg-transparent p-0 text-xs text-foreground outline-none placeholder:text-content-secondary"
         placeholder={placeholder}
       />
       {children}
@@ -187,7 +185,7 @@ export const SidebarSection: React.FC<SectionProps> = ({
 }) => {
   const headClassName = cn(
     "flex h-8 w-full items-center gap-2 rounded-md px-2 text-left",
-    "text-sm font-medium text-content-secondary",
+    "text-xs font-medium text-content-secondary",
     !isStatic &&
       "outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50",
   );

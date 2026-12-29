@@ -98,7 +98,7 @@ export const TasksSidebarContent: React.FC<Props> = ({
       {currentView === "calendar" ? <TaskCalendarNav /> : null}
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="flex flex-col gap-2 px-2 pb-2">
+        <div className="flex flex-col gap-2 px-2 pt-2 pb-2">
           <TaskRow
             label="All tasks"
             count={counts.all}
@@ -162,7 +162,7 @@ export const TasksSidebarContent: React.FC<Props> = ({
                 type="button"
                 className={cn(
                   "flex h-8 w-full items-center gap-2 rounded-md px-2",
-                  "text-sm text-content-secondary outline-none transition-colors",
+                  "text-xs text-content-secondary outline-none transition-colors",
                   "hover:bg-accent hover:text-accent-foreground",
                   "focus-visible:ring-2 focus-visible:ring-ring/50",
                 )}

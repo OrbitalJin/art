@@ -87,7 +87,7 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
     <>
       <div className="min-w-0 flex-1 overflow-hidden">
         <ScrollArea className="h-full scroll-fade-y [&>[data-slot=scroll-area-viewport]>div]:block!">
-          <div className="flex min-w-0 flex-col">
+          <div className="flex min-w-0 flex-col pt-2">
             {filtered ? (
               <SidebarSection
                 static
@@ -202,7 +202,7 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
             )}
 
             {isEmpty && (
-              <div className="flex h-full items-center justify-center px-4 py-10 text-sm text-content-tertiary">
+              <div className="flex h-full items-center justify-center px-4 py-10 text-xs text-content-tertiary">
                 {emptyLabel}
               </div>
             )}

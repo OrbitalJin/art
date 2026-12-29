@@ -167,7 +167,7 @@ export const SidebarHeader: React.FC<Props> = ({
       </SidebarSearch>
 
       {selectedTags.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 px-4 pb-2">
+        <div className="flex flex-wrap items-center gap-2 px-4 py-2">
           {selectedTags.map((tag) => (
             <button
               key={tag}
