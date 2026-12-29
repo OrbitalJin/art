@@ -147,7 +147,7 @@ export const Command: React.FC<Props> = ({ items }) => {
   );
 
   useHotkey(
-    sectionShortcut(5).keys,
+    shortcutKeys("memory"),
     () => {
       openMemoryDialog();
       setOpen(false);
@@ -221,7 +221,7 @@ export const Command: React.FC<Props> = ({ items }) => {
                 Open memory
                 <CommandShortcut>
                   <ShortcutHint
-                    tokens={sectionShortcut(5).tokens}
+                    tokens={shortcutTokens("memory")}
                     className="scale-80"
                   />
                 </CommandShortcut>

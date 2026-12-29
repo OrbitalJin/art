@@ -58,6 +58,12 @@ export const SHORTCUTS = {
     keys: "Alt+M",
     tokens: [ALT_TOKEN, "M"],
   },
+  memory: {
+    label: "Open memory",
+    group: "Global",
+    keys: "Mod+M",
+    tokens: [MOD_TOKEN, "M"],
+  },
 
   // Quick create: one binding, and the mounted page decides what it makes.
   newItem: {

@@ -544,7 +544,7 @@ const MemoryBrowserDialogInstance = () => {
           showCloseButton={false}
           onKeyDown={onDialogKeyDown}
           className={cn(
-            "flex max-h-[calc(100dvh-2rem)] w-full flex-col gap-0 overflow-hidden rounded-[15px] border border-border/80 bg-card p-0 text-sm shadow-2xl sm:max-w-[668px]",
+            "flex max-h-[calc(100dvh-2rem)] w-full flex-col gap-0 overflow-hidden rounded-xl border border-border/80 bg-card p-0 text-sm shadow-2xl sm:max-w-[668px]",
             formOpen ? "h-auto" : "h-[592px]",
           )}
         >
