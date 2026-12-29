@@ -35,16 +35,49 @@ const fresh = (
   discarded: previous?.chat ?? null,
 });
 
+
+const sameStarters = (
+  a: readonly string[],
+  b: readonly string[],
+): boolean =>
+  a.length === b.length && a.every((entry, index) => entry === b[index]);
+
+/** Whether two targets for the same key expose identical visible metadata. */
+const sameTargetMetadata = (
+  a: SideChatTarget,
+  b: SideChatTarget,
+): boolean =>
+  a.key === b.key &&
+  a.title === b.title &&
+  a.contextLabel === b.contextLabel &&
+  sameStarters(a.starters, b.starters) &&
+  a.fallbackModelId === b.fallbackModelId &&
+  a.readOnly === b.readOnly &&
+  a.emptyHint === b.emptyHint;
+
+/** Refresh the target object on a same-key aside without disturbing its chat. */
+const withTargetMetadata = (
+  state: SideChatState,
+  target: SideChatTarget,
+): SideChatState =>
+  sameTargetMetadata(state.target, target) ? state : { ...state, target };
+
 /** Show the current aside again and ask its input to take focus. */
 export const showSideChatState = (
   state: SideChatState | null,
+  target?: SideChatTarget,
 ): SideChatTransition => {
   if (!state) return unchanged(state);
+  const next =
+    target && target.key === state.target.key
+      ? withTargetMetadata(state, target)
+      : state;
+  if (!next.target.isAvailable()) return discard(next);
   return {
     state: {
-      ...state,
+      ...next,
       visible: true,
-      focusToken: state.focusToken + 1,
+      focusToken: next.focusToken + 1,
     },
     discarded: null,
   };
@@ -114,9 +147,10 @@ export const toggleSideChatState = (
     state.target.key === target.key &&
     state.target.isAvailable()
   ) {
-    return state.visible
-      ? hideSideChatState(state)
-      : showSideChatState(state);
+    const refreshed = withTargetMetadata(state, target);
+    return refreshed.visible
+      ? hideSideChatState(refreshed)
+      : showSideChatState(refreshed);
   }
 
   return openSideChatState(state, target, create);
@@ -128,11 +162,23 @@ export const toggleSideChatState = (
  */
 export const syncSideChatTargetState = (
   state: SideChatState | null,
-  targetKey: string | null,
+  target: string | SideChatTarget | null,
 ): SideChatTransition => {
   if (!state) return unchanged(state);
-  if (!targetKey) return discard(state);
-  if (state.target.key !== targetKey) return discard(state);
-  if (!state.target.isAvailable()) return discard(state);
-  return unchanged(state);
+  if (!target) return discard(state);
+
+  const targetKey = typeof target === "string" ? target : target.key;
+  if (!targetKey || state.target.key !== targetKey) return discard(state);
+
+  if (typeof target === "string") {
+    if (!state.target.isAvailable()) return discard(state);
+    return unchanged(state);
+  }
+
+  if (!state.target.isAvailable() || !target.isAvailable()) {
+    return discard(state);
+  }
+
+  const refreshed = withTargetMetadata(state, target);
+  return refreshed === state ? unchanged(state) : { state: refreshed, discarded: null };
 };

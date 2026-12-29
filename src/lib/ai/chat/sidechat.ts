@@ -1,14 +1,10 @@
 import { Chat } from "@ai-sdk/react";
-import { smoothStream } from "ai";
-import { isModelIdAllowed } from "@/lib/ai/models";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { sessionDataStore } from "@/lib/store/session/data-store";
-import { useSettingsStore } from "@/lib/store/use-settings-store";
-import type { MessageStatus, SessionMeta } from "@/lib/store/session/types";
+import type { SessionMeta } from "@/lib/store/session/types";
 import type { SideChatTarget } from "@/lib/sidechat/types";
 import { createSessionAgent } from "./agent";
 import { hasPendingApproval, type ChatUIMessage } from "./message-adapter";
-import { userParts } from "./send";
 import {
   chatFor,
   isAwaitingApproval,
@@ -16,7 +12,11 @@ import {
   lastStatusFor,
   liveModelId,
 } from "./session-chat";
-import { SessionChatTransport, turnBody } from "./transport";
+import {
+  createTransientSideChat,
+  sendSideChatMessage,
+  sideChatCommonGuardError,
+} from "./sidechat-shared";
 
 export const SIDE_CHAT_MAX_STEPS = 3;
 
@@ -72,56 +72,26 @@ export const createSideChat = ({
   sessionId: string;
   meta: SessionMeta;
   seed: ChatUIMessage[];
-}): Chat<ChatUIMessage> => {
-  const chat = new Chat<ChatUIMessage>({
+}): Chat<ChatUIMessage> =>
+  createTransientSideChat({
     id: `sidechat:${sessionId}:${crypto.randomUUID()}`,
-    messages: seed,
-    transport: new SessionChatTransport({
-      agent: createSessionAgent(sessionId, meta, {
-        accessMode: "readonly",
-        maxSteps: SIDE_CHAT_MAX_STEPS,
-      }),
-      transform: smoothStream({ delayInMs: 5, chunking: "word" }),
+    agent: createSessionAgent(sessionId, meta, {
+      accessMode: "readonly",
+      maxSteps: SIDE_CHAT_MAX_STEPS,
     }),
-    onError: (error) => {
-      console.error("Side chat stream failed", error);
-    },
-    onFinish: ({ message, isAbort, isError }) => {
-      const status: MessageStatus = isError
-        ? "error"
-        : isAbort
-          ? "aborted"
-          : "complete";
-      const completed = {
-        ...message,
-        metadata: { ...message.metadata, status },
-      };
-      // Keep the mark on the message so the footer can show Stopped.
-      message.metadata = completed.metadata;
-      chat.messages = chat.messages.map((entry) =>
-        entry.id === completed.id ? completed : entry,
-      );
-    },
+    messages: seed,
   });
-  return chat;
-};
 
 /** The inline error that blocks a side-chat send, if any. */
 export const sideChatGuardError = (
   chat: Chat<ChatUIMessage>,
   sessionId: string,
 ): string | null => {
-  if (isBusy(chat)) return "Side chat is still replying.";
   const meta = useSessionIndex.getState().getMeta(sessionId);
-  if (!meta) return "This session is no longer available.";
-  if (!useSettingsStore.getState().keys?.gateway) {
-    return "Add a gateway key in Settings to start a side chat.";
-  }
-  const modelId = liveModelId(sessionId, meta.modelId);
-  if (!isModelIdAllowed(modelId)) {
-    return "That model is unavailable. Pick another model to continue.";
-  }
-  return null;
+  return sideChatCommonGuardError(chat, {
+    modelId: liveModelId(sessionId, meta?.modelId ?? ""),
+    unavailable: meta ? null : "This session is no longer available.",
+  });
 };
 
 /**
@@ -142,25 +112,7 @@ export const sendSideChatTurn = async (
   const meta = useSessionIndex.getState().getMeta(sessionId);
   if (!meta) return "This session is no longer available.";
   const modelId = liveModelId(sessionId, meta.modelId);
-  const startedAt = Date.now();
-
-  if (chat.status === "error") chat.clearError();
-
-  try {
-    await chat.sendMessage(
-      {
-        id: crypto.randomUUID(),
-        role: "user",
-        parts: userParts(bodyText),
-        metadata: { displayText: bodyText, createdAt: startedAt },
-      },
-      { body: turnBody({ startedAt }, modelId) },
-    );
-    return null;
-  } catch (error) {
-    console.error("Side chat send failed", error);
-    return error instanceof Error ? error.message : "Side chat failed to send.";
-  }
+  return sendSideChatMessage(chat, { displayText: bodyText, modelId });
 };
 
 const SESSION_SIDE_CHAT_STARTERS = [

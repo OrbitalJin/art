@@ -29,12 +29,14 @@ interface SideChatValues {
   ) => void;
   /** Top-bar toggle: fresh open, hide without discarding, or reopen. */
   toggleSideChat: (target: SideChatTarget) => void;
-  /** Show an existing aside and focus its input. */
-  showSideChat: () => void;
+  /** Show an existing aside, refreshing same-key metadata, and focus it. */
+  showSideChat: (target?: SideChatTarget) => void;
   /** Hide the dock without discarding the transient aside. */
   hideSideChat: () => void;
-  /** Discard the aside when the active target changes or disappears. */
-  syncSideChatTarget: (targetKey: string | null) => void;
+  /** Refresh a same-key target's metadata or discard a changed/missing one. */
+  syncSideChatTarget: (
+    target: SideChatTarget | string | null,
+  ) => void;
   sendSideChat: (text: string) => boolean;
   stopSideChat: () => void;
   /** Discard the aside and tear down its transient chat. */
@@ -156,11 +158,14 @@ export const SideChatProvider: React.FC<{ children: React.ReactNode }> = ({
     [applyTransition],
   );
 
-  const showSideChat = useCallback(() => {
-    const previous = sideChatRef.current;
-    if (!previous) return;
-    applyTransition(showSideChatState(previous), previous);
-  }, [applyTransition]);
+  const showSideChat = useCallback(
+    (target?: SideChatTarget) => {
+      const previous = sideChatRef.current;
+      if (!previous) return;
+      applyTransition(showSideChatState(previous, target), previous);
+    },
+    [applyTransition],
+  );
 
   const hideSideChat = useCallback(() => {
     const previous = sideChatRef.current;
@@ -169,9 +174,9 @@ export const SideChatProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [applyTransition]);
 
   const syncSideChatTarget = useCallback(
-    (targetKey: string | null) => {
+    (target: SideChatTarget | string | null) => {
       const previous = sideChatRef.current;
-      const transition = syncSideChatTargetState(previous, targetKey);
+      const transition = syncSideChatTargetState(previous, target);
       applyTransition(transition, previous);
     },
     [applyTransition],

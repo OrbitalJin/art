@@ -1,11 +1,10 @@
-import { createGateway, ToolLoopAgent, type ToolSet } from "ai";
-import { gatewayModelIdFor } from "@/lib/ai/models";
+import { ToolLoopAgent, type ToolSet } from "ai";
 import { presetFor } from "@/lib/ai/stream/presets";
-import { nativeFetch } from "@/lib/native-fetch";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { useSettingsStore } from "@/lib/store/use-settings-store";
 import type { AccessMode, SessionMeta } from "@/lib/store/session/types";
 import { CHAT_TOOLS } from "./chat-tools";
+import { gatewayModel } from "./agent-model";
 import { turnOptionsSchema } from "./transport";
 
 export interface SessionAgentOptions {
@@ -20,10 +19,7 @@ export const createSessionAgent = (
   meta: SessionMeta,
   options?: SessionAgentOptions,
 ) => {
-  const apiKey = useSettingsStore.getState().keys?.gateway ?? "";
-  const model = createGateway({ apiKey, fetch: nativeFetch })(
-    gatewayModelIdFor(meta.modelId),
-  );
+  const model = gatewayModel(meta.modelId);
 
   return new ToolLoopAgent({
     model,
@@ -36,10 +32,7 @@ export const createSessionAgent = (
       const session = useSessionIndex.getState().getMeta(sessionId) ?? meta;
       const { userProfile, agentProfile, keys } = useSettingsStore.getState();
       const web = Boolean(keys?.exa?.trim());
-      const turnModel = createGateway({
-        apiKey: keys?.gateway ?? "",
-        fetch: nativeFetch,
-      })(gatewayModelIdFor(session.modelId));
+      const turnModel = gatewayModel(session.modelId, keys?.gateway ?? "");
 
       return {
         ...rest,

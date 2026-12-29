@@ -13,7 +13,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useUIStateStore } from "@/lib/store/use-ui-state-store";
 import { useChatMessages } from "@/contexts/chat-context";
-import { useSideChat } from "@/contexts/side-chat-context";
+import { useSideChatTarget } from "@/hooks/use-side-chat-target";
 import { useSessionIndex } from "@/lib/store/session/index-store";
 import { sessionSideChatTarget } from "@/lib/ai/chat/sidechat";
 import {
@@ -26,15 +26,6 @@ export const Chat = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
   const { messages } = useChatMessages();
-  const {
-    sideChat,
-    toggleSideChat,
-    hideSideChat,
-    discardSideChat,
-    syncSideChatTarget,
-    sendSideChat,
-    stopSideChat,
-  } = useSideChat();
   const chatState = useUIStateStore((state) => state.chatState);
   const setChatState = useUIStateStore((state) => state.setChatState);
   const composerRef = useRef<ComposerHandle | null>(null);
@@ -55,7 +46,7 @@ export const Chat = () => {
   const sideChatTarget = targetMeta
     ? sessionSideChatTarget(targetMeta.id)
     : null;
-  const sideChatTargetKey = sideChatTarget?.key ?? null;
+  const sideChat = useSideChatTarget(sideChatTarget);
   const [sidebarQuery, setSidebarQuery] = useState("");
 
   // The route owns which session is open. Without an id, resolve the active or
@@ -102,21 +93,10 @@ export const Chat = () => {
     setChatState({ sidebarOpen: open });
   };
 
-  // The page owns which target the aside is scoped to: a changed or missing
-  // session discards it, while leaving the page only hides it.
-  useEffect(() => {
-    syncSideChatTarget(sideChatTargetKey);
-  }, [sideChatTargetKey, syncSideChatTarget]);
-
-  // Leaving Chat hides the aside without discarding its transient chat, so
-  // returning to the same session can reopen the hidden conversation.
-  useEffect(() => () => hideSideChat(), [hideSideChat]);
-
   const focusMainComposer = () => composerRef.current?.focus();
 
-  const sideChatForTarget =
-    sideChat && sideChat.target.key === sideChatTargetKey ? sideChat : null;
-  const sideChatVisible = Boolean(sideChatForTarget?.visible);
+  const sideChatForTarget = sideChat.sideChat;
+  const sideChatVisible = sideChat.visible;
   const sideChatLabel = sideChatVisible
     ? "Hide side chat"
     : sideChatForTarget
@@ -142,22 +122,20 @@ export const Chat = () => {
         <TopBarActionButton
           label={sideChatLabel}
           icon={sideChatVisible ? PanelRight : PanelRightOpen}
-          onClick={() => {
-            if (sideChatTarget) toggleSideChat(sideChatTarget);
-          }}
+          onClick={sideChat.toggle}
         />
       }
       dock={
         sideChatForTarget?.visible ? (
           <SideChatDock
             sideChat={sideChatForTarget}
-            onHide={hideSideChat}
+            onHide={sideChat.hide}
             onClose={() => {
-              discardSideChat();
+              sideChat.discard();
               focusMainComposer();
             }}
-            onSend={sendSideChat}
-            onStop={stopSideChat}
+            onSend={sideChat.send}
+            onStop={sideChat.stop}
           />
         ) : undefined
       }
