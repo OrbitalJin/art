@@ -22,8 +22,9 @@ const message = (
 
 const target = (overrides: Partial<SideChatTarget> = {}): SideChatTarget => ({
   key: "session:session-1",
-  title: "Aside",
-  contextLabel: "Context: whole thread",
+  title: "Side chat",
+  subtitle: "Thread title",
+  placeholder: "Ask a question…",
   starters: [
     "Summarize this thread",
     "Explain the last reply",
@@ -68,10 +69,11 @@ const sideChatWith = (
 });
 
 describe("SideChatPanel", () => {
-  test("renders the plain header, empty state, and aside composer", () => {
+  test("renders the side chat header, empty state, and composer", () => {
     const markup = renderPanel(sideChatWith([]));
 
-    expect(markup).toContain("Aside");
+    expect(markup).toContain("Side chat");
+    expect(markup).toContain("Thread title");
     expect(markup).toContain("Read-only · not saved");
     expect(markup).toContain("Summarize this thread");
     expect(markup).toContain("Explain the last reply");
@@ -79,19 +81,21 @@ describe("SideChatPanel", () => {
     expect(markup).toContain(
       "Press 1–3 in an empty box · Esc closes · /btw reopens",
     );
-    expect(markup).toContain("Context: whole thread");
+    expect(markup).not.toContain("Context:");
+    expect(markup).not.toContain("Aside");
     expect(markup).not.toContain("Ephemeral");
     expect(markup).not.toContain("Ask a quick aside.");
-    expect(markup).toContain("Ask aside…");
+    expect(markup).toContain("Ask a question…");
     expect(markup).toContain('aria-label="Close side chat and discard it"');
-    expect(markup).toContain('aria-label="Send aside"');
+    expect(markup).toContain('aria-label="Send message"');
   });
 
-  test("takes title, context label, starters, hint, and model from the target", () => {
+  test("takes title, subtitle, placeholder, starters, hint, and model from the target", () => {
     const pageTarget = target({
       key: "page:page-1",
-      title: "Page aside",
-      contextLabel: "Context: current page",
+      title: "Quick chat",
+      subtitle: "Page title",
+      placeholder: "Ask about this page…",
       starters: ["Outline this page"],
       fallbackModelId: "model-2",
       readOnly: false,
@@ -102,10 +106,11 @@ describe("SideChatPanel", () => {
       pageTarget,
     );
 
-    expect(markup).toContain("Page aside");
+    expect(markup).toContain("Quick chat");
+    expect(markup).toContain("Page title");
+    expect(markup).toContain("Ask about this page…");
     expect(markup).toContain("Not saved");
     expect(markup).not.toContain("Read-only · not saved");
-    expect(markup).toContain("Context: current page");
     expect(markup).toContain("Outline this page");
     expect(markup).not.toContain("Summarize this thread");
     expect(markup).toContain("Press 1 · Esc hides");

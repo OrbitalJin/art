@@ -168,8 +168,11 @@ export const sessionSideChatTarget = (
 
   return {
     key: `session:${sessionId}`,
-    title: "Aside",
-    contextLabel: "Context: whole thread",
+    title: "Side chat",
+    get subtitle() {
+      return useSessionIndex.getState().getMeta(sessionId)?.title ?? meta.title;
+    },
+    placeholder: "Ask a question…",
     starters: SESSION_SIDE_CHAT_STARTERS,
     get fallbackModelId() {
       return useSessionIndex.getState().getMeta(sessionId)?.modelId ?? meta.modelId;

@@ -18,8 +18,9 @@ const makeTarget = (
   const chats: Chat<ChatUIMessage>[] = [];
   const target: SideChatTarget = {
     key,
-    title: "Aside",
-    contextLabel: "Context",
+    title: "Side chat",
+    subtitle: "Thread",
+    placeholder: "Ask a question…",
     starters: [],
     fallbackModelId: "model-1",
     readOnly: true,
@@ -203,8 +204,9 @@ describe("side chat state transitions", () => {
     const hidden = hideSideChatState(opened.state);
 
     const updated = makeTarget("session:a", {
-      title: "Updated aside",
-      contextLabel: "Context: updated",
+      title: "Updated side chat",
+      subtitle: "Updated thread",
+      placeholder: "Updated placeholder",
       starters: ["New starter"],
       fallbackModelId: "model-2",
       emptyHint: "New hint",
@@ -215,7 +217,9 @@ describe("side chat state transitions", () => {
     expect(synced.state?.visible).toBe(false);
     expect(synced.state?.focusToken).toBe(hidden.state?.focusToken);
     expect(synced.state?.target).toBe(updated.target);
-    expect(synced.state?.target.title).toBe("Updated aside");
+    expect(synced.state?.target.title).toBe("Updated side chat");
+    expect(synced.state?.target.subtitle).toBe("Updated thread");
+    expect(synced.state?.target.placeholder).toBe("Updated placeholder");
     expect(synced.state?.target.fallbackModelId).toBe("model-2");
 
     // Re-syncing identical metadata keeps the exact state (no render loop).

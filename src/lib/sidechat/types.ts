@@ -18,7 +18,9 @@ export interface SideChatTarget {
   /** Stable identity; a changed key discards the current aside. */
   readonly key: string;
   readonly title: string;
-  readonly contextLabel: string;
+  /** Short secondary line under the title, e.g. the active thread/page title. */
+  readonly subtitle: string;
+  readonly placeholder: string;
   readonly starters: readonly string[];
   /** Model named on replies that carry no model id of their own. */
   readonly fallbackModelId: ModelId;

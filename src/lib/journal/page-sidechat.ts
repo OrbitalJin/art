@@ -102,8 +102,11 @@ export const pageSideChatTarget = (pageId: string): SideChatTarget | null => {
 
   return {
     key: `page:${pageId}`,
-    title: "Aside",
-    contextLabel: "Context: active page",
+    title: "Side chat",
+    get subtitle() {
+      return useJournalIndex.getState().getPage(pageId)?.title ?? page.title;
+    },
+    placeholder: "Ask a question…",
     starters: PAGE_SIDE_CHAT_STARTERS,
     get fallbackModelId() {
       return useSettingsStore.getState().defaultModel;

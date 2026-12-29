@@ -154,7 +154,7 @@ describe("composer pickers", () => {
       id: "btw",
       group: "Chat",
       label: "Side chat",
-      description: "Ask aside without derailing this chat",
+      description: "Ask without derailing this chat",
       trigger: "/btw",
     });
 

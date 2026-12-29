@@ -126,8 +126,9 @@ describe("page sidechat target", () => {
     const target = pageSideChatTarget("page-1");
     expect(target).not.toBeNull();
     expect(target?.key).toBe("page:page-1");
-    expect(target?.title).toBe("Aside");
-    expect(target?.contextLabel).toBe("Context: active page");
+    expect(target?.title).toBe("Side chat");
+    expect(target?.subtitle).toBe("Reading notes");
+    expect(target?.placeholder).toBe("Ask a question…");
     expect(target?.starters).toEqual([...PAGE_SIDE_CHAT_STARTERS]);
     expect(target?.readOnly).toBe(true);
     expect(target?.emptyHint).toBe(PAGE_SIDE_CHAT_EMPTY_HINT);

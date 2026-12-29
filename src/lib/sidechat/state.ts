@@ -49,7 +49,8 @@ const sameTargetMetadata = (
 ): boolean =>
   a.key === b.key &&
   a.title === b.title &&
-  a.contextLabel === b.contextLabel &&
+  a.subtitle === b.subtitle &&
+  a.placeholder === b.placeholder &&
   sameStarters(a.starters, b.starters) &&
   a.fallbackModelId === b.fallbackModelId &&
   a.readOnly === b.readOnly &&

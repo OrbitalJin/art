@@ -41,7 +41,7 @@ const EmptySideChat: React.FC<{
         key={starter}
         type="button"
         onClick={() => onPick(starter)}
-        className="flex w-full items-center justify-between gap-3 rounded-[7px] border border-border bg-card px-3 py-[7px] text-left text-[12px] leading-[1.4] text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
+        className="flex w-full items-center justify-between gap-3 rounded-md border border-border bg-card px-3 py-[7px] text-left text-[12px] leading-[1.4] text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
       >
         <span>{starter}</span>
         <span className="shrink-0 font-mono text-[10px] leading-none text-content-tertiary">
@@ -127,7 +127,7 @@ const AssistantTurnView: React.FC<AssistantTurnProps> = ({
 const UserTurn: React.FC<{ message: ChatUIMessage }> = ({ message }) => {
   const text = message.metadata?.displayText ?? textOf(message);
   return (
-    <div className="max-w-[88%] self-end rounded-[7px] bg-muted px-2.5 py-[7px] text-xs leading-[1.5] font-normal break-words whitespace-pre-wrap text-foreground">
+    <div className="max-w-[88%] self-end rounded-md bg-muted px-2.5 py-[7px] text-xs leading-[1.5] font-normal break-words whitespace-pre-wrap text-foreground">
       {text}
     </div>
   );
@@ -301,9 +301,17 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
   return (
     <div className="animate-in flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background duration-150 fade-in slide-in-from-right-1 motion-reduce:animate-none">
       <header className="flex h-[42px] shrink-0 items-center gap-2 border-b border-border pr-2 pl-[14px]">
-        <h2 className="min-w-0 text-[13px] leading-5 font-semibold tracking-[-0.005em] text-foreground">
-          {target.title}
-        </h2>
+        <div className="flex min-w-0 flex-1 flex-col justify-center">
+          <h2 className="truncate text-[13px] leading-4 font-semibold tracking-[-0.005em] text-foreground">
+            {target.title}
+          </h2>
+          <p
+            className="truncate text-[10px] leading-[13px] text-content-tertiary"
+            title={target.subtitle}
+          >
+            {target.subtitle}
+          </p>
+        </div>
         <span
           className="ml-auto shrink-0 text-[9.5px] leading-none whitespace-nowrap text-content-tertiary"
           title={
@@ -319,7 +327,7 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
           onClick={onClose}
           aria-label="Close side chat and discard it"
           title="Close and discard"
-          className="flex size-6 shrink-0 items-center justify-center rounded-[5px] text-content-secondary outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
+          className="flex size-6 shrink-0 items-center justify-center rounded-sm text-content-secondary outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
         >
           <X className="size-[13px]" strokeWidth={1.75} />
         </button>
@@ -370,7 +378,7 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
             role="alert"
             className={cn("px-[14px] pb-[14px]", visible.length === 0 && "pt-[14px]")}
           >
-            <div className="rounded-[7px] border border-destructive/30 bg-destructive/5 px-2.5 py-2 text-[11px] leading-snug text-destructive">
+            <div className="rounded-md border border-destructive/30 bg-destructive/5 px-2.5 py-2 text-[11px] leading-snug text-destructive">
               {errorMessage}
             </div>
           </div>
@@ -383,38 +391,33 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
             {target.emptyHint}
           </p>
         ) : null}
-        <div className="flex flex-col gap-2 rounded-[9px] border border-border bg-card p-2.5">
-          <span className="inline-flex w-fit items-center rounded-[4px] bg-muted px-1.5 py-[3px] text-[9.5px] leading-none text-content-secondary">
-            {target.contextLabel}
-          </span>
-          <div className="flex items-end gap-2">
-            <textarea
-              ref={inputRef}
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={handleKeyDown}
-              rows={1}
-              placeholder="Ask aside…"
-              aria-label="Ask aside"
-              spellCheck={false}
-              autoCapitalize="off"
-              className="block max-h-[84px] min-h-[22px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent p-0 text-[12.5px] leading-[22px] text-foreground caret-primary outline-none focus:outline-none focus-visible:outline-none placeholder:text-content-tertiary"
-            />
-            <button
-              type="button"
-              onClick={streaming ? handleStop : handleSend}
-              disabled={!streaming && !draft.trim()}
-              aria-label={streaming ? "Stop generating" : "Send aside"}
-              title={streaming ? "Stop" : "Send"}
-              className="flex size-[34px] shrink-0 items-center justify-center rounded-[7px] bg-primary text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:outline-none disabled:bg-muted disabled:text-content-tertiary disabled:opacity-100 disabled:hover:opacity-100"
-            >
-              {streaming ? (
-                <Square className="size-3 fill-current" />
-              ) : (
-                <ArrowUp className="size-4" strokeWidth={2} />
-              )}
-            </button>
-          </div>
+        <div className="flex items-end gap-2 rounded-lg border border-border bg-card p-2.5">
+          <textarea
+            ref={inputRef}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={handleKeyDown}
+            rows={1}
+            placeholder={target.placeholder}
+            aria-label="Ask a question"
+            spellCheck={false}
+            autoCapitalize="off"
+            className="block max-h-[84px] min-h-[22px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent p-0 text-[12.5px] leading-[22px] text-foreground caret-primary outline-none focus:outline-none focus-visible:outline-none placeholder:text-content-tertiary"
+          />
+          <button
+            type="button"
+            onClick={streaming ? handleStop : handleSend}
+            disabled={!streaming && !draft.trim()}
+            aria-label={streaming ? "Stop generating" : "Send message"}
+            title={streaming ? "Stop" : "Send"}
+            className="flex size-[34px] shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:outline-none disabled:bg-muted disabled:text-content-tertiary disabled:opacity-100 disabled:hover:opacity-100"
+          >
+            {streaming ? (
+              <Square className="size-3 fill-current" />
+            ) : (
+              <ArrowUp className="size-4" strokeWidth={2} />
+            )}
+          </button>
         </div>
       </footer>
     </div>
