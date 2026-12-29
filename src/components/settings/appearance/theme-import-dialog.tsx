@@ -143,7 +143,7 @@ export const ThemeImportDialog = ({ open, onOpenChange, onImport }: Props) => {
             <span className="text-xs font-medium">
               {dragging ? "Drop to import" : "Import a theme file"}
             </span>
-            <span className="text-2xs text-content-secondary">
+            <span className="text-xs text-content-secondary">
               .art-theme.json, or drag one here
             </span>
           </button>
@@ -169,7 +169,7 @@ export const ThemeImportDialog = ({ open, onOpenChange, onImport }: Props) => {
                 <p className="truncate text-xs font-medium text-foreground">
                   {candidate.name}
                 </p>
-                <p className="truncate text-2xs text-content-secondary">
+                <p className="truncate text-xs text-content-secondary">
                   {candidate.description ?? "Light and dark palettes ready"}
                 </p>
               </div>

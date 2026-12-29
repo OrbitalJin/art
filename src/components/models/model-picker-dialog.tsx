@@ -161,14 +161,14 @@ const ModelRow: React.FC<ModelRowProps> = ({
           </span>
           <span
             className={cn(
-              "shrink-0 font-mono text-3xs tracking-[0.07em]",
+              "shrink-0 font-mono text-xs tracking-[0.07em]",
               tierClassName(tier),
             )}
             title="Approx. price tier based on output cost"
           >
             {formatPriceTier(tier)}
           </span>
-          <span className="shrink-0 font-mono text-3xs text-content-tertiary">
+          <span className="shrink-0 font-mono text-xs text-content-tertiary">
             {formatContext(model.context)}
           </span>
           <button
@@ -224,7 +224,7 @@ const GroupHead: React.FC<{
       <span className="text-xs font-medium text-content-primary">
         {art ? "Art picks" : provider ? providerMeta(provider).name : ""}
       </span>
-      <span className="font-mono text-3xs text-content-tertiary">{count}</span>
+      <span className="font-mono text-xs text-content-tertiary">{count}</span>
       <span aria-hidden="true" className="ml-1 h-px min-w-6 flex-1 bg-border/35" />
     </div>
   </div>
@@ -255,7 +255,7 @@ const FooterKey: React.FC<{ children: ReactNode; label: string }> = ({
 );
 
 const Kbd: React.FC<{ children: ReactNode }> = ({ children }) => (
-  <kbd className="rounded-[3px] border border-border/60 px-1 font-mono text-3xs leading-3 text-content-tertiary">
+  <kbd className="rounded-[3px] border border-border/60 px-1 font-mono text-xs leading-3 text-content-tertiary">
     {children}
   </kbd>
 );
@@ -533,14 +533,14 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
                   </span>
                   <span
                     className={cn(
-                      "shrink-0 font-mono text-3xs tracking-[0.07em]",
+                      "shrink-0 font-mono text-xs tracking-[0.07em]",
                       tierClassName(tier),
                     )}
                   >
                     {formatPriceTier(tier)}
                   </span>
                 </span>
-                <span className="truncate text-2xs text-content-tertiary">
+                <span className="truncate text-xs text-content-tertiary">
                   {gateway?.name ?? preset.type}
                 </span>
                 {selected && (
@@ -589,7 +589,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
             onClick={() =>
               setExpanded((current) => new Set(current).add(provider))
             }
-            className="flex w-full items-center gap-1.5 rounded-[7px] px-2 pt-1.5 pb-2.5 text-left text-2xs text-content-tertiary outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="flex w-full items-center gap-1.5 rounded-[7px] px-2 pt-1.5 pb-2.5 text-left text-xs text-content-tertiary outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             <ChevronDown className="size-3" aria-hidden="true" />
             Show all {models.length}
@@ -838,14 +838,14 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
                       {on && <Check className="size-2.5" />}
                     </span>
                     {label}
-                    <span className="ml-auto font-mono text-3xs text-content-tertiary">
+                    <span className="ml-auto font-mono text-xs text-content-tertiary">
                       {count}
                     </span>
                   </button>
                 );
               })}
               <div className="mx-1 my-1 border-t border-border/60" />
-              <p className="px-2 pb-1 text-3xs leading-relaxed text-content-tertiary">
+              <p className="px-2 pb-1 text-xs leading-relaxed text-content-tertiary">
                 Top 8 providers only. Batch variants and non-chat models are
                 hidden.
               </p>
@@ -952,7 +952,7 @@ export const ModelPickerDialog: React.FC<ModelPickerDialogProps> = ({
           </div>
         </div>
 
-        <div className="flex h-[34px] flex-none items-center justify-between gap-3 border-t border-border/60 pr-3.5 pl-4 font-mono text-3xs text-content-tertiary">
+        <div className="flex h-[34px] flex-none items-center justify-between gap-3 border-t border-border/60 pr-3.5 pl-4 font-mono text-xs text-content-tertiary">
           <span>{countLabel}</span>
           <span className="hidden items-center gap-3 sm:inline-flex">
             <FooterKey

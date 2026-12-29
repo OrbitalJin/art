@@ -83,7 +83,7 @@ export const EnergyLevel: React.FC<{ energy?: Energy }> = ({
         }
       >
         <Zap strokeWidth={2.25} className="size-2.5" />
-        <span className="font-mono text-3xs tabular-nums">{energy}/5</span>
+        <span className="font-mono text-xs tabular-nums">{energy}/5</span>
       </TooltipTrigger>
       <TooltipContent side="top">{label}</TooltipContent>
     </Tooltip>

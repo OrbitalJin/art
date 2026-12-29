@@ -12,7 +12,7 @@ export const Chip: FC<{
     title={title}
     className={cn(
       "inline-flex max-w-full min-w-0 items-center rounded-md bg-muted/50 px-1.5 py-0.5",
-      "text-2xs leading-none text-content-primary",
+      "text-xs leading-none text-content-primary",
       mono && "font-mono",
     )}
   >
@@ -27,7 +27,7 @@ export const MetaLine: FC<{
   if (visible.length === 0) return null;
 
   return (
-    <p className="flex flex-wrap items-center gap-x-1.5 text-2xs text-content-tertiary">
+    <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-content-tertiary">
       {visible.map((item, index) => (
         <Fragment key={index}>
           {index > 0 && (
@@ -45,7 +45,7 @@ export const MetaLine: FC<{
 export const KeyValueList: FC<{
   entries: { label: string; value: ReactNode }[];
 }> = ({ entries }) => (
-  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-2xs">
+  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs">
     {entries.map((entry) => (
       <Fragment key={entry.label}>
         <dt className="text-content-tertiary">{entry.label}</dt>
@@ -86,7 +86,7 @@ export const DateStamp: FC<{
   if (!value) return null;
 
   const classes =
-    "ml-auto shrink-0 text-2xs tabular-nums text-content-tertiary";
+    "ml-auto shrink-0 text-xs tabular-nums text-content-tertiary";
 
   if (href) {
     return (

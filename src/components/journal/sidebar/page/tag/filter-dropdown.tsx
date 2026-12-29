@@ -86,7 +86,7 @@ const TagRow: React.FC<TagRowProps> = ({ tag, count, selected, onToggle }) => {
     >
       <Check strokeWidth={2.25} className={checkClassName} />
       <span className="min-w-0 flex-1 truncate">@{tag}</span>
-      <span className="shrink-0 font-mono text-2xs tabular-nums text-content-secondary">
+      <span className="shrink-0 font-mono text-xs tabular-nums text-content-secondary">
         {count}
       </span>
     </div>
@@ -145,7 +145,7 @@ const Footer: React.FC<{
         Clear selection
       </Button>
 
-      <span className="text-2xs tabular-nums text-content-secondary">
+      <span className="text-xs tabular-nums text-content-secondary">
         {selectedCount} selected
       </span>
     </div>

@@ -82,7 +82,7 @@ const OrderingLockedHint = () => (
         <Lock className="size-3 text-primary" />
         Ordering locked
       </p>
-      <p className="text-2xs leading-relaxed text-content-secondary">
+      <p className="text-xs leading-relaxed text-content-secondary">
         Reordering is off while a sort is active. Clear it to move tasks by hand.
       </p>
     </HoverCardContent>
@@ -126,7 +126,7 @@ export const BoardColumn: React.FC<Props> = ({
       <button
         type="button"
         onClick={() => handleSort(sortConfig.field)}
-        className="flex h-6 items-center gap-1 rounded-[5px] px-1.5 text-2xs text-content-primary outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="flex h-6 items-center gap-1 rounded-[5px] px-1.5 text-xs text-content-primary outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         {ActiveSortIcon ? <ActiveSortIcon className="size-3" /> : null}
         {activeSort?.label}
@@ -148,7 +148,7 @@ export const BoardColumn: React.FC<Props> = ({
         render={
           <button
             type="button"
-            className="flex h-6 items-center gap-1 rounded-[5px] px-1.5 text-2xs text-content-tertiary outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="flex h-6 items-center gap-1 rounded-[5px] px-1.5 text-xs text-content-tertiary outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           />
         }
       >
@@ -234,7 +234,7 @@ export const BoardColumn: React.FC<Props> = ({
         <p className="truncate text-xs font-medium text-content-primary">
           {title}
         </p>
-        <span className="font-mono text-3xs text-content-tertiary">
+        <span className="font-mono text-xs text-content-tertiary">
           {items.length}
         </span>
         <span aria-hidden className="flex-1" />
@@ -270,13 +270,13 @@ export const BoardColumn: React.FC<Props> = ({
                   aria-keyshortcuts={newTaskAria}
                   title={newTaskHint}
                   onClick={onCreate}
-                  className="flex h-7 items-center gap-1.5 rounded-none border border-dashed border-border px-2.5 text-2xs text-content-tertiary outline-none transition-colors hover:border-transparent hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                  className="flex h-7 items-center gap-1.5 rounded-none border border-dashed border-border px-2.5 text-xs text-content-tertiary outline-none transition-colors hover:border-transparent hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   <Plus className="size-3" strokeWidth={2} />
                   Add task
                 </button>
               ) : (
-                <p className="text-2xs text-content-tertiary">No tasks</p>
+                <p className="text-xs text-content-tertiary">No tasks</p>
               )}
             </div>
           )}

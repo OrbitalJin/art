@@ -111,7 +111,7 @@ const GROUPS = ["Assistant", "Experience", "Data"] as const;
 
 const itemClasses = (active: boolean) =>
   cn(
-    "flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[13px] outline-none",
+    "flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-sm outline-none",
     "transition-colors duration-100 focus-visible:ring-2 focus-visible:ring-ring/50",
     active
       ? "bg-muted font-medium text-foreground"
@@ -247,7 +247,7 @@ export const SettingsDialog = () => {
 
           <aside className="hidden w-[252px] shrink-0 flex-col border-r bg-muted/20 md:flex">
             <div className="px-4 pt-5 pb-3">
-              <span className="text-[15px] font-semibold tracking-tight">
+              <span className="text-base font-semibold tracking-tight">
                 Settings
               </span>
             </div>
@@ -261,9 +261,9 @@ export const SettingsDialog = () => {
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search settings"
                   aria-label="Search settings"
-                  className="h-8 pr-8 pl-8 text-xs shadow-none"
+                  className="h-8 pr-8 pl-8 text-sm shadow-none"
                 />
-                <kbd className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border border-border/70 px-1 font-mono text-[10px] leading-4 text-content-tertiary">
+                <kbd className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border border-border/70 px-1 font-mono text-xs leading-4 text-content-tertiary">
                   /
                 </kbd>
               </div>
@@ -281,7 +281,7 @@ export const SettingsDialog = () => {
 
                 return (
                   <div key={group} className="pt-2 first:pt-1">
-                    <div className="px-2.5 py-1.5 text-[11px] font-medium text-content-tertiary">
+                    <div className="px-2.5 py-1.5 text-xs font-medium text-content-tertiary">
                       {group}
                     </div>
                     <div className="flex flex-col gap-0.5">
@@ -309,7 +309,7 @@ export const SettingsDialog = () => {
                               {entry.label}
                             </span>
                             {entry.id === "memory" && memoryPending > 0 ? (
-                              <span className="rounded-full border border-amber-500/25 bg-amber-500/10 px-1.5 font-mono text-[10px] leading-4 tabular-nums text-amber-600 dark:text-amber-400">
+                              <span className="rounded-full border border-amber-500/25 bg-amber-500/10 px-1.5 font-mono text-xs leading-4 tabular-nums text-amber-600 dark:text-amber-400">
                                 {memoryPending}
                               </span>
                             ) : null}
@@ -328,7 +328,7 @@ export const SettingsDialog = () => {
               ) : null}
             </nav>
 
-            <div className="flex items-center justify-between border-t px-4 py-2.5 text-[11px] text-content-secondary">
+            <div className="flex items-center justify-between border-t px-4 py-2.5 text-xs text-content-secondary">
               <span>Art</span>
               <span className="font-mono tabular-nums">
                 {version ? `v${version}` : ""}
@@ -337,7 +337,7 @@ export const SettingsDialog = () => {
           </aside>
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <header className="flex h-[52px] shrink-0 items-center gap-2 border-b px-4 text-[12.5px] text-content-secondary md:px-6">
+            <header className="flex h-[52px] shrink-0 items-center gap-2 border-b px-4 text-sm text-content-secondary md:px-6">
               <Globe className="size-3.5 md:hidden" />
               {crumbs.map((crumb, index) => {
                 const last = index === crumbs.length - 1;

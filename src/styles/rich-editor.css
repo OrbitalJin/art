@@ -135,7 +135,7 @@
 
           &:checked::after {
             content: "✓";
-            @apply absolute inset-0 flex items-center justify-center text-2xs text-primary-foreground font-bold;
+            @apply absolute inset-0 flex items-center justify-center text-xs text-primary-foreground font-bold;
           }
         }
       }
@@ -240,7 +240,7 @@
 /* Interval memo: same rich-text surface as the journal, sized for a page
    column beside the timer instead of a full-width note. */
 .memo-editor .rich-editor {
-  @apply text-[12.5px] leading-[1.7] text-foreground;
+  @apply text-sm leading-[1.7] text-foreground;
   min-height: 100%;
   padding-bottom: 16px;
 }
@@ -267,13 +267,13 @@
 .memo-editor .rich-editor h1,
 .memo-editor .rich-editor h2,
 .memo-editor .rich-editor h3 {
-  @apply mt-4 mb-2 text-[15px] tracking-[-0.015em] text-foreground;
+  @apply mt-4 mb-2 text-base tracking-[-0.015em] text-foreground;
 }
 
 .memo-editor .rich-editor h4,
 .memo-editor .rich-editor h5,
 .memo-editor .rich-editor h6 {
-  @apply mt-3 mb-1.5 text-[13px];
+  @apply mt-3 mb-1.5 text-sm;
 }
 
 .memo-editor .rich-editor ul,
@@ -290,13 +290,13 @@
 }
 
 .memo-editor .rich-editor :not(pre) > code {
-  @apply rounded-[3px] bg-muted px-1 py-0.5 font-mono text-[10.5px] text-foreground;
+  @apply rounded-[3px] bg-muted px-1 py-0.5 font-mono text-xs text-foreground;
 }
 
 .memo-editor .rich-editor pre {
-  @apply my-2 rounded-[4px] border border-border bg-card p-2.5 font-mono text-[10.5px];
+  @apply my-2 rounded-[4px] border border-border bg-card p-2.5 font-mono text-xs;
 }
 
 .memo-editor .rich-editor pre code {
-  @apply bg-transparent p-0 text-[10.5px] text-foreground;
+  @apply bg-transparent p-0 text-xs text-foreground;
 }

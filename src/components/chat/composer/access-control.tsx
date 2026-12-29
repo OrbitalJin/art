@@ -120,7 +120,7 @@ export const AccessControl: React.FC<Props> = ({
                   <span className="flex items-center gap-1.5 text-xs font-medium leading-tight text-foreground">
                     {accessModeLabel(entryMode)}
                   </span>
-                  <span className="text-[10px] leading-snug text-content-secondary">
+                  <span className="text-xs leading-snug text-content-secondary">
                     {ACCESS_MODE_DESCRIPTIONS[entryMode]}
                   </span>
                 </span>

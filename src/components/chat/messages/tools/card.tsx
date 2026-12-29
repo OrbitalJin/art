@@ -30,7 +30,7 @@ export const ToolCard: FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
         disabled={!body}
         onClick={body ? () => setOpen((value) => !value) : undefined}
         className={cn(
-          "group/result flex w-fit max-w-full min-w-0 items-center gap-[0.5em] rounded-md border-0 bg-transparent py-[0.15em] pr-[0.35em] pl-0 text-left text-[0.8125rem] font-normal leading-[1.35] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50",
+          "group/result flex w-fit max-w-full min-w-0 items-center gap-[0.5em] rounded-md border-0 bg-transparent py-[0.15em] pr-[0.35em] pl-0 text-left text-sm font-normal leading-[1.35] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50",
           body ? "cursor-pointer" : "cursor-default",
         )}
       >
@@ -43,7 +43,7 @@ export const ToolCard: FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
         />
         <span
           className={cn(
-            "min-w-0 truncate text-[0.8125rem] leading-[1.35] tracking-[-0.006em] text-content-secondary",
+            "min-w-0 truncate text-sm leading-[1.35] tracking-[-0.006em] text-content-secondary",
             body && "transition-colors group-hover/result:text-foreground",
           )}
         >

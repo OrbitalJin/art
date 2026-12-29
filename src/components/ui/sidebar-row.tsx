@@ -72,7 +72,7 @@ export const SidebarRowTrailing: React.FC<{
   >
     <span
       className={cn(
-        "pointer-events-none col-start-1 row-start-1 font-mono text-3xs tabular-nums",
+        "pointer-events-none col-start-1 row-start-1 font-mono text-xs tabular-nums",
         active ? "text-content-primary" : "text-content-tertiary",
         swapWithMenu && "group-hover:opacity-0 group-focus-within:opacity-0",
         hidden && "opacity-0",
@@ -110,7 +110,7 @@ export const SidebarTitleInput: React.FC<{
       onKeyDown={handleKeyDown}
       className={cn(
         "h-6 min-w-0 flex-1 rounded-md border border-input bg-background px-1.5",
-        "text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+        "text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         className,
       )}
     />

@@ -53,7 +53,7 @@ const Reveal: React.FC<{
 const SectionLabel: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => (
-  <div className="mb-1 flex items-center gap-2.5 text-2xs font-medium text-content-tertiary">
+  <div className="mb-1 flex items-center gap-2.5 text-xs font-medium text-content-tertiary">
     <span>{children}</span>
     <span aria-hidden className="h-px flex-1 bg-border/50" />
   </div>
@@ -75,7 +75,7 @@ const RecentRow: React.FC<{
   );
 
   const timeClassName = cn(
-    "shrink-0 text-2xs tabular-nums text-content-tertiary",
+    "shrink-0 text-xs tabular-nums text-content-tertiary",
     "transition-colors duration-150",
     "group-hover:text-content-tertiary group-focus-visible:text-content-tertiary",
   );

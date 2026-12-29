@@ -51,13 +51,13 @@ const groupItems = (items: StashSuggestionItem[]): StashGroup[] =>
 
 const footerButtonClassName = cn(
   "inline-flex h-7 items-center gap-1.5 rounded-md px-1.5",
-  "text-2xs font-medium text-content-secondary transition-colors",
+  "text-xs font-medium text-content-secondary transition-colors",
   "hover:bg-accent hover:text-foreground",
   "disabled:pointer-events-none disabled:opacity-40",
 );
 
 const keyHintClassName =
-  "h-[18px] min-w-[18px] rounded-sm px-1 text-2xs font-medium";
+  "h-[18px] min-w-[18px] rounded-sm px-1 text-xs font-medium";
 
 const keepFocus = (event: MouseEvent) => event.preventDefault();
 
@@ -127,7 +127,7 @@ export const StashSuggestionList = forwardRef<
       )}
 
       <div className="flex items-center gap-1 border-t border-border py-1 pl-3 pr-2">
-        <span className="mr-auto flex items-center gap-1.5 text-2xs text-content-secondary">
+        <span className="mr-auto flex items-center gap-1.5 text-xs text-content-secondary">
           {activeItem ? (
             <>
               <Kbd className={keyHintClassName}>↵</Kbd>

@@ -126,7 +126,7 @@ export const PickerGroup: React.FC<{
   children: ReactNode;
 }> = ({ label, children }) => (
   <div role="group" aria-label={label} className="mt-1 first:mt-0">
-    <div className="px-3.5 pb-1 pt-2 text-2xs font-medium text-content-tertiary">
+    <div className="px-3.5 pb-1 pt-2 text-xs font-medium text-content-tertiary">
       {label}
     </div>
     {children}
@@ -164,7 +164,7 @@ export const PickerRow: React.FC<PickerRowProps> = ({
     onClick={onSelect}
     className={cn(
       "mx-1.5 flex h-[35px] cursor-default items-center gap-2.5 rounded-lg px-2.5",
-      "text-left text-[13px] outline-none transition-colors duration-150",
+      "text-left text-sm outline-none transition-colors duration-150",
       selected
         ? "bg-accent text-foreground"
         : "text-content-primary hover:bg-accent/60",
@@ -178,7 +178,7 @@ export const PickerRow: React.FC<PickerRowProps> = ({
     {trigger ? (
       <span className="flex min-w-0 flex-1 items-center gap-2">
         <span className="min-w-0 truncate font-medium">{label}</span>
-        <kbd className="inline-flex h-[18px] shrink-0 items-center rounded-sm border border-border bg-muted px-1.5 font-mono text-3xs font-normal leading-none text-content-secondary">
+        <kbd className="inline-flex h-[18px] shrink-0 items-center rounded-sm border border-border bg-muted px-1.5 font-mono text-xs font-normal leading-none text-content-secondary">
           {trigger}
         </kbd>
       </span>
@@ -200,7 +200,7 @@ const headerBarClassName = cn(
 export const SuggestionHeader: React.FC<{ label: string }> = ({ label }) => {
   const labelClassName = cn(
     headerBarClassName,
-    "text-2xs font-medium text-content-secondary",
+    "text-xs font-medium text-content-secondary",
   );
 
   return <div className={labelClassName}>{label}</div>;

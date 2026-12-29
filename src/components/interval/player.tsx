@@ -47,7 +47,7 @@ const TrackArtwork: React.FC<{ item: { url: string; title?: string } | null }> =
           className="size-full object-cover"
         />
       ) : (
-        <span className="text-[8px]">Album art</span>
+        <span className="text-xs">Album art</span>
       )}
     </span>
   );
@@ -125,7 +125,7 @@ const VolumeControl: React.FC<{
               }}
             />
           </div>
-          <span className="min-w-8 text-right font-mono text-[10px] leading-none text-muted-foreground tabular-nums">
+          <span className="min-w-8 text-right font-mono text-xs leading-none text-muted-foreground tabular-nums">
             {silent ? "Muted" : `${Math.round(volume * 100)}%`}
           </span>
         </div>
@@ -178,7 +178,7 @@ export const PlayerRail: React.FC = () => {
 
       <div className="min-w-0 flex-1 sm:w-[132px] sm:flex-none lg:w-[190px] xl:w-[260px] 2xl:w-[320px]">
         <p
-          className="truncate text-[0.71875rem] leading-[1.25] font-semibold text-foreground"
+          className="truncate text-sm leading-[1.25] font-semibold text-foreground"
           title={title}
         >
           {title}
@@ -186,7 +186,7 @@ export const PlayerRail: React.FC = () => {
         <p
           role={error ? "alert" : undefined}
           className={cn(
-            "mt-0.5 truncate text-[10px] leading-[1.25]",
+            "mt-0.5 truncate text-xs leading-[1.25]",
             error ? "text-destructive" : "text-content-secondary",
           )}
           title={error ?? artist}

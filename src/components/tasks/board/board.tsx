@@ -61,7 +61,7 @@ const MobileDropZone = ({
       )}
     >
       <ArrowRightLeft className={cn("size-4", iconStyle)} />
-      <span className="text-center text-2xs font-medium">
+      <span className="text-center text-xs font-medium">
         {label}
       </span>
     </div>

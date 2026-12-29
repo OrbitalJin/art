@@ -46,10 +46,10 @@ export const MemoryHint: React.FC<MemoryHintProps> = ({
       onClick={onToggle}
       className={cn(
         "group/hint flex w-fit max-w-full cursor-pointer items-center gap-[0.5em] rounded-md border-0 bg-transparent py-[0.15em] pr-[0.35em] pl-0 text-left font-normal outline-none transition-colors focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50",
-        "text-[0.8125rem] leading-[1.35] tracking-[-0.006em] text-content-secondary hover:text-foreground",
+        "text-sm leading-[1.35] tracking-[-0.006em] text-content-secondary hover:text-foreground",
       )}
     >
-      <MemorySpark className="text-[0.92em] leading-none" />
+      <MemorySpark className="text-xs leading-none" />
       <span
         className={cn(
           "shrink-0 whitespace-nowrap",
@@ -73,7 +73,7 @@ export const MemoryHint: React.FC<MemoryHintProps> = ({
     </button>
 
     {children && open ? (
-      <div className="mt-[0.45em] mb-0.5 min-w-0 border-l border-border pb-0.5 pl-[0.9em] text-[0.8125rem] leading-[1.65]">
+      <div className="mt-[0.45em] mb-0.5 min-w-0 border-l border-border pb-0.5 pl-[0.9em] text-sm leading-[1.65]">
         {children}
       </div>
     ) : null}

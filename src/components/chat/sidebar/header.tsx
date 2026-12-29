@@ -48,7 +48,7 @@ const FilterMenuItem: React.FC<FilterMenuItemProps> = ({
   );
   const labelClassName = empty ? "text-content-disabled" : undefined;
   const countClassName = cn(
-    "font-mono text-2xs",
+    "font-mono text-xs",
     empty
       ? "text-content-disabled"
       : active

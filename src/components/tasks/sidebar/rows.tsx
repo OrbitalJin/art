@@ -47,7 +47,7 @@ export const TaskRow: React.FC<Props> = ({
       onKeyDown={handleKeyDown}
       className={cn(
         "group flex h-[1.875rem] w-full min-w-0 cursor-pointer items-center gap-2 select-none",
-        "rounded-md px-1.5 text-[0.71875rem] outline-none transition-colors",
+        "rounded-md px-1.5 text-sm outline-none transition-colors",
         "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
         active
           ? "bg-accent text-foreground"
@@ -63,7 +63,7 @@ export const TaskRow: React.FC<Props> = ({
       <span className="relative grid shrink-0 items-center justify-items-end">
         <span
           className={cn(
-            "col-start-1 row-start-1 font-mono text-3xs",
+            "col-start-1 row-start-1 font-mono text-xs",
             active ? "text-content-primary" : "text-content-tertiary",
             hasActions && "group-hover:opacity-0 group-focus-within:opacity-0",
           )}

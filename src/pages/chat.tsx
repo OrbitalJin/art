@@ -153,7 +153,7 @@ export const Chat = () => {
           <MessageList messages={messages} />
           {settledAt ? (
             <div className="mx-auto flex w-full max-w-3xl shrink-0 justify-center px-2 pb-2">
-              <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card py-1 pl-2.5 pr-1 text-2xs text-content-secondary">
+              <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card py-1 pl-2.5 pr-1 text-xs text-content-secondary">
                 <span
                   aria-hidden
                   className="flex size-4 shrink-0 items-center justify-center rounded-md bg-muted text-foreground"
@@ -176,7 +176,7 @@ export const Chat = () => {
                       useSessionIndex.getState().activeId ?? sessionId ?? ""
                     )
                   }
-                  className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-2xs font-semibold text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                  className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   Reopen
                 </button>

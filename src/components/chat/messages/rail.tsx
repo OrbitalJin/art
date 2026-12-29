@@ -165,7 +165,7 @@ const RailTooltip: React.FC<RailTooltipProps> = ({
   );
 
   const headerClassName = cn(
-    "flex items-center justify-between text-2xs font-medium tracking-wide",
+    "flex items-center justify-between text-xs font-medium tracking-wide",
     "text-content-secondary",
   );
 

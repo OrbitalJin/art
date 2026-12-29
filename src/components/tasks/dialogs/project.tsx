@@ -174,7 +174,7 @@ export const ProjectFormDialog: React.FC<ProjectFormDialogProps> = (props) => {
             value={formData.name}
             onChange={(e) => updateField("name", e.target.value)}
             placeholder="e.g., Market Research, UI Design..."
-            className="h-11 text-base"
+            className="h-11"
             autoFocus
           />
         </div>

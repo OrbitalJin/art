@@ -61,7 +61,7 @@ export const CodeBlock: FC<Props> = ({ className, children }) => {
   return (
     <CodeBlockRoot className="min-w-0">
       <CodeBlockHeader>
-        <CodeBlockTitle className="font-mono text-2xs font-normal lowercase text-content-secondary">
+        <CodeBlockTitle className="font-mono text-xs font-normal lowercase text-content-secondary">
           {language}
         </CodeBlockTitle>
 

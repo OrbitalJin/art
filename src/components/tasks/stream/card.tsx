@@ -124,7 +124,7 @@ export const TaskCard: React.FC<Props> = ({
       ) : null}
 
       {hasMeta ? (
-      <div className="mt-1.5 flex min-w-0 items-center gap-2 text-2xs text-content-tertiary">
+      <div className="mt-1.5 flex min-w-0 items-center gap-2 text-xs text-content-tertiary">
         {projectName ? (
           <>
             <span className="max-w-32 truncate">{projectName}</span>
@@ -135,7 +135,7 @@ export const TaskCard: React.FC<Props> = ({
         {dueLabel ? (
           <span
             className={cn(
-              "shrink-0 font-mono text-3xs",
+              "shrink-0 font-mono text-xs",
               (today || overdue) && "text-primary",
             )}
           >
@@ -144,7 +144,7 @@ export const TaskCard: React.FC<Props> = ({
         ) : null}
 
         {blocked ? (
-          <span className="flex shrink-0 items-center gap-1 font-mono text-3xs text-destructive">
+          <span className="flex shrink-0 items-center gap-1 font-mono text-xs text-destructive">
             <Link2 strokeWidth={1.75} className="size-2.5" />
             {unmet} waiting
           </span>

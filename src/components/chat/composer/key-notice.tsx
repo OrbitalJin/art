@@ -13,7 +13,7 @@ export const KeyNotice: React.FC<{
       onClick={() => openSettings(true)}
       className={cn(
         "flex w-full min-w-0 cursor-pointer items-center gap-2 text-left",
-        "text-2xs leading-snug text-content-secondary outline-none",
+        "text-xs leading-snug text-content-secondary outline-none",
         "transition-colors duration-150 hover:text-foreground",
         "focus-visible:ring-2 focus-visible:ring-ring/50",
         className,

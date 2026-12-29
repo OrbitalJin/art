@@ -81,7 +81,7 @@ export const ThemeExportDialog = ({ theme, onOpenChange }: Props) => {
                   {theme.name}
                 </p>
                 {theme.description ? (
-                  <p className="truncate text-2xs text-content-secondary">
+                  <p className="truncate text-xs text-content-secondary">
                     {theme.description}
                   </p>
                 ) : null}
@@ -94,7 +94,7 @@ export const ThemeExportDialog = ({ theme, onOpenChange }: Props) => {
               spellCheck={false}
               aria-label="Theme JSON"
               onFocus={(event) => event.currentTarget.select()}
-              className="field-sizing-fixed h-60 max-h-[50vh] resize-none overflow-auto font-mono text-2xs"
+              className="field-sizing-fixed h-60 max-h-[50vh] resize-none overflow-auto font-mono text-xs"
             />
           </div>
         ) : null}

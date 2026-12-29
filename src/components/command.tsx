@@ -194,7 +194,6 @@ export const Command: React.FC<Props> = ({ items }) => {
                     <CommandShortcut>
                       <ShortcutHint
                         tokens={sectionShortcut(index + 1).tokens}
-                        className="scale-80"
                       />
                     </CommandShortcut>
                   </CommandItem>
@@ -207,7 +206,6 @@ export const Command: React.FC<Props> = ({ items }) => {
                 <CommandShortcut>
                   <ShortcutHint
                     tokens={shortcutTokens("settings")}
-                    className="scale-80"
                   />
                 </CommandShortcut>
               </CommandItem>
@@ -222,7 +220,6 @@ export const Command: React.FC<Props> = ({ items }) => {
                 <CommandShortcut>
                   <ShortcutHint
                     tokens={shortcutTokens("memory")}
-                    className="scale-80"
                   />
                 </CommandShortcut>
               </CommandItem>
@@ -266,7 +263,6 @@ export const Command: React.FC<Props> = ({ items }) => {
                   {newItemAction === "session" ? (
                     <ShortcutHint
                       tokens={shortcutTokens("newItem")}
-                      className="scale-80"
                     />
                   ) : null}
                 </CommandShortcut>
@@ -279,7 +275,6 @@ export const Command: React.FC<Props> = ({ items }) => {
                   {newItemAction === "thought" ? (
                     <ShortcutHint
                       tokens={shortcutTokens("newItem")}
-                      className="scale-80"
                     />
                   ) : null}
                 </CommandShortcut>
@@ -292,7 +287,6 @@ export const Command: React.FC<Props> = ({ items }) => {
                   {newItemAction === "task" ? (
                     <ShortcutHint
                       tokens={shortcutTokens("newItem")}
-                      className="scale-80"
                     />
                   ) : null}
                 </CommandShortcut>
@@ -334,7 +328,6 @@ export const Command: React.FC<Props> = ({ items }) => {
                     <CommandShortcut>
                       <ShortcutHint
                         tokens={sectionShortcut(index + 1).tokens}
-                        className="scale-80"
                       />
                     </CommandShortcut>
                   </CommandItem>
@@ -356,7 +349,6 @@ export const Command: React.FC<Props> = ({ items }) => {
                       <CommandShortcut>
                         <ShortcutHint
                           tokens={shortcut.tokens}
-                          className="scale-80"
                         />
                       </CommandShortcut>
                     </CommandItem>

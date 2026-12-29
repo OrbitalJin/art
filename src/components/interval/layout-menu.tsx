@@ -89,7 +89,7 @@ export const LayoutMenu: React.FC<LayoutMenuProps> = ({
       sideOffset={6}
       className="w-[212px] gap-0 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg ring-0"
     >
-      <div className="flex items-center px-1.5 pt-0.5 pb-1 text-[10.5px] font-semibold">
+      <div className="flex items-center px-1.5 pt-0.5 pb-1 text-xs font-semibold">
         Layout
       </div>
 
@@ -117,7 +117,7 @@ export const LayoutMenu: React.FC<LayoutMenuProps> = ({
               >
                 <PresetGlyph preset={id} />
               </span>
-              <span className="flex-1 text-[10.5px] font-medium">
+              <span className="flex-1 text-xs font-medium">
                 {PRESETS[id].label}
               </span>
               {active ? (
@@ -134,7 +134,7 @@ export const LayoutMenu: React.FC<LayoutMenuProps> = ({
         <span className="flex size-5 shrink-0 items-center justify-center text-muted-foreground">
           <Move className="size-3.5" />
         </span>
-        <span className="flex-1 text-[10.5px] font-medium">Arrange panes</span>
+        <span className="flex-1 text-xs font-medium">Arrange panes</span>
         <Switch
           size="sm"
           checked={arranging}

@@ -41,10 +41,10 @@ const EmptySideChat: React.FC<{
         key={starter}
         type="button"
         onClick={() => onPick(starter)}
-        className="flex w-full items-center justify-between gap-3 rounded-md border border-border bg-card px-3 py-2 text-left text-[12px] leading-[1.4] text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
+        className="flex w-full items-center justify-between gap-3 rounded-md border border-border bg-card px-3 py-2 text-left text-sm leading-[1.4] text-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
       >
         <span>{starter}</span>
-        <span className="shrink-0 font-mono text-[10px] leading-none text-content-tertiary">
+        <span className="shrink-0 font-mono text-xs leading-none text-content-tertiary">
           {index + 1}
         </span>
       </button>
@@ -80,7 +80,7 @@ const AssistantTurnView: React.FC<AssistantTurnProps> = ({
   if (!hasProse && !hasReasoning && !streaming && !stopped) return null;
 
   return (
-    <div className="min-w-0 text-[12.5px] leading-[1.6] text-foreground">
+    <div className="min-w-0 text-sm leading-[1.6] text-foreground">
       {showThinking ? (
         <ThinkingSection
           reasoning={reasoning}
@@ -95,17 +95,17 @@ const AssistantTurnView: React.FC<AssistantTurnProps> = ({
             content={text}
             streaming={streaming}
             className={cn(
-              "text-[12.5px] leading-[1.64] text-foreground",
+              "text-sm leading-[1.64] text-foreground",
               "[&_p]:my-2 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0",
               "[&_ul]:my-2 [&_ol]:my-2 [&_li]:my-0.5",
-              "[&_pre]:text-[10.5px]",
+              "[&_pre]:text-xs",
             )}
           />
         </div>
       ) : null}
       {!streaming ? (
         <div className="mt-2 flex items-center justify-between gap-2">
-          <span className="font-mono text-[9px] leading-none text-content-tertiary">
+          <span className="font-mono text-xs leading-none text-content-tertiary">
             {stopped ? "Stopped" : modelName}
           </span>
           {hasProse ? (
@@ -113,7 +113,7 @@ const AssistantTurnView: React.FC<AssistantTurnProps> = ({
               type="button"
               onClick={onCopy}
               aria-label={copied ? "Copied reply" : "Copy reply"}
-              className="rounded-sm text-[10px] leading-none text-content-tertiary outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:underline"
+              className="rounded-sm text-xs leading-none text-content-tertiary outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:underline"
             >
               {copied ? "Copied" : "Copy"}
             </button>
@@ -302,11 +302,11 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
     <div className="animate-in flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background duration-150 fade-in slide-in-from-right-1 motion-reduce:animate-none">
       <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border pr-2 pl-3.5">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h2 className="truncate text-[13px] leading-[18px] font-medium tracking-[-0.01em] text-foreground">
+          <h2 className="truncate text-sm leading-[18px] font-medium tracking-[-0.01em] text-foreground">
             {target.title}
           </h2>
           <p
-            className="truncate text-[11px] leading-[15px] text-content-tertiary"
+            className="truncate text-xs leading-[15px] text-content-tertiary"
             title={target.subtitle}
           >
             {target.subtitle}
@@ -317,7 +317,7 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
           onClick={onClose}
           aria-label="Discard side chat"
           title="Discard side chat"
-          className="flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-border bg-card pr-2.5 pl-2 text-[11px] leading-none font-medium text-content-secondary outline-none transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive focus-visible:border-destructive/40 focus-visible:bg-destructive/10 focus-visible:text-destructive"
+          className="flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-border bg-card pr-2.5 pl-2 text-xs leading-none font-medium text-content-secondary outline-none transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive focus-visible:border-destructive/40 focus-visible:bg-destructive/10 focus-visible:text-destructive"
         >
           <X className="size-3" strokeWidth={1.75} />
           Discard
@@ -367,10 +367,10 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
               <MessagesSquare className="size-4" strokeWidth={1.75} />
             </span>
             <div className="flex flex-col gap-1">
-              <p className="m-0 text-[12px] leading-[1.4] font-medium text-foreground">
+              <p className="m-0 text-sm leading-[1.4] font-medium text-foreground">
                 Ask about this context
               </p>
-              <p className="m-0 text-[11px] leading-[1.5] text-content-tertiary">
+              <p className="m-0 text-xs leading-[1.5] text-content-tertiary">
                 This chat is ephemeral and will not be saved.
               </p>
             </div>
@@ -381,7 +381,7 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
             role="alert"
             className={cn("px-[14px] pb-[14px]", visible.length === 0 && "pt-[14px]")}
           >
-            <div className="rounded-md border border-destructive/30 bg-destructive/5 px-2.5 py-2 text-[11px] leading-snug text-destructive">
+            <div className="rounded-md border border-destructive/30 bg-destructive/5 px-2.5 py-2 text-xs leading-snug text-destructive">
               {errorMessage}
             </div>
           </div>
@@ -403,7 +403,7 @@ export const SideChatPanel: React.FC<SideChatPanelProps> = ({
             aria-label="Ask a question"
             spellCheck={false}
             autoCapitalize="off"
-            className="block max-h-[84px] min-h-[28px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent px-0 py-[3px] text-[12.5px] leading-[22px] text-foreground caret-primary outline-none focus:outline-none focus-visible:outline-none placeholder:text-content-tertiary"
+            className="block max-h-[84px] min-h-[28px] min-w-0 flex-1 resize-none overflow-y-auto border-0 bg-transparent px-0 py-[3px] text-sm leading-[22px] text-foreground caret-primary outline-none focus:outline-none focus-visible:outline-none placeholder:text-content-tertiary"
           />
           <button
             type="button"

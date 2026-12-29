@@ -70,7 +70,7 @@ export const ContentsSection: React.FC<{ pageId: string }> = ({ pageId }) => {
               className="min-h-6 py-0.5"
             >
               <span className="truncate">{heading.text}</span>
-              <span className="ml-auto shrink-0 font-mono text-3xs text-content-secondary">
+              <span className="ml-auto shrink-0 font-mono text-xs text-content-secondary">
                 H{heading.level}
               </span>
             </Row>

@@ -23,19 +23,19 @@ export const ScopeMarker: React.FC<{ event: ScopeEvent }> = ({ event }) => {
   const time = formatEventTime(event.at);
 
   return (
-    <div className="group mx-auto flex h-[30px] w-full max-w-3xl items-center gap-2 border-y border-border px-0.5 text-[10.5px] text-content-tertiary">
+    <div className="group mx-auto flex h-[30px] w-full max-w-3xl items-center gap-2 border-y border-border px-0.5 text-xs text-content-tertiary">
       <EventIcon kind={event.kind} />
       <span className="min-w-0 truncate font-medium text-content-primary">
         {event.title}
       </span>
       {event.detail ? (
-        <span className="shrink-0 font-mono text-2xs text-content-tertiary">
+        <span className="shrink-0 font-mono text-xs text-content-tertiary">
           {event.detail}
         </span>
       ) : null}
       <time
         dateTime={new Date(event.at).toISOString()}
-        className="ml-auto shrink-0 text-3xs text-content-tertiary opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
+        className="ml-auto shrink-0 text-xs text-content-tertiary opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
       >
         {time}
       </time>
@@ -56,7 +56,7 @@ export const SettingsChangesMarker: React.FC<{ events: ScopeEvent[] }> = ({
     firstTime === lastTime ? firstTime : `${firstTime}–${lastTime}`;
 
   return (
-    <div className="mx-auto w-full max-w-3xl border-y border-border text-[10.5px] text-content-tertiary">
+    <div className="mx-auto w-full max-w-3xl border-y border-border text-xs text-content-tertiary">
       <button
         type="button"
         aria-expanded={open}
@@ -72,7 +72,7 @@ export const SettingsChangesMarker: React.FC<{ events: ScopeEvent[] }> = ({
         </span>
         <time
           dateTime={new Date(events[0].at).toISOString()}
-          className="ml-auto shrink-0 font-mono text-3xs text-content-tertiary"
+          className="ml-auto shrink-0 font-mono text-xs text-content-tertiary"
         >
           {timeRange}
         </time>

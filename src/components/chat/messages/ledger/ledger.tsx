@@ -50,7 +50,7 @@ const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
   const failed = block.state === "error";
 
   const outcomeClassName = cn(
-    "ml-auto shrink-0 whitespace-nowrap pl-2 font-mono text-[0.85em] tracking-normal tabular-nums",
+    "ml-auto shrink-0 whitespace-nowrap pl-2 font-mono text-xs tracking-normal tabular-nums",
     pending
       ? "text-amber-600 dark:text-amber-400"
       : failed
@@ -86,16 +86,16 @@ const LedgerRow: React.FC<{ resolved: ResolvedTool }> = ({ resolved }) => {
         disabled={!hasDetail}
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          "group/row flex h-[25px] w-full min-w-0 items-center gap-2 rounded-[4px] border-0 bg-transparent p-0 pr-0.5 text-left text-[0.8125rem] font-normal leading-[1.35] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
+          "group/row flex h-[25px] w-full min-w-0 items-center gap-2 rounded-[4px] border-0 bg-transparent p-0 pr-0.5 text-left text-sm font-normal leading-[1.35] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
           hasDetail ? "cursor-pointer" : "cursor-default",
         )}
       >
-        <span className="w-[3.7em] shrink-0 whitespace-nowrap text-[0.8125rem] font-normal leading-[1.35] tracking-[-0.006em] text-foreground">
+        <span className="w-[3.7em] shrink-0 whitespace-nowrap text-sm font-normal leading-[1.35] tracking-[-0.006em] text-foreground">
           {line.verb}
         </span>
         <span
           className={cn(
-            "min-w-0 truncate font-mono text-[0.92em] leading-[1.35] tracking-[-0.01em] text-content-secondary",
+            "min-w-0 truncate font-mono text-xs leading-[1.35] tracking-[-0.01em] text-content-secondary",
             hasDetail && "group-hover/row:text-foreground",
           )}
         >
@@ -221,9 +221,9 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
         type="button"
         aria-expanded={open}
         onClick={() => setManual(!open)}
-        className="group/ledger flex w-fit max-w-full cursor-pointer items-center gap-[0.5em] rounded-md border-0 bg-transparent py-[0.15em] pr-[0.35em] pl-0 text-left text-[0.8125rem] font-normal leading-[1.35] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50"
+        className="group/ledger flex w-fit max-w-full cursor-pointer items-center gap-[0.5em] rounded-md border-0 bg-transparent py-[0.15em] pr-[0.35em] pl-0 text-left text-sm font-normal leading-[1.35] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50"
       >
-        <span className="flex min-w-0 items-baseline gap-[0.38em] whitespace-nowrap text-[0.8125rem] leading-[1.35] tracking-[-0.006em] text-content-secondary group-hover/ledger:text-foreground">
+        <span className="flex min-w-0 items-baseline gap-[0.38em] whitespace-nowrap text-sm leading-[1.35] tracking-[-0.006em] text-content-secondary group-hover/ledger:text-foreground">
           <span>{title}</span>
           {live ? (
             <span aria-hidden="true" className="text-content-tertiary">
@@ -231,7 +231,7 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
             </span>
           ) : null}
           {timerText !== null ? (
-            <span className="font-mono text-[0.85em] tracking-normal text-content-tertiary tabular-nums">
+            <span className="font-mono text-xs tracking-normal text-content-tertiary tabular-nums">
               {timerText}
             </span>
           ) : null}
@@ -242,7 +242,7 @@ export const Ledger: React.FC<{ run: ResolvedTool[] }> = ({ run }) => {
               </span>
               <span
                 className={cn(
-                  "font-mono text-[0.85em] tracking-normal tabular-nums",
+                  "font-mono text-xs tracking-normal tabular-nums",
                   entry.tone === "error"
                     ? "text-red-600 dark:text-red-400"
                     : "text-content-tertiary",

@@ -226,7 +226,7 @@ export const PageListItem: React.FC<Props> = ({
       active={active}
       canOpen={canOpen}
       onOpen={handleOpen}
-      className="h-[1.875rem] items-center gap-1.5 rounded-md px-1.5 text-[0.71875rem]"
+      className="h-[1.875rem] items-center gap-1.5 rounded-md px-1.5 text-sm"
     >
       {generating ? (
         <Spinner className="size-3 shrink-0 text-content-tertiary" />
@@ -239,13 +239,13 @@ export const PageListItem: React.FC<Props> = ({
           onSubmit={handleSubmit}
           onCancel={handleCancel}
           aria-label="Page title"
-          className="-mx-1 min-w-0 flex-1 text-xs"
+          className="-mx-1 min-w-0 flex-1"
         />
       ) : (
         <span
           title={titleLabel}
           className={cn(
-            "block min-w-0 flex-1 truncate text-[0.71875rem] font-medium leading-[1.35]",
+            "block min-w-0 flex-1 truncate text-sm font-medium leading-[1.35]",
             generating && "text-content-tertiary",
           )}
         >

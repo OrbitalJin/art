@@ -119,7 +119,7 @@ export const ModePicker = ({
           </div>
           <span
             className={cn(
-              "pb-0.5 text-2xs",
+              "pb-0.5 text-xs",
               selected
                 ? "font-medium text-foreground"
                 : "text-content-secondary",
@@ -147,12 +147,12 @@ const Stat = ({
     style={{ borderColor: tokens.border, background: tokens.card }}
   >
     <div
-      className="text-3xs font-semibold"
+      className="text-xs font-semibold"
       style={{ color: tokens.foreground }}
     >
       {value}
     </div>
-    <div className="text-3xs" style={{ color: tokens["muted-foreground"] }}>
+    <div className="text-xs" style={{ color: tokens["muted-foreground"] }}>
       {label}
     </div>
   </div>
@@ -211,9 +211,9 @@ const Frame = ({
           className="flex h-8 shrink-0 items-center justify-between border-b px-2.5"
           style={{ borderColor: t.border, background: t.card }}
         >
-          <span className="truncate text-2xs font-semibold">{title}</span>
+          <span className="truncate text-xs font-semibold">{title}</span>
           <span
-            className="shrink-0 rounded-full border px-1.5 py-px text-3xs"
+            className="shrink-0 rounded-full border px-1.5 py-px text-xs"
             style={{ borderColor: t.border, color: t["muted-foreground"] }}
           >
             {chip}
@@ -234,7 +234,7 @@ const ChatPreview = ({ tokens: t }: { tokens: ThemeTokens }) => {
     <Frame tokens={t} title="Gala planning" chip="Today">
       <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden p-2.5">
         <div
-          className="max-w-[84%] self-end rounded-lg rounded-br-sm px-2 py-1 text-3xs font-medium"
+          className="max-w-[84%] self-end rounded-lg rounded-br-sm px-2 py-1 text-xs font-medium"
           style={{ background: t.primary, color: t["primary-foreground"] }}
         >
           Which pony should plan the Gala?
@@ -248,11 +248,11 @@ const ChatPreview = ({ tokens: t }: { tokens: ThemeTokens }) => {
             }}
           />
           <div className="min-w-0 space-y-1.5">
-            <p className="text-3xs leading-snug">
+            <p className="text-xs leading-snug">
               Three ponies and one friendship lesson:
             </p>
             <div
-              className="rounded-md border px-1.5 py-1 font-mono text-3xs leading-relaxed"
+              className="rounded-md border px-1.5 py-1 font-mono text-xs leading-relaxed"
               style={{
                 borderColor: t.border,
                 background: t.popover,
@@ -274,7 +274,7 @@ const ChatPreview = ({ tokens: t }: { tokens: ThemeTokens }) => {
         </div>
 
         <div
-          className="mt-auto flex items-center justify-between rounded-lg border px-2 py-1.5 text-3xs"
+          className="mt-auto flex items-center justify-between rounded-lg border px-2 py-1.5 text-xs"
           style={{
             borderColor: t.border,
             background: t.input,
@@ -283,7 +283,7 @@ const ChatPreview = ({ tokens: t }: { tokens: ThemeTokens }) => {
         >
           <span>Ask anypony…</span>
           <span
-            className="flex size-4 items-center justify-center rounded-full text-3xs font-bold"
+            className="flex size-4 items-center justify-center rounded-full text-xs font-bold"
             style={{ background: t.primary, color: t["primary-foreground"] }}
           >
             ↑
@@ -298,7 +298,7 @@ const JournalPreview = ({ tokens: t }: { tokens: ThemeTokens }) => (
   <Frame tokens={t} title="Journal" chip="Today">
     <div className="relative flex min-h-0 flex-1 flex-col gap-1.5 overflow-hidden p-2.5">
       <p className="text-xs font-semibold">A day in Ponyville</p>
-      <p className="text-3xs leading-snug">
+      <p className="text-xs leading-snug">
         Morning at Sugarcube Corner with Pinkie, then a walk past the
         Carousel Boutique.{" "}
         <span
@@ -318,8 +318,8 @@ const JournalPreview = ({ tokens: t }: { tokens: ThemeTokens }) => (
           color: t["accent-foreground"],
         }}
       >
-        <p className="text-3xs font-medium">Friendship lesson</p>
-        <p className="text-3xs opacity-80">Twilight says: friendship is magic.</p>
+        <p className="text-xs font-medium">Friendship lesson</p>
+        <p className="text-xs opacity-80">Twilight says: friendship is magic.</p>
       </div>
       <div className="space-y-1 pt-0.5">
         {[0.9, 0.72, 0.55].map((width, index) => (
@@ -336,7 +336,7 @@ const JournalPreview = ({ tokens: t }: { tokens: ThemeTokens }) => (
       </div>
       <div className="mt-auto flex justify-end">
         <div
-          className="flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-3xs"
+          className="flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs"
           style={{
             borderColor: t.border,
             background: t.card,
@@ -378,13 +378,13 @@ const TaskRow = ({
     style={{ borderColor: t.border, background: t.card }}
   >
     <p
-      className={cn("truncate text-3xs", done && "line-through opacity-60")}
+      className={cn("truncate text-xs", done && "line-through opacity-60")}
       style={{ color: done ? t["muted-foreground"] : t.foreground }}
     >
       {title}
     </p>
     <div
-      className="mt-0.5 flex items-center gap-1.5 text-3xs"
+      className="mt-0.5 flex items-center gap-1.5 text-xs"
       style={{ color: t["muted-foreground"] }}
     >
       {project ? <span className="max-w-16 truncate">{project}</span> : null}
@@ -392,7 +392,7 @@ const TaskRow = ({
         <span aria-hidden className="size-0.5 rounded-full bg-current" />
       ) : null}
       <span
-        className="shrink-0 font-mono text-3xs"
+        className="shrink-0 font-mono text-xs"
         style={{ color: done ? t["muted-foreground"] : t.primary }}
       >
         {due}
@@ -402,7 +402,7 @@ const TaskRow = ({
         style={{ color: done ? t["muted-foreground"] : t.primary }}
       >
         <Zap strokeWidth={2.25} className="size-2.5" />
-        <span className="font-mono text-3xs tabular-nums">{energy}</span>
+        <span className="font-mono text-xs tabular-nums">{energy}</span>
       </span>
     </div>
   </div>
@@ -418,7 +418,7 @@ const GroupLabel = ({
   count: number;
 }) => (
   <div
-    className="flex items-center gap-1 text-3xs font-semibold"
+    className="flex items-center gap-1 text-xs font-semibold"
     style={{ color: t["muted-foreground"] }}
   >
     {children}
@@ -471,7 +471,7 @@ const TasksPreview = ({ tokens: t }: { tokens: ThemeTokens }) => (
       />
 
       <div
-        className="mt-auto flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-3xs"
+        className="mt-auto flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-xs"
         style={{
           borderColor: t.border,
           background: t.input,
@@ -479,7 +479,7 @@ const TasksPreview = ({ tokens: t }: { tokens: ThemeTokens }) => (
         }}
       >
         <span
-          className="flex size-4 items-center justify-center rounded-full text-3xs font-bold"
+          className="flex size-4 items-center justify-center rounded-full text-xs font-bold"
           style={{ background: t.primary, color: t["primary-foreground"] }}
         >
           +

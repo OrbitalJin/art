@@ -160,7 +160,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
               }}
             />
             {initial.builtin ? null : (
-              <span className="shrink-0 rounded-full border border-border/70 bg-muted/50 px-2 py-0.5 text-[10.5px] font-semibold text-content-secondary">
+              <span className="shrink-0 rounded-full border border-border/70 bg-muted/50 px-2 py-0.5 text-xs font-semibold text-content-secondary">
                 Custom
               </span>
             )}
@@ -216,10 +216,10 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
         <div className="flex min-w-0 flex-col gap-4">
           <section className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between gap-2">
-              <h3 className="text-[11.5px] font-semibold text-content-primary">
+              <h3 className="text-xs font-semibold text-content-primary">
                 Core colors
               </h3>
-              <span className="text-[10.5px] text-content-tertiary">
+              <span className="text-xs text-content-tertiary">
                 background, text, accent
               </span>
             </div>
@@ -255,7 +255,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                     <span className="min-w-0 flex-1 truncate text-xs">
                       {THEME_TOKEN_LABELS[token]}
                     </span>
-                    <span className="shrink-0 font-mono text-[10.5px] text-content-secondary">
+                    <span className="shrink-0 font-mono text-xs text-content-secondary">
                       {hex ?? value}
                     </span>
                     <Button
@@ -281,10 +281,10 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
           {GROUPS.map((group) => (
             <section key={group.title} className="flex flex-col gap-2">
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-[11.5px] font-semibold text-content-primary">
+                <h3 className="text-xs font-semibold text-content-primary">
                   {group.title}
                 </h3>
-                <span className="text-[10.5px] text-content-tertiary">
+                <span className="text-xs text-content-tertiary">
                   {group.hint}
                 </span>
               </div>
@@ -309,10 +309,10 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                           className="size-3.5 shrink-0 rounded-[3px] border border-border"
                           style={{ background: value }}
                         />
-                        <span className="truncate text-[11px] text-content-secondary">
+                        <span className="truncate text-xs text-content-secondary">
                           {THEME_TOKEN_LABELS[token]}
                         </span>
-                        <span className="ml-auto shrink-0 font-mono text-[9.5px] text-content-tertiary">
+                        <span className="ml-auto shrink-0 font-mono text-xs text-content-tertiary">
                           {hex ?? ""}
                         </span>
                         <input
@@ -357,7 +357,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                 <span
                   key={check.label}
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10.5px] font-medium",
+                    "inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium",
                     ok
                       ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                       : "bg-amber-500/10 text-amber-600 dark:text-amber-400",
@@ -377,7 +377,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
 
         <div className="flex min-w-0 flex-col gap-2 self-start lg:sticky lg:top-0">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10.5px] text-content-tertiary">
+            <span className="text-xs text-content-tertiary">
               Preview
             </span>
             <div
@@ -393,7 +393,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
                   aria-selected={previewTab === option.value}
                   onClick={() => setPreviewTab(option.value)}
                   className={cn(
-                    "h-6 rounded-md px-2 text-[10.5px] outline-none",
+                    "h-6 rounded-md px-2 text-xs outline-none",
                     "focus-visible:ring-2 focus-visible:ring-ring/50",
                     previewTab === option.value
                       ? "bg-background text-foreground shadow-sm"
@@ -416,7 +416,7 @@ export const ThemeEditor = ({ initial, onSave, onCancel }: Props) => {
               Save theme
             </Button>
           </div>
-          <p className="flex items-center gap-1.5 text-[10.5px] text-content-tertiary">
+          <p className="flex items-center gap-1.5 text-xs text-content-tertiary">
             <span className="size-1.5 rounded-full bg-emerald-500" />
             Stored locally, applied to every surface
           </p>

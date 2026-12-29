@@ -63,17 +63,17 @@ const ChoiceRow: React.FC<ChoiceRowProps> = ({
   >
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
       <span className="flex items-baseline gap-1.5">
-        <span className="text-[11.5px] font-medium leading-tight text-foreground">
+        <span className="text-xs font-medium leading-tight text-foreground">
           {title}
         </span>
         {meta ? (
-          <span className="font-mono text-3xs text-content-secondary">
+          <span className="font-mono text-xs text-content-secondary">
             {meta}
           </span>
         ) : null}
       </span>
       {description ? (
-        <span className="truncate text-[11px] leading-snug text-content-secondary">
+        <span className="truncate text-xs leading-snug text-content-secondary">
           {description}
         </span>
       ) : null}
@@ -154,10 +154,10 @@ export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
                 className="shrink-0 text-content-secondary"
               />
               <span className="flex min-w-0 flex-1 flex-col gap-px">
-                <span className="truncate text-[11.5px] text-foreground">
+                <span className="truncate text-xs text-foreground">
                   {group.label}
                 </span>
-                <span className="truncate text-[11px] leading-snug text-content-secondary">
+                <span className="truncate text-xs leading-snug text-content-secondary">
                   {description}
                 </span>
               </span>
@@ -177,7 +177,7 @@ export const ToolsSection: React.FC<{ session: SessionMeta }> = ({
           <button
             type="button"
             onClick={tools.onRevokeAll}
-            className="text-[11px] text-content-secondary outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="text-xs text-content-secondary outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             Turn all off
           </button>
@@ -225,7 +225,7 @@ export const FoldersSection: React.FC<{ session: SessionMeta }> = ({
       }
     >
       {folders.length === 0 ? (
-        <p className="text-[11px] leading-snug text-content-secondary">
+        <p className="text-xs leading-snug text-content-secondary">
           Nothing shared yet. The assistant can only read folders you add.
         </p>
       ) : (
@@ -233,11 +233,11 @@ export const FoldersSection: React.FC<{ session: SessionMeta }> = ({
           {folders.map((folder) => (
             <div
               key={folder.id}
-              className="flex h-7 items-center gap-2 rounded-md px-2 text-[11.5px] text-foreground transition-colors hover:bg-accent"
+              className="flex h-7 items-center gap-2 rounded-md px-2 text-xs text-foreground transition-colors hover:bg-accent"
             >
               <FolderClosed className="size-3 shrink-0 text-content-secondary" />
               <span className="truncate">{folder.name}</span>
-              <span className="ml-auto max-w-[52%] truncate font-mono text-3xs text-content-secondary">
+              <span className="ml-auto max-w-[52%] truncate font-mono text-xs text-content-secondary">
                 {folder.path}
               </span>
               <button
@@ -293,7 +293,7 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
               aria-checked={selected}
               onClick={() => onSelect(entryMode)}
               className={cn(
-                "flex h-[26px] min-w-0 items-center justify-center bg-card px-1 text-[9.5px] font-medium text-content-secondary outline-none",
+                "flex h-[26px] min-w-0 items-center justify-center bg-card px-1 text-xs font-medium text-content-secondary outline-none",
                 "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
                 selected
                   ? cn(
@@ -309,7 +309,7 @@ export const AccessSection: React.FC<{ session: SessionMeta }> = ({
           );
         })}
       </div>
-      <p className="mt-2 text-[11px] leading-snug text-content-secondary">
+      <p className="mt-2 text-xs leading-snug text-content-secondary">
         {ACCESS_MODE_DESCRIPTIONS[mode]}
       </p>
     </InspectorSection>

@@ -78,7 +78,7 @@ export const PlaybackSeekBar: React.FC<PlaybackSeekBarProps> = ({
   return (
     <div className={cn(dock ? "flex min-w-0 flex-1 items-center gap-2" : "w-full")}>
       {dock ? (
-        <span className="hidden shrink-0 font-mono text-[9px] leading-none text-muted-foreground tabular-nums md:inline-block">
+        <span className="hidden shrink-0 font-mono text-xs leading-none text-muted-foreground tabular-nums md:inline-block">
           {formatPlaybackTime(playedSeconds)}
         </span>
       ) : null}
@@ -127,11 +127,11 @@ export const PlaybackSeekBar: React.FC<PlaybackSeekBarProps> = ({
       </div>
 
       {dock ? (
-        <span className="hidden shrink-0 font-mono text-[9px] leading-none text-muted-foreground tabular-nums md:inline-block">
+        <span className="hidden shrink-0 font-mono text-xs leading-none text-muted-foreground tabular-nums md:inline-block">
           −{remaining}
         </span>
       ) : (
-        <div className="mt-[2px] flex items-center justify-between font-mono text-[0.5625rem] text-muted-foreground tabular-nums">
+        <div className="mt-[2px] flex items-center justify-between font-mono text-xs text-muted-foreground tabular-nums">
           <span>{formatPlaybackTime(playedSeconds)}</span>
           <span>{formatPlaybackTime(duration)}</span>
         </div>

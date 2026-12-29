@@ -52,10 +52,10 @@ const SummaryRow: React.FC<SummaryRowProps> = ({
       "outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50",
     )}
   >
-    <span className="min-w-0 flex-1 text-[11.5px] text-content-secondary">
+    <span className="min-w-0 flex-1 text-xs text-content-secondary">
       {label}
     </span>
-    <span className="max-w-[62%] truncate text-right font-mono text-[10px] tabular-nums text-content-primary">
+    <span className="max-w-[62%] truncate text-right font-mono text-xs tabular-nums text-content-primary">
       {value}
     </span>
     <ChevronRight

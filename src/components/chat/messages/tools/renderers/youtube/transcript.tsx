@@ -28,7 +28,7 @@ import {
 } from "./helpers";
 
 const stampClasses =
-  "w-11 shrink-0 font-mono text-2xs leading-[0.9375rem] tabular-nums text-content-tertiary outline-none";
+  "w-11 shrink-0 font-mono text-xs leading-[0.9375rem] tabular-nums text-content-tertiary outline-none";
 
 const Timestamp: FC<{
   value: string | null;
@@ -69,7 +69,7 @@ const TurnMarker: FC<{ visible: boolean }> = ({ visible }) => (
 const TurnLine: FC<{ turn: TranscriptTurn }> = ({ turn }) => (
   <div className="flex min-w-0 gap-1.5">
     <TurnMarker visible={turn.startsTurn} />
-    <p className="min-w-0 text-2xs leading-[0.9375rem] text-content-primary">
+    <p className="min-w-0 text-xs leading-[0.9375rem] text-content-primary">
       {turn.text}
     </p>
   </div>

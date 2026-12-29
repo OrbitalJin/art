@@ -19,7 +19,7 @@ export const PanelRow = forwardRef<HTMLButtonElement, PanelRowProps>(
     ref,
   ) => {
     const rowClassName = cn(
-      "group/row relative flex h-7 w-full items-center gap-2 rounded-md px-2 text-xs outline-none transition-colors duration-150",
+      "group/row relative flex h-7 w-full items-center gap-2 rounded-md px-2 text-sm outline-none transition-colors duration-150",
       "text-content-secondary",
       "hover:bg-accent hover:text-accent-foreground",
       "focus-visible:bg-accent focus-visible:text-accent-foreground",

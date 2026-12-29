@@ -127,7 +127,7 @@ const SectionRow = ({ item, selected, onSelect }: SectionRowProps) => {
       onClick={onSelect}
       aria-current={selected ? "page" : undefined}
       className={cn(
-        "group/row relative flex h-7 w-full cursor-default items-center gap-2 rounded-md px-2 text-xs outline-hidden select-none",
+        "group/row relative flex h-7 w-full cursor-default items-center gap-2 rounded-md px-2 text-sm outline-hidden select-none",
         "text-foreground transition-colors",
         "focus:bg-accent focus:text-accent-foreground",
         "hover:bg-accent hover:text-accent-foreground",
@@ -142,7 +142,7 @@ const SectionRow = ({ item, selected, onSelect }: SectionRowProps) => {
         )}
       />
       <span className="flex-1 text-left">{item.label}</span>
-      <span className="ml-auto font-mono text-2xs text-content-secondary">
+      <span className="ml-auto font-mono text-xs text-content-secondary">
         {shortcutText(sectionShortcut(Number(item.shortcut)).tokens)}
       </span>
     </DropdownMenuItem>
@@ -170,7 +170,7 @@ const SectionSwitcher = () => {
             title="Switch section"
             className={cn(
               "pointer-events-auto flex h-[1.875rem] shrink-0 items-center gap-1.5 rounded-md px-2",
-              "text-[0.71875rem] font-medium text-foreground outline-none transition-colors",
+              "text-sm font-medium text-foreground outline-none transition-colors",
               "hover:bg-accent hover:text-accent-foreground",
               "focus-visible:ring-2 focus-visible:ring-ring/50",
               menuOpen && "bg-accent text-accent-foreground",
@@ -210,7 +210,7 @@ const SectionSwitcher = () => {
           <DropdownMenuItem
             onClick={() => setOpen(true)}
             className={cn(
-              "group/row relative flex h-7 w-full cursor-default items-center gap-2 rounded-md px-2 text-xs outline-hidden select-none",
+              "group/row relative flex h-7 w-full cursor-default items-center gap-2 rounded-md px-2 text-sm outline-hidden select-none",
               "text-foreground transition-colors",
               "focus:bg-accent focus:text-accent-foreground",
               "hover:bg-accent hover:text-accent-foreground",
@@ -229,7 +229,7 @@ const SectionSwitcher = () => {
                   className="size-[0.3125rem] shrink-0 rounded-full bg-emerald-500"
                 />
               ) : null}
-              <span className="font-mono text-2xs text-content-secondary">
+              <span className="font-mono text-xs text-content-secondary">
                 {shortcutText(shortcutTokens("settings"))}
               </span>
             </span>
@@ -303,7 +303,7 @@ const TopBar = ({
         {title ? (
           <span
             title={typeof title === "string" ? title : undefined}
-            className="pointer-events-none min-w-0 truncate text-xs font-medium text-foreground"
+            className="pointer-events-none min-w-0 truncate text-sm font-medium text-foreground"
           >
             {title}
           </span>

@@ -77,7 +77,7 @@ const KindToggle: React.FC<{
           onSelect={() => onChange("template")}
         />
       </div>
-      <span className="text-2xs text-content-secondary">{hint}</span>
+      <span className="text-xs text-content-secondary">{hint}</span>
     </div>
   );
 };
@@ -95,21 +95,21 @@ const PlaceholderHint: React.FC<{
         ? `${count} ${count === 1 ? "placeholder" : "placeholders"} detected`
         : "Add {{name}} to create fillable fields.";
 
-    return <p className="text-2xs text-content-secondary">{text}</p>;
+    return <p className="text-xs text-content-secondary">{text}</p>;
   }
 
   if (count === 0) return null;
 
   return (
     <div className="flex items-center justify-between gap-2">
-      <p className="text-2xs text-content-secondary">
+      <p className="text-xs text-content-secondary">
         This prompt contains placeholders.
       </p>
       <Button
         type="button"
         variant="ghost"
         size="sm"
-        className="h-6 px-2 text-2xs text-content-secondary shadow-none hover:text-foreground"
+        className="h-6 px-2 text-xs text-content-secondary shadow-none hover:text-foreground"
         onClick={onUseTemplate}
       >
         Use template
@@ -121,11 +121,11 @@ const PlaceholderHint: React.FC<{
 const SaveShortcut: React.FC = () => {
   const keysClassName = cn(
     "rounded-md border border-border/50 bg-background/40 px-1.5 py-0.5",
-    "text-2xs font-medium text-content-tertiary",
+    "text-xs font-medium text-content-tertiary",
   );
 
   return (
-    <span className="flex items-center gap-1.5 text-2xs text-content-tertiary">
+    <span className="flex items-center gap-1.5 text-xs text-content-tertiary">
       <kbd className={keysClassName}>Ctrl+Enter</kbd>
       save
     </span>

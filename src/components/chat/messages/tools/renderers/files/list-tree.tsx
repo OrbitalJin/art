@@ -21,7 +21,7 @@ const Summary: FC<RendererProps<ListTreeInput, ListTreeOutput>> = ({
   block,
 }) => (
   <SummaryRow>
-    <span className="min-w-0 truncate font-mono text-2xs text-content-primary">
+    <span className="min-w-0 truncate font-mono text-xs text-content-primary">
       {input?.path ?? input?.folder ?? "—"}
     </span>
     {block.state !== "executing" ? (
@@ -50,7 +50,7 @@ const Detail: FC<RendererProps<ListTreeInput, ListTreeOutput>> = ({
             <li
               key={`${entry.path}-${index}`}
               style={{ paddingLeft: Math.max(0, entry.depth - 1) * 12 }}
-              className="truncate py-0.5 font-mono text-2xs text-content-primary"
+              className="truncate py-0.5 font-mono text-xs text-content-primary"
             >
               {basename(entry.path)}
               {entry.isDir ? "/" : ""}

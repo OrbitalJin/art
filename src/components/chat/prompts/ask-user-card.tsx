@@ -70,7 +70,7 @@ const OptionRow: React.FC<{
       {label}
     </span>
     {description ? (
-      <span className="min-w-0 truncate text-2xs text-content-secondary">
+      <span className="min-w-0 truncate text-xs text-content-secondary">
         {description}
       </span>
     ) : null}
@@ -78,7 +78,7 @@ const OptionRow: React.FC<{
       {quota ? (
         <span
           className={cn(
-            "font-mono text-2xs",
+            "font-mono text-xs",
             quotaFull ? "font-semibold text-primary" : "text-content-secondary",
           )}
         >
@@ -136,7 +136,7 @@ const QuestionBody: React.FC<{
   return (
     <div className="flex flex-col pt-1.5 pb-2">
       {meta ? (
-        <p className="px-2.5 pb-1 text-3xs text-content-secondary">{meta}</p>
+        <p className="px-2.5 pb-1 text-xs text-content-secondary">{meta}</p>
       ) : null}
 
       {options.length > 0 ? (
@@ -340,12 +340,12 @@ export const AskUserCard: React.FC<Props> = ({
                 {activeIndex + 1} / {total}
               </span>
             ) : null}
-            {time ? <span className="text-3xs">{time}</span> : null}
+            {time ? <span className="text-xs">{time}</span> : null}
           </>
         }
         action={
           inline && isPending && !expanded ? (
-            <span className="shrink-0 text-2xs font-medium text-foreground">
+            <span className="shrink-0 text-xs font-medium text-foreground">
               Answer
             </span>
           ) : null
@@ -358,7 +358,7 @@ export const AskUserCard: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => setCurrentIndex(Math.max(activeIndex - 1, 0))}
-              className="ml-2 flex items-center gap-1 rounded-md px-1 text-2xs text-content-secondary outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="ml-2 flex items-center gap-1 rounded-md px-1 text-xs text-content-secondary outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <ChevronLeft className="size-3" />
               Previous

@@ -28,7 +28,7 @@ interface HeadProps {
 export const SidebarHead: React.FC<HeadProps> = ({ label, title }) => (
   <header className="flex h-9 shrink-0 items-center border-b border-border bg-card px-3">
     {title ?? (
-      <span className="min-w-0 truncate text-xs font-semibold text-foreground">
+      <span className="min-w-0 truncate text-sm font-semibold text-foreground">
         {label}
       </span>
     )}
@@ -72,7 +72,7 @@ export const SidebarSwitcher: React.FC<SwitcherProps> = ({
         <span className="flex size-3 shrink-0 items-center justify-center text-primary">
           {icon}
         </span>
-        <span className="min-w-0 truncate text-xs font-semibold text-foreground">
+        <span className="min-w-0 truncate text-sm font-semibold text-foreground">
           {label}
         </span>
         <ChevronDown
@@ -126,7 +126,7 @@ export const SidebarSearch: React.FC<SearchProps> = ({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         aria-label={placeholder}
-        className="min-w-0 flex-1 bg-transparent p-0 text-[0.6875rem] text-foreground outline-none placeholder:text-content-secondary"
+        className="min-w-0 flex-1 bg-transparent p-0 text-sm text-foreground outline-none placeholder:text-content-secondary"
         placeholder={placeholder}
       />
       {children}
@@ -169,7 +169,7 @@ interface SectionProps {
 
 /** The panel's foot bar: every sidebar ends on the same 36px strip. */
 export const sidebarFooterClassName =
-  "flex h-9 shrink-0 items-center gap-2 border-t border-border bg-card px-3 text-[0.59375rem] text-content-secondary";
+  "flex h-9 shrink-0 items-center gap-2 border-t border-border bg-card px-3 text-xs text-content-secondary";
 
 /** A flat natural-case group label with a mono count. */
 export const SidebarSection: React.FC<SectionProps> = ({
@@ -183,7 +183,7 @@ export const SidebarSection: React.FC<SectionProps> = ({
 }) => {
   const headClassName = cn(
     "flex min-h-7 w-full items-center gap-2 rounded-md px-3 pt-3 pb-1 text-left",
-    "text-[0.59375rem] font-medium tracking-[0.01em] text-content-secondary",
+    "text-xs font-medium tracking-[0.01em] text-content-secondary",
   );
 
   const head = (
@@ -194,7 +194,7 @@ export const SidebarSection: React.FC<SectionProps> = ({
         </span>
       ) : null}
       <span className="truncate">{title}</span>
-      <span className="ml-auto font-mono text-[0.5625rem] tabular-nums text-content-tertiary">
+      <span className="ml-auto font-mono text-xs tabular-nums text-content-tertiary">
         {count}
       </span>
     </>

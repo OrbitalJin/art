@@ -41,10 +41,10 @@ const Detail: FC<RendererProps<GrepFilesInput, GrepFilesOutput>> = ({
           key={`${hit.path}-${hit.line}-${index}`}
           className="flex flex-col gap-0.5 py-1.5"
         >
-          <span className="font-mono text-2xs break-all text-content-tertiary">
+          <span className="font-mono text-xs break-all text-content-tertiary">
             {hit.path}:{hit.line}
           </span>
-          <span className="font-mono text-2xs break-all whitespace-pre-wrap text-content-primary">
+          <span className="font-mono text-xs break-all whitespace-pre-wrap text-content-primary">
             {hit.text}
           </span>
         </li>

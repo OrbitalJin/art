@@ -52,7 +52,7 @@ const Group: React.FC<{
           {label}
         </span>
         <span aria-hidden className="h-px min-w-3 flex-1 bg-border/60" />
-        <span className="font-mono text-3xs tabular-nums text-content-tertiary">
+        <span className="font-mono text-xs tabular-nums text-content-tertiary">
           {count}
         </span>
         <ChevronRight
@@ -201,7 +201,7 @@ export const TaskStream: React.FC<Props> = ({
                 {task.title}
               </span>
               {nameOf(task) ? (
-                <span className="shrink-0 font-mono text-3xs text-content-tertiary">
+                <span className="shrink-0 font-mono text-xs text-content-tertiary">
                   {nameOf(task)}
                 </span>
               ) : null}

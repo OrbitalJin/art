@@ -57,14 +57,14 @@ export const CardHeader: FC<{
       {icon}
       <span
         className={cn(
-          "min-w-0 flex-1 truncate text-[11px] font-medium text-foreground",
+          "min-w-0 flex-1 truncate text-xs font-medium text-foreground",
           titleClassName,
         )}
       >
         {title}
       </span>
       {meta ? (
-        <span className="flex min-w-0 shrink-0 items-center gap-1.5 font-mono text-2xs text-content-secondary">
+        <span className="flex min-w-0 shrink-0 items-center gap-1.5 font-mono text-xs text-content-secondary">
           {meta}
         </span>
       ) : null}

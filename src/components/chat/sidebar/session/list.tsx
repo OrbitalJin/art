@@ -192,7 +192,7 @@ export const SessionList: React.FC<Props> = ({ onSessionSwitch, query }) => {
             )}
 
             {isEmpty && (
-              <div className="flex h-full items-center justify-center px-3 py-8 text-[0.6875rem] text-content-tertiary">
+              <div className="flex h-full items-center justify-center px-3 py-8 text-sm text-content-tertiary">
                 {emptyLabel}
               </div>
             )}

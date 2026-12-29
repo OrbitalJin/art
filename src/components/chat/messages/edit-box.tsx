@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const Hint: React.FC<{ keys: string; label: string }> = ({ keys, label }) => (
   <span className="flex items-center gap-1.5">
-    <kbd className="rounded-md border border-border/50 bg-muted/40 px-1.5 py-px font-mono text-2xs text-content-tertiary">
+    <kbd className="rounded-md border border-border/50 bg-muted/40 px-1.5 py-px font-mono text-xs text-content-tertiary">
       {keys}
     </kbd>
     <span>{label}</span>
@@ -60,7 +60,7 @@ export const EditBox: React.FC<{
         />
 
         <div className="flex items-center justify-between gap-3 px-3 pt-1 pb-2.5">
-          <div className="flex items-center gap-3 text-2xs text-content-tertiary">
+          <div className="flex items-center gap-3 text-xs text-content-tertiary">
             <Hint keys="Esc" label="cancel" />
             <Hint
               keys={enterKeySends ? "Enter" : "Shift + Enter"}

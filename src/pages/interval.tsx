@@ -82,11 +82,11 @@ const MemoPane: React.FC<{
       <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
         <div className="flex h-6 shrink-0 items-center gap-1.5">
           {leading}
-          <span className="shrink-0 text-[10px] font-medium text-muted-foreground">
+          <span className="shrink-0 text-xs font-medium text-muted-foreground">
             Memo
           </span>
           <span className="ml-auto flex shrink-0 items-center">
-            <span className="font-mono text-[8px] text-muted-foreground tabular-nums">
+            <span className="font-mono text-xs text-muted-foreground tabular-nums">
               {saved}
             </span>
           </span>
@@ -474,7 +474,7 @@ const IntervalContent = () => {
               ref={ghostRef}
               aria-hidden="true"
               className={cn(
-                "pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-popover px-2.5 py-1 text-[10.5px] font-medium text-popover-foreground shadow-lg",
+                "pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-popover px-2.5 py-1 text-xs font-medium text-popover-foreground shadow-lg",
                 !draggingPane && "hidden",
               )}
             >

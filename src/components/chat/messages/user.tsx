@@ -98,7 +98,7 @@ export const UserMessage: React.FC<ChatUIMessage> = (message) => {
             <div
               className={cn(
                 "max-w-[86%] min-w-0 rounded-2xl rounded-tr-md border border-border bg-card px-3 py-2",
-                "text-[12.5px] leading-relaxed text-foreground"
+                "text-sm leading-relaxed text-foreground"
               )}
             >
               <Renderer content={content} />

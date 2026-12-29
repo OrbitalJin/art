@@ -93,7 +93,7 @@ const UpdateCard: React.FC<{
             v{version}
           </span>
           {released && (
-            <span className="text-2xs text-content-tertiary">
+            <span className="text-xs text-content-tertiary">
               {released}
             </span>
           )}
@@ -103,7 +103,7 @@ const UpdateCard: React.FC<{
       {showProgress && (
         <div className="flex flex-col gap-1.5">
           <Progress value={progress} className="[&_[data-slot=progress-track]]:h-1" />
-          <div className="flex items-center justify-between text-2xs text-content-tertiary">
+          <div className="flex items-center justify-between text-xs text-content-tertiary">
             <span className="tabular-nums">{progressDetail}</span>
             <span className="tabular-nums">{progress}%</span>
           </div>

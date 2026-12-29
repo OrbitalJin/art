@@ -51,13 +51,13 @@ export const CalendarRail: React.FC<Props> = ({
       panel: (
         <div className="flex h-full min-h-0 flex-col">
           <div className="flex h-[2.1875rem] shrink-0 items-center gap-2 border-b border-border px-3">
-            <span className="text-[11.5px] font-medium text-foreground">
+            <span className="text-xs font-medium text-foreground">
               {format(selected, "EEEE")}
             </span>
-            <span className="font-mono text-3xs text-content-secondary">
+            <span className="font-mono text-xs text-content-secondary">
               {format(selected, "d MMM").toLowerCase()}
             </span>
-            <span className="font-mono text-3xs text-content-secondary">
+            <span className="font-mono text-xs text-content-secondary">
               {selectedTasks.length}
             </span>
           </div>
@@ -75,7 +75,7 @@ export const CalendarRail: React.FC<Props> = ({
                 />
               ))
             ) : (
-              <p className="pt-1 text-[11px] text-content-secondary">
+              <p className="pt-1 text-xs text-content-secondary">
                 Nothing due this day.
               </p>
             )}
@@ -85,7 +85,7 @@ export const CalendarRail: React.FC<Props> = ({
             <button
               type="button"
               onClick={() => onDayClick?.(selected)}
-              className="flex h-7 w-full items-center gap-1.5 rounded-[6px] px-1 text-[11px] text-content-secondary outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="flex h-7 w-full items-center gap-1.5 rounded-[6px] px-1 text-xs text-content-secondary outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <Plus strokeWidth={1.75} className="size-3" />
               Add to {format(selected, "EEEE")}

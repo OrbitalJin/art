@@ -18,7 +18,7 @@ export const SummaryText: FC<{
     title={title}
     className={cn(
       "min-w-0 truncate text-xs text-content-primary",
-      mono && "font-mono text-2xs",
+      mono && "font-mono text-xs",
     )}
   >
     {children}
@@ -39,7 +39,7 @@ export const ResultBadge: FC<{
   <span
     title={title ?? (typeof children === "string" ? children : undefined)}
     className={cn(
-      "max-w-40 shrink-0 truncate text-2xs tabular-nums",
+      "max-w-40 shrink-0 truncate text-xs tabular-nums",
       tone === "default" && "text-content-tertiary",
       tone === "success" && "text-emerald-600/90 dark:text-emerald-400/90",
       tone === "error" && "text-red-600/90 dark:text-red-400/90",

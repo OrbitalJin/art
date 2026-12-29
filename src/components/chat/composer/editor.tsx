@@ -54,7 +54,7 @@ interface ComposerEditorProps {
 
 const editorClasses = cn(
   "composer min-h-[60px] max-h-[250px] overflow-y-auto lg:max-h-[400px]",
-  "px-3 pt-3 pb-0.5 text-[12.5px] leading-[1.5] text-foreground",
+  "px-3 pt-3 pb-0.5 text-sm leading-[1.5] text-foreground",
   "whitespace-pre-wrap break-words outline-none"
 );
 

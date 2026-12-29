@@ -104,7 +104,7 @@ export const ModelControl: React.FC<Props> = ({
                 <span className="text-xs font-medium leading-tight text-foreground">
                   {model.name}
                 </span>
-                <span className="text-[10px] leading-snug text-content-secondary">
+                <span className="text-xs leading-snug text-content-secondary">
                   {model.providerName} · current selection
                 </span>
               </span>
@@ -125,11 +125,11 @@ export const ModelControl: React.FC<Props> = ({
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="flex items-center gap-1.5 text-xs font-medium leading-tight text-foreground">
                     {entry.displayName}
-                    <span className="font-mono text-3xs font-normal text-content-secondary">
+                    <span className="font-mono text-xs font-normal text-content-secondary">
                       1M
                     </span>
                   </span>
-                  <span className="line-clamp-2 text-[10px] leading-snug text-content-secondary">
+                  <span className="line-clamp-2 text-xs leading-snug text-content-secondary">
                     {entry.description}
                   </span>
                 </span>

@@ -68,7 +68,7 @@ const BoardCardBody: React.FC<CardBodyProps> = ({
       {item.description ? (
         <p
           className={cn(
-            "mt-1 line-clamp-2 whitespace-pre-line text-2xs leading-relaxed text-content-secondary",
+            "mt-1 line-clamp-2 whitespace-pre-line text-xs leading-relaxed text-content-secondary",
             completed && "text-content-tertiary",
           )}
         >
@@ -77,11 +77,11 @@ const BoardCardBody: React.FC<CardBodyProps> = ({
       ) : null}
 
       {hasMeta ? (
-        <div className="mt-1 flex min-w-0 items-center gap-1.5 text-3xs text-content-tertiary">
+        <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-content-tertiary">
           {dueLabel ? (
             <span
               className={cn(
-                "shrink-0 font-mono text-3xs",
+                "shrink-0 font-mono text-xs",
                 (today || overdue) && "text-primary",
               )}
             >
@@ -90,7 +90,7 @@ const BoardCardBody: React.FC<CardBodyProps> = ({
           ) : null}
 
           {blocked ? (
-            <span className="flex shrink-0 items-center gap-1 font-mono text-3xs text-destructive">
+            <span className="flex shrink-0 items-center gap-1 font-mono text-xs text-destructive">
               <Link2 strokeWidth={1.75} className="size-2.5" />
               {unmet} waiting
             </span>

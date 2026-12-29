@@ -135,12 +135,12 @@ const StateMessage: React.FC<{
 const EntryRow: React.FC<{ entry: ChangelogEntry }> = ({ entry }) => (
   <li className="text-sm leading-6 break-words text-content-primary">
     {entry.scope && (
-      <span className="mr-1.5 font-mono text-2xs text-content-tertiary">
+      <span className="mr-1.5 font-mono text-xs text-content-tertiary">
         {entry.scope}
       </span>
     )}
     {entry.message}
-    <span className="ml-2 font-mono text-2xs text-content-tertiary">
+    <span className="ml-2 font-mono text-xs text-content-tertiary">
       {entry.hash}
     </span>
   </li>
@@ -181,10 +181,10 @@ const VersionBlock: React.FC<{ group: VersionGroup }> = ({ group }) => {
             {getVersionLabel(group.version)}
           </h2>
           {note && (
-            <span className="text-2xs text-content-tertiary">{note}</span>
+            <span className="text-xs text-content-tertiary">{note}</span>
           )}
         </div>
-        <p className="shrink-0 text-2xs text-content-tertiary">
+        <p className="shrink-0 text-xs text-content-tertiary">
           {group.date}
         </p>
       </header>

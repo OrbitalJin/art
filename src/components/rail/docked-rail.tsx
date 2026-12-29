@@ -81,7 +81,7 @@ export const DockedRail: React.FC<Props> = ({
                     aria-controls={`insp-panel-${tab.id}`}
                     title={tab.title ?? tab.label}
                     className={cn(
-                      "min-w-0 flex-1 basis-auto overflow-hidden border-r border-border px-1 text-ellipsis whitespace-nowrap rounded-none text-[9.5px] font-medium text-content-secondary outline-none transition-colors last:border-r-0",
+                      "min-w-0 flex-1 basis-auto overflow-hidden border-r border-border px-1 text-ellipsis whitespace-nowrap rounded-none text-xs font-medium text-content-secondary outline-none transition-colors last:border-r-0",
                       "hover:bg-accent hover:text-accent-foreground",
                       "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
                       isActive &&

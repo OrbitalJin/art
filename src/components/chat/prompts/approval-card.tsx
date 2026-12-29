@@ -162,12 +162,12 @@ export const ApprovalCard: React.FC<Props> = ({
               {title}
             </span>
             {waiting ?? time ? (
-              <span className="font-mono text-3xs text-content-tertiary">
+              <span className="font-mono text-xs text-content-tertiary">
                 {waiting ?? time}
               </span>
             ) : null}
           </span>
-          <span className="shrink-0 text-[11px] font-normal text-amber-600 dark:text-amber-400">
+          <span className="shrink-0 text-xs font-normal text-amber-600 dark:text-amber-400">
             {expanded ? "Close" : "Review"}
           </span>
         </button>
@@ -175,7 +175,7 @@ export const ApprovalCard: React.FC<Props> = ({
         {expanded ? (
           <div className="min-w-0 border-t border-border px-2 py-2">
             {description ? (
-              <p className="text-[11px] leading-snug text-foreground">
+              <p className="text-xs leading-snug text-foreground">
                 {description}
               </p>
             ) : null}
@@ -189,7 +189,7 @@ export const ApprovalCard: React.FC<Props> = ({
                     output={resolved.output}
                   />
                 ) : !showRequest ? (
-                  <p className="text-[11px] text-content-secondary">
+                  <p className="text-xs text-content-secondary">
                     This request has no preview.
                   </p>
                 ) : null}
@@ -197,13 +197,13 @@ export const ApprovalCard: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => setShowRequest((value) => !value)}
-                  className="mt-1 ml-auto block text-2xs font-medium text-content-secondary outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                  className="mt-1 ml-auto block text-xs font-medium text-content-secondary outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   {showRequest ? "Hide request" : "Show full request"}
                 </button>
 
                 {showRequest ? (
-                  <pre className="mt-1.5 max-h-48 overflow-auto rounded-md bg-muted p-2 font-mono text-2xs leading-relaxed break-words whitespace-pre-wrap text-content-secondary">
+                  <pre className="mt-1.5 max-h-48 overflow-auto rounded-md bg-muted p-2 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-content-secondary">
                     {formatInput(input)}
                   </pre>
                 ) : null}
@@ -212,12 +212,12 @@ export const ApprovalCard: React.FC<Props> = ({
 
             <div className="mt-2 flex items-center gap-1.5">
               {folder ? (
-                <span className="flex min-w-0 items-center gap-1.5 font-mono text-2xs text-content-secondary">
+                <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs text-content-secondary">
                   <FolderClosed className="size-3 shrink-0" />
                   <span className="truncate">~/{folder}</span>
                 </span>
               ) : (
-                <span className="flex items-center gap-1.5 text-2xs text-content-secondary">
+                <span className="flex items-center gap-1.5 text-xs text-content-secondary">
                   <ShieldCheck className="size-3 shrink-0" />
                   This session only
                 </span>
@@ -229,7 +229,7 @@ export const ApprovalCard: React.FC<Props> = ({
                   variant="ghost"
                   disabled={submitting}
                   onClick={() => handleResolve(false)}
-                  className="h-6 rounded-md px-2 text-2xs text-content-secondary hover:bg-destructive/10 hover:text-destructive"
+                  className="h-6 rounded-md px-2 text-xs text-content-secondary hover:bg-destructive/10 hover:text-destructive"
                 >
                   {isDangerous ? "Keep it" : "Reject"}
                 </Button>
@@ -238,7 +238,7 @@ export const ApprovalCard: React.FC<Props> = ({
                   disabled={submitting}
                   onClick={() => handleResolve(true)}
                   className={cn(
-                    "h-6 rounded-md px-2 text-2xs",
+                    "h-6 rounded-md px-2 text-xs",
                     isDangerous && "bg-destructive text-destructive-foreground hover:brightness-110",
                   )}
                 >
@@ -284,14 +284,14 @@ export const ApprovalCard: React.FC<Props> = ({
         onClick={() => setExpanded((value) => !value)}
         className={cn(
           "group/appr flex w-full min-w-0 items-center gap-2 rounded-md border-0 bg-transparent p-0 py-1 text-left font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-          "text-[0.8125rem] leading-[1.35] tracking-[-0.006em]",
+          "text-sm leading-[1.35] tracking-[-0.006em]",
           statusColor,
         )}
       >
         <span className="min-w-0 flex-1 truncate">{statusLabel}</span>
         <span className="flex shrink-0 items-center gap-2">
           {metaLabel ? (
-            <span className="whitespace-nowrap font-mono text-[0.85em] tracking-normal text-content-tertiary tabular-nums">
+            <span className="whitespace-nowrap font-mono text-xs tracking-normal text-content-tertiary tabular-nums">
               {metaLabel}
             </span>
           ) : null}
@@ -305,7 +305,7 @@ export const ApprovalCard: React.FC<Props> = ({
       {expanded ? (
         <div className="flex min-w-0 flex-col gap-2 pb-1 pt-1">
           {intent ? (
-            <p className="m-0 text-[0.8125rem] leading-[1.55] tracking-[-0.006em] text-foreground">
+            <p className="m-0 text-sm leading-[1.55] tracking-[-0.006em] text-foreground">
               {intent}
             </p>
           ) : null}
@@ -327,13 +327,13 @@ export const ApprovalCard: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setShowRequest((value) => !value)}
-                className="mt-1 ml-auto block text-[0.6875rem] font-normal text-content-tertiary outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="mt-1 ml-auto block text-xs font-normal text-content-tertiary outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 {showRequest ? "Hide request" : "Show full request"}
               </button>
 
               {showRequest ? (
-                <pre className="mt-1.5 max-h-48 overflow-auto rounded-md bg-muted p-2 font-mono text-2xs leading-relaxed break-words whitespace-pre-wrap text-content-secondary">
+                <pre className="mt-1.5 max-h-48 overflow-auto rounded-md bg-muted p-2 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap text-content-secondary">
                   {formatInput(input)}
                 </pre>
               ) : null}
@@ -343,12 +343,12 @@ export const ApprovalCard: React.FC<Props> = ({
           {showActions ? (
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
               {folder ? (
-                <span className="flex min-w-0 items-center gap-1.5 font-mono text-[0.6875rem] text-content-tertiary">
+                <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs text-content-tertiary">
                   <FolderClosed className="size-3 shrink-0" />
                   <span className="truncate">~/{folder}</span>
                 </span>
               ) : (
-                <span className="flex items-center gap-1.5 text-[0.6875rem] text-content-tertiary">
+                <span className="flex items-center gap-1.5 text-xs text-content-tertiary">
                   <ShieldCheck className="size-3 shrink-0" />
                   This session only
                 </span>

@@ -13,10 +13,10 @@ interface Props {
 
 const RecallLine: FC<{ entry: RecalledShard }> = ({ entry }) => (
   <div className="flex min-w-0 items-baseline gap-3 py-[0.16em]">
-    <span className="min-w-0 flex-1 text-[0.8125rem] leading-[1.65] tracking-[-0.006em] text-content-secondary">
+    <span className="min-w-0 flex-1 text-sm leading-[1.65] tracking-[-0.006em] text-content-secondary">
       {entry.statement}
     </span>
-    <span className="shrink-0 whitespace-nowrap font-mono text-[0.85em] text-content-tertiary">
+    <span className="shrink-0 whitespace-nowrap font-mono text-xs text-content-tertiary">
       {KIND_LABELS[entry.kind]} · {sourceLabel(entry)}
     </span>
   </div>

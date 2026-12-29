@@ -34,7 +34,7 @@
   background: color-mix(in oklab, var(--primary) 10%, transparent);
   color: var(--primary);
   font-weight: 500;
-  font-size: 0.85em;
+  @apply text-xs;
   white-space: nowrap;
 }
 

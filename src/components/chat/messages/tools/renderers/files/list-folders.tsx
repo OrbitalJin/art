@@ -21,7 +21,7 @@ const Detail: FC<RendererProps<ListFoldersInput, ListFoldersOutput>> = ({
           <span className="truncate text-xs font-medium text-content-primary">
             {folder.name}
           </span>
-          <span className="truncate font-mono text-2xs text-content-tertiary">
+          <span className="truncate font-mono text-xs text-content-tertiary">
             {folder.path}
           </span>
         </ListRow>

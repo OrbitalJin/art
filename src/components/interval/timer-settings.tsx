@@ -258,7 +258,7 @@ const StepInput: React.FC<StepInputProps> = ({
     </Button>
     <span className="min-w-[3rem] text-center text-sm font-medium tabular-nums">
       {value}
-      <span className="ml-0.5 text-2xs font-normal text-content-secondary">
+      <span className="ml-0.5 text-xs font-normal text-content-secondary">
         {suffix}
       </span>
     </span>

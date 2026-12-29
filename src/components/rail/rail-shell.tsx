@@ -148,7 +148,7 @@ export const RailShell: React.FC<Props> = ({ label, tabs, rail }) => {
           >
             <Icon className="size-3.5" strokeWidth={1.75} />
             {tab.badge ? (
-              <span className="absolute -right-0.5 -top-0.5 flex size-3 items-center justify-center rounded-full bg-amber-500 font-mono text-3xs leading-none text-background">
+              <span className="absolute -right-0.5 -top-0.5 flex size-3 items-center justify-center rounded-full bg-amber-500 font-mono text-xs leading-none text-background">
                 {tab.badge}
               </span>
             ) : null}
@@ -218,12 +218,12 @@ export const RailShell: React.FC<Props> = ({ label, tabs, rail }) => {
             {peekTab.panel}
           </div>
 
-          <footer className="flex h-[30px] shrink-0 items-center gap-2 border-t border-border px-3 text-2xs text-content-tertiary">
+          <footer className="flex h-[30px] shrink-0 items-center gap-2 border-t border-border px-3 text-xs text-content-tertiary">
             <span>Esc closes</span>
             <button
               type="button"
               onClick={() => setRail(railPin())}
-              className="ml-auto font-mono text-3xs outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="ml-auto font-mono text-xs outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               {railHint} pin open
             </button>
@@ -245,11 +245,11 @@ export const RailShell: React.FC<Props> = ({ label, tabs, rail }) => {
           )}
         >
           <header className="flex h-[38px] shrink-0 items-center gap-2 border-b border-border px-3">
-            <span className="text-2xs font-semibold tracking-[0.02em] text-content-secondary">
+            <span className="text-xs font-semibold tracking-[0.02em] text-content-secondary">
               {label}
             </span>
             <div className="ml-auto flex items-center gap-1">
-              <kbd className="rounded border border-border px-1 font-mono text-2xs leading-4 text-content-tertiary">
+              <kbd className="rounded border border-border px-1 font-mono text-xs leading-4 text-content-tertiary">
                 {railHint}
               </kbd>
               <button

@@ -61,7 +61,7 @@ export const ResultItem: FC<{ result: WebResult }> = ({ result }) => {
       <Headline href={result.url} title={title} />
 
       {result.text ? (
-        <p className="line-clamp-2 text-2xs leading-snug text-content-tertiary">
+        <p className="line-clamp-2 text-xs leading-snug text-content-tertiary">
           {result.text}
         </p>
       ) : null}

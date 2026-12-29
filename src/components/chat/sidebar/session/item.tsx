@@ -344,7 +344,7 @@ export const SessionListItem: React.FC<Props> = ({
       active={active}
       canOpen={canOpen}
       onOpen={handleOpen}
-      className="h-[1.875rem] items-center gap-2 rounded-md px-1.5 text-[0.71875rem]"
+      className="h-[1.875rem] items-center gap-2 rounded-md px-1.5 text-sm"
     >
       {branchOf && (
         <BranchLink
@@ -364,7 +364,7 @@ export const SessionListItem: React.FC<Props> = ({
           onSubmit={handleSubmit}
           onCancel={handleCancel}
           aria-label="Session title"
-          className="-mx-2 text-sm"
+          className="-mx-2"
         />
       ) : (
         <span

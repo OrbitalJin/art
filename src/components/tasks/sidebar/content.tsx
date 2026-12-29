@@ -165,7 +165,7 @@ export const TasksSidebarContent: React.FC<Props> = ({
                 type="button"
                 className={cn(
                   "flex h-7 w-full items-center gap-2 rounded-md px-1.5",
-                  "text-2xs text-content-secondary outline-none transition-colors",
+                  "text-xs text-content-secondary outline-none transition-colors",
                   "hover:bg-accent hover:text-foreground",
                   "focus-visible:ring-2 focus-visible:ring-ring/50",
                 )}

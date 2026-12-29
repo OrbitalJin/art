@@ -37,7 +37,7 @@ export const ThinkingSection: React.FC<ThinkingSectionProps> = ({
       onOpenChange={setOpen}
       data-slot="thinking"
       data-status={status}
-      className="mb-2 flex min-w-0 flex-col text-[0.8125rem]"
+      className="mb-2 flex min-w-0 flex-col text-sm"
     >
       <Collapsible.Trigger className="group/think flex w-fit max-w-full cursor-pointer items-center gap-[0.5em] rounded-md border-0 bg-transparent py-[0.15em] pr-[0.35em] pl-0 text-left text-content-secondary outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50">
         {isStreaming && <ThinkingMark variant={markVariant} live />}
@@ -48,14 +48,14 @@ export const ThinkingSection: React.FC<ThinkingSectionProps> = ({
               <span aria-hidden="true" className="text-content-tertiary">
                 ·
               </span>
-              <span className="min-w-[2.15em] font-mono text-[0.85em] tracking-normal text-content-tertiary tabular-nums">
+              <span className="min-w-[2.15em] font-mono text-xs tracking-normal text-content-tertiary tabular-nums">
                 {elapsedLabel ?? "0s"}
               </span>
             </>
           ) : elapsedLabel !== null ? (
             <>
               <span>Worked for</span>
-              <span className="font-mono text-[0.85em] tracking-normal text-content-tertiary tabular-nums">
+              <span className="font-mono text-xs tracking-normal text-content-tertiary tabular-nums">
                 {elapsedLabel}
               </span>
             </>
@@ -75,7 +75,7 @@ export const ThinkingSection: React.FC<ThinkingSectionProps> = ({
             isStreaming ? "ml-[0.7em] pl-[1.2em]" : "pl-[0.9em]"
           }`}
         >
-          <p className="m-0 max-h-[19.5em] overflow-y-auto pr-[0.5em] text-[0.8125rem] leading-[1.65] whitespace-pre-wrap text-content-secondary [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <p className="m-0 max-h-[19.5em] overflow-y-auto pr-[0.5em] text-sm leading-[1.65] whitespace-pre-wrap text-content-secondary [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {reasoning}
           </p>
         </div>

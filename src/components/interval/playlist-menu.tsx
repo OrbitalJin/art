@@ -66,7 +66,7 @@ export const PlaylistMenuButton: React.FC<{
       >
         <ListMusic className="size-3.5" />
         {playlist.length > 0 ? (
-          <span className="absolute -top-1 -right-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-sm bg-primary px-0.5 font-mono text-[8px] leading-none font-semibold text-primary-foreground ring-2 ring-card tabular-nums">
+          <span className="absolute -top-1 -right-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-sm bg-primary px-0.5 font-mono text-xs leading-none font-semibold text-primary-foreground ring-2 ring-card tabular-nums">
             {playlist.length}
           </span>
         ) : null}
@@ -79,9 +79,9 @@ export const PlaylistMenuButton: React.FC<{
         className="w-[360px] max-w-[calc(100vw-1rem)] gap-0 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-lg ring-0"
       >
         <div className="flex h-7 items-center px-1.5">
-          <span className="flex items-baseline gap-1.5 text-[11px] font-semibold text-foreground">
+          <span className="flex items-baseline gap-1.5 text-xs font-semibold text-foreground">
             Playlist
-            <span className="font-mono text-[9px] font-normal text-content-tertiary tabular-nums">
+            <span className="font-mono text-xs font-normal text-content-tertiary tabular-nums">
               {playlist.length}
             </span>
           </span>
@@ -129,7 +129,7 @@ export const PlaylistMenuButton: React.FC<{
                     <span className="min-w-0 flex-1">
                       <span
                         className={cn(
-                          "block truncate text-[0.71875rem] leading-[1.3] font-medium",
+                          "block truncate text-sm leading-[1.3] font-medium",
                           current
                             ? "text-foreground"
                             : "text-foreground group-hover/row:text-accent-foreground group-focus-within/row:text-accent-foreground",
@@ -139,7 +139,7 @@ export const PlaylistMenuButton: React.FC<{
                       </span>
                       <span
                         className={cn(
-                          "mt-1 block truncate text-[10px] leading-[1.2]",
+                          "mt-1 block truncate text-xs leading-[1.2]",
                           current
                             ? "text-content-secondary"
                             : "text-content-secondary group-hover/row:text-accent-foreground group-focus-within/row:text-accent-foreground",
@@ -169,10 +169,10 @@ export const PlaylistMenuButton: React.FC<{
           ) : (
             <div className="flex flex-col items-center justify-center gap-1 rounded-lg px-4 py-6 text-center">
               <ListMusic className="size-4 text-content-tertiary" />
-              <span className="text-[11px] text-content-secondary">
+              <span className="text-xs text-content-secondary">
                 Your playlist is empty.
               </span>
-              <span className="text-[10px] text-content-tertiary">
+              <span className="text-xs text-content-tertiary">
                 Paste a YouTube link below to add a track.
               </span>
             </div>
@@ -193,7 +193,7 @@ export const PlaylistMenuButton: React.FC<{
             onChange={(event) => setValue(event.target.value)}
             placeholder="Paste a YouTube link"
             aria-label="Add a YouTube link"
-            className="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-[11px] text-foreground placeholder:text-content-secondary focus-visible:border-0 focus-visible:ring-0 md:text-[11px]"
+            className="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-xs text-foreground placeholder:text-content-secondary focus-visible:border-0 focus-visible:ring-0 md:text-xs"
           />
           <Button
             type="submit"

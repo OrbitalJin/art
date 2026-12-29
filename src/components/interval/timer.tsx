@@ -59,7 +59,7 @@ export const Timer: React.FC<TimerProps> = ({
         </p>
 
         <p
-          className="text-[clamp(1.75rem,13cqmin,3.25rem)] text-content-primary"
+          className="text-4xl text-content-primary"
           style={{ fontFamily: "monospace" }}
         >
           {session.minutes}:

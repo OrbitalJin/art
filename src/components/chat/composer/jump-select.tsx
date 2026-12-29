@@ -122,7 +122,7 @@ const ContentTypeIcon = ({ msg }: { msg: ChatUIMessage }) => {
 const CurrentPill = () => {
   const pillClassName = cn(
     "shrink-0 rounded-full bg-primary/10 px-1.5 py-0.5",
-    "text-2xs font-medium text-primary",
+    "text-xs font-medium text-primary",
   );
 
   return <span className={pillClassName}>current</span>;
@@ -161,7 +161,7 @@ const MessageResultItem = ({
   );
 
   const indexClassName = cn(
-    "ml-1 w-5 shrink-0 text-right text-2xs tabular-nums",
+    "ml-1 w-5 shrink-0 text-right text-xs tabular-nums",
     "text-content-tertiary",
   );
 
@@ -199,7 +199,7 @@ const EmptyState = ({ hasMessages }: { hasMessages: boolean }) => {
 const Hint = ({ keys, label }: { keys: string; label: string }) => {
   const keysClassName = cn(
     "rounded-md border border-border/50 bg-background/40 px-1.5 py-0.5",
-    "text-2xs font-medium text-content-tertiary",
+    "text-xs font-medium text-content-tertiary",
   );
 
   return (
@@ -213,7 +213,7 @@ const Hint = ({ keys, label }: { keys: string; label: string }) => {
 const ResultsFooter = ({ count }: { count: number }) => {
   const footerClassName = cn(
     "flex items-center justify-between border-t border-border/40",
-    "px-3 py-2 text-2xs text-content-tertiary",
+    "px-3 py-2 text-xs text-content-tertiary",
   );
 
   const label = count === 1 ? "1 message" : `${count} messages`;

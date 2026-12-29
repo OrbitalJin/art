@@ -103,7 +103,7 @@ export const SourcesSection: React.FC<{ session: SessionMeta }> = ({
       summary={sources.length > 0 ? String(sources.length) : "none"}
     >
       {sources.length === 0 ? (
-        <p className="text-[11px] leading-snug text-content-secondary">
+        <p className="text-xs leading-snug text-content-secondary">
           Files, links, and notes the assistant touches will appear here.
         </p>
       ) : (
@@ -113,11 +113,11 @@ export const SourcesSection: React.FC<{ session: SessionMeta }> = ({
             return (
               <div
                 key={source.key}
-                className="flex h-7 items-center gap-2 rounded-md px-2 text-[11.5px] text-foreground transition-colors hover:bg-accent"
+                className="flex h-7 items-center gap-2 rounded-md px-2 text-xs text-foreground transition-colors hover:bg-accent"
               >
                 <Icon className="size-3 shrink-0 text-content-secondary" />
                 <span className="truncate">{source.label}</span>
-                <span className="ml-auto shrink-0 font-mono text-3xs text-content-secondary">
+                <span className="ml-auto shrink-0 font-mono text-xs text-content-secondary">
                   {source.meta}
                 </span>
               </div>
@@ -144,7 +144,7 @@ export const BudgetSection: React.FC<{ session: SessionMeta }> = ({
   return (
     <InspectorSection label="Budget" summary={`${pct}%`}>
       <div className="flex flex-col gap-1">
-        <div className="flex items-baseline justify-between gap-3 font-mono text-3xs">
+        <div className="flex items-baseline justify-between gap-3 font-mono text-xs">
           <span className="text-content-secondary">Context</span>
           <span className="text-content-tertiary">
             {formatTokens(usage.context)} of {formatTokens(usage.limit)}
@@ -154,18 +154,18 @@ export const BudgetSection: React.FC<{ session: SessionMeta }> = ({
           value={usage.pct}
           className={cn(progressClassName)}
         />
-        <div className="mt-0.5 flex items-baseline justify-between gap-3 font-mono text-3xs">
+        <div className="mt-0.5 flex items-baseline justify-between gap-3 font-mono text-xs">
           <span className="text-content-secondary">Total used</span>
           <span className="text-content-tertiary">
             {formatTokens(usage.total)}
           </span>
         </div>
-        <div className="flex justify-between font-mono text-3xs text-content-tertiary">
+        <div className="flex justify-between font-mono text-xs text-content-tertiary">
           <span>In {formatTokens(usage.input)}</span>
           <span>Out {formatTokens(usage.output)}</span>
         </div>
         {warn && (
-          <p className="mt-1.5 text-2xs leading-snug text-amber-500">
+          <p className="mt-1.5 text-xs leading-snug text-amber-500">
             Long sessions get slower and less accurate. Consider starting a new
             one.
           </p>
