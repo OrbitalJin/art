@@ -142,7 +142,6 @@ export const Chat = () => {
         <TopBarActionButton
           label={sideChatLabel}
           icon={sideChatVisible ? PanelRight : PanelRightOpen}
-          active={sideChatVisible}
           onClick={() => {
             if (sideChatTarget) toggleSideChat(sideChatTarget);
           }}

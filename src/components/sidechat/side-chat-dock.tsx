@@ -173,7 +173,7 @@ export const SideChatDock: React.FC<SideChatDockProps> = ({
         data-slot="side-chat-dock"
         style={dockStyle}
         className={cn(
-          "flex min-h-0 flex-col overflow-hidden border-l border-border bg-background",
+          "flex min-h-0 flex-col overflow-hidden border-l border-border bg-background lg:border-l-0",
           // Below lg: an overlay drawer.
           "fixed inset-y-0 right-0 z-50 w-[85%] shadow-2xl",
           // At lg and up: an in-flow right column owned by the page.
