@@ -22,7 +22,15 @@ export const PlaylistMenuButton: React.FC<{
   playlist: PlaylistItem[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}> = ({ playlist, open, onOpenChange }) => {
+  side?: "top" | "bottom";
+  sideOffset?: number;
+}> = ({
+  playlist,
+  open,
+  onOpenChange,
+  side = "top",
+  sideOffset = 20,
+}) => {
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -74,8 +82,8 @@ export const PlaylistMenuButton: React.FC<{
 
       <PopoverContent
         align="end"
-        side="top"
-        sideOffset={20}
+        side={side}
+        sideOffset={sideOffset}
         className="w-[360px] max-w-[calc(100vw-1rem)] gap-0 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-lg ring-0"
       >
         <div className="flex h-7 items-center px-1.5">

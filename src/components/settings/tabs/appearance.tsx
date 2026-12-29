@@ -9,7 +9,10 @@ import { ThemeEditor } from "@/components/settings/appearance/theme-editor";
 import { ThemeExportDialog } from "@/components/settings/appearance/theme-export-dialog";
 import { ThemeGrid } from "@/components/settings/appearance/theme-grid";
 import { ThemeImportDialog } from "@/components/settings/appearance/theme-import-dialog";
-import { useAppearanceStore } from "@/lib/store/use-appearance-store";
+import {
+  useAppearanceStore,
+  type FloatingPlayerPlacement,
+} from "@/lib/store/use-appearance-store";
 import { useThemeStore } from "@/lib/store/use-theme-store";
 import { DEFAULT_THEME_ID } from "@/lib/theme/builtin";
 import {
@@ -84,6 +87,16 @@ const RADIUS_OPTIONS = [
   { value: "large" as const, label: "Large" },
 ];
 
+const FLOATING_PLAYER_OPTIONS: ReadonlyArray<{
+  value: FloatingPlayerPlacement;
+  label: string;
+}> = [
+  { value: "off", label: "Off" },
+  { value: "icon", label: "Icon" },
+  { value: "pill", label: "Pill" },
+  { value: "corner", label: "Corner" },
+];
+
 export const AppearanceSettingTab = () => {
   const userThemes = useThemeStore((state) => state.userThemes);
   const saveTheme = useThemeStore((state) => state.saveTheme);
@@ -103,6 +116,12 @@ export const AppearanceSettingTab = () => {
   const interfaceScale = useAppearanceStore((state) => state.interfaceScale);
   const setInterfaceScale = useAppearanceStore(
     (state) => state.setInterfaceScale,
+  );
+  const floatingPlayerPlacement = useAppearanceStore(
+    (state) => state.floatingPlayerPlacement,
+  );
+  const setFloatingPlayerPlacement = useAppearanceStore(
+    (state) => state.setFloatingPlayerPlacement,
   );
   const resetAppearanceStore = useAppearanceStore((state) => state.reset);
 
@@ -232,6 +251,18 @@ export const AppearanceSettingTab = () => {
               checked={reducedMotion}
               onCheckedChange={setReducedMotion}
               aria-label="Reduced motion"
+            />
+          </SettingRow>
+
+          <SettingRow
+            title="Floating music player"
+            description="Show it as a top-bar icon, a now-playing pill, a floating corner button, or hide it."
+          >
+            <Segmented
+              label="Floating music player"
+              value={floatingPlayerPlacement}
+              options={FLOATING_PLAYER_OPTIONS}
+              onChange={setFloatingPlayerPlacement}
             />
           </SettingRow>
         </SettingsCard>

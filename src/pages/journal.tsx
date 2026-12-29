@@ -101,7 +101,7 @@ const EditorToolbar: React.FC<EditorToolbarProps> = ({
   const percentClassName = "min-w-12 px-2 text-xs font-medium tabular-nums";
 
   return (
-    <div className={wrapperClassName}>
+    <div className={wrapperClassName} data-corner-obstacle>
       <div className={pillClassName}>
         <PillButton
           label="Zoom out"

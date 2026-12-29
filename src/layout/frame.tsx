@@ -24,6 +24,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { FeatureSidebar } from "@/components/ui/feature-sidebar";
+import {
+  FloatingPlayerCorner,
+  FloatingPlayerTopBar,
+} from "@/components/interval/player";
 import { FrameLayoutContext } from "@/layout/frame-context";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { WindowControls } from "@/components/layout/window-controls";
@@ -297,6 +301,7 @@ const TopBar = ({
             </TooltipContent>
           </Tooltip>
         ) : null}
+        <FloatingPlayerTopBar />
       </div>
 
       <div className="pointer-events-none flex min-w-0 items-center justify-center">
@@ -445,6 +450,7 @@ export const PageFrame: React.FC<PageFrameProps> = ({
           >
             <main className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-none bg-background">
               {children}
+              <FloatingPlayerCorner />
             </main>
             {dock ? (
               <div

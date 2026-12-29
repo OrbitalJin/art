@@ -86,7 +86,8 @@ const SECTIONS: SettingsSectionDef[] = [
     label: "Appearance",
     group: "Experience",
     icon: Palette,
-    keywords: "theme color scheme light dark display font radius motion",
+    keywords:
+      "theme color scheme light dark display font radius motion floating music player button top bar placement corner pill icon",
     component: AppearanceSettingTab,
   },
   {

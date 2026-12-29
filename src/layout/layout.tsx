@@ -1,5 +1,7 @@
 import { lazy, Suspense } from "react";
+import { useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
+import { useAppearanceStore } from "@/lib/store/use-appearance-store";
 import { Chrome } from "./chrome";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +14,24 @@ const HiddenPlayer = lazy(() =>
 interface LayoutProps {
   children?: React.ReactNode;
 }
+
+const AppToaster = () => {
+  const placement = useAppearanceStore(
+    (state) => state.floatingPlayerPlacement,
+  );
+  const { pathname } = useLocation();
+  const onInterval =
+    pathname === "/interval" || pathname.startsWith("/interval/");
+  const cornerVisible = placement === "corner" && !onInterval;
+
+  return (
+    <Toaster
+      position="bottom-right"
+      expand={false}
+      offset={cornerVisible ? { bottom: 74, right: 18 } : undefined}
+    />
+  );
+};
 
 export function Layout({ children }: LayoutProps) {
   return (
@@ -30,7 +50,7 @@ export function Layout({ children }: LayoutProps) {
       <Suspense fallback={null}>
         <HiddenPlayer />
       </Suspense>
-      <Toaster position="bottom-right" expand={false} />
+      <AppToaster />
     </>
   );
 }
